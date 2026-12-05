@@ -39,7 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Please enter a valid business email address.';
     } elseif (strlen(preg_replace('/[^0-9]/', '', $phone)) < 7) {
-        $error = 'Please enter a valid mobile phone number for SMS verification.';
+        $error = 'Please enter a valid mobile phone number.';
     } elseif ($password !== $confirmPassword) {
         $error = 'Passwords do not match. Please verify and re-enter.';
     } elseif (strlen($password) < 6) {
@@ -94,14 +94,14 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Registration Form Body -->
     <div class="p-6 sm:p-8 space-y-6">
       
-      <!-- Seller Quality Gate Notice -->
+      <!-- Email Verification Gate Notice -->
       <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200 text-slate-800 text-xs flex items-start gap-3">
         <div class="w-7 h-7 rounded-lg bg-joule-blue text-yellow-400 flex items-center justify-center text-xs shrink-0 mt-0.5">
-          <i class="fa-solid fa-shield-halved"></i>
+          <i class="fa-solid fa-envelope-circle-check"></i>
         </div>
         <div class="leading-relaxed">
-          <span class="font-extrabold text-joule-blue block">Dual Seller Quality Verification:</span>
-          To protect buyers and ensure authentic equipment listings, 6-digit verification codes will be dispatched to both your <strong>business email</strong> and <strong>mobile number</strong> to activate your seller dashboard.
+          <span class="font-extrabold text-joule-blue block">Email OTP Verification Required:</span>
+          To protect buyers and ensure authentic equipment listings, a 6-digit verification code (OTP) will be sent to your <strong>email address</strong>. Enter the valid OTP on the next step to activate and open your dashboard.
         </div>
       </div>
 

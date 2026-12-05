@@ -764,8 +764,8 @@ require_once __DIR__ . '/includes/header.php';
               <span class="text-xs font-black uppercase tracking-wider text-joule-yellow">Live Lead Email Alert Delivery</span>
             </div>
             <p class="text-xs text-slate-300 mt-1">
-              Every inquiry is instantly delivered to 3 verified mailboxes: <br class="hidden sm:inline">
-              <strong class="text-white">balamuruganp0405@gmail.com</strong>, <strong class="text-white">jouleassetvaluers@gmail.com</strong>, <strong class="text-white">joulemachinehub@gmail.com</strong>
+              Every inquiry is instantly delivered to 2 verified mailboxes: <br class="hidden sm:inline">
+              <strong class="text-white">balamuruganp0405@gmail.com</strong>, <strong class="text-white">joulemachinehub@gmail.com</strong>
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -1601,7 +1601,7 @@ function sendTestEmail() {
         resultDiv.classList.remove('hidden');
         if (data.success) {
           resultDiv.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs';
-          resultDiv.innerHTML = '<strong>✓ Test Email Dispatched!</strong> Sent to all 3 mailboxes: ' + (data.recipients || []).join(', ') + '. Please check Inboxes and Spam/Junk folders.';
+          resultDiv.innerHTML = '<strong>✓ Test Email Dispatched!</strong> Sent to ' + ((data.recipients || []).length || 2) + ' mailboxes: ' + (data.recipients || []).join(', ') + '. Please check Inboxes and Spam/Junk folders.';
         } else {
           resultDiv.className = 'p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs';
           resultDiv.innerHTML = '<strong>Error:</strong> ' + (data.error || 'Failed to dispatch test emails');

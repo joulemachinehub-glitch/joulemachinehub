@@ -2,7 +2,6 @@
 // Authentication & Session Management for Joule Machine Hub with MySQL DB Integration
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
-require_once __DIR__ . '/sms.php';
 require_once __DIR__ . '/notifications.php';
 
 if (!defined('JMH_ADMIN_EMAIL')) {
@@ -187,6 +186,9 @@ function loginUser($emailOrPhone, $password) {
 
             if ($dbUser && strtolower($dbUser['email'] ?? '') !== JMH_ADMIN_EMAIL) {
                 if (verifyPasswordString($password, (string)($dbUser['password'] ?? ''), true)) {
+                    if (isset($dbUser['is_verified']) && !(int)$dbUser['is_verified']) {
+                        return ['success' => false, 'requires_otp' => !empty(getPendingSellerRegistration()), 'message' => 'Please complete email OTP verification before logging in.'];
+                    }
                     $dbRole = strtolower($dbUser['role'] ?? 'seller');
                     if ($dbRole === 'admin') {
                         $dbRole = 'seller';
@@ -225,6 +227,9 @@ function loginUser($emailOrPhone, $password) {
                   || verifyPasswordString($password, (string)($user['password'] ?? ''), true);
 
         if (($emailMatch || $phoneMatch) && $passMatch) {
+            if (array_key_exists('is_verified', $user) && !$user['is_verified']) {
+                return ['success' => false, 'requires_otp' => !empty(getPendingSellerRegistration()), 'message' => 'Please complete email OTP verification before logging in.'];
+            }
             if (($user['role'] ?? '') === 'admin') {
                 $user['role'] = 'seller';
             }
@@ -438,8 +443,16 @@ function getPendingOtpsFile(): string {
 function loadPendingOtps(): array {
     $file = getPendingOtpsFile();
     if (!file_exists($file)) return [];
-    $data = @file_get_contents($file);
-    return json_decode($data, true) ?: [];
+    $data = json_decode(@file_get_contents($file), true);
+    if (!is_array($data)) return [];
+    $clean = [];
+    $cutoff = time() - 3600;
+    foreach ($data as $k => $v) {
+        if (is_array($v) && !empty($v['email']) && intval($v['expires_at'] ?? 0) >= $cutoff) {
+            $clean[strtolower((string)$k)] = $v;
+        }
+    }
+    return $clean;
 }
 
 function savePendingOtps(array $otps): void {
@@ -448,11 +461,18 @@ function savePendingOtps(array $otps): void {
     if (!is_dir($dir)) {
         @mkdir($dir, 0777, true);
     }
-    @file_put_contents($file, json_encode($otps, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    $cutoff = time() - 3600;
+    $clean = [];
+    foreach ($otps as $k => $v) {
+        if (is_array($v) && !empty($v['email']) && intval($v['expires_at'] ?? 0) >= $cutoff) {
+            $clean[strtolower((string)$k)] = $v;
+        }
+    }
+    @file_put_contents($file, json_encode((object)$clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 }
 
 /**
- * Generate 6-digit email & mobile OTPs for seller registration quality verification
+ * Generate 6-digit Email OTP for seller registration verification (Email OTP only)
  */
 function generateSellerRegistrationOtp(array $regData): array {
     $cleanEmail = strtolower(trim($regData['email'] ?? ''));
@@ -466,57 +486,78 @@ function generateSellerRegistrationOtp(array $regData): array {
     $rawPhone = trim($regData['phone'] ?? '');
     $digitsPhone = preg_replace('/[^0-9]/', '', $rawPhone);
     if (strlen($digitsPhone) < 7) {
-        return ['success' => false, 'message' => 'Please provide a valid mobile number for SMS verification.'];
+        return ['success' => false, 'message' => 'Please enter a valid mobile phone number.'];
     }
 
-    // Check if email already registered and verified
+    // Check if email already registered (MySQL + JSON archive)
+    $pdo = getDbConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->prepare("SELECT `is_verified` FROM `users` WHERE LOWER(`email`) = ? LIMIT 1");
+            $stmt->execute([$cleanEmail]);
+            $row = $stmt->fetch();
+            if ($row && (!isset($row['is_verified']) || (int)$row['is_verified'] === 1)) {
+                return ['success' => false, 'message' => 'An account with this email address already exists. Please log in.'];
+            }
+        } catch (Throwable $e) {
+            error_log("Email uniqueness DB check failed: " . $e->getMessage());
+        }
+    }
+
     $users = getUsers();
     foreach ($users as $u) {
-        if (strtolower($u['email'] ?? '') === $cleanEmail && !empty($u['is_verified'])) {
-            return ['success' => false, 'message' => 'An active, verified account with this email already exists. Please log in.'];
-        }
-        $uDigits = preg_replace('/[^0-9]/', '', $u['phone'] ?? '');
-        if (!empty($uDigits) && $uDigits === $digitsPhone && !empty($u['is_verified'])) {
-            return ['success' => false, 'message' => 'An active, verified account with this mobile number already exists. Please log in.'];
+        if (strtolower($u['email'] ?? '') === $cleanEmail && (!isset($u['is_verified']) || !empty($u['is_verified']))) {
+            return ['success' => false, 'message' => 'An account with this email address already exists. Please log in.'];
         }
     }
 
     $emailOtp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-    $mobileOtp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
     $expiresAt = time() + (15 * 60); // 15 minutes validity
     $recipientName = trim($regData['name'] ?? 'Machinery Partner');
 
     $otpPayload = [
-        'email'           => $cleanEmail,
-        'phone'           => $rawPhone,
-        'name'            => $recipientName,
-        'company'         => trim($regData['company'] ?? ''),
-        'email_otp'       => $emailOtp,
-        'mobile_otp'      => $mobileOtp,
-        'otp'             => $emailOtp, // fallback backward compatibility
-        'email_verified'  => false,
-        'mobile_verified' => false,
-        'expires_at'      => $expiresAt,
-        'created_at'      => time(),
-        'last_sent_at'    => time(),
-        'attempts'        => 0,
-        'reg_data'        => $regData
+        'email'          => $cleanEmail,
+        'phone'          => $rawPhone,
+        'name'           => $recipientName,
+        'company'        => trim($regData['company'] ?? ''),
+        'email_otp'      => $emailOtp,
+        'otp'            => $emailOtp,
+        'email_verified' => false,
+        'expires_at'     => $expiresAt,
+        'created_at'     => time(),
+        'last_sent_at'   => time(),
+        'attempts'       => 0,
+        'reg_data'       => $regData
     ];
 
     // Store in Session
     $_SESSION['pending_seller_otp'] = $otpPayload;
     $_SESSION['pending_otp_email'] = $cleanEmail;
+    if (!headers_sent()) {
+        $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        setcookie('jmh_pending_email', $cleanEmail, [
+            'expires'  => time() + 1800,
+            'path'     => '/',
+            'secure'   => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
+    }
 
-    // Store in JSON for persistence across tab refresh/browsers
+    // Store in JSON for persistence across tab refreshes
     $otps = loadPendingOtps();
     $otps[$cleanEmail] = $otpPayload;
     savePendingOtps($otps);
 
-    // 1. Send Verification Email (contains both Email OTP and Mobile SMS OTP)
-    $mailRes = JmhMailer::sendOtpMail($cleanEmail, $recipientName, $emailOtp, $mobileOtp, $rawPhone);
-
-    // 2. Dispatch Mobile SMS OTP
-    $smsRes = JmhSms::sendOtpSms($rawPhone, $mobileOtp, $recipientName);
+    // Send Email OTP only (no mobile SMS OTP)
+    $mailRes = JmhMailer::sendOtpMail($cleanEmail, $recipientName, $emailOtp);
+    if (empty($mailRes['sent'])) {
+        cancelPendingSellerRegistration();
+        return [
+            'success' => false,
+            'message' => "Unable to send verification email to {$cleanEmail}. Please verify your email address or try again."
+        ];
+    }
 
     return [
         'success'    => true,
@@ -524,16 +565,14 @@ function generateSellerRegistrationOtp(array $regData): array {
         'phone'      => $rawPhone,
         'name'       => $recipientName,
         'expires_at' => $expiresAt,
-        'mail_sent'  => $mailRes['sent'] ?? false,
-        'sms_sent'   => $smsRes['success'] ?? false,
-        'mobile_otp' => $mobileOtp // available for dev/simulation mode display
+        'mail_sent'  => true
     ];
 }
 
 /**
- * Resend OTP verification codes with 60-second rate-limiting
+ * Resend Email OTP verification code with 60-second rate-limiting
  */
-function resendSellerRegistrationOtp(string $type = 'all'): array {
+function resendSellerRegistrationOtp(): array {
     $pending = getPendingSellerRegistration();
     if (!$pending) {
         return ['success' => false, 'message' => 'No active pending registration found. Please register again.'];
@@ -544,24 +583,23 @@ function resendSellerRegistrationOtp(string $type = 'all'): array {
     if ($elapsed < 60) {
         $remaining = 60 - $elapsed;
         return [
-            'success'   => false, 
+            'success'   => false,
             'throttled' => true,
             'remaining' => $remaining,
-            'message'   => "Please wait {$remaining} seconds before requesting new verification codes."
+            'message'   => "Please wait {$remaining} seconds before requesting a new verification code."
         ];
     }
 
     $cleanEmail = $pending['email'];
     $recipientName = $pending['name'];
-    $phone = $pending['phone'] ?? ($pending['reg_data']['phone'] ?? '');
 
     $newEmailOtp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-    $newMobileOtp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
     $expiresAt = time() + (15 * 60);
 
     $pending['email_otp'] = $newEmailOtp;
-    $pending['mobile_otp'] = $newMobileOtp;
     $pending['otp'] = $newEmailOtp;
+    $pending['email_verified'] = false;
+    unset($pending['mobile_otp'], $pending['mobile_verified']);
     $pending['expires_at'] = $expiresAt;
     $pending['last_sent_at'] = time();
     $pending['attempts'] = 0; // reset attempts on fresh OTP
@@ -573,16 +611,19 @@ function resendSellerRegistrationOtp(string $type = 'all'): array {
     $otps[$cleanEmail] = $pending;
     savePendingOtps($otps);
 
-    $mailRes = JmhMailer::sendOtpMail($cleanEmail, $recipientName, $newEmailOtp, $newMobileOtp, $phone);
-    $smsRes = JmhSms::sendOtpSms($phone, $newMobileOtp, $recipientName);
+    $mailRes = JmhMailer::sendOtpMail($cleanEmail, $recipientName, $newEmailOtp);
+    if (empty($mailRes['sent'])) {
+        return [
+            'success' => false,
+            'message' => "Unable to resend verification email to {$cleanEmail}. Please try again shortly."
+        ];
+    }
 
     return [
         'success'    => true,
-        'message'    => 'New verification codes have been dispatched to your email and mobile phone.',
+        'message'    => 'A new 6-digit verification code has been dispatched to your email address.',
         'expires_at' => $expiresAt,
-        'mail_sent'  => $mailRes['sent'] ?? false,
-        'sms_sent'   => $smsRes['success'] ?? false,
-        'mobile_otp' => $newMobileOtp
+        'mail_sent'  => true
     ];
 }
 
@@ -612,19 +653,30 @@ function getPendingSellerRegistration(): ?array {
  * Cancel/clear pending registration
  */
 function cancelPendingSellerRegistration(): void {
-    if (!empty($_SESSION['pending_seller_otp']['email'])) {
-        $clean = $_SESSION['pending_seller_otp']['email'];
+    $clean = $_SESSION['pending_seller_otp']['email'] ?? $_SESSION['pending_otp_email'] ?? '';
+    if (!empty($clean)) {
         $otps = loadPendingOtps();
-        unset($otps[$clean]);
+        unset($otps[strtolower($clean)]);
         savePendingOtps($otps);
+    }
+    if (!headers_sent() && isset($_COOKIE['jmh_pending_email'])) {
+        $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        setcookie('jmh_pending_email', '', [
+            'expires'  => time() - 3600,
+            'path'     => '/',
+            'secure'   => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
     }
     unset($_SESSION['pending_seller_otp'], $_SESSION['pending_otp_email']);
 }
 
 /**
- * Verify entered Email & Mobile 6-digit OTPs and complete seller account activation
+ * Verify entered Email 6-digit OTP and complete account activation.
+ * Never activates or logs in unless the exact Email OTP is entered correctly.
  */
-function verifySellerRegistrationOtp(string $enteredEmailOtp, string $enteredMobileOtp = ''): array {
+function verifySellerRegistrationOtp(string $enteredEmailOtp): array {
     $pending = getPendingSellerRegistration();
     if (!$pending) {
         return [
@@ -634,24 +686,21 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp, string $enteredMob
     }
 
     $cleanEmailOtp = preg_replace('/[^0-9]/', '', trim($enteredEmailOtp));
-    $cleanMobileOtp = preg_replace('/[^0-9]/', '', trim($enteredMobileOtp));
-
     if (strlen($cleanEmailOtp) !== 6) {
         return [
             'success' => false,
-            'message' => 'Please enter the 6-digit Email verification code.'
+            'message' => 'Please enter the complete 6-digit Email verification code.'
         ];
     }
 
-    $expectedEmailOtp = (string)($pending['email_otp'] ?? $pending['otp'] ?? '');
-    $expectedMobileOtp = (string)($pending['mobile_otp'] ?? '');
+    $expectedEmailOtp = preg_replace('/[^0-9]/', '', (string)($pending['email_otp'] ?? $pending['otp'] ?? ''));
 
     // Check expiration
-    if (time() > intval($pending['expires_at'] ?? 0)) {
+    if (time() > intval($pending['expires_at'] ?? 0) || strlen($expectedEmailOtp) !== 6) {
         return [
             'success' => false,
             'expired' => true,
-            'message' => 'Your verification codes have expired. Please click "Resend Codes" to receive fresh ones.'
+            'message' => 'Your Email OTP has expired. Please click "Resend Email OTP" to receive a fresh code.'
         ];
     }
 
@@ -661,47 +710,32 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp, string $enteredMob
         return [
             'success' => false,
             'locked'  => true,
-            'message' => 'Maximum verification attempts exceeded. Please click "Resend Codes" for new codes.'
+            'message' => 'Maximum verification attempts exceeded. Please click "Resend Email OTP" for a new code.'
         ];
     }
 
-    // Check mobile OTP if expected
-    if (!empty($expectedMobileOtp)) {
-        if (empty($cleanMobileOtp) || strlen($cleanMobileOtp) !== 6) {
-            return [
-                'success' => false,
-                'message' => 'Please enter the 6-digit Mobile SMS verification code.'
-            ];
-        }
-    }
-
-    $emailValid = ($cleanEmailOtp === $expectedEmailOtp);
-    $mobileValid = empty($expectedMobileOtp) || ($cleanMobileOtp === $expectedMobileOtp);
-
-    if (!$emailValid || !$mobileValid) {
+    if (!hash_equals($expectedEmailOtp, $cleanEmailOtp)) {
         $attempts++;
         $pending['attempts'] = $attempts;
         $_SESSION['pending_seller_otp'] = $pending;
         $otps = loadPendingOtps();
-        $otps[$pending['email']] = $pending;
+        $otps[strtolower($pending['email'])] = $pending;
         savePendingOtps($otps);
 
         $left = max(0, 5 - $attempts);
-        if (!$emailValid && !$mobileValid) {
-            $msg = "Both Email and Mobile verification codes are incorrect ({$left} attempts remaining).";
-        } elseif (!$emailValid) {
-            $msg = "Email verification code is incorrect. Please check your inbox or spam folder ({$left} attempts remaining).";
-        } else {
-            $msg = "Mobile SMS verification code is incorrect. Please check your SMS or email copy ({$left} attempts remaining).";
-        }
+        $msg = $left > 0
+            ? "Incorrect Email OTP. Please check your inbox or spam folder ({$left} attempts remaining)."
+            : 'Incorrect Email OTP. Maximum attempts reached—please click "Resend Email OTP" for a new code.';
 
         return [
-            'success' => false,
-            'message' => $msg
+            'success'       => false,
+            'locked'        => ($left <= 0),
+            'attempts_left' => $left,
+            'message'       => $msg
         ];
     }
 
-    // BOTH OTPs ARE VALID! COMPLETE REGISTRATION
+    // EMAIL OTP VERIFIED! COMPLETE REGISTRATION AND OPEN DASHBOARD
     $d = $pending['reg_data'];
     $name = $d['name'] ?? '';
     $company = $d['company'] ?? '';
@@ -724,7 +758,6 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp, string $enteredMob
     $user = $regRes['user'];
     $user['is_verified'] = true;
     $user['email_verified_at'] = date('Y-m-d H:i:s');
-    $user['phone_verified_at'] = date('Y-m-d H:i:s');
     $_SESSION['user'] = $user;
 
     // Update verified status in users.json
@@ -733,7 +766,6 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp, string $enteredMob
         if (strtolower($u['email'] ?? '') === strtolower($email)) {
             $u['is_verified'] = true;
             $u['email_verified_at'] = date('Y-m-d H:i:s');
-            $u['phone_verified_at'] = date('Y-m-d H:i:s');
             break;
         }
     }
@@ -757,6 +789,6 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp, string $enteredMob
     return [
         'success' => true,
         'user'    => $user,
-        'message' => 'Seller email successfully verified! Welcome to your Joule Machine Hub Dashboard.'
+        'message' => 'Email verified successfully! Opening your Joule Machine Hub Dashboard.'
     ];
 }

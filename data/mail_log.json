@@ -9,12 +9,6 @@
                 "error": null,
                 "timestamp": "2026-11-20 09:45:30"
             },
-            "jouleassetvaluers@gmail.com": {
-                "sent": false,
-                "method": "mail",
-                "error": null,
-                "timestamp": "2026-11-20 09:45:34"
-            },
             "joulemachinehub@gmail.com": {
                 "sent": false,
                 "method": "mail",
@@ -129,12 +123,6 @@
                 "error": null,
                 "timestamp": "2026-11-20 09:13:11"
             },
-            "jouleassetvaluers@gmail.com": {
-                "sent": false,
-                "method": "mail",
-                "error": null,
-                "timestamp": "2026-11-20 09:13:15"
-            },
             "joulemachinehub@gmail.com": {
                 "sent": false,
                 "method": "mail",
@@ -160,11 +148,6 @@
         "timestamp": "2026-11-01 14:58:06 UTC",
         "results": {
             "balamuruganp0405@gmail.com": {
-                "sent": false,
-                "error": null,
-                "timestamp": "2026-11-01 14:58:06"
-            },
-            "jouleassetvaluers@gmail.com": {
                 "sent": false,
                 "error": null,
                 "timestamp": "2026-11-01 14:58:06"

@@ -163,15 +163,15 @@ Options -MultiViews
 <IfModule LiteSpeed>
     CacheLookup on
     RewriteEngine on
-    # Instant Cache Bypass for Admin, Clear-Cache, and any URL with ?v= or ?nocache
+    # Instant Cache Bypass for Admin, Auth, Clear-Cache, and any URL with ?v= or ?nocache
     RewriteCond %{REQUEST_METHOD} !^GET$ [OR]
-    RewriteCond %{REQUEST_URI} ^/(admin|login|dashboard|api|clear-cache) [OR]
+    RewriteCond %{REQUEST_URI} ^/(admin|login|register|verify-otp|verify-email|forgot-password|dashboard|api|clear-cache) [OR]
     RewriteCond %{QUERY_STRING} (nocache|v=|refresh)
     RewriteRule .* - [E=Cache-Control:no-cache]
 
     # Cache standard static GET requests
     RewriteCond %{REQUEST_METHOD} ^HEAD|GET$
-    RewriteCond %{REQUEST_URI} !^/(admin|login|dashboard|api|clear-cache)
+    RewriteCond %{REQUEST_URI} !^/(admin|login|register|verify-otp|verify-email|forgot-password|dashboard|api|clear-cache)
     RewriteCond %{QUERY_STRING} !(nocache|v=|refresh)
     RewriteRule .* - [E=Cache-Control:max-age=3600]
 </IfModule>
@@ -190,15 +190,15 @@ Options -MultiViews
         Header set Pragma "no-cache"
     </FilesMatch>
 
-    # Private Admin, Login, Register & Dashboard - Never Cached & Google Non-Index
-    <FilesMatch "^(admin|login|register|dashboard)\.php$|\.json$">
+    # Private Admin, Login, Register, OTP Verification & Dashboard - Never Cached & Google Non-Index
+    <FilesMatch "^(admin|login|register|verify-otp|verify-email|forgot-password|dashboard)\.php$|\.json$">
         Header set Cache-Control "private, no-store, no-cache, must-revalidate, max-age=0"
         Header set Pragma "no-cache"
         Header set X-LiteSpeed-Cache-Control "no-cache"
         Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
     </FilesMatch>
 
-    SetEnvIf Request_URI "^/(admin|login|register|dashboard)" NOINDEX_RESTRICTED=1
+    SetEnvIf Request_URI "^/(admin|login|register|verify-otp|verify-email|forgot-password|dashboard)" NOINDEX_RESTRICTED=1
     Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" env=NOINDEX_RESTRICTED
 
     # Blog Directory & Posts - Indexed for B2B Buyer Organic Traffic

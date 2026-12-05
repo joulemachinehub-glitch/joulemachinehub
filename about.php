@@ -306,7 +306,7 @@ require_once __DIR__ . '/includes/header.php';
              style="left: 50%; top: 48%;">
           <a href="/" title="Joule Machine Hub - Online Industrial Machinery Marketplace" class="block group bg-white/95 px-4 py-2 rounded-2xl shadow-lg">
             <img 
-              src="/assets/images/logo-v2.png" 
+              src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>" 
               alt="Joule Machine Hub - Online Industrial Machinery Marketplace" 
               class="w-[240px] h-auto object-contain drop-shadow-[0_0_24px_rgba(250,204,21,0.55)] group-hover:scale-105 transition-all duration-300"
               width="240"

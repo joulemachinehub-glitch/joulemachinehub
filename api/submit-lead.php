@@ -13,7 +13,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $notificationEmails = [
     'balamuruganp0405@gmail.com',
-    'jouleassetvaluers@gmail.com',
     'joulemachinehub@gmail.com'
 ];
 $adminEmailList = implode(', ', $notificationEmails);
@@ -422,7 +421,7 @@ if ($formType === 'post_machine') {
     $leadData['Approve / Review Link'] = 'https://joulemachinehub.com/admin?tab=approvals';
 }
 
-// 5. SEND EMAIL VIA HOSTINGER-OPTIMIZED MAILER TO ALL 3 RECIPIENTS INDIVIDUALLY
+// 5. SEND EMAIL VIA HOSTINGER-OPTIMIZED MAILER TO CONFIGURED RECIPIENTS INDIVIDUALLY
 $mailResults = JmhMailer::sendLeadNotification($leadData, $subject, $summaryText);
 $anyMailSent = false;
 foreach ($mailResults as $r) {

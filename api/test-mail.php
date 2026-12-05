@@ -22,7 +22,7 @@ $html = "
         <strong>Timestamp:</strong> " . date('r') . "<br>
         <strong>PHP Version:</strong> " . phpversion() . "
     </div>
-    <p style='font-size: 12px; color: #64748b;'>Delivered to balamuruganp0405@gmail.com, jouleassetvaluers@gmail.com, joulemachinehub@gmail.com</p>
+    <p style='font-size: 12px; color: #64748b;'>Delivered to " . htmlspecialchars(implode(', ', JmhMailer::RECIPIENTS)) . "</p>
 </div>
 ";
 
@@ -30,7 +30,7 @@ $results = JmhMailer::sendToAll($subject, $html);
 
 echo json_encode([
     'success' => true,
-    'message' => 'Test email triggered for all 3 admin addresses',
+    'message' => 'Test email triggered for all configured admin addresses',
     'results' => $results,
     'recipients' => JmhMailer::RECIPIENTS
 ]);

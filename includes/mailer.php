@@ -5,7 +5,6 @@
 class JmhMailer {
     const RECIPIENTS = [
         'balamuruganp0405@gmail.com',
-        'jouleassetvaluers@gmail.com',
         'joulemachinehub@gmail.com'
     ];
 
@@ -165,7 +164,7 @@ class JmhMailer {
     }
 
     /**
-     * Dispatch email to all 3 admin addresses individually
+     * Dispatch email to all configured admin addresses individually
      */
     public static function sendToAll(string $subject, string $htmlBody, string $plainText = '', string $replyTo = ''): array {
         $results = [];
@@ -374,64 +373,28 @@ class JmhMailer {
     }
 
     /**
-     * Send email verification OTP code to registering seller (supports dual email & mobile verification)
+     * Send email verification OTP code to registering user (Email OTP only)
      */
-    public static function sendOtpMail(string $toEmail, string $recipientName, string $emailOtp, string $mobileOtp = '', string $phone = ''): array {
-        if (!empty($mobileOtp)) {
-            $subject = "[Joule Machine Hub] Seller Verification Codes: Email (" . $emailOtp . ") & Mobile (" . $mobileOtp . ")";
-        } else {
-            $subject = "[Joule Machine Hub] Your Verification Code: " . $emailOtp;
-        }
+    public static function sendOtpMail(string $toEmail, string $recipientName, string $emailOtp): array {
+        $subject = "[Joule Machine Hub] Email Verification Code: " . $emailOtp;
         $cleanName = htmlspecialchars(trim($recipientName) ?: 'Valued Machinery Partner');
-        $cleanPhone = htmlspecialchars(trim($phone));
+        $cleanEmail = htmlspecialchars(trim($toEmail));
 
-        if (!empty($mobileOtp)) {
-            $codesDisplayHtml = "
-            <div style='margin: 24px auto; max-width: 520px;'>
-                <table style='width: 100%; border-collapse: separate; border-spacing: 12px 0;'>
-                    <tr>
-                        <td style='width: 50%; vertical-align: top; background: #f8fafc; border: 2px dashed #0B2545; border-radius: 14px; padding: 18px 12px; text-align: center;'>
-                            <div style='font-size: 11px; font-weight: 800; text-transform: uppercase; color: #0284c7; letter-spacing: 1px; margin-bottom: 6px;'>
-                                📧 Email Code
-                            </div>
-                            <div style='font-family: \"Courier New\", Courier, monospace; font-size: 28px; font-weight: 900; letter-spacing: 6px; color: #0B2545; text-indent: 6px; padding: 6px 0;'>
-                                {$emailOtp}
-                            </div>
-                            <div style='font-size: 10px; color: #64748b; font-weight: 600;'>
-                                Sent to {$toEmail}
-                            </div>
-                        </td>
-                        <td style='width: 50%; vertical-align: top; background: #f8fafc; border: 2px dashed #0B2545; border-radius: 14px; padding: 18px 12px; text-align: center;'>
-                            <div style='font-size: 11px; font-weight: 800; text-transform: uppercase; color: #d97706; letter-spacing: 1px; margin-bottom: 6px;'>
-                                📱 Mobile SMS Code
-                            </div>
-                            <div style='font-family: \"Courier New\", Courier, monospace; font-size: 28px; font-weight: 900; letter-spacing: 6px; color: #0B2545; text-indent: 6px; padding: 6px 0;'>
-                                {$mobileOtp}
-                            </div>
-                            <div style='font-size: 10px; color: #64748b; font-weight: 600;'>
-                                Sent to {$cleanPhone}
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-                <div style='font-size: 11px; color: #ea580c; font-weight: 700; margin-top: 12px; text-align: center;'>
-                    ⏱️ Both verification codes expire in 15 minutes
-                </div>
-            </div>";
-        } else {
-            $codesDisplayHtml = "
-            <div style='margin: 24px auto; background: #f8fafc; border: 2px dashed #0B2545; border-radius: 14px; padding: 20px; max-width: 320px;'>
-                <div style='font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 1px; margin-bottom: 8px;'>
-                    Your 6-Digit Verification Code
-                </div>
-                <div style='font-family: \"Courier New\", Courier, monospace; font-size: 36px; font-weight: 900; letter-spacing: 10px; color: #0B2545; text-indent: 10px; padding: 8px 0;'>
-                    {$emailOtp}
-                </div>
-                <div style='font-size: 11px; color: #ea580c; font-weight: 700; margin-top: 8px;'>
-                    ⏱️ Code expires in 15 minutes
-                </div>
-            </div>";
-        }
+        $codesDisplayHtml = "
+        <div style='margin: 24px auto; background: #f8fafc; border: 2px dashed #0B2545; border-radius: 14px; padding: 20px; max-width: 340px;'>
+            <div style='font-size: 11px; font-weight: 800; text-transform: uppercase; color: #0284c7; letter-spacing: 1px; margin-bottom: 8px;'>
+                Email Verification Code (OTP)
+            </div>
+            <div style='font-family: \"Courier New\", Courier, monospace; font-size: 36px; font-weight: 900; letter-spacing: 10px; color: #0B2545; text-indent: 10px; padding: 8px 0;'>
+                {$emailOtp}
+            </div>
+            <div style='font-size: 11px; color: #64748b; font-weight: 600; margin-top: 4px;'>
+                Sent to {$cleanEmail}
+            </div>
+            <div style='font-size: 11px; color: #ea580c; font-weight: 700; margin-top: 8px;'>
+                Code expires in 15 minutes
+            </div>
+        </div>";
 
         $htmlBody = "
 <!DOCTYPE html>
@@ -439,7 +402,7 @@ class JmhMailer {
 <head>
     <meta charset='utf-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-    <title>Joule Machine Hub - Verification Code</title>
+    <title>Joule Machine Hub - Email Verification Code</title>
 </head>
 <body style='margin: 0; padding: 20px; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; color: #1e293b; line-height: 1.6;'>
     <div style='max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(11,37,69,0.08); border: 2px solid #0B2545;'>
@@ -447,7 +410,7 @@ class JmhMailer {
         <!-- Top Navy & Gold Brand Banner -->
         <div style='background: #0B2545; color: #ffffff; padding: 28px 24px; text-align: center; border-bottom: 4px solid #F4C430;'>
             <div style='display: inline-block; background: #F4C430; color: #0B2545; font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;'>
-                🛡️ Verified Seller Quality Gate
+                Email Verification
             </div>
             <h1 style='margin: 0; font-size: 22px; font-weight: 900; color: #ffffff; letter-spacing: 0.5px;'>
                 JOULE MACHINE HUB
@@ -460,11 +423,11 @@ class JmhMailer {
         <!-- Main Body -->
         <div style='padding: 32px 28px; text-align: center;'>
             <h2 style='margin: 0 0 12px 0; font-size: 18px; font-weight: 800; color: #0f172a;'>
-                Confirm Your Seller Registration
+                Verify Your Email to Activate Account
             </h2>
             <p style='margin: 0 0 20px 0; font-size: 14px; color: #475569; line-height: 1.6;'>
                 Hello <strong>{$cleanName}</strong>,<br>
-                Thank you for joining Joule Machine Hub. To activate your machinery seller dashboard and protect our global network of verified buyers, please enter the one-time verification codes below:
+                Thank you for registering on Joule Machine Hub. Please enter the 6-digit email verification code below to activate and open your seller dashboard:
             </p>
 
             <!-- OTP Code Display Card -->
@@ -473,10 +436,10 @@ class JmhMailer {
             <!-- Quality Assurance Notice -->
             <div style='background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px 18px; text-align: left; margin: 24px 0;'>
                 <div style='font-weight: 800; font-size: 12px; color: #1e40af; margin-bottom: 4px;'>
-                    ⭐ Why is Dual Email & Mobile Verification Required?
+                    Why is Email Verification Required?
                 </div>
                 <p style='margin: 0; font-size: 12px; color: #1e3a8a; line-height: 1.5;'>
-                    Joule Machine Hub enforces email and mobile phone verification on all registered sellers to ensure authentic equipment listings, prevent spam, and maintain trust with plant procurement heads and industrial machinery buyers across 40+ countries.
+                    Joule Machine Hub verifies your email address during registration to protect accounts, ensure authentic equipment listings, and maintain trust with industrial machinery buyers across 40+ countries.
                 </p>
             </div>
 
@@ -496,16 +459,12 @@ class JmhMailer {
 </html>
         ";
 
-        $plainText = "JOULE MACHINE HUB - SELLER REGISTRATION VERIFICATION\n";
-        $plainText .= "====================================================\n\n";
+        $plainText = "JOULE MACHINE HUB - EMAIL VERIFICATION CODE\n";
+        $plainText .= "===========================================\n\n";
         $plainText .= "Hello {$cleanName},\n\n";
-        $plainText .= "Thank you for registering on Joule Machine Hub - Worldwide Used & New Industrial Machinery Marketplace.\n\n";
-        $plainText .= "EMAIL VERIFICATION CODE: {$emailOtp}\n";
-        if (!empty($mobileOtp)) {
-            $plainText .= "MOBILE SMS VERIFICATION CODE: {$mobileOtp} (Sent to {$cleanPhone})\n";
-        }
-        $plainText .= "\nBoth codes are valid for 15 minutes. Please enter them on the verification screen to activate your machinery seller dashboard.\n\n";
-        $plainText .= "Why is verification required? We verify every seller to maintain authentic equipment listings and protect verified buyers worldwide.\n\n";
+        $plainText .= "Thank you for registering on Joule Machine Hub.\n\n";
+        $plainText .= "EMAIL VERIFICATION CODE (OTP): {$emailOtp}\n\n";
+        $plainText .= "This code is valid for 15 minutes. Enter it on the verification screen to activate and open your dashboard.\n\n";
         $plainText .= "If you did not request this code, please ignore this email.\n\n";
         $plainText .= "Joule Machine Hub Desk\nhttps://joulemachinehub.com\n";
 

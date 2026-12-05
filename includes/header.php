@@ -22,10 +22,16 @@ $logged = isLoggedIn();
 $isPrivateSection = str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'admin') 
                  || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'login') 
                  || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'register') 
+                 || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'verify-otp') 
+                 || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'verify-email') 
+                 || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'forgot-password') 
                  || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'dashboard')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'admin')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'login')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'register')
+                 || str_contains($_SERVER['REQUEST_URI'] ?? '', 'verify-otp')
+                 || str_contains($_SERVER['REQUEST_URI'] ?? '', 'verify-email')
+                 || str_contains($_SERVER['REQUEST_URI'] ?? '', 'forgot-password')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'dashboard');
 
 // SEO Defaults (can be customized per page)
