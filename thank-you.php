@@ -4,7 +4,7 @@ $host = $_SERVER['HTTP_HOST'] ?? 'joulemachinehub.com';
 $pageTitle = "Thank You - Inquiry Received | Joule Machine Hub";
 $pageDesc = "Thank you for your machinery inquiry. Our technical procurement desk and verified plant owners will review your requirement and email you shortly.";
 $canonicalUrl = $protocol . $host . "/thank-you";
-$pageRobots = "noindex, follow";
+$pageRobots = "noindex, nofollow, noarchive, nosnippet";
 
 require_once __DIR__ . '/data/machines.php';
 

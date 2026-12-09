@@ -239,7 +239,7 @@ require_once __DIR__ . '/includes/header.php';
       <?php endif; ?>
 
       <div class="pt-4 border-t border-slate-200 text-center">
-        <a href="login.php" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1.5">
+        <a href="login.php" rel="nofollow" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1.5">
           <i class="fa-solid fa-arrow-left text-[10px]"></i>
           <span>Back to Login</span>
         </a>

@@ -191,14 +191,14 @@ Options -MultiViews
     </FilesMatch>
 
     # Private Admin, Login, Register, OTP Verification & Dashboard - Never Cached & Google Non-Index
-    <FilesMatch "^(admin|login|register|verify-otp|verify-email|forgot-password|dashboard)\.php$|\.json$">
+    <FilesMatch "^(admin|login|register|verify-otp|verify-email|forgot-password|dashboard|thank-you|logout)\.php$|\.json$">
         Header set Cache-Control "private, no-store, no-cache, must-revalidate, max-age=0"
         Header set Pragma "no-cache"
         Header set X-LiteSpeed-Cache-Control "no-cache"
         Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
     </FilesMatch>
 
-    SetEnvIf Request_URI "^/(admin|login|register|verify-otp|verify-email|forgot-password|dashboard)" NOINDEX_RESTRICTED=1
+    SetEnvIf Request_URI "^/(admin|login|register|verify-otp|verify-email|forgot-password|dashboard|thank-you|logout)" NOINDEX_RESTRICTED=1
     Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" env=NOINDEX_RESTRICTED
 
     # Blog Directory & Posts - Indexed for B2B Buyer Organic Traffic

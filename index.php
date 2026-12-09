@@ -90,7 +90,11 @@ usort($filteredMachines, function($a, $b) {
     
     return strnatcmp((string)($a['id'] ?? ''), (string)($b['id'] ?? ''));
 });
-$pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
+$rawQuery = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY) ?? '';
+$isFilteredView = !empty($rawQuery) || !empty($_GET['category']) || !empty($_GET['country']) || !empty($_GET['city'])
+    || !empty($_GET['brand']) || !empty($_GET['price']) || !empty($_GET['year_range'])
+    || !empty($_GET['hours']) || !empty($_GET['assurance']) || !empty($_GET['search']) || !empty($_GET['sort']);
 
 // SEO Metadata Configuration (Clean Primary Keywords, Enriched OpenGraph & Schema)
 $canonicalBase = 'https://joulemachinehub.com';
@@ -103,7 +107,9 @@ $ogDesc = $pageDesc;
 $ogImage = $canonicalBase . '/assets/images/haas-vmc-1.jpg';
 $ogImageAlt = "Joule Machine Hub - Global B2B Industrial Machinery Marketplace";
 $ogType = "website";
-$pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+$pageRobots = $isFilteredView
+    ? "noindex, follow"
+    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 // Build Featured Machines ItemList for Google SERP Carousel / Rich List
 $homeItemListElements = [];
@@ -249,7 +255,7 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-file-signature"></i>
           <span>Submit RFQ</span>
         </button>
-        <a href="register.php?role=seller" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
+        <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
           <i class="fa-solid fa-store text-amber-400"></i>
           <span>List Machinery</span>
         </a>
@@ -553,31 +559,31 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             <i class="fa-solid fa-filter text-joule-brightblue"></i> Active:
           </span>
           <?php if ($countryFilter !== 'All Countries'): ?>
-            <a href="<?php echo buildFilterUrl(['country' => 'All Countries']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+            <a rel="nofollow" href="<?php echo buildFilterUrl(['country' => 'All Countries']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
               <span><?php echo htmlspecialchars($countryFilter); ?></span>
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
           <?php if ($catFilter !== 'All Categories'): ?>
-            <a href="<?php echo buildFilterUrl(['category' => 'All Categories']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+            <a rel="nofollow" href="<?php echo buildFilterUrl(['category' => 'All Categories']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
               <span><?php echo htmlspecialchars($catFilter); ?></span>
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
           <?php if ($brandFilter !== 'All Brands'): ?>
-            <a href="<?php echo buildFilterUrl(['brand' => 'All Brands']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+            <a rel="nofollow" href="<?php echo buildFilterUrl(['brand' => 'All Brands']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
               <span><?php echo htmlspecialchars($brandFilter); ?></span>
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
           <?php if ($priceFilter !== 'all'): ?>
-            <a href="<?php echo buildFilterUrl(['price' => 'all']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+            <a rel="nofollow" href="<?php echo buildFilterUrl(['price' => 'all']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
               <span><?php echo htmlspecialchars($priceFilter); ?></span>
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
         </div>
-        <a href="/#catalog" class="text-rose-700 font-bold text-[11px] hover:underline shrink-0">
+        <a rel="nofollow" href="/#catalog" class="text-rose-700 font-bold text-[11px] hover:underline shrink-0">
           Clear All
         </a>
       </div>
@@ -628,37 +634,37 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         <?php if ($hasActiveFilters): ?>
           <div class="flex flex-wrap gap-1 mt-2 pt-2 border-t border-slate-100">
             <?php if ($countryFilter !== 'All Countries'): ?>
-              <a href="<?php echo buildFilterUrl(['country' => 'All Countries']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-blue-200">
+              <a rel="nofollow" href="<?php echo buildFilterUrl(['country' => 'All Countries']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-blue-200">
                 <span><?php echo htmlspecialchars($countryFilter); ?></span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
             <?php if ($catFilter !== 'All Categories'): ?>
-              <a href="<?php echo buildFilterUrl(['category' => 'All Categories']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-blue-200">
+              <a rel="nofollow" href="<?php echo buildFilterUrl(['category' => 'All Categories']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-blue-200">
                 <span><?php echo htmlspecialchars($catFilter); ?></span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
             <?php if ($brandFilter !== 'All Brands'): ?>
-              <a href="<?php echo buildFilterUrl(['brand' => 'All Brands']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-amber-200">
+              <a rel="nofollow" href="<?php echo buildFilterUrl(['brand' => 'All Brands']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-amber-200">
                 <span><?php echo htmlspecialchars($brandFilter); ?></span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
             <?php if ($yearFilter !== 'all'): ?>
-              <a href="<?php echo buildFilterUrl(['year_range' => 'all']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-amber-200">
+              <a rel="nofollow" href="<?php echo buildFilterUrl(['year_range' => 'all']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-amber-200">
                 <span><?php echo htmlspecialchars($yearFilter); ?></span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
             <?php if ($priceFilter !== 'all'): ?>
-              <a href="<?php echo buildFilterUrl(['price' => 'all']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-slate-200">
+              <a rel="nofollow" href="<?php echo buildFilterUrl(['price' => 'all']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-slate-200">
                 <span>Price</span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
             <?php if ($cityFilter !== 'All Cities'): ?>
-              <a href="<?php echo buildFilterUrl(['city' => 'All Cities']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-slate-200">
+              <a rel="nofollow" href="<?php echo buildFilterUrl(['city' => 'All Cities']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-slate-200">
                 <span><?php echo htmlspecialchars($cityFilter); ?></span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
             <?php if (!empty($searchQuery)): ?>
-              <a href="<?php echo buildFilterUrl(['search' => '']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-slate-200">
+              <a rel="nofollow" href="<?php echo buildFilterUrl(['search' => '']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-slate-200">
                 <span>"<?php echo htmlspecialchars($searchQuery); ?>"</span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
@@ -679,6 +685,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             $isActive = ($countryFilter === $c);
           ?>
             <a 
+              rel="nofollow"
               href="<?php echo buildFilterUrl(['country' => $c]); ?>" 
               class="px-2 py-1 rounded-lg font-semibold transition-all flex items-center justify-between <?php echo $isActive ? 'bg-[#071626] text-white font-bold shadow-xs ring-1 ring-[#071626]' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-950 border border-slate-200/60'; ?>"
               title="<?php echo htmlspecialchars($c); ?>"
@@ -712,6 +719,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             $ctCountry = $ctMachine['country'] ?? 'Japan';
           ?>
             <a 
+              rel="nofollow"
               href="<?php echo buildFilterUrl(['city' => $ct]); ?>" 
               onclick="event.preventDefault(); setLiveCity('<?php echo addslashes($ct); ?>');"
               data-city="<?php echo htmlspecialchars($ct); ?>"
@@ -751,6 +759,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               $isCatActive = ($catFilter === $cat);
             ?>
             <a 
+              rel="nofollow"
               href="<?php echo buildFilterUrl(['category' => $cat]); ?>" 
               class="w-full text-left px-2 py-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-between <?php echo $isCatActive ? 'bg-[#071626] text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'; ?>"
             >
@@ -777,6 +786,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               $bLabel = ($bKey === 'All Brands') ? 'All OEMs' : $bKey;
           ?>
             <a 
+              rel="nofollow"
               href="<?php echo buildFilterUrl(['brand' => $bKey]); ?>" 
               class="px-2 py-0.5 rounded text-[10px] font-bold transition-all <?php echo $isBActive ? 'bg-[#071626] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'; ?>"
             >
@@ -840,6 +850,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               $isBActive = ($priceFilter === $bKey);
           ?>
             <a 
+              rel="nofollow"
               href="<?php echo buildFilterUrl(['price' => $bKey]); ?>" 
               class="px-1 py-1 rounded text-[10px] font-bold transition-all truncate <?php echo $isBActive ? 'bg-joule-blue text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'; ?>"
               title="<?php echo htmlspecialchars($budgetsList[$bKey] ?? $bShort); ?>"
@@ -908,6 +919,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             $ctCountry = $ctMachine['country'] ?? 'Japan';
           ?>
             <a 
+              rel="nofollow"
               href="<?php echo buildFilterUrl(['city' => $ct]); ?>" 
               onclick="event.preventDefault(); setLiveCity('<?php echo addslashes($ct); ?>');"
               data-city="<?php echo htmlspecialchars($ct); ?>"
@@ -1581,11 +1593,11 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
     <!-- Seller Registration CTAs (2 buttons in a row on mobile, flex on desktop) -->
     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3 pt-3 max-w-lg sm:max-w-none mx-auto jmh-mobile-grid-2">
-      <a href="register.php?role=seller" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-6 py-3 rounded-xl bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 border border-amber-300 min-h-[44px]">
+      <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-6 py-3 rounded-xl bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 border border-amber-300 min-h-[44px]">
         <i class="fa-solid fa-store"></i>
         <span>Register as Seller</span>
       </a>
-      <a href="register.php?role=seller#plans" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
+      <a href="register.php?role=seller#plans" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
         <i class="fa-solid fa-layer-group text-amber-400"></i>
         <span>View Paid Plans</span>
       </a>
@@ -1658,6 +1670,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               }));
         ?>
           <a 
+            rel="nofollow"
             href="/<?php echo $cVal ? ('?country=' . urlencode($cVal)) : ''; ?>#catalog" 
             class="text-xs sm:text-[13px] font-extrabold px-3 sm:px-3.5 py-2 rounded-xl border transition-all inline-flex items-center gap-2 <?php echo $isActive ? 'bg-joule-blue text-joule-yellow border-joule-blue shadow-md' : 'bg-slate-50 hover:bg-blue-50 text-slate-900 border-slate-200 hover:border-joule-brightblue/70'; ?>"
           >
@@ -1709,7 +1722,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             $isLastOddTablet = ($hubTotal % 2 === 1 && $hubIdx === $hubTotal - 1);
         ?>
           <a 
-            href="<?php echo htmlspecialchars(getCountryUrl($cName)); ?>" 
+            href="/<?php echo htmlspecialchars(getCountryUrl($cName)); ?>" 
             class="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-joule-brightblue shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between overflow-hidden <?php echo $isLastOddTablet ? 'sm:col-span-2 lg:col-span-1' : ''; ?>"
           >
             <!-- PROMINENT DARK-NAVY COUNTRY FLAG STAGE (Large & Unmistakable While Scrolling) -->
@@ -1796,6 +1809,38 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             </div>
           </a>
         <?php endforeach; ?>
+      </div>
+
+      <!-- Direct 1-Hop Links to All 22 Verified Regional City Hub Pages (SEO Crawl Path & Buyer Quick Jump) -->
+      <div class="mt-6 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-blue-50 text-joule-brightblue flex items-center justify-center border border-blue-100 text-[11px]">
+              <i class="fa-solid fa-city"></i>
+            </span>
+            <h4 class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">
+              Browse All <?php echo count($cityHubs); ?> Verified Regional Sourcing City Hubs
+            </h4>
+          </div>
+          <span class="text-[11px] text-slate-500 font-semibold">Direct factory cluster pages</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <?php foreach ($cityHubs as $cityKey => $cityMeta): 
+            $cityUnitCount = count(array_filter($machines, function($m) use ($cityKey) {
+              return isset($m['city']) && strtolower(trim($m['city'])) === strtolower(trim($cityKey));
+            }));
+          ?>
+            <a 
+              href="/<?php echo htmlspecialchars(getCityUrl($cityKey)); ?>" 
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-joule-blue hover:text-white border border-slate-200 hover:border-joule-blue text-xs font-bold text-slate-800 transition-all group"
+            >
+              <?php echo getCountryFlagHtml($cityMeta['country_code'] ?? 'JP', 'w-4 h-3'); ?>
+              <span><?php echo htmlspecialchars($cityKey); ?></span>
+              <span class="text-[10px] font-extrabold text-slate-500 group-hover:text-joule-yellow">(<?php echo $cityUnitCount; ?>)</span>
+            </a>
+          <?php endforeach; ?>
+        </div>
       </div>
     </div>
   </div>

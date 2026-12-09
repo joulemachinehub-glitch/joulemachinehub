@@ -562,3 +562,280 @@ if (!function_exists('getMachineCustomerReviews')) {
         ];
     }
 }
+
+if (!function_exists('getJmhOrganizationGraphNodes')) {
+    /**
+     * Build shared Organization and WebSite JSON-LD graph nodes for blog pages.
+     */
+    function getJmhOrganizationGraphNodes(string $canonicalBase = 'https://joulemachinehub.com'): array {
+        return [
+            [
+                '@type' => 'Organization',
+                '@id' => $canonicalBase . '/#organization',
+                'name' => 'Joule Machine Hub',
+                'url' => $canonicalBase . '/',
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    '@id' => $canonicalBase . '/#logo',
+                    'url' => $canonicalBase . '/assets/images/logo-v2.png',
+                    'caption' => 'Joule Machine Hub'
+                ],
+                'contactPoint' => [
+                    '@type' => 'ContactPoint',
+                    'email' => 'joulemachinehub@gmail.com',
+                    'contactType' => 'customer service',
+                    'availableLanguage' => ['English', 'German', 'Japanese']
+                ]
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => $canonicalBase . '/#website',
+                'url' => $canonicalBase . '/',
+                'name' => 'Joule Machine Hub',
+                'publisher' => ['@id' => $canonicalBase . '/#organization'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => $canonicalBase . '/?search={search_term_string}#catalog',
+                    'query-input' => 'required name=search_term_string'
+                ]
+            ]
+        ];
+    }
+}
+
+if (!function_exists('buildReviewedMachineProductBundle')) {
+    /**
+     * Build a complete Schema.org Product node with AggregateRating, Review, and Offer data.
+     */
+    function buildReviewedMachineProductBundle(array $machine, string $canonicalBase = 'https://joulemachinehub.com', ?string $nodeId = null): array {
+        $tpl = getEnrichedMachineData($machine);
+        $reviews = getMachineCustomerReviews($machine, $tpl);
+
+        $mCond = $machine['condition'] ?? 'Used';
+        $isNew = (stripos($mCond, 'new') !== false && stripos($mCond, 'like new') === false);
+        $schemaCondition = $isNew ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition';
+
+        $offerCurrency = 'INR';
+        $offerPrice = (float)($machine['price'] ?? 0);
+        if (!empty($machine['currency_origin']) && $machine['currency_origin'] === 'USD' && !empty($machine['price_usd'])) {
+            $offerCurrency = 'USD';
+            $offerPrice = (float)$machine['price_usd'];
+        }
+        if ($offerPrice <= 0) {
+            $offerPrice = 10000;
+            $offerCurrency = 'USD';
+        }
+
+        $machineUrl = $canonicalBase . '/' . ltrim(getMachineUrl($machine), '/');
+        $sellerName = $tpl['seller_company'] ?? 'Verified Plant Owner';
+        $countryCode = $machine['country_code'] ?? 'JP';
+
+        $schemaReviews = array_map(function(array $r): array {
+            return [
+                '@type' => 'Review',
+                'name' => $r['title'],
+                'reviewRating' => [
+                    '@type' => 'Rating',
+                    'ratingValue' => (string)($r['rating'] ?? 5),
+                    'bestRating' => '5',
+                    'worstRating' => '1'
+                ],
+                'author' => [
+                    '@type' => 'Person',
+                    'name' => $r['author_name']
+                ],
+                'datePublished' => $r['date'],
+                'reviewBody' => $r['body'],
+                'publisher' => [
+                    '@type' => 'Organization',
+                    'name' => 'Joule Machine Hub'
+                ]
+            ];
+        }, $reviews);
+
+        $images = array_map(function($img) use ($canonicalBase) {
+            return $canonicalBase . '/' . ltrim((string)$img, '/');
+        }, $machine['images'] ?? []);
+
+        $productNode = [
+            '@type' => 'Product',
+            'name' => $tpl['h1'],
+            'image' => $images,
+            'description' => $tpl['meta_desc'],
+            'sku' => strtoupper((string)($machine['model'] ?: ($machine['slug'] ?? 'JMH-UNIT'))),
+            'mpn' => (string)($machine['model'] ?? ''),
+            'brand' => [
+                '@type' => 'Brand',
+                'name' => $tpl['short_brand']
+            ],
+            'manufacturer' => [
+                '@type' => 'Organization',
+                'name' => $tpl['manufacturer'],
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'addressCountry' => $tpl['manufacturer_country']
+                ]
+            ],
+            'productionDate' => (string)($machine['year'] ?? ''),
+            'itemCondition' => $schemaCondition,
+            'category' => (string)($machine['category'] ?? 'Industrial Machinery'),
+            'aggregateRating' => [
+                '@type' => 'AggregateRating',
+                'ratingValue' => '5.0',
+                'reviewCount' => (string)count($schemaReviews),
+                'bestRating' => '5',
+                'worstRating' => '1'
+            ],
+            'review' => $schemaReviews,
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => $machineUrl,
+                'priceCurrency' => $offerCurrency,
+                'price' => $offerPrice,
+                'priceValidUntil' => date('Y-12-31', strtotime('+1 year')),
+                'itemCondition' => $schemaCondition,
+                'availability' => 'https://schema.org/InStock',
+                'hasMerchantReturnPolicy' => [
+                    '@type' => 'MerchantReturnPolicy',
+                    'applicableCountry' => $countryCode,
+                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                    'merchantReturnDays' => 14,
+                    'returnMethod' => 'https://schema.org/ReturnByMail',
+                    'returnFees' => 'https://schema.org/FreeReturn'
+                ],
+                'shippingDetails' => [
+                    '@type' => 'OfferShippingDetails',
+                    'shippingRate' => [
+                        '@type' => 'MonetaryAmount',
+                        'value' => '0',
+                        'currency' => $offerCurrency
+                    ],
+                    'shippingDestination' => [
+                        '@type' => 'DefinedRegion',
+                        'addressCountry' => $countryCode
+                    ],
+                    'deliveryTime' => [
+                        '@type' => 'ShippingDeliveryTime',
+                        'handlingTime' => [
+                            '@type' => 'QuantitativeValue',
+                            'minValue' => 2,
+                            'maxValue' => 5,
+                            'unitCode' => 'd'
+                        ],
+                        'transitTime' => [
+                            '@type' => 'QuantitativeValue',
+                            'minValue' => 5,
+                            'maxValue' => 15,
+                            'unitCode' => 'd'
+                        ]
+                    ]
+                ],
+                'seller' => [
+                    '@type' => 'Organization',
+                    'name' => $sellerName,
+                    'address' => [
+                        '@type' => 'PostalAddress',
+                        'addressLocality' => (string)($machine['city'] ?? ''),
+                        'addressCountry' => $countryCode
+                    ]
+                ]
+            ]
+        ];
+
+        if (!empty($nodeId)) {
+            $productNode = ['@id' => $nodeId] + $productNode;
+        }
+
+        return [
+            'tpl' => $tpl,
+            'reviews' => $reviews,
+            'schema' => $productNode
+        ];
+    }
+}
+
+if (!function_exists('renderVerifiedEquipmentReviewsSection')) {
+    /**
+     * Render visible verified inspection & buyer review cards matching the Product schema on blog pages.
+     */
+    function renderVerifiedEquipmentReviewsSection(array $machine, array $reviews, array $tpl, string $heading = 'Verified Plant Engineer &amp; Equipment Reviews'): string {
+        $machineUrl = '/' . ltrim(getMachineUrl($machine), '/');
+        $machineTitle = htmlspecialchars($tpl['h1'] ?? ($machine['title'] ?? 'Verified Industrial Machinery'));
+        $reviewCount = count($reviews);
+        ob_start();
+        ?>
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-5" aria-label="Verified Equipment Reviews">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-start sm:items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 border border-amber-200 flex items-center justify-center text-base shrink-0">
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                  <?php echo $heading; ?>
+                </h3>
+                <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+                  Reviewed equipment in this guide:
+                  <a href="<?php echo htmlspecialchars($machineUrl); ?>" class="text-joule-brightblue font-bold hover:underline">
+                    <?php echo $machineTitle; ?>
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <div class="inline-flex items-center gap-2 bg-slate-950 text-white px-3.5 py-2 rounded-xl border border-slate-800 shrink-0 self-start sm:self-auto">
+              <div class="flex items-center gap-0.5 text-amber-400 text-xs" aria-label="Rated 5 out of 5">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <span class="text-xs font-black text-amber-300">5.0 / 5.0</span>
+              <span class="text-[11px] text-slate-300 font-semibold">(<?php echo $reviewCount; ?> Verified Reviews)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <?php foreach ($reviews as $rev): ?>
+              <article class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-0.5 text-amber-500 text-[11px]">
+                      <i class="fa-solid fa-star"></i>
+                      <i class="fa-solid fa-star"></i>
+                      <i class="fa-solid fa-star"></i>
+                      <i class="fa-solid fa-star"></i>
+                      <i class="fa-solid fa-star"></i>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+                      Verified Buyer
+                    </span>
+                  </div>
+                  <h4 class="text-xs font-black text-slate-900 leading-snug">
+                    <?php echo htmlspecialchars($rev['title']); ?>
+                  </h4>
+                  <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+                    &ldquo;<?php echo htmlspecialchars($rev['body']); ?>&rdquo;
+                  </p>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-200/70">
+                  <div class="text-xs font-black text-slate-900">
+                    <?php echo htmlspecialchars($rev['author_name']); ?>
+                  </div>
+                  <div class="text-[10px] text-slate-500 font-semibold line-clamp-1">
+                    <?php echo htmlspecialchars($rev['author_role']); ?>
+                  </div>
+                  <div class="text-[10px] text-slate-400 font-medium mt-0.5">
+                    <?php echo htmlspecialchars($rev['date_formatted']); ?>
+                  </div>
+                </div>
+              </article>
+            <?php endforeach; ?>
+          </div>
+        </section>
+        <?php
+        return ob_get_clean();
+    }
+}

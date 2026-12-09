@@ -218,6 +218,7 @@ $cacheKey = time();
 
       <a 
         href="/admin?v=<?php echo $cacheKey; ?>" 
+        rel="nofollow"
         class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-transform hover:scale-102 shadow-md cursor-pointer"
       >
         <i class="fa-solid fa-shield-halved"></i>
@@ -226,6 +227,7 @@ $cacheKey = time();
 
       <a 
         href="/login.php?v=<?php echo $cacheKey; ?>" 
+        rel="nofollow"
         class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
       >
         <i class="fa-solid fa-right-to-bracket"></i>
@@ -234,6 +236,7 @@ $cacheKey = time();
 
       <a 
         href="/register.php?v=<?php echo $cacheKey; ?>" 
+        rel="nofollow"
         class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer border border-slate-700"
       >
         <i class="fa-solid fa-user-plus"></i>

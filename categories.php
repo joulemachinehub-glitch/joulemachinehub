@@ -4,16 +4,15 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';
 
 // SEO Settings
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$canonicalUrl = $protocol . $host . '/category';
+$canonicalBase = 'https://joulemachinehub.com';
+$canonicalUrl = $canonicalBase . '/category';
 
 $pageTitle = "Used & New Industrial Machinery Categories | Joule Machine Hub";
 $pageDesc = "Browse all verified industrial machinery categories on Joule Machine Hub. Find used CNC machines, power presses, cold formers, lathes, and packaging equipment from verified sellers.";
 $pageKeywords = "used industrial machinery for sale, new industrial machinery, b2b machinery marketplace, industrial equipment for sale, used manufacturing equipment, industrial machinery categories";
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
-$ogImage = $protocol . $host . '/assets/images/haas-vmc-1.jpg';
+$ogImage = $canonicalBase . '/assets/images/haas-vmc-1.jpg';
 $ogImageAlt = "Joule Machine Hub - Industrial Machinery Categories Directory";
 $ogType = "website";
 $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";

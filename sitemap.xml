@@ -1,254 +1,450 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://joulemachinehub.com/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/about</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/sitemap.php</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://joulemachinehub.com/blog</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/blog</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/sitemap.php</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-presses-stamping</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-cold-formers-headers</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-lathes-turning</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-scissor-lifts-access-equipment</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-filling-packaging-machinery</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-testing-inspection-equipment</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-wire-strip-forming</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-heavy-piling-drilling</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-grinding-machining</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-cnc-machining-centers</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-specialized-industrial-machinery</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-plastic-injection-molding</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/category/used-industrial-printing-machinery</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/japan</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/jp.svg</image:loc>
+      <image:title>Japan Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/china</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/cn.svg</image:loc>
+      <image:title>China Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/switzerland</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/ch.svg</image:loc>
+      <image:title>Switzerland Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/singapore</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/sg.svg</image:loc>
+      <image:title>Singapore Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/malaysia</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/my.svg</image:loc>
+      <image:title>Malaysia Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/germany</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/de.svg</image:loc>
+      <image:title>Germany Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/taiwan</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/tw.svg</image:loc>
+      <image:title>Taiwan Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/south-korea</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/kr.svg</image:loc>
+      <image:title>South Korea Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://joulemachinehub.com/country/italy</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/flags/it.svg</image:loc>
+      <image:title>Italy Industrial Machinery Sourcing Hub</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/nagoya</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/2/used-daido-ns5-14p-cold-former-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Nagoya, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/osaka</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/8/used-jyoto-ns5-10pl-long-parts-former-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Osaka, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/tokyo</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/6/used-komatsu-e2m200-power-press-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Tokyo, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/yokohama</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/3/used-naitoh-pf-550-cold-header-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Yokohama, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/okayama</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/20/used-yasda-ybm-640v2-cnc-jig-borer-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Okayama, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/shanghai</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/1/used-dingli-jcpt1412hd-scissor-lift-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Shanghai, China</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/shijiazhuang</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/5/used-xiaojin-zdf-vi-cartridge-filling-machine-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Shijiazhuang, China</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/moutier</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/4/used-tornos-sas-16-6-multi-spindle-lathe-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Moutier, Switzerland</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/singapore</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/10/used-amada-pdl-300-power-press-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Singapore, Singapore</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/kuala-lumpur</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/18/used-keller-vibrocat-vc166-crawler-rig-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Kuala Lumpur, Malaysia</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/dusseldorf</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/19/used-wotan-sn208-8g-cylindrical-grinder-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Düsseldorf, Germany</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/kaohsiung</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/11/used-chun-zu-cbf-35s-bolt-former-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Kaohsiung, Taiwan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/taichung</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/17/used-ts-precision-proforma-nf-40-strip-former-04.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Taichung, Taiwan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/incheon</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/27/used-jinu-precision-pf615l-cold-parts-former-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Incheon, South Korea</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/kanagawa</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/24/used-aida-pmx-l2-500-power-press-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Kanagawa, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/ishikawa</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/26/used-komatsu-e2w-200-power-press-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Ishikawa, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/aichi</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/28/used-asahi-sunac-aq1013-3-cold-header-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Aichi, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/kyoto</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/33/used-sakamura-bp-450s-cold-former-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Kyoto, Japan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/ningbo</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/41/used-haitian-ma1200ii-injection-molding-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Ningbo, China</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/shenzhen</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/38/used-taide-t-500-cnc-drilling-tapping-center-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Shenzhen, China</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/mulfingen</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/22/used-ebm-papst-single-spindle-flyer-winding-machine-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Mulfingen, Germany</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/city/como</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/31/used-ms-jp7-digital-textile-printing-machine-01.jpg</image:loc>
+      <image:title>Used Industrial Machinery in Como, Italy</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/manufacturer/komatsu</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/city/nagoya</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/manufacturer/amada</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/city/osaka</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/manufacturer/dingli</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/city/tokyo</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/manufacturer/haitian</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/yokohama</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/okayama</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/shanghai</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/shijiazhuang</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/moutier</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/singapore</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/kuala-lumpur</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/dusseldorf</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/kaohsiung</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/taichung</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/city/incheon</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-dingli-jcpt1412hd-self-propelled-scissor-lift</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -274,7 +470,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-daido-ns5-14p-cold-former-parts-former</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -296,7 +492,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-naitoh-pf550-parts-former-cold-header</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -314,7 +510,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-tornos-bechler-sas-16-6-multi-spindle-automatic-lathe</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -324,7 +520,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-xiaojin-zdf-vi-automatic-cartridge-sealant-filling-packing-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -334,7 +530,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-komatsu-e2m200-mechanical-power-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -356,7 +552,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-yamada-dobby-fpl-200sw-high-speed-stamping-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -370,7 +566,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-jyoto-ns5-10pl-long-parts-former-cold-header</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -388,7 +584,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-jyoto-ns5-16plx-extra-long-parts-former-cold-header</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -406,7 +602,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-amada-pdl-300-mechanical-power-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -428,7 +624,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-chun-zu-cbf-35s-cold-bolt-former-header</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -462,7 +658,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-aida-pmx-l2-400-mechanical-stamping-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -488,7 +684,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-yamada-dobby-fpl-110swh-high-speed-stamping-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -510,7 +706,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-nagao-ssp300-mechanical-power-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -524,7 +720,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-komatsu-e2w-300-mechanical-power-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -542,7 +738,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-shanghai-optech-opt-m950b-el-tester-solar-pv</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -560,7 +756,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-ts-precision-proforma-nf40-multislide-strip-forming-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -586,7 +782,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-keller-vibrocat-vc166-deep-vibrator-crawler-rig</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -624,7 +820,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-wotan-sn208-8g-internal-cylindrical-grinding-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -634,7 +830,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-yasda-ybm-640v2-cnc-jig-borer-machining-center</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -652,7 +848,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-ycm-tv116b-vertical-machining-center</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -666,7 +862,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-ebm-papst-single-spindle-flyer-winding-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -676,7 +872,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-ebm-papst-coil-press-equipment</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -686,7 +882,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-aida-pmx-l2-500-mechanical-power-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -696,7 +892,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-aida-hmx-200-high-speed-stamping-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -710,7 +906,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-komatsu-e2w-200-mechanical-power-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -720,7 +916,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-jinu-precision-pf615l-cold-parts-former</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -734,7 +930,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-asahi-sunac-aq1013-3-cold-header-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -752,7 +948,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-komatsu-lic630-bm-mechanical-power-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -774,7 +970,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-joto-ns5-6p-high-speed-parts-cold-former</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -788,7 +984,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-ms-jp7-industrial-digital-textile-printing-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -798,7 +994,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-komatsu-e2m300-industrial-metal-stamping-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -816,7 +1012,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-sakamura-bp450s-high-speed-cold-bolt-former</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -830,7 +1026,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-ferromatik-milacron-mm1000-4880-injection-molding-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -840,7 +1036,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-komatsu-h1f-200-mechanical-stamping-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -854,7 +1050,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-jyoto-ns6-14plx-parts-former-cold-header</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -888,7 +1084,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-allwin-c8-512i-digital-solvent-inkjet-printer</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -914,7 +1110,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-taide-t500-cnc-drilling-tapping-machining-center</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -928,7 +1124,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-kyori-beat-80n-high-speed-precision-stamping-press</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -950,7 +1146,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-keller-vibrocat-31604-crawler-tracked-mobile-rig</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -964,7 +1160,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-haitian-ma1200ii-370-injection-molding-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -982,7 +1178,7 @@
   </url>
   <url>
     <loc>https://joulemachinehub.com/product/used-haitian-ma1600ii-540-injection-molding-machine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -999,50 +1195,42 @@
     </image:image>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/blog/complete-guide-to-buying-used-industrial-machinery-plant-floor</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/product/used-chun-zu-machinery-industry-co-ltd-cbf-35s-used-chun-zu-cbf-35s-cold-bolt</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://joulemachinehub.com/assets/images/machines/11/used-chun-zu-cbf-35s-bolt-former-01.jpg</image:loc>
+      <image:title>Used Chun Zu CBF-35S Cold Bolt Former (Cold Header)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://joulemachinehub.com/blog/where-to-buy-used-industrial-machinery</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/blog/used-cnc-machining-center-inspection-checklist</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/blog/where-to-buy-second-hand-cnc-machines</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/blog/top-10-things-to-inspect-when-buying-used-power-press-machines</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/blog/where-to-buy-used-power-press-machines</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/blog/used-multi-spindle-lathes-turning-machines-buying-guide</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/blog/where-to-buy-used-lathe-machines</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://joulemachinehub.com/blog/used-plastic-injection-molding-machines-inspection-guide</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/blog/how-to-value-price-used-industrial-machinery-guide</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/blog/importing-heavy-machinery-into-india-customs-duty-port-clearance</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://joulemachinehub.com/blog/cold-formers-parts-headers-preventive-maintenance-guide</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://joulemachinehub.com/blog/where-to-buy-used-injection-moulding-machines</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

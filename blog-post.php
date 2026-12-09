@@ -4,6 +4,7 @@
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';
 require_once __DIR__ . '/data/articles.php';
+require_once __DIR__ . '/includes/machine_template.php';
 
 $slug = isset($_GET['slug']) ? trim($_GET['slug']) : '';
 $article = getArticleBySlug($slug);
@@ -16,14 +17,18 @@ if (!$article) {
 }
 
 // Canonical and SEO tags
+$canonicalBase = 'https://joulemachinehub.com';
 $pageTitle = $article['meta_title'] ?? ($article['title'] . " | Joule Machine Hub");
 $pageDesc = $article['meta_desc'] ?? $article['excerpt'];
-$canonicalUrl = "https://joulemachinehub.com/blog/" . $article['slug'];
+$canonicalUrl = $canonicalBase . "/blog/" . $article['slug'];
+$pageKeywordsList = array_unique(array_merge($article['target_keywords'] ?? [], $article['tags'] ?? []));
+$pageKeywords = implode(', ', $pageKeywordsList);
+$pageAuthor = ($article['author'] ?? 'Machinery Sourcing Desk') . ' | Joule Machine Hub';
 $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 $ogType = "article";
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
-$ogImage = $article['featured_image'];
+$ogImage = $canonicalBase . '/' . ltrim($article['featured_image'], '/');
 
 $relatedArticles = getRelatedArticles($article['slug'], 3);
 
@@ -181,63 +186,122 @@ if ($spotlightMachine) {
     }
 }
 
-// Schemas
-$schemaBreadcrumb = [
-    '@context' => 'https://schema.org',
-    '@type' => 'BreadcrumbList',
-    'itemListElement' => [
-        [
-            '@type' => 'ListItem',
-            'position' => 1,
-            'name' => 'Home',
-            'item' => 'https://joulemachinehub.com/'
-        ],
-        [
-            '@type' => 'ListItem',
-            'position' => 2,
-            'name' => 'Used Machinery Guides & Blog',
-            'item' => 'https://joulemachinehub.com/blog'
-        ],
-        [
-            '@type' => 'ListItem',
-            'position' => 3,
-            'name' => $article['title'],
-            'item' => $canonicalUrl
-        ]
-    ]
-];
+// Build Review + Product schema bundle for the spotlight machine featured in this article
+$reviewBundle = $spotlightMachine
+    ? buildReviewedMachineProductBundle($spotlightMachine, $canonicalBase, $canonicalUrl . '#reviewed-product')
+    : null;
 
-$schemaArticle = [
-    '@context' => 'https://schema.org',
+$articleWordCount = str_word_count(strip_tags($article['content'] ?? ''));
+$articleMins = 5;
+if (!empty($article['read_time']) && preg_match('/(\d+)/', $article['read_time'], $minMatch)) {
+    $articleMins = max(1, (int)$minMatch[1]);
+}
+
+$articleNode = [
     '@type' => 'BlogPosting',
+    '@id' => $canonicalUrl . '#article',
+    'isPartOf' => ['@id' => $canonicalUrl . '#webpage'],
+    'mainEntityOfPage' => ['@id' => $canonicalUrl . '#webpage'],
     'headline' => $article['title'],
-    'description' => $article['excerpt'],
-    'image' => 'https://joulemachinehub.com' . $article['featured_image'],
+    'alternativeHeadline' => $article['short_title'] ?? $article['title'],
+    'description' => $pageDesc,
+    'articleSection' => $article['category'] ?? 'Industrial Machinery',
+    'keywords' => $pageKeywords,
+    'wordCount' => $articleWordCount,
+    'timeRequired' => 'PT' . $articleMins . 'M',
+    'inLanguage' => 'en',
+    'image' => ['@id' => $canonicalUrl . '#primaryimage'],
     'datePublished' => $article['iso_date'],
     'dateModified' => $article['iso_date'],
-    'mainEntityOfPage' => [
-        '@type' => 'WebPage',
-        '@id' => $canonicalUrl
-    ],
     'author' => [
         '@type' => 'Organization',
         'name' => $article['author'],
-        'url' => 'https://joulemachinehub.com'
+        'url' => $canonicalBase . '/about'
     ],
-    'publisher' => [
-        '@type' => 'Organization',
-        'name' => 'Joule Machine Hub',
-        'logo' => [
-            '@type' => 'ImageObject',
-            'url' => 'https://joulemachinehub.com/assets/images/logo-v2.png'
-        ]
-    ]
+    'publisher' => ['@id' => $canonicalBase . '/#organization']
 ];
 
+if ($reviewBundle) {
+    $articleNode['about'] = ['@id' => $canonicalUrl . '#reviewed-product'];
+}
+
+$graphNodes = array_merge(getJmhOrganizationGraphNodes($canonicalBase), [
+    [
+        '@type' => 'ImageObject',
+        '@id' => $canonicalUrl . '#primaryimage',
+        'url' => $ogImage,
+        'contentUrl' => $ogImage,
+        'caption' => $article['title']
+    ],
+    [
+        '@type' => 'WebPage',
+        '@id' => $canonicalUrl . '#webpage',
+        'url' => $canonicalUrl,
+        'name' => $pageTitle,
+        'description' => $pageDesc,
+        'inLanguage' => 'en',
+        'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+        'primaryImageOfPage' => ['@id' => $canonicalUrl . '#primaryimage'],
+        'datePublished' => $article['iso_date'],
+        'dateModified' => $article['iso_date'],
+        'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
+        'speakable' => [
+            '@type' => 'SpeakableSpecification',
+            'cssSelector' => ['h1', '.lead']
+        ]
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        '@id' => $canonicalUrl . '#breadcrumb',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Used Machinery Guides & Blog',
+                'item' => $canonicalBase . '/blog'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => $article['title'],
+                'item' => $canonicalUrl
+            ]
+        ]
+    ],
+    $articleNode
+]);
+
+if ($reviewBundle) {
+    $graphNodes[] = $reviewBundle['schema'];
+}
+
+if (!empty($showcaseMachines)) {
+    $graphNodes[] = [
+        '@type' => 'ItemList',
+        '@id' => $canonicalUrl . '#machinery-list',
+        'name' => 'Verified Machinery Featured in ' . ($article['short_title'] ?? $article['title']),
+        'numberOfItems' => count($showcaseMachines),
+        'itemListElement' => array_values(array_map(function($m, $pos) use ($canonicalBase) {
+            return [
+                '@type' => 'ListItem',
+                'position' => $pos + 1,
+                'name' => ($m['year'] ? $m['year'] . ' ' : '') . ($m['title'] ?? ''),
+                'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/')
+            ];
+        }, $showcaseMachines, array_keys($showcaseMachines)))
+    ];
+}
+
 if (!empty($article['faqs'])) {
-    $schemaFaq = [
-        '@context' => 'https://schema.org',
+    $graphNodes[] = [
         '@type' => 'FAQPage',
+        '@id' => $canonicalUrl . '#faq',
         'mainEntity' => array_map(function($f) {
             return [
                 '@type' => 'Question',
@@ -251,6 +315,11 @@ if (!empty($article['faqs'])) {
     ];
 }
 
+$jsonLd = [
+    '@context' => 'https://schema.org',
+    '@graph' => $graphNodes
+];
+
 $shareTitle = urlencode($article['title'] . " - Joule Machine Hub");
 $shareUrl = urlencode($canonicalUrl);
 
@@ -259,18 +328,6 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- Reading Progress Bar -->
 <div id="readingProgressBar" class="fixed top-0 left-0 h-1 bg-joule-yellow z-50 transition-all duration-75 shadow-xs" style="width: 0%;" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
-
-<script type="application/ld+json">
-<?php echo json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); ?>
-</script>
-<script type="application/ld+json">
-<?php echo json_encode($schemaArticle, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); ?>
-</script>
-<?php if (!empty($schemaFaq)): ?>
-<script type="application/ld+json">
-<?php echo json_encode($schemaFaq, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); ?>
-</script>
-<?php endif; ?>
 
 <!-- BREADCRUMBS: Snaps to max-w-7xl Grid -->
 <nav class="bg-white border-b border-slate-200 py-3 px-4 sm:px-6 lg:px-8 text-xs font-semibold text-slate-500 shadow-xs" aria-label="Breadcrumb">
@@ -701,6 +758,11 @@ require_once __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
           </div>
         </section>
+        <?php endif; ?>
+
+        <!-- 5B. VERIFIED EQUIPMENT & PLANT ENGINEER REVIEWS (Matches Product Review & AggregateRating Schema) -->
+        <?php if (!empty($reviewBundle) && !empty($spotlightMachine)): ?>
+          <?php echo renderVerifiedEquipmentReviewsSection($spotlightMachine, $reviewBundle['reviews'], $reviewBundle['tpl']); ?>
         <?php endif; ?>
 
         <!-- 6. AUTHOR BIO BOX -->

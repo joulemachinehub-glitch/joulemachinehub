@@ -4,16 +4,19 @@
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';
 require_once __DIR__ . '/data/articles.php';
+require_once __DIR__ . '/includes/machine_template.php';
 
+$canonicalBase = "https://joulemachinehub.com";
 $pageTitle = "Used Machines Buying Guides & Technical Blog | Joule Machine Hub";
 $pageDesc = "Authoritative guides for buying verified used industrial machines, second hand machinery, and imported equipment. Step-by-step plant floor inspection checklists, CNC backlash tests, and pricing formulas.";
-$canonicalUrl = "https://joulemachinehub.com/blog";
+$canonicalUrl = $canonicalBase . "/blog";
 $pageKeywords = "used machines for sale, used industrial machinery, second hand machines, buy used cnc, used power press, used lathe machines, used machinery buying guide, used equipment inspection";
+$pageAuthor = "Machinery Sourcing Desk | Joule Machine Hub";
 $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 $ogType = "blog";
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
-$ogImage = "/assets/images/machines/12/used-aida-pmx-l2-400-stamping-press-01.jpg";
+$ogImage = $canonicalBase . "/assets/images/machines/12/used-aida-pmx-l2-400-stamping-press-01.jpg";
 
 // Extract categories
 $allCategories = ['All'];
@@ -26,64 +29,114 @@ foreach ($articles as $a) {
 $featuredArticle = $articles[0];
 $gridArticles = array_slice($articles, 1);
 
-// Schema markup
-$schemaBreadcrumb = [
-    '@context' => 'https://schema.org',
-    '@type' => 'BreadcrumbList',
-    'itemListElement' => [
-        [
-            '@type' => 'ListItem',
-            'position' => 1,
-            'name' => 'Home',
-            'item' => 'https://joulemachinehub.com/'
-        ],
-        [
-            '@type' => 'ListItem',
-            'position' => 2,
-            'name' => 'Used Machines Blog & Guides',
-            'item' => 'https://joulemachinehub.com/blog'
-        ]
-    ]
-];
+// Match a verified showcase unit for the hub's visible equipment review highlight + Product review schema
+$hubReviewedMachine = $machines[0] ?? null;
+foreach ($machines as $m) {
+    if (($m['slug'] ?? '') === 'used-aida-pmx-l2-400-stamping-press') {
+        $hubReviewedMachine = $m;
+        break;
+    }
+}
+$hubReviewBundle = $hubReviewedMachine
+    ? buildReviewedMachineProductBundle($hubReviewedMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
+    : null;
 
-$schemaBlog = [
-    '@context' => 'https://schema.org',
-    '@type' => 'Blog',
-    'name' => 'Joule Machine Hub Used Machinery Intelligence',
-    'description' => $pageDesc,
-    'url' => 'https://joulemachinehub.com/blog',
-    'publisher' => [
-        '@type' => 'Organization',
-        'name' => 'Joule Machine Hub',
-        'logo' => [
-            '@type' => 'ImageObject',
-            'url' => 'https://joulemachinehub.com/assets/images/logo.png'
+// Unified Schema.org @graph (Organization, WebSite, CollectionPage, BreadcrumbList, Blog + BlogPostings, ItemList, Product Reviews)
+$hubBlogPostings = array_map(function($a) use ($canonicalBase) {
+    $aUrl = $canonicalBase . '/blog/' . $a['slug'];
+    $aKeywords = array_unique(array_merge($a['target_keywords'] ?? [], $a['tags'] ?? []));
+    return [
+        '@type' => 'BlogPosting',
+        '@id' => $aUrl . '#article',
+        'headline' => $a['title'],
+        'description' => $a['meta_desc'] ?? ($a['excerpt'] ?? ''),
+        'url' => $aUrl,
+        'mainEntityOfPage' => $aUrl,
+        'articleSection' => $a['category'] ?? 'Industrial Machinery',
+        'keywords' => implode(', ', $aKeywords),
+        'wordCount' => str_word_count(strip_tags($a['content'] ?? '')),
+        'datePublished' => $a['iso_date'],
+        'dateModified' => $a['iso_date'],
+        'inLanguage' => 'en',
+        'author' => [
+            '@type' => 'Organization',
+            'name' => $a['author'],
+            'url' => $canonicalBase . '/about'
+        ],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'image' => $canonicalBase . '/' . ltrim($a['featured_image'], '/')
+    ];
+}, $articles);
+
+$hubGraph = array_merge(getJmhOrganizationGraphNodes($canonicalBase), [
+    [
+        '@type' => 'CollectionPage',
+        '@id' => $canonicalUrl . '#webpage',
+        'url' => $canonicalUrl,
+        'name' => $pageTitle,
+        'description' => $pageDesc,
+        'inLanguage' => 'en',
+        'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+        'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
+        'speakable' => [
+            '@type' => 'SpeakableSpecification',
+            'cssSelector' => ['h1']
         ]
     ],
-    'blogPost' => array_map(function($a) {
-        return [
-            '@type' => 'BlogPosting',
-            'headline' => $a['title'],
-            'url' => 'https://joulemachinehub.com/blog/' . $a['slug'],
-            'datePublished' => $a['iso_date'],
-            'author' => [
-                '@type' => 'Organization',
-                'name' => $a['author']
+    [
+        '@type' => 'BreadcrumbList',
+        '@id' => $canonicalUrl . '#breadcrumb',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
             ],
-            'image' => 'https://joulemachinehub.com' . $a['featured_image']
-        ];
-    }, $articles)
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Used Machines Blog & Guides',
+                'item' => $canonicalUrl
+            ]
+        ]
+    ],
+    [
+        '@type' => 'Blog',
+        '@id' => $canonicalUrl . '#blog',
+        'name' => 'Joule Machine Hub Used Machinery Intelligence',
+        'description' => $pageDesc,
+        'url' => $canonicalUrl,
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'blogPost' => $hubBlogPostings
+    ],
+    [
+        '@type' => 'ItemList',
+        '@id' => $canonicalUrl . '#guides-list',
+        'name' => 'Used Industrial Machinery Buying Guides',
+        'numberOfItems' => count($articles),
+        'itemListElement' => array_values(array_map(function($a, $pos) use ($canonicalBase) {
+            return [
+                '@type' => 'ListItem',
+                'position' => $pos + 1,
+                'name' => $a['title'],
+                'url' => $canonicalBase . '/blog/' . $a['slug']
+            ];
+        }, $articles, array_keys($articles)))
+    ]
+]);
+
+if ($hubReviewBundle) {
+    $hubGraph[] = $hubReviewBundle['schema'];
+}
+
+$jsonLd = [
+    '@context' => 'https://schema.org',
+    '@graph' => $hubGraph
 ];
 
 require_once __DIR__ . '/includes/header.php';
 ?>
-
-<script type="application/ld+json">
-<?php echo json_encode($schemaBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); ?>
-</script>
-<script type="application/ld+json">
-<?php echo json_encode($schemaBlog, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); ?>
-</script>
 
 <!-- BREADCRUMBS -->
 <nav class="bg-white border-b border-slate-200 py-2.5 px-3.5 sm:px-4 text-[11px] sm:text-xs font-semibold text-slate-500" aria-label="Breadcrumb">
@@ -377,6 +430,10 @@ require_once __DIR__ . '/includes/header.php';
       <span>Reset Filter</span>
     </button>
   </div>
+
+  <?php if (!empty($hubReviewBundle) && !empty($hubReviewedMachine)): ?>
+    <?php echo renderVerifiedEquipmentReviewsSection($hubReviewedMachine, $hubReviewBundle['reviews'], $hubReviewBundle['tpl'], 'Verified Equipment &amp; Plant Engineer Reviews'); ?>
+  <?php endif; ?>
 
   <!-- B2B PLANT EQUIPMENT RFQ & SOURCING CTA -->
   <section class="bg-gradient-to-r from-joule-navy via-blue-900 to-[#0a192f] text-white rounded-3xl p-6 sm:p-10 border border-blue-800 shadow-xl relative overflow-hidden">

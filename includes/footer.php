@@ -95,32 +95,26 @@
             POPULAR CITIES
           </h4>
 
-          <ul class="space-y-2 text-xs text-slate-400">
-            <li>
-              <a href="/city/mumbai" class="hover:text-white transition-colors block">Mumbai</a>
-            </li>
-            <li>
-              <a href="/city/delhi" class="hover:text-white transition-colors block">Delhi</a>
-            </li>
-            <li>
-              <a href="/city/bangalore" class="hover:text-white transition-colors block">Bangalore</a>
-            </li>
-            <li>
-              <a href="/city/hyderabad" class="hover:text-white transition-colors block">Hyderabad</a>
-            </li>
-            <li>
-              <a href="/city/ahmedabad" class="hover:text-white transition-colors block">Ahmedabad</a>
-            </li>
-            <li>
-              <a href="/city/chennai" class="hover:text-white transition-colors block">Chennai</a>
-            </li>
-            <li>
-              <a href="/city/pune" class="hover:text-white transition-colors block">Pune</a>
-            </li>
-            <li>
-              <a href="/city/surat" class="hover:text-white transition-colors block">Surat</a>
-            </li>
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-slate-400">
+            <li><a href="/city/nagoya" class="hover:text-white transition-colors block">Nagoya</a></li>
+            <li><a href="/city/osaka" class="hover:text-white transition-colors block">Osaka</a></li>
+            <li><a href="/city/tokyo" class="hover:text-white transition-colors block">Tokyo</a></li>
+            <li><a href="/city/kyoto" class="hover:text-white transition-colors block">Kyoto</a></li>
+            <li><a href="/city/shanghai" class="hover:text-white transition-colors block">Shanghai</a></li>
+            <li><a href="/city/ningbo" class="hover:text-white transition-colors block">Ningbo</a></li>
+            <li><a href="/city/singapore" class="hover:text-white transition-colors block">Singapore</a></li>
+            <li><a href="/city/kuala-lumpur" class="hover:text-white transition-colors block">Kuala Lumpur</a></li>
+            <li><a href="/city/dusseldorf" class="hover:text-white transition-colors block">Düsseldorf</a></li>
+            <li><a href="/city/taichung" class="hover:text-white transition-colors block">Taichung</a></li>
+            <li><a href="/city/incheon" class="hover:text-white transition-colors block">Incheon</a></li>
+            <li><a href="/city/como" class="hover:text-white transition-colors block">Como</a></li>
           </ul>
+          <div class="pt-1">
+            <a href="/sitemap.php#city-hubs" class="text-joule-yellow hover:text-amber-300 font-bold inline-flex items-center gap-1 transition-colors text-xs">
+              <span>All 22 City Hubs</span>
+              <span>→</span>
+            </a>
+          </div>
         </div>
 
         <!-- Section 4 (Row 2 Right on Mobile, Col 4 on Desktop): COMPANY & CONTACT INFO -->

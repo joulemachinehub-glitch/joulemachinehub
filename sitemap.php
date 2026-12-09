@@ -5,11 +5,10 @@ require_once __DIR__ . '/data/machines.php';
 $categories = array_values(array_unique(array_filter(array_column($machines, 'category'))));
 
 // Page SEO Settings
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$canonicalUrl = $protocol . $host . '/sitemap.php';
+$canonicalBase = 'https://joulemachinehub.com';
+$canonicalUrl = $canonicalBase . '/sitemap.php';
 $pageTitle = "Used & New Industrial Machinery Sitemap | Joule Machine Hub";
-$pageDesc = "Browse the complete Joule Machine Hub directory of used and new industrial machinery, equipment categories and product listings. Find machines and submit enquiries.";
+$pageDesc = "Browse the complete Joule Machine Hub directory of used and new industrial machinery, equipment categories, countries, and industrial city hubs.";
 $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 $jsonLd = [
@@ -23,7 +22,7 @@ $jsonLd = [
             'isPartOf' => [
                 '@type' => 'WebSite',
                 'name' => 'Joule Machine Hub',
-                'url' => $protocol . $host . '/'
+                'url' => $canonicalBase . '/'
             ]
         ],
         [
@@ -33,7 +32,7 @@ $jsonLd = [
                     '@type' => 'ListItem',
                     'position' => 1,
                     'name' => 'Home',
-                    'item' => $protocol . $host . '/'
+                    'item' => $canonicalBase . '/'
                 ],
                 [
                     '@type' => 'ListItem',
@@ -169,13 +168,13 @@ arsort($uniqueBrands);
           </button>
         </li>
         <li>
-          <a href="login.php" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
+          <a href="login.php" rel="nofollow" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
             <span class="min-w-0">User / Seller Sign In</span>
             <span class="text-[10px] text-slate-400 shrink-0 whitespace-nowrap">Portal Access</span>
           </a>
         </li>
         <li>
-          <a href="register.php" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
+          <a href="register.php" rel="nofollow" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
             <span class="min-w-0">Register as Verified Buyer / Seller</span>
             <span class="text-[10px] text-slate-400 shrink-0 whitespace-nowrap">Free Account</span>
           </a>
@@ -286,6 +285,63 @@ arsort($uniqueBrands);
           <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-joule-brightblue font-bold">
             View <?php echo htmlspecialchars($mData['name']); ?> Inventory →
           </div>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <!-- 3C. Global Manufacturing Countries Directory -->
+  <div id="country-hubs" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs scroll-mt-36">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+        <i class="fa-solid fa-earth-americas text-joule-brightblue shrink-0"></i>
+        <span>Manufacturing Country Hubs</span>
+      </h3>
+      <span class="text-xs text-slate-500 font-bold shrink-0"><?php echo count($countryHubs); ?> Countries</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      <?php foreach ($countryHubs as $cName => $cHub): 
+        $cCount = count(array_filter($machines, fn($m) => isset($m['country']) && strtolower(trim($m['country'])) === strtolower(trim($cName))));
+      ?>
+        <a href="/<?php echo htmlspecialchars(getCountryUrl($cName)); ?>" class="p-3.5 rounded-xl border border-slate-200 hover:border-joule-brightblue hover:bg-blue-50/50 flex items-center justify-between gap-2 transition-all group shadow-xs">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <?php echo getCountryFlagHtml($cName, 'w-6 h-4'); ?>
+            <span class="font-bold text-xs sm:text-sm text-slate-800 group-hover:text-joule-brightblue truncate"><?php echo htmlspecialchars($cName); ?></span>
+          </span>
+          <span class="text-[11px] bg-slate-100 text-slate-700 font-mono font-bold px-2 py-0.5 rounded-full group-hover:bg-joule-blue group-hover:text-joule-yellow shrink-0">
+            <?php echo $cCount; ?> Units
+          </span>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <!-- 3D. Verified Industrial City Sourcing Hubs Directory -->
+  <div id="city-hubs" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs scroll-mt-36">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+        <i class="fa-solid fa-city text-joule-brightblue shrink-0"></i>
+        <span>Industrial City Sourcing Hubs</span>
+      </h3>
+      <span class="text-xs text-slate-500 font-bold shrink-0"><?php echo count($cityHubs); ?> Active Cities</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+      <?php foreach ($cityHubs as $cityName => $cityMeta): 
+        $cityCount = count(array_filter($machines, fn($m) => isset($m['city']) && strtolower(trim($m['city'])) === strtolower(trim($cityName))));
+      ?>
+        <a href="/<?php echo htmlspecialchars(getCityUrl($cityName)); ?>" class="p-3 rounded-xl border border-slate-200 hover:border-joule-brightblue hover:bg-blue-50/50 flex items-center justify-between gap-2 transition-all group shadow-xs">
+          <span class="flex items-center gap-2 min-w-0">
+            <?php echo getCountryFlagHtml($cityMeta['country_code'] ?? 'JP', 'w-5 h-3.5'); ?>
+            <span class="min-w-0">
+              <span class="font-bold text-xs text-slate-900 group-hover:text-joule-brightblue block truncate"><?php echo htmlspecialchars($cityName); ?></span>
+              <span class="text-[10px] text-slate-500 block truncate"><?php echo htmlspecialchars($cityMeta['country'] ?? ''); ?></span>
+            </span>
+          </span>
+          <span class="text-[10px] bg-slate-100 text-slate-700 font-mono font-bold px-2 py-0.5 rounded-full group-hover:bg-joule-blue group-hover:text-joule-yellow shrink-0">
+            <?php echo $cityCount; ?> Units
+          </span>
         </a>
       <?php endforeach; ?>
     </div>

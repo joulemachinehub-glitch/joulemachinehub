@@ -74,7 +74,10 @@ $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
 $ogImage = $canonicalBase . '/' . ltrim($currentHub['image'], '/');
 $ogImageAlt = "Used & New Industrial Machinery Hub in " . $currentHub['name'];
-$pageRobots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+$isCountryFiltered = ($selectedCity !== 'All Cities' || $selectedCategory !== 'All Categories' || $sortBy !== 'featured');
+$pageRobots = $isCountryFiltered
+    ? 'noindex, follow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 // JSON-LD Breadcrumbs and CollectionPage Schema
 $jsonLd = [

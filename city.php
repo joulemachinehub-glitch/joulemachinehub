@@ -221,7 +221,10 @@ $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
 $ogImage = $canonicalBase . '/' . ltrim($cityData['image'], '/');
 $ogType = "website";
-$pageRobots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+$isCityFiltered = ($selectedCategory !== 'All Categories' || $sortBy !== 'featured');
+$pageRobots = $isCityFiltered
+    ? 'noindex, follow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 // City FAQs
 $cityFaqs = [

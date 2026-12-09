@@ -190,16 +190,15 @@ $mfgMachines = array_filter($machines, function($m) use ($mfgName) {
 });
 
 // SEO Metadata Configuration
-$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$canonicalUrl = $protocol . $host . '/manufacturer/' . $mfgSlug;
+$canonicalBase = 'https://joulemachinehub.com';
+$canonicalUrl = $canonicalBase . '/manufacturer/' . $mfgSlug;
 
 $pageTitle = $currentMfg['meta_title'];
 $pageDesc = $currentMfg['meta_desc'];
 $pageKeywords = "used " . strtolower($mfgName) . " machinery, " . strtolower($mfgName) . " machines for sale, second hand " . strtolower($mfgName) . ", industrial " . strtolower($mfgName) . " equipment";
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
-$ogImage = !empty($mfgMachines) ? ($protocol . $host . '/' . ltrim(reset($mfgMachines)['images'][0], '/')) : ($protocol . $host . '/assets/images/haas-vmc-1.jpg');
+$ogImage = !empty($mfgMachines) ? ($canonicalBase . '/' . ltrim(reset($mfgMachines)['images'][0], '/')) : ($canonicalBase . '/assets/images/haas-vmc-1.jpg');
 $ogType = "website";
 $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
@@ -211,8 +210,8 @@ foreach ($mfgMachines as $m) {
         '@type' => 'ListItem',
         'position' => $pos++,
         'name' => ($m['year'] ? $m['year'] . ' ' : '') . $m['title'],
-        'url' => $protocol . $host . '/' . getMachineUrl($m),
-        'image' => !empty($m['images'][0]) ? ($protocol . $host . '/' . ltrim($m['images'][0], '/')) : null
+        'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
+        'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
     ];
 }
 
@@ -497,7 +496,7 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-file-signature"></i>
             <span>Submit RFQ</span>
           </button>
-          <a href="register.php?role=seller" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
+          <a href="register.php?role=seller" rel="nofollow" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-store text-amber-400"></i>
             <span>List <?php echo htmlspecialchars($mfgName); ?> Machine</span>
           </a>

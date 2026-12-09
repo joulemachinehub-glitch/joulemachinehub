@@ -129,7 +129,7 @@ require_once __DIR__ . '/includes/header.php';
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
               Password
             </label>
-            <a href="forgot-password.php" class="text-xs font-bold text-blue-600 hover:text-blue-800">
+            <a href="forgot-password.php" rel="nofollow" class="text-xs font-bold text-blue-600 hover:text-blue-800">
               Forgot password?
             </a>
           </div>
@@ -181,6 +181,7 @@ require_once __DIR__ . '/includes/header.php';
         </p>
         <a 
           href="register.php" 
+          rel="nofollow"
           class="w-full inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-3 px-4 rounded-xl border border-slate-300 transition-all"
         >
           <i class="fa-solid fa-user-plus text-blue-600"></i>

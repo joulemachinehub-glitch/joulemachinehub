@@ -6,6 +6,8 @@ if (!defined('JMH_SITEMAP_SILENT') && !headers_sent()) {
     header('X-Robots-Tag: noindex, follow');
 }
 
+global $generalEnquiryInfo, $machines, $customOverridesFile, $sellerProductsFile, $categoryMap, $countryHubs, $cityHubs, $articles, $today, $baseUrl;
+
 require_once __DIR__ . '/data/machines.php';
 if (file_exists(__DIR__ . '/data/articles.php')) {
     require_once __DIR__ . '/data/articles.php';
@@ -70,7 +72,14 @@ global $countryHubs;
 if (!empty($countryHubs)) {
     foreach ($countryHubs as $k => $ch) {
         $cName = $ch['name'] ?? $k;
-        sitemapUrl($baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.8', 'weekly');
+        $cImgs = [];
+        if (!empty($ch['image'])) {
+            $cImgs[] = [
+                'url' => $baseUrl . '/' . ltrim($ch['image'], '/'),
+                'title' => $cName . ' Industrial Machinery Sourcing Hub'
+            ];
+        }
+        sitemapUrl($baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.9', 'daily', null, $cImgs);
     }
 }
 
@@ -79,7 +88,14 @@ global $cityHubs;
 if (!empty($cityHubs)) {
     foreach ($cityHubs as $k => $ci) {
         $cName = $ci['name'] ?? $k;
-        sitemapUrl($baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.7', 'weekly');
+        $ciImgs = [];
+        if (!empty($ci['image'])) {
+            $ciImgs[] = [
+                'url' => $baseUrl . '/' . ltrim($ci['image'], '/'),
+                'title' => 'Used Industrial Machinery in ' . $cName . ', ' . ($ci['country'] ?? '')
+            ];
+        }
+        sitemapUrl($baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.9', 'daily', null, $ciImgs);
     }
 }
 

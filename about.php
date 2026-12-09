@@ -114,7 +114,7 @@ require_once __DIR__ . '/includes/header.php';
               <i class="fa-solid fa-diagram-project text-xs sm:text-sm shrink-0"></i>
               <span>See How It Works (5 Steps)</span>
             </a>
-            <a href="register.php?role=seller" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px] hover:scale-105">
+            <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px] hover:scale-105">
               <i class="fa-solid fa-store text-amber-400 text-xs shrink-0"></i>
               <span class="leading-tight">Become a Verified Seller</span>
             </a>
@@ -225,7 +225,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <a href="register.php?role=seller" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+          <a href="register.php?role=seller" rel="nofollow" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">1</div>
             <div class="min-w-0">
               <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Seller Registration</div>
@@ -233,7 +233,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </a>
 
-          <a href="register.php?role=seller" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+          <a href="register.php?role=seller" rel="nofollow" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">2</div>
             <div class="min-w-0">
               <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Choose a Plan</div>
@@ -241,7 +241,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </a>
 
-          <a href="register.php?role=seller" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+          <a href="register.php?role=seller" rel="nofollow" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">3</div>
             <div class="min-w-0">
               <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">List Machinery</div>
@@ -377,7 +377,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- 5 HTML CARDS (EXACT PERCENTAGE POSITIONS ON 1024x682 CANVAS) -->
 
         <!-- CARD 1: SELLER REGISTRATION -->
-        <a href="register.php?role=seller" 
+        <a href="register.php?role=seller" rel="nofollow" 
            title="Step 1: Seller Registration - Click to Register"
            class="absolute z-20 bg-gradient-to-b from-white to-slate-50 text-slate-900 rounded-3xl p-3.5 shadow-[0_16px_32px_-4px_rgba(0,0,0,0.5)] border border-slate-200/80 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/60 hover:-translate-y-1 transition-all duration-300 block group"
            style="left: 21.5%; top: 15.4%; width: 21.5%; min-height: 115px;">
@@ -400,7 +400,7 @@ require_once __DIR__ . '/includes/header.php';
         </a>
 
         <!-- CARD 2: CHOOSE A PLAN -->
-        <a href="register.php?role=seller" 
+        <a href="register.php?role=seller" rel="nofollow" 
            title="Step 2: Choose a Plan - View Paid Subscription Options"
            class="absolute z-20 bg-gradient-to-b from-white to-slate-50 text-slate-900 rounded-3xl p-3.5 shadow-[0_16px_32px_-4px_rgba(0,0,0,0.5)] border border-slate-200/80 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/60 hover:-translate-y-1 transition-all duration-300 block group"
            style="left: 57.0%; top: 15.4%; width: 21.5%; min-height: 115px;">
@@ -423,7 +423,7 @@ require_once __DIR__ . '/includes/header.php';
         </a>
 
         <!-- CARD 3: LIST MACHINERY -->
-        <a href="register.php?role=seller" 
+        <a href="register.php?role=seller" rel="nofollow" 
            title="Step 3: List Machinery - Upload Machine Details, Photos & Price"
            class="absolute z-20 bg-gradient-to-b from-white to-slate-50 text-slate-900 rounded-3xl p-3.5 shadow-[0_16px_32px_-4px_rgba(0,0,0,0.5)] border border-slate-200/80 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/60 hover:-translate-y-1 transition-all duration-300 block group"
            style="left: 66.4%; top: 47.6%; width: 22.5%; min-height: 115px;">
@@ -539,7 +539,7 @@ require_once __DIR__ . '/includes/header.php';
 
       <!-- Quick Action CTAs below the Infographic (2 buttons in a row on mobile, flex row on desktop) -->
       <div class="mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-xl sm:max-w-none mx-auto jmh-mobile-grid-2">
-        <a href="register.php?role=seller" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 min-h-[46px]">
+        <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 min-h-[46px]">
           <i class="fa-solid fa-store text-xs shrink-0"></i>
           <span class="leading-tight">Register as Seller</span>
         </a>
@@ -644,7 +644,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
 
           <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-center">
-            <a href="register.php?role=seller" class="text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-300 px-5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
+            <a href="register.php?role=seller" rel="nofollow" class="text-xs font-black text-slate-950 bg-amber-400 hover:bg-amber-300 px-5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
               <i class="fa-solid fa-plus-circle"></i>
               <span>Register as a Seller &amp; View Plans</span>
             </a>
@@ -980,7 +980,7 @@ require_once __DIR__ . '/includes/header.php';
           <span>Explore Machinery</span>
         </a>
 
-        <a href="register.php?role=seller" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-7 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px]">
+        <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-7 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px]">
           <i class="fa-solid fa-store text-amber-400 text-xs shrink-0"></i>
           <span class="leading-tight">Register as Seller</span>
         </a>

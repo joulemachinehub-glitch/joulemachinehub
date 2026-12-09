@@ -26,13 +26,17 @@ $isPrivateSection = str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'admin')
                  || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'verify-email') 
                  || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'forgot-password') 
                  || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'dashboard')
+                 || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'thank-you')
+                 || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'logout')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'admin')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'login')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'register')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'verify-otp')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'verify-email')
                  || str_contains($_SERVER['REQUEST_URI'] ?? '', 'forgot-password')
-                 || str_contains($_SERVER['REQUEST_URI'] ?? '', 'dashboard');
+                 || str_contains($_SERVER['REQUEST_URI'] ?? '', 'dashboard')
+                 || str_contains($_SERVER['REQUEST_URI'] ?? '', 'thank-you')
+                 || str_contains($_SERVER['REQUEST_URI'] ?? '', 'logout');
 
 // SEO Defaults (can be customized per page)
 $baseHref = $baseHref ?? '/';
@@ -326,6 +330,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             <div class="hidden md:flex items-center gap-1.5 xl:gap-2">
               <a 
                 href="login.php" 
+                rel="nofollow"
                 class="text-xs xl:text-[15px] font-bold text-slate-700 hover:text-joule-blue border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 rounded-xl px-2.5 xl:px-3.5 py-2 lg:py-2.5 xl:py-3 flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <i class="fa-solid fa-arrow-right-to-bracket text-amber-500"></i>
@@ -333,6 +338,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
               </a>
               <a 
                 href="register.php" 
+                rel="nofollow"
                 class="text-xs xl:text-[15px] font-black text-white bg-joule-blue hover:bg-blue-900 rounded-xl px-3 xl:px-4 py-2 lg:py-2.5 xl:py-3 flex items-center gap-1.5 transition-colors shadow-xs whitespace-nowrap"
               >
                 <i class="fa-solid fa-user-plus text-joule-yellow"></i>
@@ -423,11 +429,11 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
         </div>
       <?php else: ?>
         <div class="grid grid-cols-2 gap-2 pb-1">
-          <a href="login.php" class="text-center py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300 flex items-center justify-center gap-1.5">
+          <a href="login.php" rel="nofollow" class="text-center py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300 flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-arrow-right-to-bracket text-amber-500"></i>
             <span>Sign In</span>
           </a>
-          <a href="register.php" class="text-center py-3 rounded-xl bg-joule-blue hover:bg-blue-900 text-white font-black text-sm flex items-center justify-center gap-1.5 shadow-sm">
+          <a href="register.php" rel="nofollow" class="text-center py-3 rounded-xl bg-joule-blue hover:bg-blue-900 text-white font-black text-sm flex items-center justify-center gap-1.5 shadow-sm">
             <i class="fa-solid fa-user-plus text-joule-yellow"></i>
             <span>Register Free</span>
           </a>

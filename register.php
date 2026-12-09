@@ -367,7 +367,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="pt-4 border-t border-slate-200 text-center">
         <p class="text-xs text-slate-600">
           Already have an account? 
-          <a href="login.php" class="text-blue-600 hover:text-blue-800 font-black ml-1">
+          <a href="login.php" rel="nofollow" class="text-blue-600 hover:text-blue-800 font-black ml-1">
             Login
           </a>
         </p>

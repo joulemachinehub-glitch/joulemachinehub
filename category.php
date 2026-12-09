@@ -71,7 +71,10 @@ $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
 $ogImage = $canonicalBase . '/' . ltrim($categoryInfo['image'], '/');
 $ogType = "website";
-$pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"; // Clean SEO indexable collections page
+$isCategoryFiltered = ($countryFilter !== 'All Countries' || $sortBy !== 'featured');
+$pageRobots = $isCategoryFiltered
+    ? "noindex, follow"
+    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"; // Clean SEO indexable collections page
 
 // Build Category ItemList & FAQPage for Google SERP Rich Results
 $categoryItemListElements = [];
@@ -80,8 +83,8 @@ foreach (array_slice($catMachines, 0, 10) as $pos => $m) {
         '@type' => 'ListItem',
         'position' => $pos + 1,
         'name' => ($m['year'] ? $m['year'] . ' ' : '') . $m['title'],
-        'url' => $protocol . $host . '/' . getMachineUrl($m),
-        'image' => !empty($m['images'][0]) ? ($protocol . $host . '/' . ltrim($m['images'][0], '/')) : null
+        'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
+        'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
     ];
 }
 
@@ -641,7 +644,7 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-file-signature"></i>
             <span>Submit RFQ</span>
           </button>
-          <a href="register.php?role=seller" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
+          <a href="register.php?role=seller" rel="nofollow" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-store text-amber-400"></i>
             <span>Sell in this Category</span>
           </a>
