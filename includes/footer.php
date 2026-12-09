@@ -157,17 +157,35 @@
       </div>
     </div>
 
-    <!-- BOTTOM COPYRIGHT & COMMUNITY STRIP -->
-    <div class="border-t border-slate-800/80 py-6 px-4">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-        <div>
-          © <?php echo date('Y'); ?> Joule Machine Hub. All rights reserved.
+    <!-- BOTTOM COPYRIGHT, COMMUNITY & CREDITS STRIP -->
+    <div class="border-t border-slate-800/80 bg-[#070d1f]/60 py-5 sm:py-6 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3.5 lg:gap-4 text-xs text-slate-400 text-center lg:text-left">
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-1.5 sm:gap-2.5 text-slate-400">
+          <span class="text-slate-300 font-medium">&copy; <?php echo date('Y'); ?> Joule Machine Hub. All rights reserved.</span>
+          <span class="hidden sm:inline text-slate-700" aria-hidden="true">&bull;</span>
+          <span class="inline-flex items-center gap-1.5">
+            <span>Made with</span>
+            <span class="text-red-500" aria-hidden="true">❤️</span>
+            <span>for India's industrial community</span>
+          </span>
         </div>
-        <div class="flex items-center gap-1.5 text-slate-400 text-xs">
-          <span>Made with</span>
-          <span class="text-red-500">❤️</span>
-          <span>for India's industrial community</span>
-        </div>
+
+        <a 
+          href="https://digizentrix.com/" 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          class="group inline-flex flex-wrap items-center justify-center text-center gap-x-1.5 gap-y-1 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-joule-yellow/60 text-xs transition-all duration-200 shadow-xs max-w-full"
+          title="SEO, Website Design and Development by Digizentrix"
+        >
+          <span class="inline-flex items-center gap-1.5 text-slate-400 font-medium">
+            <i class="fa-solid fa-code text-joule-yellow text-[11px] shrink-0 group-hover:scale-110 transition-transform"></i>
+            <span>SEO, Website Design &amp; Development by</span>
+          </span>
+          <span class="font-black tracking-wide text-white group-hover:text-joule-yellow transition-colors inline-flex items-center gap-1 shrink-0">
+            <span>Digizentrix</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-amber-400/90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+          </span>
+        </a>
       </div>
     </div>
 
