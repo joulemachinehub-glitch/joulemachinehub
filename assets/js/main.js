@@ -726,28 +726,29 @@ function openComparisonModal() {
 
   const curr = getActiveCurrency();
 
-  let html = `<div class="grid grid-cols-1 md:grid-cols-${comparedMachines.length} gap-4">`;
+  const desktopCols = comparedMachines.length >= 3 ? 'lg:grid-cols-3' : `lg:grid-cols-${comparedMachines.length}`;
+  let html = `<div class="grid grid-cols-1 md:grid-cols-2 ${desktopCols} gap-4">`;
   comparedMachines.forEach(m => {
     let displayPrice = m.price_display;
     if (curr === 'USD') displayPrice = '$' + Math.round(m.price / CURRENCY_RATES.USD.rate).toLocaleString('en-US') + ' USD';
     if (curr === 'EUR') displayPrice = '€' + Math.round(m.price / CURRENCY_RATES.EUR.rate).toLocaleString('de-DE') + ' EUR';
 
     html += `
-      <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 space-y-3 flex flex-col justify-between">
-        <div class="space-y-2">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 space-y-3 flex flex-col justify-between min-w-0">
+        <div class="space-y-2 min-w-0">
           <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-900">
             <img src="${m.images[0]}" alt="${m.title}" class="w-full h-full object-cover">
-            <span class="absolute top-2 left-2 bg-joule-blue text-white text-[9px] font-black px-2 py-0.5 rounded">${m.category}</span>
+            <span class="absolute top-2 left-2 bg-joule-blue text-white text-[9px] font-black px-2 py-0.5 rounded max-w-[calc(100%-1rem)] truncate">${m.category}</span>
           </div>
           <div class="text-[10px] font-black uppercase text-blue-600">${m.brand}</div>
           <h4 class="font-black text-slate-950 text-sm leading-snug line-clamp-2">${m.title}</h4>
           <div class="text-lg font-black text-slate-950">${displayPrice}</div>
           
           <div class="space-y-1.5 text-xs border-t border-slate-100 pt-2 text-slate-700">
-            <div class="flex justify-between py-1 border-b border-slate-50"><span class="text-slate-400">Mfg Year</span><span class="font-bold">${m.year}</span></div>
-            <div class="flex justify-between py-1 border-b border-slate-50"><span class="text-slate-400">Hours Run</span><span class="font-bold">${m.hours_run || 'N/A'}</span></div>
-            <div class="flex justify-between py-1 border-b border-slate-50"><span class="text-slate-400">Location</span><span class="font-bold truncate max-w-[140px]">${m.city}, ${m.country || 'Global'}</span></div>
-            <div class="flex justify-between py-1 border-b border-slate-50"><span class="text-slate-400">Condition</span><span class="font-bold text-emerald-600 truncate max-w-[140px]">${m.condition}</span></div>
+            <div class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="text-slate-400 shrink-0">Mfg Year</span><span class="font-bold text-right">${m.year}</span></div>
+            <div class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="text-slate-400 shrink-0">Hours Run</span><span class="font-bold text-right">${m.hours_run || 'N/A'}</span></div>
+            <div class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="text-slate-400 shrink-0">Location</span><span class="font-bold truncate max-w-[140px] text-right">${m.city}, ${m.country || 'Global'}</span></div>
+            <div class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="text-slate-400 shrink-0">Condition</span><span class="font-bold text-emerald-600 truncate max-w-[140px] text-right">${m.condition}</span></div>
           </div>
         </div>
 

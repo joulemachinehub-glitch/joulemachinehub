@@ -198,25 +198,25 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Row 3: Country, State, City (with Automatic Detection) -->
-        <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div class="space-y-3 bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-200">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <div class="text-[11px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-location-dot text-joule-brightblue"></i>
+            <div class="text-[11px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5 min-w-0">
+              <i class="fa-solid fa-location-dot text-joule-brightblue shrink-0"></i>
               <span>Plant &amp; Facility Location (Auto-Detected)</span>
             </div>
             <button 
               type="button" 
               onclick="autoDetectLocation(true)" 
-              class="text-[11px] font-bold text-joule-brightblue hover:text-blue-800 flex items-center gap-1 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition-colors cursor-pointer"
+              class="text-[11px] font-bold text-joule-brightblue hover:text-blue-800 flex items-center gap-1 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition-colors cursor-pointer shrink-0"
             >
               <i class="fa-solid fa-crosshairs"></i>
               <span>Auto-Detect</span>
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <!-- 1. Country -->
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Country <span class="text-red-500">*</span>
               </label>
@@ -228,7 +228,7 @@ require_once __DIR__ . '/includes/header.php';
                   id="reg_country" 
                   name="country" 
                   required 
-                  class="w-full pl-8 pr-6 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue focus:ring-1 focus:ring-joule-blue bg-white"
+                  class="w-full min-w-0 pl-8 pr-6 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue focus:ring-1 focus:ring-joule-blue bg-white"
                 >
                   <!-- Populated by JS -->
                 </select>
@@ -236,7 +236,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <!-- 2. State / Province -->
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 State / Province <span class="text-red-500">*</span>
               </label>
@@ -248,7 +248,7 @@ require_once __DIR__ . '/includes/header.php';
                   id="reg_state" 
                   name="state" 
                   required 
-                  class="w-full pl-8 pr-6 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue focus:ring-1 focus:ring-joule-blue bg-white"
+                  class="w-full min-w-0 pl-8 pr-6 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue focus:ring-1 focus:ring-joule-blue bg-white"
                 >
                   <!-- Populated dynamically based on Country -->
                 </select>
@@ -256,7 +256,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <!-- 3. City / Industrial Hub -->
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                 City / Hub <span class="text-red-500">*</span>
               </label>
@@ -268,7 +268,7 @@ require_once __DIR__ . '/includes/header.php';
                   id="reg_city" 
                   name="city" 
                   required 
-                  class="w-full pl-8 pr-6 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue focus:ring-1 focus:ring-joule-blue bg-white"
+                  class="w-full min-w-0 pl-8 pr-6 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue focus:ring-1 focus:ring-joule-blue bg-white"
                 >
                   <!-- Populated dynamically based on State -->
                 </select>

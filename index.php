@@ -88,7 +88,7 @@ usort($filteredMachines, function($a, $b) {
     $cityComp = strcmp($a['city'] ?? '', $b['city'] ?? '');
     if ($cityComp !== 0) return $cityComp;
     
-    return ($a['id'] ?? 0) - ($b['id'] ?? 0);
+    return strnatcmp((string)($a['id'] ?? ''), (string)($b['id'] ?? ''));
 });
 $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
@@ -282,9 +282,9 @@ require_once __DIR__ . '/includes/header.php';
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 md:col-span-5 md:gap-2.5">
               
               <!-- Category Selector -->
-              <div class="h-11 sm:h-12 flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl sm:rounded-2xl px-3 focus-within:border-joule-brightblue focus-within:bg-white transition-colors">
+              <div class="h-11 sm:h-12 flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl sm:rounded-2xl px-3 focus-within:border-joule-brightblue focus-within:bg-white transition-colors min-w-0">
                 <i class="fa-solid fa-gears text-slate-400 mr-2 text-xs sm:text-sm shrink-0"></i>
-                <select id="heroCategorySelect" onchange="setLiveCategory(this.value)" class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                <select id="heroCategorySelect" onchange="setLiveCategory(this.value)" class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
                   <?php foreach ($categories as $cat): ?>
                     <option value="<?php echo htmlspecialchars($cat); ?>" <?php echo $catFilter === $cat ? 'selected' : ''; ?>>
                       <?php echo htmlspecialchars($cat); ?>
@@ -294,9 +294,9 @@ require_once __DIR__ . '/includes/header.php';
               </div>
 
               <!-- Country Selector -->
-              <div class="h-11 sm:h-12 flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl sm:rounded-2xl px-3 focus-within:border-joule-brightblue focus-within:bg-white transition-colors">
+              <div class="h-11 sm:h-12 flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl sm:rounded-2xl px-3 focus-within:border-joule-brightblue focus-within:bg-white transition-colors min-w-0">
                 <i class="fa-solid fa-earth-americas text-slate-400 mr-2 text-xs sm:text-sm shrink-0"></i>
-                <select id="heroCountrySelect" onchange="setLiveCountry(this.value)" class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                <select id="heroCountrySelect" onchange="setLiveCountry(this.value)" class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
                   <?php foreach ($countries as $c): ?>
                     <option value="<?php echo htmlspecialchars($c); ?>" <?php echo $countryFilter === $c ? 'selected' : ''; ?>>
                       <?php echo htmlspecialchars($c); ?>
@@ -428,14 +428,14 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 ?>
 
 <!-- 2. MAIN MARKETPLACE SECTION: Machines with Sticky Left Filter Sidebar -->
-<main id="catalog" class="max-w-7xl mx-auto px-4 py-8 sm:py-10 pb-20 lg:pb-12 flex-1 w-full scroll-mt-20">
+<main id="catalog" class="max-w-7xl mx-auto px-4 py-8 sm:py-10 pb-20 lg:pb-12 flex-1 w-full scroll-mt-36">
   
   <!-- Section Title & Sort -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-    <div>
-      <h2 class="text-2xl font-black text-slate-950 flex items-center gap-2.5">
+    <div class="min-w-0">
+      <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex flex-wrap items-center gap-2.5">
         <span>Used Industrial Machinery for Sale &amp; Verified Equipment Catalog</span>
-        <span id="catalogCountBadge" class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300">
+        <span id="catalogCountBadge" class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300 shrink-0">
           Showing <?php echo count($machines); ?> of <?php echo count($machines); ?> Available Now
         </span>
       </h2>
@@ -466,33 +466,33 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     <!-- Top Modern Filter Matrix: Clean, Fast, 1-Tap Access -->
     <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-xs space-y-2">
       
-      <!-- Primary Controls Row: Filter Drawer + Sort (Side-by-Side) -->
-      <div class="grid grid-cols-2 gap-2">
+      <!-- Primary Controls Row: Filter Drawer + Sort (Stacked <380px, Side-by-Side >=380px) -->
+      <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
         <!-- 1. All Filters Drawer Trigger -->
         <button 
           type="button" 
           onclick="openMobileFilterDrawer()" 
-          class="h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-between shadow-xs transition-colors cursor-pointer"
+          class="h-10 px-2.5 sm:px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-between gap-1.5 shadow-xs transition-colors cursor-pointer min-w-0"
         >
-          <span class="flex items-center gap-1.5 font-bold whitespace-nowrap">
-            <i class="fa-solid fa-sliders text-joule-yellow text-xs"></i>
-            <span>All Filters</span>
+          <span class="flex items-center gap-1.5 font-bold whitespace-nowrap min-w-0">
+            <i class="fa-solid fa-sliders text-joule-yellow text-xs shrink-0"></i>
+            <span class="truncate">All Filters</span>
             <?php if ($hasActiveFilters): ?>
-              <span class="w-2 h-2 rounded-full bg-joule-yellow animate-pulse"></span>
+              <span class="w-2 h-2 rounded-full bg-joule-yellow animate-pulse shrink-0"></span>
             <?php endif; ?>
           </span>
-          <span class="text-[10px] font-semibold text-slate-300 bg-white/15 px-2 py-0.5 rounded-full whitespace-nowrap">
+          <span class="text-[10px] font-semibold text-slate-300 bg-white/15 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
             <?php echo count($filteredMachines); ?> Units
           </span>
         </button>
 
         <!-- 2. Sort Dropdown (Instant Live Filtering) -->
-        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors">
+        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors min-w-0">
           <i class="fa-solid fa-arrow-down-wide-short text-slate-400 mr-2 text-xs shrink-0"></i>
           <select 
             id="mobileSortSelect"
             onchange="setLiveSort(this.value);" 
-            class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+            class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <option value="featured" <?php echo $sortBy === 'featured' ? 'selected' : ''; ?>>Sort: Featured</option>
             <option value="priceLow" <?php echo $sortBy === 'priceLow' ? 'selected' : ''; ?>>Sort: Price Low</option>
@@ -506,12 +506,12 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       <div class="space-y-2">
         
         <!-- 3. Category Selector -->
-        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors">
+        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors min-w-0">
           <i class="fa-solid fa-gears text-joule-brightblue mr-2.5 text-xs shrink-0"></i>
           <select 
             id="mobileCategorySelect"
             onchange="setLiveCategory(this.value);" 
-            class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+            class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <?php foreach ($categories as $cat): 
               $catCount = ($cat === 'All Categories') ? count($machines) : count(array_filter($machines, fn($m) => $m['category'] === $cat));
@@ -524,12 +524,12 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
 
         <!-- 4. Country Selector -->
-        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors">
+        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors min-w-0">
           <span class="text-xs mr-2.5 shrink-0"><?php echo ($countryFilter === 'All Countries') ? '🌐' : getCountryFlagHtml($countryFilter, 'w-3.5 h-2.5 inline'); ?></span>
           <select 
             id="mobileCountrySelect"
             onchange="setLiveCountry(this.value);" 
-            class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+            class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <?php foreach ($countries as $c): 
               $cCount = ($c === 'All Countries') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['country']) && $m['country'] === $c));
@@ -585,13 +585,11 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
   </div>
 
-  </div>
-
   <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
     
     <!-- LEFT FILTER SIDEBAR (Fixed/Sticky on Desktop - Screen-fitting High-Density Layout) -->
     <div class="hidden lg:block lg:col-span-1">
-      <aside id="filterSidebar" class="bg-white rounded-2xl border border-slate-200/90 p-3.5 space-y-3.5 shadow-xs sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto sidebar-sticky-scroll">
+      <aside id="filterSidebar" class="bg-white rounded-2xl border border-slate-200/90 p-3.5 space-y-3.5 shadow-xs sticky top-36 max-h-[calc(100vh-9.5rem)] overflow-y-auto sidebar-sticky-scroll">
       
       <!-- 1. Sidebar Header & In-Sidebar Search & Active Filters -->
       <div>
@@ -884,7 +882,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     </div>
 
     <!-- RIGHT PRODUCTS GRID (All 10 Machines) -->
-    <div class="lg:col-span-3">
+    <div class="lg:col-span-3 min-w-0">
 
       <!-- CITY HUB QUICK-FILTER TABS (Instant 1-Click Separation by City) -->
       <div class="mb-4 bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-xs">
@@ -1000,16 +998,16 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               <!-- Card Body Content -->
               <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3.5 sm:space-y-4">
                 <div>
-                  <div class="flex items-center justify-between mb-1">
-                    <div class="text-[10px] font-black uppercase tracking-wider text-joule-brightblue flex items-center gap-1.5">
-                      <span><?php echo htmlspecialchars($machine['brand']); ?></span>
-                      <span class="text-slate-300">•</span>
-                      <a href="<?php echo htmlspecialchars(getCategoryUrl($machine['category'])); ?>" class="hover:underline text-slate-500 font-bold"><?php echo htmlspecialchars($machine['category']); ?></a>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="text-[10px] font-black uppercase tracking-wider text-joule-brightblue flex items-center gap-1.5 min-w-0 truncate">
+                      <span class="shrink-0"><?php echo htmlspecialchars($machine['brand']); ?></span>
+                      <span class="text-slate-300 shrink-0">•</span>
+                      <a href="<?php echo htmlspecialchars(getCategoryUrl($machine['category'])); ?>" class="hover:underline text-slate-500 font-bold truncate"><?php echo htmlspecialchars($machine['category']); ?></a>
                     </div>
-                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/90 shadow-2xs shrink-0" title="<?php echo htmlspecialchars($machine['city'] . ', ' . ($machine['country'] ?? 'Worldwide')); ?>">
-                      <span><?php echo getCountryFlagHtml($machine['country'] ?? 'Japan', 'w-4 h-3'); ?></span>
-                      <span class="font-black text-slate-900"><?php echo htmlspecialchars($machine['city'] ?? ''); ?></span>
-                      <span class="text-slate-400 text-[10px]">, <?php echo htmlspecialchars($machine['country'] ?? 'Worldwide'); ?></span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-slate-100 px-2 sm:px-2.5 py-0.5 rounded-full border border-slate-200/90 shadow-2xs shrink-0 max-w-[55%] truncate" title="<?php echo htmlspecialchars($machine['city'] . ', ' . ($machine['country'] ?? 'Worldwide')); ?>">
+                      <span class="shrink-0"><?php echo getCountryFlagHtml($machine['country'] ?? 'Japan', 'w-4 h-3'); ?></span>
+                      <span class="font-black text-slate-900 truncate"><?php echo htmlspecialchars($machine['city'] ?? ''); ?></span>
+                      <span class="text-slate-400 text-[10px] hidden sm:inline shrink-0">, <?php echo htmlspecialchars($machine['country'] ?? 'Worldwide'); ?></span>
                     </span>
                   </div>
 
@@ -1020,8 +1018,8 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                   </h3>
 
                   <!-- Price -->
-                  <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo (float)($machine['price'] ?? 0); ?>" data-price-usd="<?php echo (float)($machine['price_usd'] ?? 0); ?>">
+                  <div class="flex flex-wrap items-baseline gap-2 mt-2">
+                    <span class="text-xl sm:text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo (float)($machine['price'] ?? 0); ?>" data-price-usd="<?php echo (float)($machine['price_usd'] ?? 0); ?>">
                       <?php echo formatMachinePrice($machine); ?>
                     </span>
                     <?php if ((float)($machine['price'] ?? 0) > 0 || (float)($machine['price_usd'] ?? 0) > 0): ?>
@@ -1057,12 +1055,12 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                       <span class="text-slate-300 shrink-0">•</span>
                       <span class="truncate text-slate-600 text-[11px]"><?php echo htmlspecialchars(formatMachineLocation($machine)); ?></span>
                     </div>
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center gap-1.5 truncate">
-                        <i class="fa-solid fa-building text-emerald-600 text-xs"></i>
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 min-w-0 truncate">
+                        <i class="fa-solid fa-building text-emerald-600 text-xs shrink-0"></i>
                         <span class="font-bold text-slate-800 truncate"><?php echo htmlspecialchars($machine['seller']['name'] ?? ($machine['seller_company'] ?? ($machine['brand'] ?? 'Factory Desk'))); ?></span>
                       </div>
-                      <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded">
+                      <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded shrink-0">
                         ★ <?php echo htmlspecialchars($machine['seller']['rating'] ?? '4.9'); ?>
                       </span>
                     </div>
@@ -1402,20 +1400,22 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
   </div>
 
   <!-- FLOATING MACHINE COMPARISON BAR (Visible when machines selected) -->
-  <div id="compareFloatingBar" class="hidden fixed bottom-16 lg:bottom-6 right-4 z-40 bg-slate-950 text-white border-2 border-joule-yellow rounded-2xl shadow-2xl p-3 flex items-center gap-3">
-    <div class="flex items-center gap-2">
-      <span class="w-7 h-7 rounded-xl bg-joule-yellow text-slate-950 font-black flex items-center justify-center text-xs" id="compareCountBadge">0</span>
-      <div class="text-xs">
-        <span class="font-black text-white block">Compare Machines</span>
+  <div id="compareFloatingBar" class="hidden fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-4 max-w-[calc(100vw-2rem)] z-40 bg-slate-950 text-white border-2 border-joule-yellow rounded-2xl shadow-2xl p-2.5 sm:p-3 flex items-center justify-between sm:justify-start gap-2 sm:gap-3">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="w-7 h-7 rounded-xl bg-joule-yellow text-slate-950 font-black flex items-center justify-center text-xs shrink-0" id="compareCountBadge">0</span>
+      <div class="text-xs min-w-0">
+        <span class="font-black text-white block truncate">Compare Machines</span>
         <span class="text-[10px] text-slate-400">Side-by-Side</span>
       </div>
     </div>
-    <button type="button" onclick="openComparisonModal()" class="bg-joule-blue hover:bg-blue-900 text-joule-yellow border border-joule-yellow font-black text-xs px-3 py-1.5 rounded-xl cursor-pointer shadow-sm">
-      Compare Now →
-    </button>
-    <button type="button" onclick="clearComparison()" class="text-slate-400 hover:text-rose-400 text-xs px-1 cursor-pointer">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="openComparisonModal()" class="bg-joule-blue hover:bg-blue-900 text-joule-yellow border border-joule-yellow font-black text-xs px-2.5 sm:px-3 py-1.5 rounded-xl cursor-pointer shadow-sm whitespace-nowrap">
+        Compare →
+      </button>
+      <button type="button" onclick="clearComparison()" class="text-slate-400 hover:text-rose-400 text-xs px-1 cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
   </div>
 
   <!-- MACHINE COMPARISON MODAL -->
@@ -1523,7 +1523,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
       
       <!-- Step 1 -->
-      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4.5 space-y-2.5 backdrop-blur-md transition-all">
+      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4 sm:p-5 space-y-2.5 backdrop-blur-md transition-all">
         <div class="w-8 h-8 rounded-xl bg-joule-yellow text-slate-950 font-black text-xs flex items-center justify-center">
           1
         </div>
@@ -1534,7 +1534,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       </div>
 
       <!-- Step 2 -->
-      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4.5 space-y-2.5 backdrop-blur-md transition-all">
+      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4 sm:p-5 space-y-2.5 backdrop-blur-md transition-all">
         <div class="w-8 h-8 rounded-xl bg-joule-yellow text-slate-950 font-black text-xs flex items-center justify-center">
           2
         </div>
@@ -1545,7 +1545,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       </div>
 
       <!-- Step 3 -->
-      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4.5 space-y-2.5 backdrop-blur-md transition-all">
+      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4 sm:p-5 space-y-2.5 backdrop-blur-md transition-all">
         <div class="w-8 h-8 rounded-xl bg-joule-yellow text-slate-950 font-black text-xs flex items-center justify-center">
           3
         </div>
@@ -1556,7 +1556,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       </div>
 
       <!-- Step 4 -->
-      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4.5 space-y-2.5 backdrop-blur-md transition-all">
+      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4 sm:p-5 space-y-2.5 backdrop-blur-md transition-all">
         <div class="w-8 h-8 rounded-xl bg-joule-yellow text-slate-950 font-black text-xs flex items-center justify-center">
           4
         </div>
@@ -1567,7 +1567,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       </div>
 
       <!-- Step 5 -->
-      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4.5 space-y-2.5 backdrop-blur-md transition-all">
+      <div class="bg-white/5 border border-white/10 hover:border-joule-yellow/50 rounded-2xl p-4 sm:p-5 space-y-2.5 backdrop-blur-md transition-all">
         <div class="w-8 h-8 rounded-xl bg-joule-yellow text-slate-950 font-black text-xs flex items-center justify-center">
           5
         </div>
@@ -1656,7 +1656,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       </div>
 
       <!-- Country Cards Grid (Global Manufacturing Countries With Active Machinery) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <?php foreach ($countryHubs as $cName => $cHub): 
           $cCount = count(array_filter($machines, function($m) use ($cName) {
             return isset($m['country']) && strtolower($m['country']) === strtolower($cName);
@@ -1747,9 +1747,9 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             <div>
               <input type="text" required placeholder="Machine Needed (e.g. 200T Moulding, Haas VMC)" class="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <input type="text" required placeholder="Target Budget (e.g. ₹15 Lakh)" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
-              <input type="text" placeholder="Your City (e.g. Pune)" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" required placeholder="Target Budget (e.g. ₹15 Lakh)" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+              <input type="text" placeholder="Your City (e.g. Pune)" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
             </div>
             <div>
               <input type="tel" required placeholder="Your Contact Number for Quotation *" class="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-black text-slate-900">
@@ -1767,7 +1767,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 </section>
 
 <!-- 5. FREQUENTLY ASKED QUESTIONS (Simple Accordion Design) -->
-<section id="faqs" class="bg-slate-50 py-12 sm:py-16 border-t border-slate-200 scroll-mt-20">
+<section id="faqs" class="bg-slate-50 py-12 sm:py-16 border-t border-slate-200 scroll-mt-36">
   <div class="max-w-4xl mx-auto px-4 space-y-8">
     
     <div class="text-center space-y-2">

@@ -231,52 +231,74 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
     /* Ensure smooth position: sticky across all modern browsers without scroll-container disruption */
     html, body {
       overflow-x: clip !important;
+      max-width: 100% !important;
+    }
+    /* Explicit header & logo height floor across breakpoints (Balanced medium-plus size) */
+    #mainSiteLogo {
+      height: 54px;
+      width: auto;
+    }
+    @media (min-width: 380px) {
+      #mainSiteLogo { height: 60px; }
+    }
+    @media (min-width: 640px) {
+      #mainSiteLogo { height: 68px; }
+    }
+    @media (min-width: 768px) {
+      #mainSiteLogo { height: 78px; }
+    }
+    @media (min-width: 1024px) {
+      #mainSiteLogo { height: 84px; }
+    }
+    @media (min-width: 1280px) {
+      #mainSiteLogo { height: 100px; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen overflow-x-clip max-w-full w-full pb-20 lg:pb-0">
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen overflow-x-clip max-w-full w-full">
 
   <!-- MAIN NAVIGATION: Clean White Theme with Navy & Gold Brand Accents -->
-  <header class="bg-white text-slate-800 sticky top-0 z-40 shadow-xs border-b border-slate-200 w-full">
-    <div class="max-w-7xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2">
-      <div class="flex items-center justify-between gap-1 sm:gap-6">
+  <header id="mainSiteHeader" class="bg-white text-slate-800 sticky top-0 z-40 shadow-sm border-b border-slate-200 w-full">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-4 xl:px-6 py-2.5 sm:py-3 lg:py-3.5">
+      <div class="flex items-center justify-between gap-1.5 sm:gap-4 lg:gap-2 xl:gap-6 min-h-[58px] sm:min-h-[74px] md:min-h-[84px] lg:min-h-[92px] xl:min-h-[104px]">
         
         <!-- Logo (Top navigation left) -->
-        <a href="/" class="flex items-center group shrink min-w-0" title="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network">
+        <a href="/" class="flex items-center group shrink-0 min-w-0" title="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network">
           <img 
+            id="mainSiteLogo"
             src="/assets/images/logo-v2.png?v=<?php echo $logoVer; ?>" 
             alt="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network" 
-            class="h-10 sm:h-11 md:h-12 lg:h-[56px] w-auto max-w-[48vw] sm:max-w-[220px] md:max-w-none object-contain transition-transform group-hover:scale-[1.02] rounded-none"
-            width="168"
-            height="56"
+            class="h-[54px] min-[380px]:h-[60px] sm:h-[68px] md:h-[78px] lg:h-[84px] xl:h-[100px] w-auto <?php echo $logged ? 'max-w-[36vw] min-[390px]:max-w-[42vw]' : 'max-w-[46vw]'; ?> sm:max-w-[240px] md:max-w-none object-contain transition-transform group-hover:scale-[1.02] rounded-none"
+            width="278"
+            height="100"
           >
         </a>
 
         <!-- CENTER NAVIGATION LINKS (Visible on lg screens only) -->
-        <nav class="hidden lg:flex items-center gap-1 text-xs font-bold text-slate-700">
-          <a href="/#catalog" class="px-3 py-2 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-boxes-stacked text-amber-500"></i>
+        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-0.5 xl:gap-2 text-[13px] xl:text-base font-bold text-slate-700">
+          <a href="/#catalog" class="px-2 xl:px-4 py-2.5 xl:py-3 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-boxes-stacked text-amber-500 text-xs xl:text-base"></i>
             <span>Browse Machines</span>
           </a>
 
-          <a href="/category" class="px-3 py-2 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-shapes text-amber-500"></i>
+          <a href="/category" class="px-2 xl:px-4 py-2.5 xl:py-3 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-shapes text-amber-500 text-xs xl:text-base"></i>
             <span>Categories</span>
           </a>
 
-          <a href="/about" class="px-3 py-2 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-info text-amber-500"></i>
+          <a href="/about" class="px-2 xl:px-4 py-2.5 xl:py-3 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-circle-info text-amber-500 text-xs xl:text-base"></i>
             <span>About Us</span>
           </a>
         </nav>
 
         <!-- RIGHT ACTION CTAs -->
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-2 lg:gap-1.5 xl:gap-2.5 shrink-0">
           
           <?php if ($logged): ?>
-            <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1 sm:p-1.5 pl-2 sm:pl-3">
-              <div class="text-left text-xs hidden md:block">
-                <div class="flex items-center gap-1 font-bold text-slate-900 truncate max-w-[120px]">
+            <div class="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1 sm:p-1.5 xl:pl-3">
+              <div class="text-left text-xs hidden md:block lg:hidden xl:block">
+                <div class="flex items-center gap-1 font-bold text-slate-900 truncate max-w-[115px]">
                   <span><?php echo htmlspecialchars($authUser['name']); ?></span>
                 </div>
                 <div class="text-[10px] text-amber-700 font-bold uppercase">
@@ -285,7 +307,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
               </div>
               <a 
                 href="<?php echo isAdmin() ? 'admin.php' : 'dashboard.php'; ?>" 
-                class="bg-joule-yellow hover:bg-amber-400 text-slate-950 text-xs font-black px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1"
+                class="bg-joule-yellow hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-black px-2 sm:px-3 py-2 xl:py-2.5 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap"
                 title="<?php echo isAdmin() ? 'Go to Admin Portal' : 'Go to Dashboard'; ?>"
               >
                 <i class="fa-solid <?php echo isAdmin() ? 'fa-shield-halved' : 'fa-gauge'; ?>"></i>
@@ -293,7 +315,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
               </a>
               <a 
                 href="logout.php" 
-                class="bg-slate-200 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs px-2 py-1.5 rounded-lg transition-colors"
+                class="bg-slate-200 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs sm:text-sm px-1.5 sm:px-2.5 py-2 xl:py-2.5 rounded-lg transition-colors"
                 title="Sign Out"
               >
                 <i class="fa-solid fa-power-off"></i>
@@ -301,17 +323,17 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             </div>
           <?php else: ?>
             <!-- Desktop Sign In / Register (Hidden on small mobile, inside hamburger on mobile) -->
-            <div class="hidden md:flex items-center gap-2">
+            <div class="hidden md:flex items-center gap-1.5 xl:gap-2">
               <a 
                 href="login.php" 
-                class="text-xs font-bold text-slate-700 hover:text-joule-blue border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 rounded-xl px-3 py-2 flex items-center gap-1.5 transition-colors"
+                class="text-xs xl:text-[15px] font-bold text-slate-700 hover:text-joule-blue border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 rounded-xl px-2.5 xl:px-3.5 py-2 lg:py-2.5 xl:py-3 flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <i class="fa-solid fa-arrow-right-to-bracket text-amber-500"></i>
                 <span>Sign In</span>
               </a>
               <a 
                 href="register.php" 
-                class="text-xs font-black text-white bg-joule-blue hover:bg-blue-900 rounded-xl px-3.5 py-2 flex items-center gap-1.5 transition-colors shadow-xs"
+                class="text-xs xl:text-[15px] font-black text-white bg-joule-blue hover:bg-blue-900 rounded-xl px-3 xl:px-4 py-2 lg:py-2.5 xl:py-3 flex items-center gap-1.5 transition-colors shadow-xs whitespace-nowrap"
               >
                 <i class="fa-solid fa-user-plus text-joule-yellow"></i>
                 <span>Register</span>
@@ -324,13 +346,13 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             <button 
               type="button" 
               onclick="toggleCurrencyDropdown(event)" 
-              class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-xl flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer"
+              class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs xl:text-[15px] px-2 sm:px-2.5 xl:px-3 py-2 lg:py-2.5 xl:py-3 rounded-xl flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Change Display Currency"
               aria-label="Currency Selector"
             >
               <span id="currentCurrencyFlag"><?php echo $currActiveFlag; ?></span>
-              <span id="currentCurrencyCode" class="text-slate-900 font-black text-[10px] sm:text-xs"><?php echo $activeCurr; ?><span class="hidden sm:inline"> (<?php echo $currActiveSymbol; ?>)</span></span>
-              <i class="fa-solid fa-chevron-down text-[8px] sm:text-[9px] text-slate-500"></i>
+              <span id="currentCurrencyCode" class="text-slate-900 font-black text-[11px] sm:text-xs xl:text-sm"><?php echo $activeCurr; ?><span class="hidden sm:inline lg:hidden xl:inline"> (<?php echo $currActiveSymbol; ?>)</span></span>
+              <i class="fa-solid fa-chevron-down text-[9px] sm:text-[10px] text-slate-500"></i>
             </button>
             <div id="currencyDropdownMenu" class="hidden absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-2xl border-2 border-slate-200 py-1 z-50 text-xs animate-in fade-in duration-150">
               <div class="px-3 py-1 text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
@@ -355,10 +377,10 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
           <button 
             type="button" 
             onclick="openPostModal()" 
-            class="bg-joule-yellow hover:bg-amber-400 text-slate-950 text-xs font-black px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer border border-amber-300 shrink-0"
+            class="bg-joule-yellow hover:bg-amber-400 text-slate-950 text-xs xl:text-[15px] font-black px-2.5 sm:px-3 xl:px-4 py-2 lg:py-2.5 xl:py-3 rounded-xl shadow-xs hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer border border-amber-300 shrink-0 whitespace-nowrap"
           >
-            <i class="fa-solid fa-circle-plus text-xs"></i>
-            <span class="text-xs font-black">Sell</span>
+            <i class="fa-solid fa-circle-plus text-xs xl:text-base"></i>
+            <span class="font-black">Sell</span>
           </button>
 
           <!-- Mobile Menu Hamburger Button -->
@@ -366,7 +388,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             type="button" 
             id="mobileMenuBtn" 
             onclick="toggleMobileMenu()" 
-            class="lg:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center border border-slate-300 transition-all text-xs sm:text-base focus:outline-none cursor-pointer shrink-0" 
+            class="lg:hidden w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center border border-slate-300 transition-all text-base sm:text-lg md:text-xl focus:outline-none cursor-pointer shrink-0" 
             aria-label="Toggle navigation menu"
           >
             <i id="mobileMenuIcon" class="fa-solid fa-bars"></i>
@@ -377,35 +399,35 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
     </div>
 
     <!-- Mobile Drawer Menu (Visible when hamburger clicked on mobile/tablet) -->
-    <div id="mobileMenuDrawer" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-3 shadow-xl transition-all">
+    <div id="mobileMenuDrawer" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-3 shadow-xl transition-all max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain">
       
       <!-- Mobile Auth Action Box -->
       <?php if ($logged): ?>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between">
-          <div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
             <div class="text-[10px] text-amber-700 font-bold uppercase">
               <?php echo $authUser['role'] === 'seller' ? '★ Verified Seller' : '★ Registered Buyer'; ?>
             </div>
-            <div class="font-black text-slate-900 text-xs mt-0.5 truncate max-w-[180px]">
+            <div class="font-black text-slate-900 text-xs mt-0.5 truncate">
               <?php echo htmlspecialchars($authUser['name']); ?>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <a href="<?php echo isAdmin() ? 'admin.php' : 'dashboard.php'; ?>" class="bg-joule-yellow text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="<?php echo isAdmin() ? 'admin.php' : 'dashboard.php'; ?>" class="bg-joule-yellow text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs whitespace-nowrap">
               <?php echo isAdmin() ? 'Admin Desk' : 'Dashboard'; ?>
             </a>
-            <a href="logout.php" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2.5 py-1.5 rounded-lg text-xs">
+            <a href="logout.php" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap">
               Logout
             </a>
           </div>
         </div>
       <?php else: ?>
         <div class="grid grid-cols-2 gap-2 pb-1">
-          <a href="login.php" class="text-center py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 flex items-center justify-center gap-1.5">
+          <a href="login.php" class="text-center py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300 flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-arrow-right-to-bracket text-amber-500"></i>
             <span>Sign In</span>
           </a>
-          <a href="register.php" class="text-center py-2.5 rounded-xl bg-joule-blue hover:bg-blue-900 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm">
+          <a href="register.php" class="text-center py-3 rounded-xl bg-joule-blue hover:bg-blue-900 text-white font-black text-sm flex items-center justify-center gap-1.5 shadow-sm">
             <i class="fa-solid fa-user-plus text-joule-yellow"></i>
             <span>Register Free</span>
           </a>
@@ -413,28 +435,28 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
       <?php endif; ?>
 
       <!-- Mobile Navigation Links Grid -->
-      <nav class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700 pt-1">
-        <a href="/#catalog" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+      <nav class="grid grid-cols-2 gap-2.5 text-sm font-bold text-slate-700 pt-1">
+        <a href="/#catalog" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-boxes-stacked text-amber-500"></i>
           <span>Browse Machines</span>
         </a>
-        <a href="/category" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+        <a href="/category" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-shapes text-amber-500"></i>
           <span>Categories</span>
         </a>
-        <a href="/about" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+        <a href="/about" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-circle-info text-amber-500"></i>
           <span>About Us</span>
         </a>
-        <a href="/about#how-it-works" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+        <a href="/about#how-it-works" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-diagram-project text-blue-600"></i>
           <span>How It Works</span>
         </a>
-        <a href="/blog" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+        <a href="/blog" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-newspaper text-emerald-600"></i>
           <span>Machinery Blog</span>
         </a>
-        <a href="/sitemap.php" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+        <a href="/sitemap.php" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-sitemap text-purple-600"></i>
           <span>Sitemap Directory</span>
         </a>
@@ -460,7 +482,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
       </div>
 
       <!-- Instant Machine Enquiry Form Button in Drawer -->
-      <button type="button" onclick="closeMobileMenu(); openRequirementModal();" class="block w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs text-center border border-emerald-600 shadow-sm cursor-pointer">
+      <button type="button" onclick="closeMobileMenu(); openRequirementModal();" class="block w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm text-center border border-emerald-600 shadow-sm cursor-pointer">
         <i class="fa-solid fa-file-signature mr-1.5"></i> Instant Machine Enquiry Form
       </button>
     </div>

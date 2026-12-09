@@ -112,10 +112,10 @@ $displayMachines = array_filter($allUserMachines, function($m) use ($activeTab) 
     <p class="text-xs text-slate-500">Monitor status, edit technical specifications, update pricing, and mark units as sold.</p>
   </div>
 
-  <div class="flex items-center gap-3">
+  <div class="flex items-center gap-3 shrink-0">
     <a 
       href="add-machine.php" 
-      class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all inline-flex items-center gap-2"
+      class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all inline-flex items-center gap-2 shrink-0 whitespace-nowrap"
     >
       <i class="fa-solid fa-plus text-[10px]"></i>
       <span>Add New Machine</span>
@@ -131,7 +131,7 @@ $displayMachines = array_filter($allUserMachines, function($m) use ($activeTab) 
 <?php endif; ?>
 
 <!-- STATUS FILTER TABS (Section 6 Specification) -->
-<div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200 text-xs">
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 border-b border-slate-200 text-xs">
   <a 
     href="my-machines.php" 
     class="px-3.5 py-2 rounded-xl font-bold whitespace-nowrap transition-colors <?php echo $activeTab === 'all' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'; ?>"
@@ -199,7 +199,7 @@ $displayMachines = array_filter($allUserMachines, function($m) use ($activeTab) 
     </div>
   <?php else: ?>
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+      <table class="w-full min-w-[780px] text-left text-xs">
         <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] uppercase tracking-wider border-b border-slate-200">
           <tr>
             <th class="p-4">Machine Details</th>

@@ -208,9 +208,68 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <!-- =====================================================
-           CIRCULAR 5-STEP BUSINESS MODEL WORKFLOW (UNIVERSAL RESPONSIVE)
-           Identical visual design across Desktop, Tablet & Mobile.
-           Auto-scaling 1024x682 vector canvas maintains 100% exact layout.
+           MOBILE & SMALL-TABLET WORKFLOW TIMELINE (< 768px)
+           Readable native cards so phone/small-tablet users never see 3px scaled text
+           ===================================================== -->
+      <div class="md:hidden space-y-3">
+        <div class="flex justify-center pb-1">
+          <a href="/" title="Joule Machine Hub" class="inline-block bg-white/95 px-4 py-2 rounded-2xl shadow-lg border border-amber-400/50">
+            <img
+              src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>"
+              alt="Joule Machine Hub"
+              class="w-[195px] h-auto object-contain"
+              width="195"
+              height="70"
+            >
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a href="register.php?role=seller" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">1</div>
+            <div class="min-w-0">
+              <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Seller Registration</div>
+              <p class="text-xs text-slate-600 leading-snug mt-0.5">Create a seller account with business details.</p>
+            </div>
+          </a>
+
+          <a href="register.php?role=seller" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">2</div>
+            <div class="min-w-0">
+              <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Choose a Plan</div>
+              <p class="text-xs text-slate-600 leading-snug mt-0.5">Select from our paid listing plans and activate your account.</p>
+            </div>
+          </a>
+
+          <a href="register.php?role=seller" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">3</div>
+            <div class="min-w-0">
+              <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">List Machinery</div>
+              <p class="text-xs text-slate-600 leading-snug mt-0.5">Upload your machinery details, images, price and location.</p>
+            </div>
+          </a>
+
+          <a href="/#catalog" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">4</div>
+            <div class="min-w-0">
+              <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Buyer Enquiry</div>
+              <p class="text-xs text-slate-600 leading-snug mt-0.5">Interested buyers send enquiries through the platform.</p>
+            </div>
+          </a>
+
+          <a href="#who-we-serve" class="sm:col-span-2 bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">5</div>
+            <div class="min-w-0">
+              <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Direct Connection</div>
+              <p class="text-xs text-slate-600 leading-snug mt-0.5">We share buyer leads with seller. Both parties discuss details and finalize transaction.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           CIRCULAR 5-STEP BUSINESS MODEL WORKFLOW (TABLET/DESKTOP >= 768px)
+           Auto-scaling 1024x682 vector canvas maintains exact circular layout.
            ===================================================== -->
       <style>
         .circular-scaler-wrap {
@@ -234,7 +293,7 @@ require_once __DIR__ . '/includes/header.php';
         }
       </style>
 
-      <div id="workflowCanvasWrap" class="circular-scaler-wrap w-full max-w-5xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] bg-[#031024] relative">
+      <div id="workflowCanvasWrap" class="hidden md:block circular-scaler-wrap w-full max-w-5xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] bg-[#031024] relative">
         
         <div id="workflowCanvasInner" class="circular-scaler-inner relative" 
              style="width: 1024px; height: 682px; transform-origin: top left; background: url('/assets/images/about-warehouse-bg.jpg') center top / cover no-repeat;">
@@ -308,9 +367,9 @@ require_once __DIR__ . '/includes/header.php';
             <img 
               src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>" 
               alt="Joule Machine Hub - Online Industrial Machinery Marketplace" 
-              class="w-[240px] h-auto object-contain drop-shadow-[0_0_24px_rgba(250,204,21,0.55)] group-hover:scale-105 transition-all duration-300"
-              width="240"
-              height="80"
+              class="w-[255px] h-auto object-contain drop-shadow-[0_0_24px_rgba(250,204,21,0.55)] group-hover:scale-105 transition-all duration-300"
+              width="255"
+              height="92"
             >
           </a>
         </div>
@@ -460,7 +519,6 @@ require_once __DIR__ . '/includes/header.php';
         if (w > 0) {
           var s = w / 1024;
           inner.style.transform = 'scale(' + s + ')';
-          wrap.style.height = Math.round(682 * s) + 'px';
         }
       }
       if (typeof ResizeObserver !== 'undefined') {
@@ -527,20 +585,20 @@ require_once __DIR__ . '/includes/header.php';
         <!-- CARD 1: FOR MACHINERY SELLERS -->
         <div class="bg-white rounded-3xl border-2 border-amber-400 overflow-hidden shadow-2xl flex flex-col justify-between text-slate-900">
           
-          <div class="bg-[#051833] p-3.5 sm:p-4 border-b-2 border-amber-400 flex items-center gap-3 text-left">
+          <div class="bg-[#051833] p-3.5 sm:p-4 border-b-2 border-amber-400 flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 text-left">
             <div class="bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm uppercase px-4 py-1.5 rounded-xl shadow-md flex items-center gap-2 shrink-0">
               <i class="fa-solid fa-store text-slate-950"></i>
               <span>Sellers</span>
             </div>
-            <div class="h-5 w-px bg-white/20 shrink-0"></div>
-            <div class="text-[11px] sm:text-xs font-bold text-white leading-tight">
+            <div class="hidden sm:block h-5 w-px bg-white/20 shrink-0"></div>
+            <div class="text-[11px] sm:text-xs font-bold text-white leading-tight min-w-0">
               Machinery Owners, Dealers, Traders, Manufacturers and Businesses
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 p-3 sm:p-4 bg-white text-center gap-2 sm:gap-0">
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 p-3 sm:p-4 bg-white text-center gap-2.5">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-user-plus"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -548,8 +606,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-layer-group"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -557,8 +615,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-cloud-arrow-up"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -566,8 +624,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-bullhorn"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -575,8 +633,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center col-span-2 sm:col-span-1">
-              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center col-span-2 sm:col-span-2 lg:col-span-1">
+              <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-chart-column"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -597,20 +655,20 @@ require_once __DIR__ . '/includes/header.php';
         <!-- CARD 2: FOR MACHINERY BUYERS -->
         <div class="bg-white rounded-3xl border-2 border-amber-400 overflow-hidden shadow-2xl flex flex-col justify-between text-slate-900">
           
-          <div class="bg-[#051833] p-3.5 sm:p-4 border-b-2 border-amber-400 flex items-center gap-3 text-left">
+          <div class="bg-[#051833] p-3.5 sm:p-4 border-b-2 border-amber-400 flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 text-left">
             <div class="bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm uppercase px-4 py-1.5 rounded-xl shadow-md flex items-center gap-2 shrink-0">
               <i class="fa-solid fa-users text-slate-950"></i>
               <span>Buyers</span>
             </div>
-            <div class="h-5 w-px bg-white/20 shrink-0"></div>
-            <div class="text-[11px] sm:text-xs font-bold text-white leading-tight">
+            <div class="hidden sm:block h-5 w-px bg-white/20 shrink-0"></div>
+            <div class="text-[11px] sm:text-xs font-bold text-white leading-tight min-w-0">
               Manufacturers, Industries, Contractors, SMEs and Investors
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 p-3 sm:p-4 bg-white text-center gap-2 sm:gap-0">
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 p-3 sm:p-4 bg-white text-center gap-2.5">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-magnifying-glass"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -618,8 +676,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-layer-group"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -627,8 +685,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-envelope"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -636,8 +694,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center">
-              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-handshake"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -645,8 +703,8 @@ require_once __DIR__ . '/includes/header.php';
               </div>
             </div>
 
-            <div class="p-2 flex flex-col items-center justify-start text-center col-span-2 sm:col-span-1">
-              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2">
+            <div class="p-2.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-start text-center col-span-2 sm:col-span-2 lg:col-span-1">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-slate-900 flex items-center justify-center text-lg mb-2 shrink-0">
                 <i class="fa-solid fa-scale-balanced"></i>
               </div>
               <div class="text-xs font-bold text-slate-800 leading-snug">
@@ -668,9 +726,9 @@ require_once __DIR__ . '/includes/header.php';
 
       <!-- BOTTOM CENTER GOLD RIBBON -->
       <div class="text-center pt-2">
-        <div class="relative inline-flex items-center justify-center">
+        <div class="relative inline-flex items-center justify-center max-w-full">
           <div class="hidden md:block w-24 lg:w-40 h-0.5 bg-gradient-to-r from-transparent to-amber-400 mr-4"></div>
-          <div class="bg-[#051833] border-2 border-amber-400 rounded-full px-6 sm:px-10 py-2.5 sm:py-3 shadow-2xl flex items-center gap-3">
+          <div class="bg-[#051833] border-2 border-amber-400 rounded-2xl sm:rounded-full px-4 sm:px-10 py-2.5 sm:py-3 shadow-2xl flex items-center gap-3 text-left sm:text-center">
             <div class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 flex items-center justify-center text-xs font-black shrink-0 shadow-sm">
               <i class="fa-solid fa-users"></i>
             </div>

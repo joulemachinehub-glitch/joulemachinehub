@@ -13,9 +13,9 @@ html, body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: #f8fafc;
   color: #1e293b;
-  max-width: 100vw;
+  max-width: 100%;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -83,7 +83,7 @@ html, body {
 #filterSidebar {
   position: -webkit-sticky !important;
   position: sticky !important;
-  top: 5rem !important;
+  top: 6.25rem !important;
   z-index: 20;
 }
 
@@ -92,8 +92,8 @@ html, body {
   #filterSidebar {
     position: -webkit-sticky !important;
     position: sticky !important;
-    top: 5rem !important;
-    max-height: calc(100vh - 5.5rem) !important;
+    top: 8.75rem !important;
+    max-height: calc(100vh - 9.5rem) !important;
     overflow-y: auto !important;
     overscroll-behavior: contain;
   }
@@ -166,21 +166,26 @@ html, body {
 }
 
 /* Responsive touch target min size */
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
   .touch-target {
     min-height: 44px;
   }
 }
 
 /* Mobile Touch Optimization & iOS Safari Input Auto-Zoom Prevention */
-@media (max-width: 640px) {
-  input[type="text"],
+@media (max-width: 639.98px) {
+  input[type="text"]:not(.email-digit),
   input[type="number"],
   input[type="tel"],
   input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
   select,
   textarea {
     font-size: 16px !important; /* Prevents auto-zoom on iOS Safari */
+    min-width: 0;
+    max-width: 100%;
   }
 
   body {
@@ -199,10 +204,10 @@ a, button, input, select, textarea, label {
 }
 
 /* Mobile Polish & Responsive Typography */
-@media (max-width: 640px) {
+@media (max-width: 639.98px) {
   body, html {
-    overflow-x: hidden !important;
-    max-width: 100vw !important;
+    overflow-x: clip !important;
+    max-width: 100% !important;
     width: 100% !important;
   }
 
@@ -232,7 +237,7 @@ a, button, input, select, textarea, label {
   overflow-wrap: break-word;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639.98px) {
   .blog-reader-body {
     font-size: 0.96875rem; /* 15.5px on phones */
     line-height: 1.75;
@@ -251,7 +256,7 @@ a, button, input, select, textarea, label {
   font-weight: 500;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639.98px) {
   .blog-reader-body p.lead {
     font-size: 1rem;
     line-height: 1.65;
@@ -583,52 +588,36 @@ a, button, input, select, textarea, label {
 }
 
 
-/* 2 Buttons in a Row for Mobile CTA Alignment */
-.jmh-mobile-grid-2 {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 0.625rem !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-.jmh-mobile-grid-2 > .span-full,
-.jmh-mobile-grid-2 > .col-span-2 {
-  grid-column: 1 / -1 !important;
-  width: 100% !important;
-}
-
-.jmh-mobile-grid-2 > .col-1,
-.jmh-mobile-grid-2 > .col-span-1 {
-  grid-column: span 1 !important;
-  width: 100% !important;
-}
-
-.jmh-mobile-grid-2 > * {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  min-height: 48px !important;
-  box-sizing: border-box !important;
-  min-width: 0 !important;
-}
-
-@media (min-width: 640px) {
+/* 2 Buttons in a Row for Mobile CTA Alignment (< 640px only; preserve Tailwind sm:/md:/lg: layouts above 640px) */
+@media (max-width: 639.98px) {
   .jmh-mobile-grid-2 {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 0.75rem !important;
-    width: auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
+
   .jmh-mobile-grid-2 > .span-full,
+  .jmh-mobile-grid-2 > .col-span-2 {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
   .jmh-mobile-grid-2 > .col-1,
-  .jmh-mobile-grid-2 > .col-span-2,
   .jmh-mobile-grid-2 > .col-span-1 {
-    grid-column: auto !important;
-    width: auto !important;
+    grid-column: span 1 !important;
+    width: 100% !important;
+  }
+
+  .jmh-mobile-grid-2 > * {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
   }
 }
 

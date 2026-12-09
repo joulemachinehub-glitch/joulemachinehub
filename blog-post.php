@@ -77,7 +77,7 @@ $processedContent = preg_replace_callback('/<h2([^>]*)>(.*?)<\/h2>/i', function(
         'id' => $id,
         'title' => $title
     ];
-    return '<h2' . $attrs . ' class="scroll-mt-24 font-black text-slate-900 text-xl sm:text-2xl mt-10 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">' . $matches[2] . '</h2>';
+    return '<h2' . $attrs . ' class="scroll-mt-36 font-black text-slate-900 text-xl sm:text-2xl mt-10 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">' . $matches[2] . '</h2>';
 }, $article['content']);
 
 // Make tables responsive inside article content
@@ -107,7 +107,7 @@ if ($spotlightMachine) {
         $cnt = 0;
         foreach ($spotlightMachine['specs'] as $sKey => $sVal) {
             if (in_array(strtolower($sKey), ['model', 'brand', 'manufacturer', 'year of manufacture'])) continue;
-            $specsSnippet .= '<div class="bg-white/10 rounded-xl p-2.5 border border-white/10 text-left">';
+            $specsSnippet .= '<div class="bg-white/10 rounded-xl p-2.5 border border-white/10 text-left min-w-0">';
             $specsSnippet .= '<span class="spotlight-spec-title text-[10px] block uppercase font-bold tracking-wider" style="color: #fde047 !important;">' . htmlspecialchars((string)$sKey) . '</span>';
             $specsSnippet .= '<span class="spotlight-spec-val text-xs font-black truncate block mt-0.5" style="color: #ffffff !important;">' . htmlspecialchars((string)$sVal) . '</span>';
             $specsSnippet .= '</div>';
@@ -138,30 +138,30 @@ if ($spotlightMachine) {
         </div>
 
         <div class="md:col-span-7 space-y-3 text-left">
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
             <span style="color: #facc15 !important;">' . $spotlightBrand . '</span>
             <span class="text-white/40">&bull;</span>
             <span style="color: #cbd5e1 !important;">Year ' . $spotlightYear . '</span>
             <span class="text-white/40">&bull;</span>
             <span style="color: #cbd5e1 !important;">' . $spotlightCat . '</span>
           </div>
-          <h3 class="spotlight-title text-lg sm:text-xl md:text-2xl font-black leading-snug" style="color: #ffffff !important; margin: 0 0 0.5rem 0 !important; font-size: 1.35rem !important; line-height: 1.35 !important; border-bottom: none !important; padding-bottom: 0 !important;">
+          <h3 class="spotlight-title text-lg sm:text-xl md:text-2xl font-black leading-snug" style="color: #ffffff !important; margin: 0 0 0.5rem 0 !important; font-size: clamp(1.05rem, 2.5vw, 1.35rem) !important; line-height: 1.35 !important; border-bottom: none !important; padding-bottom: 0 !important;">
             ' . $spotlightTitle . '
           </h3>
-          <p class="spotlight-desc text-xs sm:text-sm leading-relaxed line-clamp-2" style="color: #e2e8f0 !important; margin-bottom: 0.75rem !important; font-size: 0.875rem !important; line-height: 1.6 !important;">
+          <p class="spotlight-desc text-xs sm:text-sm leading-relaxed line-clamp-2" style="color: #e2e8f0 !important; margin-bottom: 0.75rem !important; font-size: clamp(0.75rem, 2vw, 0.875rem) !important; line-height: 1.6 !important;">
             ' . $spotlightDesc . '
           </p>
 
-          ' . (!empty($specsSnippet) ? '<div class="grid grid-cols-2 gap-2.5 pt-1">' . $specsSnippet . '</div>' : '') . '
+          ' . (!empty($specsSnippet) ? '<div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 pt-1">' . $specsSnippet . '</div>' : '') . '
 
-          <div class="pt-3 grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 jmh-mobile-grid-2">
-            <a href="' . $spotlightUrl . '" class="col-span-1 col-1 w-full sm:w-auto sm:flex-1 px-3 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1.5 transition-transform hover:scale-[1.02] shadow-lg shadow-amber-400/20 text-center min-h-[46px]">
-              <span>View Details</span>
-              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          <div class="pt-3 grid grid-cols-1 min-[360px]:grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 jmh-mobile-grid-2">
+            <a href="' . $spotlightUrl . '" class="col-span-1 col-1 w-full sm:w-auto sm:flex-1 min-w-0 px-3 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1.5 transition-transform hover:scale-[1.02] shadow-lg shadow-amber-400/20 text-center min-h-[46px]">
+              <span class="truncate">View Details</span>
+              <i class="fa-solid fa-arrow-right text-[10px] shrink-0"></i>
             </a>
-            <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto px-3 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1.5 border border-white/20 transition-colors cursor-pointer min-h-[46px]">
-              <i class="fa-solid fa-file-signature text-amber-400 text-xs"></i>
-              <span>Request Quote</span>
+            <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto min-w-0 px-3 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1.5 border border-white/20 transition-colors cursor-pointer min-h-[46px]">
+              <i class="fa-solid fa-file-signature text-amber-400 text-xs shrink-0"></i>
+              <span class="truncate">Request Quote</span>
             </button>
           </div>
         </div>
@@ -515,7 +515,7 @@ require_once __DIR__ . '/includes/header.php';
           <!-- Bottom Share Bar -->
           <div class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between flex-wrap gap-3">
             <div class="text-xs font-black text-slate-700">Found this technical checklist valuable? Share with your plant engineering team:</div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <a 
                 href="https://api.whatsapp.com/send?text=<?php echo $shareTitle; ?>%20<?php echo $shareUrl; ?>" 
                 target="_blank" 
@@ -578,7 +578,7 @@ require_once __DIR__ . '/includes/header.php';
               $mImg = '/' . ltrim($m['images'][0] ?? '', '/');
               $mUrl = '/' . ltrim(getMachineUrl($m), '/');
             ?>
-              <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-amber-400 p-4 sm:p-5 transition-all hover:shadow-xl group flex flex-col justify-between">
+              <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-amber-400 p-4 sm:p-5 transition-all hover:shadow-xl group flex flex-col justify-between min-w-0">
                 <div>
                   <!-- Image container with badges -->
                   <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 mb-3.5">
@@ -595,16 +595,16 @@ require_once __DIR__ . '/includes/header.php';
                       </span>
                     </div>
                     <!-- Location Pill -->
-                    <div class="absolute bottom-2 right-2 bg-slate-950/85 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded border border-white/20 flex items-center gap-1 pointer-events-none">
+                    <div class="absolute bottom-2 right-2 bg-slate-950/85 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded border border-white/20 flex items-center gap-1 pointer-events-none max-w-[calc(100%-1rem)] truncate">
                       <span><?php echo $m['flag']; ?></span>
                       <span><?php echo htmlspecialchars($m['city'] . ', ' . $m['country']); ?></span>
                     </div>
                   </div>
 
                   <!-- Brand & Year -->
-                  <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1">
-                    <span class="text-amber-600 uppercase tracking-wider font-black"><?php echo htmlspecialchars($m['brand']); ?></span>
-                    <span>Year <?php echo htmlspecialchars((string)$m['year']); ?></span>
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 mb-1">
+                    <span class="text-amber-600 uppercase tracking-wider font-black min-w-0 truncate"><?php echo htmlspecialchars($m['brand']); ?></span>
+                    <span class="shrink-0">Year <?php echo htmlspecialchars((string)$m['year']); ?></span>
                   </div>
 
                   <!-- Title -->
@@ -765,7 +765,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <!-- 4 COLUMNS: Sticky Sidebar & Live Machinery Inventory -->
-      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+      <aside class="lg:col-span-4 space-y-6 min-w-0 lg:sticky lg:top-36 lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto lg:pr-1">
         
         <!-- DESKTOP STICKY TABLE OF CONTENTS -->
         <?php if (!empty($toc)): ?>

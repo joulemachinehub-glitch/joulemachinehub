@@ -303,8 +303,8 @@ require_once __DIR__ . '/includes/header.php';
 
   <div class="max-w-7xl mx-auto px-4 relative z-10 space-y-6">
     <div class="max-w-3xl space-y-3">
-      <div class="inline-flex items-center gap-2 bg-joule-yellow/20 border border-joule-yellow/50 text-joule-yellow px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider">
-        <i class="fa-solid fa-industry"></i>
+      <div class="inline-flex items-center gap-2 bg-joule-yellow/20 border border-joule-yellow/50 text-joule-yellow px-3 sm:px-3.5 py-1.5 rounded-2xl sm:rounded-full text-xs font-black uppercase tracking-wider">
+        <i class="fa-solid fa-industry shrink-0"></i>
         <span>Industrial Machinery Manufacturer • <?php echo htmlspecialchars($currentMfg['flag'] . ' ' . $currentMfg['country']); ?></span>
       </div>
 
@@ -349,10 +349,10 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- Machine Listings Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-    <div>
-      <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex items-center gap-2">
+    <div class="min-w-0">
+      <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex flex-wrap items-center gap-2">
         <span>Available Used <?php echo htmlspecialchars($mfgName); ?> Machinery</span>
-        <span class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300">
+        <span class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300 shrink-0">
           <?php echo count($mfgMachines); ?> Units
         </span>
       </h2>
@@ -401,21 +401,21 @@ require_once __DIR__ . '/includes/header.php';
               <?php if (!empty($specs)): ?>
                 <div class="mt-2.5 space-y-1 text-[11px] text-slate-600 border-t border-slate-100 pt-2">
                   <?php foreach (array_slice($specs, 0, 3) as $k => $v): ?>
-                    <div class="flex items-center justify-between">
-                      <span class="text-slate-400"><?php echo htmlspecialchars($k); ?>:</span>
-                      <span class="font-bold text-slate-800"><?php echo htmlspecialchars($v); ?></span>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-slate-400 shrink-0"><?php echo htmlspecialchars($k); ?>:</span>
+                      <span class="font-bold text-slate-800 min-w-0 truncate text-right"><?php echo htmlspecialchars($v); ?></span>
                     </div>
                   <?php endforeach; ?>
                 </div>
               <?php endif; ?>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
                 <span class="text-[10px] text-slate-400 block uppercase">Price</span>
-                <span class="font-black text-sm text-slate-950"><?php echo htmlspecialchars($m['price_display'] ?? 'Contact Seller'); ?></span>
+                <span class="font-black text-xs sm:text-sm text-slate-950 break-words"><?php echo htmlspecialchars($m['price_display'] ?? 'Contact Seller'); ?></span>
               </div>
-              <a href="<?php echo htmlspecialchars($url); ?>" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl transition-colors shadow-2xs border border-amber-300">
+              <a href="<?php echo htmlspecialchars($url); ?>" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-2 rounded-xl transition-colors shadow-2xs border border-amber-300 shrink-0 whitespace-nowrap">
                 View Machine →
               </a>
             </div>
@@ -439,7 +439,7 @@ require_once __DIR__ . '/includes/header.php';
   <!-- Technical Overview Box -->
   <section class="bg-gradient-to-r from-blue-50 to-slate-50 rounded-2xl border-2 border-blue-200/80 p-6 sm:p-8 space-y-4">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-joule-blue text-joule-yellow flex items-center justify-center text-lg font-bold">
+      <div class="w-10 h-10 rounded-xl bg-joule-blue text-joule-yellow flex items-center justify-center text-lg font-bold shrink-0">
         <i class="fa-solid fa-gears"></i>
       </div>
       <div>
@@ -492,12 +492,12 @@ require_once __DIR__ . '/includes/header.php';
           <div class="font-black text-slate-900 text-sm">Need a specific <?php echo htmlspecialchars($mfgName); ?> model?</div>
           <div class="text-slate-600 text-[11px] mt-0.5">Submit your target machine specifications. Our mediator desk connects you with sellers globally.</div>
         </div>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <button type="button" onclick="openRequirementModal()" class="px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
+          <button type="button" onclick="openRequirementModal()" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
             <i class="fa-solid fa-file-signature"></i>
             <span>Submit RFQ</span>
           </button>
-          <a href="register.php?role=seller" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
+          <a href="register.php?role=seller" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-store text-amber-400"></i>
             <span>List <?php echo htmlspecialchars($mfgName); ?> Machine</span>
           </a>

@@ -85,11 +85,11 @@ $submitDisabled = ($isExpired || $isLocked);
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<main class="min-h-[85vh] bg-slate-900 py-10 sm:py-16 px-4 flex items-center justify-center">
+<main class="min-h-[85vh] bg-slate-900 py-8 sm:py-16 px-3 sm:px-4 flex items-center justify-center">
   <div class="max-w-lg w-full bg-white rounded-3xl border-2 border-joule-yellow shadow-2xl overflow-hidden animate-in fade-in duration-300">
     
     <!-- Top Header Banner -->
-    <div class="bg-joule-blue text-white p-6 sm:p-7 text-center border-b-4 border-joule-yellow relative">
+    <div class="bg-joule-blue text-white p-5 sm:p-7 text-center border-b-4 border-joule-yellow relative">
       <div class="w-14 h-14 rounded-2xl bg-joule-yellow text-slate-950 flex items-center justify-center font-black text-2xl mx-auto mb-3 shadow-lg border-2 border-amber-300">
         <i class="fa-solid fa-envelope-open-text"></i>
       </div>
@@ -103,10 +103,10 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Verification Card Body -->
-    <div class="p-6 sm:p-8 space-y-6">
+    <div class="p-4 sm:p-8 space-y-5 sm:space-y-6">
 
       <!-- Target Email Summary -->
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between gap-3">
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="space-y-0.5 min-w-0">
           <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Verification Email Sent To:</span>
           <div class="font-extrabold text-joule-blue break-all flex items-center gap-1.5">
@@ -114,7 +114,7 @@ require_once __DIR__ . '/includes/header.php';
             <span><?php echo htmlspecialchars($email); ?></span>
           </div>
         </div>
-        <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-joule-blue font-extrabold text-[10px] uppercase">
+        <span class="shrink-0 w-fit inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-joule-blue font-extrabold text-[10px] uppercase">
           <i class="fa-solid fa-lock text-[9px]"></i> OTP Required
         </span>
       </div>
@@ -140,16 +140,16 @@ require_once __DIR__ . '/includes/header.php';
         <input type="hidden" name="email_otp" id="fullEmailOtp" value="">
 
         <!-- Email OTP Input Section -->
-        <div class="space-y-2.5 p-4 sm:p-5 rounded-2xl bg-blue-50/40 border border-blue-200/80">
-          <div class="flex items-center justify-between">
-            <label for="e1" class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <i class="fa-solid fa-key text-joule-brightblue"></i>
-              <span>Email Verification Code</span>
+        <div class="space-y-2.5 p-3 sm:p-5 rounded-2xl bg-blue-50/40 border border-blue-200/80">
+          <div class="flex items-center justify-between gap-2">
+            <label for="e1" class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+              <i class="fa-solid fa-key text-joule-brightblue shrink-0"></i>
+              <span class="truncate">Email Verification Code</span>
             </label>
-            <span class="text-[11px] text-slate-400 font-medium">6 digits</span>
+            <span class="text-[11px] text-slate-400 font-medium shrink-0 whitespace-nowrap">6 digits</span>
           </div>
           
-          <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 pt-1" id="emailOtpBoxes">
+          <div class="grid grid-cols-6 gap-1 sm:gap-2.5 max-w-[340px] mx-auto pt-1" id="emailOtpBoxes">
             <?php for ($i = 1; $i <= 6; $i++): ?>
               <input 
                 type="text" 
@@ -161,7 +161,7 @@ require_once __DIR__ . '/includes/header.php';
                 autocomplete="<?php echo $i === 1 ? 'one-time-code' : 'off'; ?>" 
                 required 
                 <?php echo $submitDisabled ? 'disabled' : ''; ?>
-                class="email-digit w-10 h-12 sm:w-12 sm:h-14 text-center font-black text-xl sm:text-2xl rounded-xl border-2 border-slate-300 text-slate-900 focus:outline-none focus:border-joule-blue focus:ring-2 focus:ring-blue-200 transition-all bg-white disabled:bg-slate-100 disabled:text-slate-400"
+                class="email-digit w-full min-w-0 h-11 sm:h-14 text-center font-black text-lg sm:text-2xl rounded-xl border-2 border-slate-300 text-slate-900 focus:outline-none focus:border-joule-blue focus:ring-2 focus:ring-blue-200 transition-all bg-white disabled:bg-slate-100 disabled:text-slate-400"
               >
             <?php endfor; ?>
           </div>

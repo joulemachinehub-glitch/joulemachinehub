@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
     <!-- Listing Quota Meter -->
-    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/20 min-w-[240px]">
+    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/20 w-full md:w-auto md:min-w-[240px]">
       <div class="flex items-center justify-between text-xs mb-2">
         <span class="text-blue-200">Listing Quota:</span>
         <span class="font-bold text-white">
@@ -118,13 +118,13 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <!-- 4 DASHBOARD OVERVIEW CARDS (Section 4 Specification) -->
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+<div class="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
   
   <!-- Card 1: Total Machines -->
-  <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow">
-    <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Machines</span>
-      <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base">
+  <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow min-w-0">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider min-w-0 leading-tight">Total Machines</span>
+      <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm sm:text-base">
         <i class="fa-solid fa-boxes-stacked"></i>
       </div>
     </div>
@@ -135,10 +135,10 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
 
   <!-- Card 2: Approved -->
-  <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow">
-    <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Approved</span>
-      <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">
+  <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow min-w-0">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider min-w-0 leading-tight">Approved</span>
+      <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm sm:text-base">
         <i class="fa-solid fa-circle-check"></i>
       </div>
     </div>
@@ -149,10 +149,10 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
 
   <!-- Card 3: Pending Approval -->
-  <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow">
-    <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Approval</span>
-      <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">
+  <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow min-w-0">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider min-w-0 leading-tight">Pending Approval</span>
+      <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm sm:text-base">
         <i class="fa-solid fa-clock-rotate-left"></i>
       </div>
     </div>
@@ -163,10 +163,10 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
 
   <!-- Card 4: Total Enquiries -->
-  <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow">
-    <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Enquiries</span>
-      <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base">
+  <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs hover:shadow-md transition-shadow min-w-0">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span class="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider min-w-0 leading-tight">Total Enquiries</span>
+      <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm sm:text-base">
         <i class="fa-solid fa-comments"></i>
       </div>
     </div>
@@ -179,36 +179,36 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <!-- QUICK ACTION BUTTONS -->
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+<div class="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
   <a 
     href="add-machine.php" 
-    class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition-all text-center"
+    class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 px-3 sm:py-3.5 sm:px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition-all text-center min-w-0"
   >
-    <i class="fa-solid fa-plus text-sm"></i>
+    <i class="fa-solid fa-plus text-sm shrink-0"></i>
     <span>Add New Machine</span>
   </a>
 
   <a 
     href="my-machines.php" 
-    class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3.5 px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center"
+    class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3 px-3 sm:py-3.5 sm:px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center min-w-0"
   >
-    <i class="fa-solid fa-boxes-stacked text-blue-600 text-sm"></i>
+    <i class="fa-solid fa-boxes-stacked text-blue-600 text-sm shrink-0"></i>
     <span>Manage Inventory</span>
   </a>
 
   <a 
     href="enquiries.php" 
-    class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3.5 px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center"
+    class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3 px-3 sm:py-3.5 sm:px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center min-w-0"
   >
-    <i class="fa-solid fa-inbox text-purple-600 text-sm"></i>
+    <i class="fa-solid fa-inbox text-purple-600 text-sm shrink-0"></i>
     <span>View Enquiries</span>
   </a>
 
   <a 
     href="membership.php" 
-    class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3.5 px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center"
+    class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3 px-3 sm:py-3.5 sm:px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center min-w-0"
   >
-    <i class="fa-solid fa-crown text-amber-500 text-sm"></i>
+    <i class="fa-solid fa-crown text-amber-500 text-sm shrink-0"></i>
     <span>Upgrade Plan</span>
   </a>
 </div>
@@ -217,13 +217,13 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
   
   <!-- Left Column: Recent Uploaded Machines -->
-  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-    <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden min-w-0">
+    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <i class="fa-solid fa-boxes-stacked text-blue-600"></i>
+        <i class="fa-solid fa-boxes-stacked text-blue-600 shrink-0"></i>
         <h3 class="font-bold text-sm text-slate-900">Recent Machines</h3>
       </div>
-      <a href="my-machines.php" class="text-xs font-bold text-blue-600 hover:text-blue-800">
+      <a href="my-machines.php" class="text-xs font-bold text-blue-600 hover:text-blue-800 shrink-0 whitespace-nowrap">
         View All (<?php echo $userStats['total']; ?>) &rarr;
       </a>
     </div>
@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
     <?php else: ?>
       <div class="divide-y divide-slate-100 overflow-x-auto">
-        <table class="w-full text-left text-xs">
+        <table class="w-full min-w-[460px] text-left text-xs">
           <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] uppercase tracking-wider">
             <tr>
               <th class="p-3.5">Machine</th>
@@ -292,13 +292,13 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
 
   <!-- Right Column: Recent Buyer Enquiries -->
-  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-    <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden min-w-0">
+    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <i class="fa-solid fa-comments text-purple-600"></i>
+        <i class="fa-solid fa-comments text-purple-600 shrink-0"></i>
         <h3 class="font-bold text-sm text-slate-900">Recent Enquiries</h3>
       </div>
-      <a href="enquiries.php" class="text-xs font-bold text-blue-600 hover:text-blue-800">
+      <a href="enquiries.php" class="text-xs font-bold text-blue-600 hover:text-blue-800 shrink-0 whitespace-nowrap">
         View All (<?php echo $userStats['total_enquiries']; ?>) &rarr;
       </a>
     </div>
@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
     <?php else: ?>
       <div class="divide-y divide-slate-100 overflow-x-auto">
-        <table class="w-full text-left text-xs">
+        <table class="w-full min-w-[460px] text-left text-xs">
           <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] uppercase tracking-wider">
             <tr>
               <th class="p-3.5">Buyer</th>

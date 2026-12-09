@@ -79,27 +79,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     </div>
   <?php endif; ?>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
     
     <!-- Left Column: Payment Gateway Selection & Billing Details -->
-    <div class="lg:col-span-7 space-y-6">
+    <div class="lg:col-span-7 space-y-6 min-w-0">
       
       <form action="checkout.php?type=<?php echo urlencode($type); ?>&key=<?php echo urlencode($key); ?>&curr=<?php echo $curr; ?>" method="POST" class="space-y-6">
         <input type="hidden" name="action" value="process_payment">
 
         <!-- Gateway Selector (Section 9 Specification: Razorpay / Stripe) -->
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs space-y-4">
           <h3 class="font-bold text-sm text-slate-900">Select Payment Method</h3>
 
           <div class="space-y-3 text-xs">
             
             <!-- Gateway 1: Razorpay (India & UPI) -->
-            <label class="flex items-start gap-3.5 p-4 rounded-xl border-2 border-blue-600 bg-blue-50/40 cursor-pointer">
-              <input type="radio" name="gateway" value="razorpay" checked class="w-4 h-4 text-blue-600 mt-0.5">
-              <div class="flex-1">
-                <div class="flex items-center justify-between">
+            <label class="flex items-start gap-3 sm:gap-3.5 p-3.5 sm:p-4 rounded-xl border-2 border-blue-600 bg-blue-50/40 cursor-pointer">
+              <input type="radio" name="gateway" value="razorpay" checked class="w-4 h-4 shrink-0 text-blue-600 mt-0.5">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
                   <span class="font-bold text-slate-900">Razorpay (India &amp; UPI)</span>
-                  <span class="text-[10px] font-black uppercase px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">Recommended</span>
+                  <span class="text-[10px] font-black uppercase px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full shrink-0">Recommended</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">
                   UPI (GPay, PhonePe, Paytm), NetBanking, RuPay, Visa, Mastercard, Corporate Cards.
@@ -108,12 +108,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             </label>
 
             <!-- Gateway 2: Stripe (International Cards) -->
-            <label class="flex items-start gap-3.5 p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer">
-              <input type="radio" name="gateway" value="stripe" class="w-4 h-4 text-blue-600 mt-0.5">
-              <div class="flex-1">
-                <div class="flex items-center justify-between">
+            <label class="flex items-start gap-3 sm:gap-3.5 p-3.5 sm:p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer">
+              <input type="radio" name="gateway" value="stripe" class="w-4 h-4 shrink-0 text-blue-600 mt-0.5">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
                   <span class="font-bold text-slate-900">Stripe (International Cards)</span>
-                  <span class="text-[10px] text-slate-500 font-semibold">USD / EUR / Global</span>
+                  <span class="text-[10px] text-slate-500 font-semibold shrink-0">USD / EUR / Global</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">
                   Accepts global credit &amp; debit cards from 135+ countries with instant settlement.
@@ -122,9 +122,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             </label>
 
             <!-- Gateway 3: Bank Transfer / NEFT -->
-            <label class="flex items-start gap-3.5 p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer">
-              <input type="radio" name="gateway" value="bank_transfer" class="w-4 h-4 text-blue-600 mt-0.5">
-              <div class="flex-1">
+            <label class="flex items-start gap-3 sm:gap-3.5 p-3.5 sm:p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer">
+              <input type="radio" name="gateway" value="bank_transfer" class="w-4 h-4 shrink-0 text-blue-600 mt-0.5">
+              <div class="flex-1 min-w-0">
                 <span class="font-bold text-slate-900">Direct Bank Transfer (NEFT / RTGS / Wire)</span>
                 <p class="text-[11px] text-slate-500 mt-0.5">
                   Corporate plant payments with manual invoice confirmation and tax receipts.
@@ -136,7 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         </div>
 
         <!-- Billing Entity Details -->
-        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs space-y-4">
           <h3 class="font-bold text-sm text-slate-900">Billing Information</h3>
           
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -197,38 +197,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     </div>
 
     <!-- Right Column: Order Summary Card -->
-    <div class="lg:col-span-5 space-y-4">
-      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+    <div class="lg:col-span-5 space-y-4 min-w-0">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
         <h3 class="font-bold text-sm text-slate-900 pb-3 border-b border-slate-100">
           Order Summary
         </h3>
 
-        <div class="flex items-start justify-between gap-4">
-          <div>
+        <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 sm:gap-4">
+          <div class="min-w-0">
             <div class="font-bold text-slate-900 text-sm"><?php echo htmlspecialchars($itemTitle); ?></div>
             <div class="text-xs text-slate-500 mt-0.5"><?php echo htmlspecialchars($description); ?></div>
           </div>
-          <div class="font-bold text-slate-900 text-sm whitespace-nowrap">
+          <div class="font-bold text-slate-900 text-sm whitespace-nowrap shrink-0">
             <?php echo $currSym . number_format($amount, 2); ?>
           </div>
         </div>
 
         <div class="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span>Subtotal:</span>
             <span><?php echo $currSym . number_format($amount, 2); ?></span>
           </div>
 
           <?php if ($curr === 'INR'): ?>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span>GST (18% Input Tax Credit):</span>
               <span>₹<?php echo number_format($taxAmount, 2); ?></span>
             </div>
           <?php endif; ?>
 
-          <div class="pt-2 border-t border-slate-200 flex items-center justify-between font-black text-slate-900 text-base">
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2 font-black text-slate-900 text-base">
             <span>Grand Total:</span>
-            <span class="text-blue-600"><?php echo $currSym . number_format($grandTotal, 2); ?></span>
+            <span class="text-blue-600 shrink-0"><?php echo $currSym . number_format($grandTotal, 2); ?></span>
           </div>
         </div>
 

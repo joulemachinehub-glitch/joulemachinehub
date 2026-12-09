@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 <?php endif; ?>
 
-<div class="max-w-4xl bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8">
+<div class="max-w-4xl bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xs p-4 sm:p-8">
   <form action="profile.php" method="POST" enctype="multipart/form-data" class="space-y-6">
     
     <!-- Row 1: Personal & Company Names -->
@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <!-- Row 3: Country, State, City -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
       <div>
         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
           Country <span class="text-red-500">*</span>
@@ -224,18 +224,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         type="file" 
         name="logo" 
         accept="image/*" 
-        class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+        class="w-full max-w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
       >
     </div>
 
     <!-- Save Button -->
-    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <span class="text-xs text-slate-500">
         Changes will reflect across all your active machinery listings.
       </span>
       <button 
         type="submit" 
-        class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all cursor-pointer"
+        class="w-full sm:w-auto shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all cursor-pointer"
       >
         Save Profile Changes
       </button>

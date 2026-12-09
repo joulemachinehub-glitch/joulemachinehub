@@ -166,11 +166,11 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <!-- MAIN CONTENT CONTAINER -->
-<main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-6 sm:space-y-10 overflow-hidden w-full max-w-full">
+<main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-6 sm:space-y-10 w-full">
 
   <!-- CATEGORY FILTER PILLS BAR: Swipeable Ribbon on Mobile -->
-  <div class="w-full max-w-full overflow-hidden pb-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
-    <div class="swipe-ribbon flex items-center gap-1.5 sm:gap-2 w-full max-w-full overflow-x-auto">
+  <div class="w-full pb-2.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="swipe-ribbon flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-x-auto" style="width: auto !important; max-width: 100%;">
       <?php foreach ($allCategories as $cat): ?>
         <button 
           type="button" 
@@ -192,7 +192,7 @@ require_once __DIR__ . '/includes/header.php';
   <section id="featuredArticleBox" class="bg-white rounded-xl sm:rounded-3xl border border-slate-200 hover:border-joule-blue overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 w-full max-w-full">
     <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
       <!-- Image Column (5 cols) -->
-      <div class="lg:col-span-5 relative w-full bg-slate-950 overflow-hidden shrink-0 blog-featured-img-container h-48 sm:h-64 lg:h-full" style="min-height: 190px; max-height: 240px;">
+      <div class="lg:col-span-5 relative w-full bg-slate-950 overflow-hidden shrink-0 blog-featured-img-container h-48 sm:h-64 lg:h-full lg:min-h-[320px]">
         <a href="/blog/<?php echo htmlspecialchars($featuredArticle['slug']); ?>" class="block w-full h-full">
           <img 
             src="<?php echo htmlspecialchars($featuredArticle['featured_image']); ?>" 
@@ -285,7 +285,7 @@ require_once __DIR__ . '/includes/header.php';
         >
           <div class="w-full min-w-0">
             <!-- Image Container -->
-            <div class="relative w-full bg-slate-950 overflow-hidden shrink-0 blog-card-img-container h-44 sm:h-48" style="height: 180px; max-height: 180px; min-height: 180px;">
+            <div class="relative w-full bg-slate-950 overflow-hidden shrink-0 blog-card-img-container h-44 sm:h-48">
               <a href="/blog/<?php echo htmlspecialchars($a['slug']); ?>" class="block w-full h-full">
                 <img 
                   src="<?php echo htmlspecialchars($a['featured_image']); ?>" 

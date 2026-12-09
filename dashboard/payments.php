@@ -27,7 +27,7 @@ foreach ($payments as $p) {
 
   <a 
     href="membership.php" 
-    class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all inline-flex items-center gap-2"
+    class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-md transition-all inline-flex items-center gap-2 w-fit shrink-0"
   >
     <i class="fa-solid fa-crown text-[10px] text-amber-300"></i>
     <span>Upgrade / Change Plan</span>
@@ -40,9 +40,9 @@ foreach ($payments as $p) {
   <!-- Card 1: Current Plan & Status -->
   <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
     <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Active Subscription</div>
-    <div class="text-xl font-black text-slate-900 flex items-center gap-2">
+    <div class="text-xl font-black text-slate-900 flex flex-wrap items-center gap-2">
       <span><?php echo htmlspecialchars($userSub['plan_name']); ?></span>
-      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
         Active
       </span>
     </div>
@@ -103,7 +103,7 @@ foreach ($payments as $p) {
     </div>
   <?php else: ?>
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+      <table class="w-full min-w-[760px] text-left text-xs">
         <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] uppercase tracking-wider border-b border-slate-200">
           <tr>
             <th class="p-4">Invoice #</th>

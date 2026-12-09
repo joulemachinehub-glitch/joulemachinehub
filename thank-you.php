@@ -66,7 +66,7 @@ require_once __DIR__ . '/includes/header.php';
           <?php if (!empty($machineTitle)): ?>
           <div class="flex items-start justify-between flex-wrap gap-2 border-b border-slate-200 pb-3">
             <span class="text-xs text-slate-500 font-bold uppercase tracking-wider">Inquired Equipment:</span>
-            <span class="text-sm font-black text-slate-950 text-right">
+            <span class="text-sm font-black text-slate-950 text-left sm:text-right break-words min-w-0">
               <?php echo $machineTitle; ?>
             </span>
           </div>
@@ -74,8 +74,8 @@ require_once __DIR__ . '/includes/header.php';
 
           <div class="flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs text-slate-500 font-bold uppercase tracking-wider">Expected Response:</span>
-            <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-xl sm:rounded-full border border-emerald-200 inline-flex items-center gap-1.5 max-w-full">
+              <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>Under 15 Minutes (During Business Hours)</span>
             </span>
           </div>
@@ -139,7 +139,7 @@ require_once __DIR__ . '/includes/header.php';
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <?php foreach ($suggestedMachines as $sm): ?>
-        <a href="<?php echo htmlspecialchars($sm['slug']); ?>" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:shadow-md transition-all group flex flex-col justify-between">
+        <a href="<?php echo htmlspecialchars($sm['slug']); ?>" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:shadow-md transition-all group flex flex-col justify-between min-w-0">
           <div>
             <div class="aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden mb-2.5">
               <img src="<?php echo htmlspecialchars($sm['images'][0]); ?>" alt="<?php echo htmlspecialchars($sm['title']); ?>" class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform" loading="lazy">
@@ -149,9 +149,9 @@ require_once __DIR__ . '/includes/header.php';
               <?php echo htmlspecialchars($sm['title']); ?>
             </div>
           </div>
-          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="font-black text-joule-blue"><?php echo htmlspecialchars($sm['price_display']); ?></span>
-            <span class="text-[10px] font-bold text-slate-500"><?php echo htmlspecialchars($sm['city']); ?></span>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+            <span class="font-black text-joule-blue min-w-0 break-words"><?php echo htmlspecialchars($sm['price_display']); ?></span>
+            <span class="text-[10px] font-bold text-slate-500 truncate max-w-[45%] text-right"><?php echo htmlspecialchars($sm['city']); ?></span>
           </div>
         </a>
         <?php endforeach; ?>

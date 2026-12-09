@@ -124,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 <?php endif; ?>
 
-<form action="edit-machine.php?ref=<?php echo urlencode($ref); ?>" method="POST" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
+<form action="edit-machine.php?ref=<?php echo urlencode($ref); ?>" method="POST" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
   
   <div>
     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Machine Title</label>
@@ -174,11 +174,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <textarea name="detailed_desc" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold"><?php echo htmlspecialchars($machine['detailed_desc'] ?? ''); ?></textarea>
   </div>
 
-  <div class="flex items-center gap-3 pt-3">
-    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all cursor-pointer">
+  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-3">
+    <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all cursor-pointer">
       Save Changes &amp; Resubmit
     </button>
-    <a href="my-machines.php" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 px-5 rounded-xl transition-colors">
+    <a href="my-machines.php" class="w-full sm:w-auto text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 px-5 rounded-xl transition-colors">
       Cancel
     </a>
   </div>

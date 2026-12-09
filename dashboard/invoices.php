@@ -45,24 +45,26 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    html, body { overflow-x: clip; }
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; }
-      .invoice-box { border: none !important; box-shadow: none !important; }
+      body { background: white !important; padding: 0 !important; }
+      .invoice-box { border: none !important; box-shadow: none !important; padding: 1.5rem !important; max-width: 100% !important; }
+      table { min-width: 0 !important; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 p-4 sm:p-8 min-h-screen flex flex-col items-center justify-center">
+<body class="bg-slate-100 text-slate-800 p-3 sm:p-8 min-h-screen flex flex-col items-center justify-center">
 
   <!-- Top Action Bar (hidden on print) -->
-  <div class="max-w-3xl w-full mb-4 flex items-center justify-between no-print text-xs">
+  <div class="max-w-3xl w-full mb-4 flex flex-wrap items-center justify-between gap-2 no-print text-xs">
     <a href="payments.php" class="font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1.5">
       <i class="fa-solid fa-arrow-left text-[10px]"></i>
       <span>Back to Payments</span>
     </a>
     <button 
       onclick="window.print()" 
-      class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+      class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer shrink-0"
     >
       <i class="fa-solid fa-print"></i>
       <span>Print / Save as PDF</span>
@@ -70,20 +72,20 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
   </div>
 
   <!-- INVOICE CONTAINER -->
-  <div class="invoice-box max-w-3xl w-full bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-12 space-y-8">
+  <div class="invoice-box max-w-3xl w-full bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xl p-5 sm:p-10 md:p-12 space-y-6 sm:space-y-8">
     
     <!-- Invoice Header -->
-    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-slate-200">
-      <div>
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6 pb-6 border-b border-slate-200">
+      <div class="min-w-0">
         <div class="flex items-center gap-2.5 mb-2">
-          <span class="w-8 h-8 rounded-lg bg-blue-600 text-white font-black flex items-center justify-center text-xs shadow-xs">
+          <span class="w-8 h-8 shrink-0 rounded-lg bg-blue-600 text-white font-black flex items-center justify-center text-xs shadow-xs">
             JMH
           </span>
-          <span class="text-xl font-black text-slate-900 tracking-tight">Joule Machine Hub</span>
+          <span class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Joule Machine Hub</span>
         </div>
         <div class="text-xs text-slate-500 space-y-0.5">
           <p>Worldwide Industrial Machinery Marketplace</p>
-          <p>Email: <a href="mailto:joulemachinehub@gmail.com" class="text-blue-600 font-semibold">joulemachinehub@gmail.com</a></p>
+          <p>Email: <a href="mailto:joulemachinehub@gmail.com" class="text-blue-600 font-semibold break-all">joulemachinehub@gmail.com</a></p>
           <p>GSTIN: 29AAAAA0000A1Z5 • India</p>
         </div>
       </div>
@@ -103,8 +105,8 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
     </div>
 
     <!-- Bill To Details -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs pb-6 border-b border-slate-100">
-      <div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 text-xs pb-6 border-b border-slate-100">
+      <div class="min-w-0 break-words">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Billed To</div>
         <div class="font-black text-slate-900 text-sm">
           <?php echo htmlspecialchars($currentUser['company'] ?? $currentUser['name']); ?>
@@ -112,7 +114,7 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
         <div class="text-slate-600 mt-0.5">
           Attn: <?php echo htmlspecialchars($currentUser['name']); ?>
         </div>
-        <div class="text-slate-500 mt-0.5">
+        <div class="text-slate-500 mt-0.5 break-all">
           Email: <?php echo htmlspecialchars($currentUser['email']); ?>
         </div>
         <div class="text-slate-500">
@@ -120,7 +122,7 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
         </div>
       </div>
 
-      <div class="sm:text-right">
+      <div class="sm:text-right min-w-0 break-words">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Payment Method</div>
         <div class="font-bold text-slate-900 uppercase">
           <?php echo htmlspecialchars($invoice['gateway']); ?>
@@ -133,7 +135,7 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
 
     <!-- Line Items Table -->
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
+      <table class="w-full min-w-[460px] text-left text-xs">
         <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
           <tr>
             <th class="py-3 px-4">Item Description</th>
@@ -162,8 +164,8 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
 
     <!-- Totals Calculation -->
     <div class="flex justify-end pt-4 border-t border-slate-200 text-xs text-slate-600">
-      <div class="w-full sm:w-64 space-y-2">
-        <div class="flex items-center justify-between">
+      <div class="w-full sm:w-72 space-y-2">
+        <div class="flex items-center justify-between gap-2">
           <span>Subtotal:</span>
           <span><?php echo ($invoice['currency'] === 'USD' ? '$' : '₹') . number_format($subtotal, 2); ?></span>
         </div>

@@ -148,16 +148,16 @@ if (!$isAdmin) {
 
             <!-- Security Captcha -->
             <div>
-              <div class="flex items-center justify-between mb-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label class="block text-slate-700 font-black">
                   Security Captcha Verification *
                 </label>
-                <a href="?new_captcha=1" class="text-[11px] text-joule-brightblue hover:underline flex items-center gap-1 font-bold">
+                <a href="?new_captcha=1" class="text-[11px] text-joule-brightblue hover:underline flex items-center gap-1 font-bold shrink-0">
                   <i class="fa-solid fa-rotate-right text-[10px]"></i>
                   <span>Reload Captcha</span>
                 </a>
               </div>
-              <div class="grid grid-cols-2 gap-3 items-center">
+              <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 items-center">
                 <div class="bg-slate-900 text-yellow-300 font-mono font-black text-center py-2.5 px-3 rounded-xl border-2 border-slate-700 select-none text-sm tracking-widest shadow-inner">
                   <?php echo $_SESSION['admin_captcha_n1']; ?> + <?php echo $_SESSION['admin_captcha_n2']; ?> = ?
                 </div>
@@ -283,14 +283,14 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- TOP ADMIN BAR -->
   <div class="bg-joule-blue text-white border-b-4 border-joule-yellow shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-4 sm:py-6">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="bg-amber-400 text-slate-950 text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full tracking-wider">
               Super Admin Control
             </span>
-            <span class="text-xs text-blue-200">Logged in as: <strong class="text-white"><?php echo htmlspecialchars($currentUser['email'] ?? JMH_ADMIN_EMAIL); ?></strong></span>
+            <span class="text-xs text-blue-200 break-words">Logged in as: <strong class="text-white break-all"><?php echo htmlspecialchars($currentUser['email'] ?? JMH_ADMIN_EMAIL); ?></strong></span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-black text-white mt-1">
             Joule Machine Hub Admin Desk
@@ -328,22 +328,22 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <!-- Quick KPI Counters -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-        <div class="bg-slate-900/60 rounded-xl p-3 border border-white/10">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
+        <div class="bg-slate-900/60 rounded-xl p-3 border border-white/10 min-w-0">
           <div class="text-[10px] uppercase font-bold text-blue-200">Live Website Catalog</div>
-          <div class="text-xl sm:text-2xl font-black text-white"><?php echo $totalMachines; ?> Machines</div>
+          <div class="text-lg sm:text-2xl font-black text-white"><?php echo $totalMachines; ?> Machines</div>
         </div>
-        <div onclick="switchAdminTab('approvalsTab')" class="bg-slate-900/60 rounded-xl p-3 border <?php echo $pendingCount > 0 ? 'border-amber-400 bg-amber-500/15' : 'border-white/10'; ?> cursor-pointer transition-colors">
+        <div onclick="switchAdminTab('approvalsTab')" class="bg-slate-900/60 rounded-xl p-3 border <?php echo $pendingCount > 0 ? 'border-amber-400 bg-amber-500/15' : 'border-white/10'; ?> cursor-pointer transition-colors min-w-0">
           <div class="text-[10px] uppercase font-bold text-amber-300">Pending Approvals</div>
-          <div class="text-xl sm:text-2xl font-black text-amber-300"><?php echo $pendingCount; ?> Waiting</div>
+          <div class="text-lg sm:text-2xl font-black text-amber-300"><?php echo $pendingCount; ?> Waiting</div>
         </div>
-        <div onclick="switchAdminTab('accountsTab')" class="bg-slate-900/60 rounded-xl p-3 border border-white/10 cursor-pointer transition-colors">
+        <div onclick="switchAdminTab('accountsTab')" class="bg-slate-900/60 rounded-xl p-3 border border-white/10 cursor-pointer transition-colors min-w-0">
           <div class="text-[10px] uppercase font-bold text-emerald-300">User Accounts</div>
-          <div class="text-xl sm:text-2xl font-black text-emerald-300"><?php echo $totalAccounts; ?> Registered</div>
+          <div class="text-lg sm:text-2xl font-black text-emerald-300"><?php echo $totalAccounts; ?> Registered</div>
         </div>
-        <div onclick="switchAdminTab('leadsTab')" class="bg-slate-900/60 rounded-xl p-3 border border-white/10 cursor-pointer transition-colors">
+        <div onclick="switchAdminTab('leadsTab')" class="bg-slate-900/60 rounded-xl p-3 border border-white/10 cursor-pointer transition-colors min-w-0">
           <div class="text-[10px] uppercase font-bold text-blue-200">Total Leads / RFQs</div>
-          <div class="text-xl sm:text-2xl font-black text-white"><?php echo $totalLeads; ?> Submissions</div>
+          <div class="text-lg sm:text-2xl font-black text-white"><?php echo $totalLeads; ?> Submissions</div>
         </div>
       </div>
     </div>
@@ -377,9 +377,9 @@ require_once __DIR__ . '/includes/header.php';
   <?php endif; ?>
 
   <!-- NAVIGATION TABS -->
-  <div class="max-w-7xl mx-auto px-4 mt-6">
-    <div class="bg-white rounded-2xl border-2 border-slate-200 p-2 shadow-xs flex items-center gap-2 overflow-x-auto">
-      <button type="button" onclick="switchAdminTab('approvalsTab')" id="btnApprovalsTab" class="admin-tab-btn flex-1 min-w-[175px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer <?php echo $initialTab === 'approvalsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
+  <div class="max-w-7xl mx-auto px-3 sm:px-4 mt-5 sm:mt-6">
+    <div class="bg-white rounded-2xl border-2 border-slate-200 p-2 shadow-xs flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button type="button" onclick="switchAdminTab('approvalsTab')" id="btnApprovalsTab" class="admin-tab-btn shrink-0 md:flex-1 min-w-[165px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap <?php echo $initialTab === 'approvalsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
         <i class="fa-solid fa-clipboard-check text-amber-400"></i>
         <span>Approvals &amp; Alerts</span>
         <?php if ($pendingCount > 0 || $unreadNotifsCount > 0): ?>
@@ -387,22 +387,22 @@ require_once __DIR__ . '/includes/header.php';
         <?php endif; ?>
       </button>
 
-      <button type="button" onclick="switchAdminTab('productsTab')" id="btnProductsTab" class="admin-tab-btn flex-1 min-w-[165px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer <?php echo $initialTab === 'productsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
+      <button type="button" onclick="switchAdminTab('productsTab')" id="btnProductsTab" class="admin-tab-btn shrink-0 md:flex-1 min-w-[155px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap <?php echo $initialTab === 'productsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
         <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
         <span>Live Products (<?php echo $totalMachines; ?>)</span>
       </button>
 
-      <button type="button" onclick="switchAdminTab('imagesTab')" id="btnImagesTab" class="admin-tab-btn flex-1 min-w-[155px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer <?php echo $initialTab === 'imagesTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
+      <button type="button" onclick="switchAdminTab('imagesTab')" id="btnImagesTab" class="admin-tab-btn shrink-0 md:flex-1 min-w-[145px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap <?php echo $initialTab === 'imagesTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
         <i class="fa-solid fa-rotate text-blue-600"></i>
         <span>Image Rotator</span>
       </button>
 
-      <button type="button" onclick="switchAdminTab('leadsTab')" id="btnLeadsTab" class="admin-tab-btn flex-1 min-w-[165px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer <?php echo $initialTab === 'leadsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
+      <button type="button" onclick="switchAdminTab('leadsTab')" id="btnLeadsTab" class="admin-tab-btn shrink-0 md:flex-1 min-w-[155px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap <?php echo $initialTab === 'leadsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
         <i class="fa-solid fa-envelope-open-text text-emerald-600"></i>
         <span>Buyer Leads (<?php echo $totalLeads; ?>)</span>
       </button>
 
-      <button type="button" onclick="switchAdminTab('accountsTab')" id="btnAccountsTab" class="admin-tab-btn flex-1 min-w-[155px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer <?php echo $initialTab === 'accountsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
+      <button type="button" onclick="switchAdminTab('accountsTab')" id="btnAccountsTab" class="admin-tab-btn shrink-0 md:flex-1 min-w-[145px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap <?php echo $initialTab === 'accountsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
         <i class="fa-solid fa-users text-purple-600"></i>
         <span>Accounts (<?php echo $totalAccounts; ?>)</span>
       </button>
@@ -410,7 +410,7 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 
   <!-- MAIN TAB CONTENT CONTAINER -->
-  <div class="max-w-7xl mx-auto px-4 mt-6">
+  <div class="max-w-7xl mx-auto px-3 sm:px-4 mt-5 sm:mt-6">
 
     <!-- ========================================================== -->
     <!-- TAB 0: PENDING PRODUCT APPROVALS & ADMIN NOTIFICATIONS     -->
@@ -499,14 +499,14 @@ require_once __DIR__ . '/includes/header.php';
                 $pImg = '/' . ltrim((string)$pImg, '/');
               ?>
               <div class="border-2 border-amber-300 bg-amber-50/30 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row gap-4 justify-between">
-                <div class="flex flex-col sm:flex-row gap-4 flex-1">
+                <div class="flex flex-col sm:flex-row gap-4 flex-1 min-w-0">
                   <div class="w-full sm:w-44 h-36 bg-slate-950 rounded-xl overflow-hidden border border-slate-200 shrink-0 relative flex items-center justify-center">
                     <img src="<?php echo htmlspecialchars($pImg); ?>" alt="Pending Machine" class="w-full h-full object-contain p-1" onerror="this.src='/assets/images/logo.png'">
                     <span class="absolute top-2 left-2 bg-amber-500 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded uppercase">Pending</span>
                     <span class="absolute bottom-2 right-2 bg-slate-900/90 text-white text-[9px] font-bold px-2 py-0.5 rounded"><?php echo count($p['images'] ?? []); ?> photos</span>
                   </div>
 
-                  <div class="space-y-2 text-xs flex-1">
+                  <div class="space-y-2 text-xs flex-1 min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
                       <span class="font-mono text-[10px] font-black bg-slate-900 text-amber-300 px-2 py-0.5 rounded">Ref: #<?php echo htmlspecialchars($pRef); ?></span>
                       <span class="font-bold text-blue-700"><?php echo htmlspecialchars($p['category'] ?? 'Machinery'); ?></span>
@@ -514,20 +514,20 @@ require_once __DIR__ . '/includes/header.php';
                       <span class="text-slate-600 font-semibold"><?php echo htmlspecialchars(($p['city'] ?? '') . ', ' . ($p['country'] ?? '')); ?></span>
                     </div>
 
-                    <h3 class="text-base font-black text-slate-950"><?php echo htmlspecialchars($p['title'] ?? 'Untitled Machine'); ?></h3>
+                    <h3 class="text-base font-black text-slate-950 break-words"><?php echo htmlspecialchars($p['title'] ?? 'Untitled Machine'); ?></h3>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-[11px]">
-                      <div><span class="text-slate-400 block text-[10px]">Brand / Model</span><strong><?php echo htmlspecialchars(($p['brand'] ?? '') . ' ' . ($p['model'] ?? '')); ?></strong></div>
-                      <div><span class="text-slate-400 block text-[10px]">Asking Price</span><strong class="text-emerald-700"><?php echo htmlspecialchars($p['price_display'] ?? ($p['value_raw'] ?? 'On Request')); ?></strong></div>
-                      <div><span class="text-slate-400 block text-[10px]">Seller Company</span><strong><?php echo htmlspecialchars($p['seller_company'] ?? 'Seller'); ?></strong></div>
-                      <div><span class="text-slate-400 block text-[10px]">Contact</span><strong><?php echo htmlspecialchars($p['seller_email'] ?: ($p['seller_phone'] ?: 'N/A')); ?></strong></div>
+                    <div class="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-[11px]">
+                      <div class="min-w-0 break-words"><span class="text-slate-400 block text-[10px]">Brand / Model</span><strong><?php echo htmlspecialchars(($p['brand'] ?? '') . ' ' . ($p['model'] ?? '')); ?></strong></div>
+                      <div class="min-w-0 break-words"><span class="text-slate-400 block text-[10px]">Asking Price</span><strong class="text-emerald-700"><?php echo htmlspecialchars($p['price_display'] ?? ($p['value_raw'] ?? 'On Request')); ?></strong></div>
+                      <div class="min-w-0 break-words"><span class="text-slate-400 block text-[10px]">Seller Company</span><strong><?php echo htmlspecialchars($p['seller_company'] ?? 'Seller'); ?></strong></div>
+                      <div class="min-w-0 break-all"><span class="text-slate-400 block text-[10px]">Contact</span><strong><?php echo htmlspecialchars($p['seller_email'] ?: ($p['seller_phone'] ?: 'N/A')); ?></strong></div>
                     </div>
 
                     <p class="text-[11px] text-slate-600 line-clamp-2"><?php echo htmlspecialchars($p['detailed_desc'] ?? ($p['short_desc'] ?? '')); ?></p>
                   </div>
                 </div>
 
-                <div class="flex flex-row lg:flex-col justify-end lg:justify-center gap-2 shrink-0 min-w-[190px]">
+                <div class="flex flex-col sm:flex-row flex-wrap lg:flex-col justify-end lg:justify-center gap-2 shrink-0 w-full lg:w-48">
                   <button type="button" onclick="approveListing('<?php echo htmlspecialchars($pRef, ENT_QUOTES); ?>', this)" class="flex-1 lg:flex-none bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-2.5 px-4 rounded-xl shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
                     <i class="fa-solid fa-circle-check"></i>
                     <span>Approve &amp; Add to Site</span>
@@ -554,7 +554,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
           <h3 class="text-sm font-black text-slate-900">Reviewed Seller Submissions (<?php echo count($approvedSellerProducts) + count($rejectedProducts); ?>)</h3>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[640px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200">
                 <tr>
                   <th class="p-3">Ref</th>
@@ -618,9 +618,9 @@ require_once __DIR__ . '/includes/header.php';
           >
         </div>
 
-        <div class="flex items-center gap-3 text-xs text-slate-500 w-full sm:w-auto justify-end">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-500 w-full sm:w-auto justify-between sm:justify-end">
           <span>Showing <strong id="visibleMachineCount" class="text-slate-900"><?php echo $totalMachines; ?></strong> machines</span>
-          <button type="button" onclick="openAddMachineModal()" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-xs border border-amber-300 cursor-pointer">
+          <button type="button" onclick="openAddMachineModal()" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-xs border border-amber-300 cursor-pointer shrink-0">
             <i class="fa-solid fa-plus text-xs"></i>
             <span>Add New Machine</span>
           </button>
@@ -720,7 +720,7 @@ require_once __DIR__ . '/includes/header.php';
         <select 
           id="rotatorMachineSelect" 
           onchange="renderRotatorGallery(this.value)"
-          class="w-full p-3 border-2 border-slate-300 rounded-xl font-bold text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+          class="w-full min-w-0 p-3 border-2 border-slate-300 rounded-xl font-bold text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
         >
           <?php foreach ($machines as $idx => $m): ?>
             <option value="<?php echo htmlspecialchars($m['id']); ?>">
@@ -745,30 +745,30 @@ require_once __DIR__ . '/includes/header.php';
     <!-- TAB 3: BUYER INQUIRIES & LEADS DESK        -->
     <!-- ========================================== -->
     <div id="leadsTab" class="admin-tab-content hidden space-y-4">
-      <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs flex items-center justify-between">
-        <div>
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
           <h2 class="text-lg font-black text-slate-900">Incoming Buyer Inquiries & Quotes</h2>
           <p class="text-xs text-slate-500">Live inquiries saved into <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-mono">data/leads.json</code> & MySQL database.</p>
         </div>
-        <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full">
+        <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full shrink-0 w-fit">
           Total: <?php echo $totalLeads; ?>
         </span>
       </div>
 
       <!-- Live Email Notifications Monitor & 1-Click Tester -->
-      <div class="bg-gradient-to-r from-blue-900 to-slate-900 text-white rounded-2xl p-5 border-2 border-joule-yellow shadow-sm space-y-4">
+      <div class="bg-gradient-to-r from-blue-900 to-slate-900 text-white rounded-2xl p-4 sm:p-5 border-2 border-joule-yellow shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-emerald-400 animate-pulse"></span>
               <span class="text-xs font-black uppercase tracking-wider text-joule-yellow">Live Lead Email Alert Delivery</span>
             </div>
-            <p class="text-xs text-slate-300 mt-1">
+            <p class="text-xs text-slate-300 mt-1 break-words">
               Every inquiry is instantly delivered to 2 verified mailboxes: <br class="hidden sm:inline">
-              <strong class="text-white">balamuruganp0405@gmail.com</strong>, <strong class="text-white">joulemachinehub@gmail.com</strong>
+              <strong class="text-white break-all">balamuruganp0405@gmail.com</strong>, <strong class="text-white break-all">joulemachinehub@gmail.com</strong>
             </p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button 
               type="button" 
               onclick="document.getElementById('smtpConfigBox').classList.toggle('hidden')"
@@ -816,12 +816,12 @@ require_once __DIR__ . '/includes/header.php';
               <input type="password" id="smtpPass" placeholder="<?php echo !empty($smtpCfg['password']) ? '••••••••' : 'Enter Hostinger email password'; ?>" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs">
             </div>
           </div>
-          <div class="flex items-center justify-between pt-1">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
             <label class="flex items-center gap-2 cursor-pointer text-slate-300">
               <input type="checkbox" id="smtpEnabled" <?php echo !empty($smtpCfg['enabled']) ? 'checked' : ''; ?> class="accent-joule-yellow">
               <span>Enable Authenticated SMTP Mode</span>
             </label>
-            <button type="button" onclick="saveSmtpSettings()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-1.5 px-4 rounded-lg text-xs cursor-pointer">
+            <button type="button" onclick="saveSmtpSettings()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 sm:py-1.5 px-4 rounded-lg text-xs cursor-pointer w-full sm:w-auto">
               Save SMTP Configuration
             </button>
           </div>
@@ -858,15 +858,15 @@ require_once __DIR__ . '/includes/header.php';
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-700 py-3">
-                <div>
+                <div class="min-w-0 break-words">
                   <span class="text-slate-400 block text-[10px] uppercase font-bold">Buyer / Company:</span>
                   <span class="font-black text-slate-900"><?php echo htmlspecialchars($data['Buyer Name / Company'] ?? $data['Buyer Name'] ?? $data['Contact Person'] ?? 'N/A'); ?></span>
                 </div>
-                <div>
+                <div class="min-w-0 break-words">
                   <span class="text-slate-400 block text-[10px] uppercase font-bold">Contact Phone:</span>
                   <span class="font-bold text-slate-900"><?php echo htmlspecialchars($data['Buyer Mobile (WhatsApp)'] ?? $data['Buyer Mobile'] ?? $data['Seller Mobile'] ?? 'N/A'); ?></span>
                 </div>
-                <div>
+                <div class="min-w-0 break-words">
                   <span class="text-slate-400 block text-[10px] uppercase font-bold">City / Location:</span>
                   <span class="font-bold text-slate-900"><?php echo htmlspecialchars($data['Buyer Location'] ?? $data['Preferred City'] ?? 'N/A'); ?></span>
                 </div>
@@ -923,7 +923,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="p-10 text-center text-xs text-slate-500">No external user accounts registered yet.</div>
         <?php else: ?>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[640px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
                 <tr>
                   <th class="p-3.5">User / Company</th>
@@ -978,12 +978,12 @@ require_once __DIR__ . '/includes/header.php';
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-blue">
     
     <!-- Modal Header -->
-    <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between border-b-2 border-joule-yellow shrink-0">
-      <div>
+    <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between gap-2 border-b-2 border-joule-yellow shrink-0">
+      <div class="min-w-0">
         <span class="text-[10px] uppercase font-black text-joule-yellow">Live Content Editor</span>
-        <h3 class="text-base sm:text-lg font-black text-white" id="editModalHeading">Edit Machine Details</h3>
+        <h3 class="text-base sm:text-lg font-black text-white truncate" id="editModalHeading">Edit Machine Details</h3>
       </div>
-      <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+      <button onclick="closeEditModal()" class="w-8 h-8 shrink-0 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
         ✕
       </button>
     </div>
@@ -998,7 +998,7 @@ require_once __DIR__ . '/includes/header.php';
         <input type="text" name="title" id="editTitle" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-blue-600">
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-slate-700 font-bold mb-1">Brand / Make *</label>
           <input type="text" name="brand" id="editBrand" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
@@ -1009,7 +1009,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-slate-700 font-bold mb-1">Category *</label>
           <input type="text" name="category" id="editCategory" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
@@ -1024,7 +1024,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 bg-amber-50/60 border border-amber-200 p-3 rounded-xl">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/60 border border-amber-200 p-3 rounded-xl">
         <div>
           <label class="block text-slate-800 font-black mb-1">Price in INR (₹) *</label>
           <input type="number" name="price" id="editPrice" required placeholder="e.g. 510000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-black text-slate-900 bg-white">
@@ -1037,7 +1037,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-slate-700 font-bold mb-1">City Location *</label>
           <input type="text" name="city" id="editCity" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
@@ -1059,7 +1059,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <!-- Footer Buttons -->
-      <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+      <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
         <button type="button" onclick="closeEditModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-700 font-bold text-xs hover:bg-slate-100">
           Cancel
         </button>
@@ -1080,16 +1080,16 @@ require_once __DIR__ . '/includes/header.php';
   <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-yellow">
     
     <!-- Modal Header -->
-    <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between border-b-2 border-joule-yellow shrink-0">
-      <div>
+    <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-start sm:items-center justify-between gap-3 border-b-2 border-joule-yellow shrink-0">
+      <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="text-[10px] uppercase font-black text-joule-yellow tracking-wider">MySQL Database Connected</span>
         </div>
         <h3 class="text-base sm:text-lg font-black text-white mt-0.5">Add New Machinery Listing</h3>
         <p class="text-[11px] text-blue-200">Data saves directly to Hostinger MySQL (<code class="text-yellow-300 font-mono">machines</code> & <code class="text-yellow-300 font-mono">seller_products</code>) and goes live instantly.</p>
       </div>
-      <button onclick="closeAddMachineModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+      <button onclick="closeAddMachineModal()" class="w-8 h-8 shrink-0 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
         ✕
       </button>
     </div>
@@ -1216,7 +1216,7 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-sliders text-joule-brightblue"></i>
           <span>Key Engineering Parameters</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-slate-600 text-[10px] font-bold mb-0.5">Capacity / Tonnage / Table</label>
             <input type="text" name="capacity" placeholder="e.g. 1270 x 508 mm" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
@@ -1270,7 +1270,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <!-- Footer Action Buttons -->
-      <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+      <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
         <button type="button" onclick="closeAddMachineModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-700 font-bold text-xs hover:bg-slate-100 cursor-pointer">
           Cancel
         </button>
@@ -1514,7 +1514,7 @@ function renderRotatorGallery(machineId) {
   if (!container) return;
   const machine = ALL_MACHINES.find(m => m.id === machineId);
   if (!machine || !machine.images) {
-    container.innerHTML = '<div class="col-span-3 text-center text-slate-500 py-10">Machine photos not found.</div>';
+    container.innerHTML = '<div class="col-span-full text-center text-slate-500 py-10">Machine photos not found.</div>';
     return;
   }
 
@@ -1532,22 +1532,22 @@ function renderRotatorGallery(machineId) {
           <img id="${imgId}" src="${img}?v=${Date.now()}" alt="Photo" class="w-full h-full object-contain p-1 transition-transform">
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 pt-1">
           <button 
             type="button" 
             onclick="rotateImage('${img}', '90_ccw', '${imgId}')"
-            class="bg-blue-50 hover:bg-blue-100 text-joule-brightblue font-black py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-blue-200"
+            class="bg-blue-50 hover:bg-blue-100 text-joule-brightblue font-black py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-blue-200 min-w-0"
           >
-            <i class="fa-solid fa-rotate-left"></i>
+            <i class="fa-solid fa-rotate-left shrink-0"></i>
             <span>Rotate 90° Left</span>
           </button>
 
           <button 
             type="button" 
             onclick="rotateImage('${img}', '90_cw', '${imgId}')"
-            class="bg-blue-50 hover:bg-blue-100 text-joule-brightblue font-black py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-blue-200"
+            class="bg-blue-50 hover:bg-blue-100 text-joule-brightblue font-black py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-blue-200 min-w-0"
           >
-            <i class="fa-solid fa-rotate-right"></i>
+            <i class="fa-solid fa-rotate-right shrink-0"></i>
             <span>Rotate 90° Right</span>
           </button>
         </div>

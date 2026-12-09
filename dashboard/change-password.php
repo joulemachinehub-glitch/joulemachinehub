@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 <?php endif; ?>
 
-<div class="max-w-md bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8">
+<div class="max-w-md bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-8">
   <form action="change-password.php" method="POST" class="space-y-4">
     
     <div>

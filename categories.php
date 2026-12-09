@@ -151,8 +151,8 @@ require_once __DIR__ . '/includes/header.php';
 
   <div class="max-w-7xl mx-auto px-4 relative z-10 space-y-5 text-center">
     
-    <div class="inline-flex items-center gap-2 bg-joule-yellow/20 border border-joule-yellow/50 text-joule-yellow px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider shadow-xs">
-      <i class="fa-solid fa-layer-group text-joule-yellow"></i>
+    <div class="inline-flex items-center gap-2 bg-joule-yellow/20 border border-joule-yellow/50 text-joule-yellow px-3 sm:px-4 py-1.5 rounded-2xl sm:rounded-full text-xs font-black uppercase tracking-wider shadow-xs">
+      <i class="fa-solid fa-layer-group text-joule-yellow shrink-0"></i>
       <span>DIRECT FACTORY DIRECTORY • <?php echo count($categoryMap); ?> INDUSTRIAL MACHINERY CATEGORIES</span>
     </div>
 
@@ -206,17 +206,17 @@ require_once __DIR__ . '/includes/header.php';
 <main class="max-w-7xl mx-auto px-4 py-8 sm:py-12 pb-24 lg:pb-16 flex-1 w-full space-y-10">
 
   <!-- Active Results Count Bar -->
-  <div class="flex items-center justify-between border-b border-slate-200 pb-4">
-    <div>
+  <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+    <div class="min-w-0">
       <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex items-center gap-2">
-        <i class="fa-solid fa-grip text-joule-brightblue"></i>
+        <i class="fa-solid fa-grip text-joule-brightblue shrink-0"></i>
         <span>Available Machinery Categories</span>
       </h2>
       <p class="text-xs text-slate-500 mt-0.5">
         Select a category below to explore verified equipment listings, technical specifications, and direct factory price offers.
       </p>
     </div>
-    <span id="categoryCountBadge" class="hidden sm:inline-flex text-xs font-black text-slate-700 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-full">
+    <span id="categoryCountBadge" class="hidden sm:inline-flex shrink-0 text-xs font-black text-slate-700 bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-full whitespace-nowrap">
       <?php echo count($categoryMap); ?> Categories Listed
     </span>
   </div>
@@ -254,12 +254,12 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <!-- Origin Countries -->
-            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
-              <span class="text-[11px] text-slate-300 font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-location-dot text-joule-yellow text-[10px]"></i>
-                <span class="truncate max-w-[200px]"><?php echo htmlspecialchars(implode(', ', $stats['origins'])); ?></span>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-white text-xs">
+              <span class="text-[11px] text-slate-300 font-bold flex items-center gap-1.5 min-w-0 flex-1">
+                <i class="fa-solid fa-location-dot text-joule-yellow text-[10px] shrink-0"></i>
+                <span class="truncate"><?php echo htmlspecialchars(implode(', ', $stats['origins'])); ?></span>
               </span>
-              <span class="text-[10px] bg-emerald-500/90 text-white font-black px-2 py-0.5 rounded">
+              <span class="text-[10px] bg-emerald-500/90 text-white font-black px-2 py-0.5 rounded shrink-0 whitespace-nowrap">
                 Verified Plant Floor
               </span>
             </div>

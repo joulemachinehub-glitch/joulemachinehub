@@ -230,8 +230,6 @@ require_once __DIR__ . '/includes/header.php';
             <div class="text-white font-black text-[11px] sm:text-xs">Inspection Desk</div>
             <div class="text-[10px] sm:text-[11px] text-blue-200 truncate">Scheduled on agreement</div>
           </div>
-            <div class="text-[10px] sm:text-[11px] text-blue-200 truncate">Factory floor visits</div>
-          </div>
         </div>
 
         <div class="bg-white/10 backdrop-blur-md rounded-xl sm:rounded-2xl p-2.5 sm:p-3 border border-white/10 flex items-center gap-2 sm:gap-3">
@@ -309,11 +307,11 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <!-- City Title & Tag -->
-            <div class="flex items-center justify-between">
-              <h3 class="font-black text-slate-900 text-sm group-hover:text-joule-brightblue transition-colors">
+            <div class="flex items-center justify-between gap-1.5">
+              <h3 class="font-black text-slate-900 text-xs sm:text-sm group-hover:text-joule-brightblue transition-colors min-w-0 truncate">
                 <?php echo htmlspecialchars($city['name']); ?>
               </h3>
-              <span class="text-[9px] <?php echo $city['badge_color'] ?? 'bg-blue-50 text-blue-700'; ?> font-bold px-2 py-0.5 rounded-full">
+              <span class="text-[9px] <?php echo $city['badge_color'] ?? 'bg-blue-50 text-blue-700'; ?> font-bold px-2 py-0.5 rounded-full shrink-0">
                 Hub
               </span>
             </div>
@@ -346,10 +344,10 @@ require_once __DIR__ . '/includes/header.php';
   <section id="catalog" class="space-y-6 pt-4 border-t-2 border-slate-200">
     
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-2xl font-black text-slate-950 flex items-center gap-2.5">
+      <div class="min-w-0">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex flex-wrap items-center gap-2.5">
           <span>Available Machinery in <?php echo htmlspecialchars($currentHub['name']); ?></span>
-          <span class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300">
+          <span class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300 shrink-0">
             <?php echo count($countryMachines); ?> Listed
           </span>
         </h2>
@@ -385,11 +383,11 @@ require_once __DIR__ . '/includes/header.php';
         <p class="text-xs text-slate-500 max-w-sm mx-auto">
           We are adding verified listings from this cluster daily. Submit an instant RFQ to request direct factory quotes.
         </p>
-        <div class="flex items-center justify-center gap-3 pt-2">
-          <a href="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>#catalog" class="bg-joule-blue text-joule-yellow font-black text-xs py-2.5 px-6 rounded-xl shadow-sm">
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-2">
+          <a href="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>#catalog" class="w-full sm:w-auto text-center bg-joule-blue text-joule-yellow font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm">
             View All in <?php echo htmlspecialchars($currentHub['name']); ?>
           </a>
-          <button type="button" onclick="openRequirementModal()" class="bg-joule-yellow text-slate-950 font-black text-xs py-2.5 px-6 rounded-xl shadow-sm cursor-pointer">
+          <button type="button" onclick="openRequirementModal()" class="w-full sm:w-auto text-center bg-joule-yellow text-slate-950 font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm cursor-pointer">
             Post RFQ Requirement
           </button>
         </div>
@@ -430,26 +428,26 @@ require_once __DIR__ . '/includes/header.php';
               </div>
 
               <!-- Bottom Stats -->
-              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs z-10">
-                <span class="bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/20 font-semibold text-[11px]">
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-1 text-white text-xs z-10">
+                <span class="bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/20 font-semibold text-[10px] sm:text-[11px] truncate min-w-0">
                   Year: <?php echo $machine['year']; ?> • <?php echo $machine['hours_run']; ?>
                 </span>
-                <span class="bg-emerald-600 font-bold px-2 py-1 rounded-md text-[10px]">
+                <span class="bg-emerald-600 font-bold px-2 py-1 rounded-md text-[9px] sm:text-[10px] shrink-0 whitespace-nowrap">
                   ✓ Running
                 </span>
               </div>
             </div>
 
             <!-- Card Body Content -->
-            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
               <div>
-                <div class="flex items-center justify-between mb-1">
-                  <div class="text-[10px] font-black uppercase tracking-wider text-joule-brightblue">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="text-[10px] font-black uppercase tracking-wider text-joule-brightblue min-w-0 truncate">
                     <?php echo htmlspecialchars($machine['brand']); ?>
                   </div>
-                  <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                    <?php echo getCountryFlagHtml($machine['country'] ?? 'Japan', 'w-4 h-3'); ?>
-                    <span><?php echo htmlspecialchars($machine['city'] ?? $machine['country']); ?></span>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200 shrink-0 max-w-[52%] truncate">
+                    <span class="shrink-0"><?php echo getCountryFlagHtml($machine['country'] ?? 'Japan', 'w-4 h-3'); ?></span>
+                    <span class="truncate"><?php echo htmlspecialchars($machine['city'] ?? $machine['country']); ?></span>
                   </span>
                 </div>
 
@@ -460,8 +458,8 @@ require_once __DIR__ . '/includes/header.php';
                 </h3>
 
                 <!-- Price -->
-                <div class="flex items-baseline gap-2 mt-2">
-                  <span class="text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo $machine['price']; ?>" data-price-default="<?php echo htmlspecialchars(formatMachinePrice($machine)); ?>">
+                <div class="flex flex-wrap items-baseline gap-2 mt-2">
+                  <span class="text-xl sm:text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo $machine['price']; ?>" data-price-default="<?php echo htmlspecialchars(formatMachinePrice($machine)); ?>">
                     <?php echo htmlspecialchars(formatMachinePrice($machine)); ?>
                   </span>
                   <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -486,15 +484,15 @@ require_once __DIR__ . '/includes/header.php';
                 <!-- Location & Seller Info -->
                 <div class="border-t border-slate-100 pt-3 mt-3 text-xs text-slate-600 space-y-1">
                   <div class="flex items-center gap-1.5 truncate">
-                    <i class="fa-solid fa-location-dot text-slate-400 text-xs"></i>
+                    <i class="fa-solid fa-location-dot text-slate-400 text-xs shrink-0"></i>
                     <span class="truncate"><?php echo htmlspecialchars($machine['location']); ?></span>
                   </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5 truncate">
-                      <i class="fa-solid fa-building text-emerald-600 text-xs"></i>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0 truncate">
+                      <i class="fa-solid fa-building text-emerald-600 text-xs shrink-0"></i>
                       <span class="font-bold text-slate-800 truncate"><?php echo htmlspecialchars($machine['seller']['name']); ?></span>
                     </div>
-                    <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded">
+                    <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded shrink-0">
                       ★ <?php echo $machine['seller']['rating']; ?>
                     </span>
                   </div>
@@ -508,7 +506,7 @@ require_once __DIR__ . '/includes/header.php';
                   onclick="openInquiryModal('<?php echo $machine['id']; ?>')" 
                   class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-3 px-4 rounded-xl flex items-center justify-center gap-2.5 shadow-md shadow-emerald-600/30 transition-all text-xs sm:text-sm cursor-pointer"
                 >
-                  <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                  <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-file-signature text-white text-xs"></i>
                   </div>
                   <span>Enquire Now (Fill Form)</span>
@@ -518,18 +516,18 @@ require_once __DIR__ . '/includes/header.php';
                   <button 
                     type="button" 
                     onclick="openInquiryModal('<?php echo $machine['id']; ?>')" 
-                    class="bg-blue-50 hover:bg-blue-100 text-joule-brightblue border border-blue-200 font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    class="bg-blue-50 hover:bg-blue-100 text-joule-brightblue border border-blue-200 font-bold py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer min-w-0"
                   >
-                    <i class="fa-solid fa-comment-dots"></i>
-                    <span>Get Best Price</span>
+                    <i class="fa-solid fa-comment-dots shrink-0"></i>
+                    <span class="truncate">Best Price</span>
                   </button>
 
                   <a 
                     href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>" 
-                    class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors text-center"
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-colors text-center min-w-0"
                   >
-                    <span>Full Specs</span>
-                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    <span class="truncate">Full Specs</span>
+                    <i class="fa-solid fa-arrow-right text-[10px] shrink-0"></i>
                   </a>
                 </div>
               </div>

@@ -22,16 +22,16 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
   </div>
 
   <!-- Currency Switcher (INR / USD) -->
-  <div class="bg-white rounded-xl p-1 border border-slate-200 inline-flex shadow-xs text-xs font-bold">
+  <div class="bg-white rounded-xl p-1 border border-slate-200 inline-flex flex-wrap sm:flex-nowrap w-fit shadow-xs text-xs font-bold">
     <a 
       href="membership.php?curr=INR" 
-      class="px-3 py-1.5 rounded-lg transition-colors <?php echo $curr === 'INR' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'; ?>"
+      class="px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors <?php echo $curr === 'INR' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'; ?>"
     >
       ₹ INR (India)
     </a>
     <a 
       href="membership.php?curr=USD" 
-      class="px-3 py-1.5 rounded-lg transition-colors <?php echo $curr === 'USD' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'; ?>"
+      class="px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors <?php echo $curr === 'USD' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'; ?>"
     >
       $ USD (International)
     </a>
@@ -39,16 +39,16 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
 </div>
 
 <!-- CURRENT PLAN CALLOUT -->
-<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-  <div class="flex items-center gap-4">
-    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-xl shrink-0">
+<div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-xl shrink-0">
       <i class="fa-solid fa-crown"></i>
     </div>
-    <div>
+    <div class="min-w-0">
       <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Current Active Membership</div>
-      <div class="text-base font-black text-slate-900 flex items-center gap-2 mt-0.5">
+      <div class="text-base font-black text-slate-900 flex flex-wrap items-center gap-2 mt-0.5">
         <span><?php echo htmlspecialchars($userSub['plan_name']); ?></span>
-        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Active</span>
+        <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold shrink-0">Active</span>
       </div>
       <div class="text-xs text-slate-500 mt-0.5">
         Quotas: <strong><?php echo $userStats['total']; ?> / <?php echo $userSub['listing_limit']; ?></strong> Machines Listed • 
@@ -57,10 +57,10 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
     </div>
   </div>
 
-  <div class="flex items-center gap-3">
+  <div class="flex items-center gap-3 shrink-0">
     <a 
       href="payments.php" 
-      class="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-xl transition-colors border border-slate-200"
+      class="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-xl transition-colors border border-slate-200 inline-flex items-center whitespace-nowrap"
     >
       View Payment History
     </a>
@@ -81,19 +81,19 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
       $price = ($curr === 'USD') ? $p['price_usd'] : $p['price_inr'];
       $cardBorder = $p['popular'] ? 'border-2 border-blue-600 shadow-xl relative' : 'border border-slate-200 shadow-xs';
       ?>
-      <div class="bg-white rounded-3xl p-6 flex flex-col justify-between <?php echo $cardBorder; ?>">
+      <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 flex flex-col justify-between <?php echo $cardBorder; ?>">
         
         <?php if ($p['popular']): ?>
-          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-blue-600 text-white font-black text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-md">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-blue-600 text-white font-black text-[10px] uppercase tracking-wider px-3 py-1 rounded-full shadow-md whitespace-nowrap">
             Most Popular
           </div>
         <?php endif; ?>
 
         <div>
           <!-- Plan Name & Tagline -->
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h3 class="font-black text-base text-slate-900"><?php echo htmlspecialchars($p['name']); ?></h3>
-            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full <?php echo $p['badge_color']; ?> border">
+            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full <?php echo $p['badge_color']; ?> border shrink-0">
               <?php echo htmlspecialchars($p['badge']); ?>
             </span>
           </div>

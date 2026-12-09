@@ -292,7 +292,7 @@ require_once __DIR__ . '/includes/header.php';
       <?php echo htmlspecialchars($machine['city']); ?>
     </a>
     <span class="text-slate-300">/</span>
-    <span class="text-slate-900 font-bold truncate max-w-[260px] sm:max-w-none">
+    <span class="text-slate-900 font-bold truncate max-w-[220px] sm:max-w-[380px] md:max-w-[500px] lg:max-w-[650px]">
       <?php echo htmlspecialchars($tpl['h1']); ?>
     </span>
   </div>
@@ -408,7 +408,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       
       <!-- Left Photo Gallery (7 cols) -->
-      <div class="lg:col-span-7 space-y-4">
+      <div class="lg:col-span-7 space-y-4 min-w-0">
         
         <!-- Active Main Photo -->
         <?php 
@@ -427,9 +427,9 @@ require_once __DIR__ . '/includes/header.php';
             decoding="async"
             class="w-full h-full object-contain mx-auto"
           >
-          <div class="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-2">
-            <i class="fa-solid fa-location-dot text-joule-yellow"></i>
-            <span>Machine Location: <?php echo htmlspecialchars($tpl['machine_location']); ?></span>
+          <div class="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-1.5 sm:gap-2">
+            <i class="fa-solid fa-location-dot text-joule-yellow shrink-0"></i>
+            <span class="truncate">Machine Location: <?php echo htmlspecialchars($tpl['machine_location']); ?></span>
           </div>
           <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-lg border border-white/20 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -448,7 +448,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="text-[11px] text-slate-400">Click photo to view</span>
           </div>
 
-          <div class="grid grid-cols-<?php echo min(5, count($machine['images'])); ?> gap-2 sm:gap-2.5">
+          <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-<?php echo min(5, count($machine['images'])); ?> gap-2 sm:gap-2.5">
             <?php foreach ($machine['images'] as $idx => $img): 
               $cleanImg = ltrim($img, '/');
               $imgV = file_exists(__DIR__ . '/' . $cleanImg) ? filemtime(__DIR__ . '/' . $cleanImg) : '1';
@@ -472,66 +472,72 @@ require_once __DIR__ . '/includes/header.php';
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           
           <!-- Table 1: Manufacturer Information -->
-          <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+          <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs bg-white min-w-0">
             <div class="bg-slate-900 text-white px-4 py-2.5 font-black text-xs uppercase tracking-wider flex items-center gap-2">
-              <i class="fa-solid fa-industry text-joule-yellow"></i>
+              <i class="fa-solid fa-industry text-joule-yellow shrink-0"></i>
               <span>Manufacturer Information</span>
             </div>
-            <table class="w-full text-xs">
-              <tbody class="divide-y divide-slate-100">
-                <tr class="bg-slate-50/60">
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold w-1/3">Brand</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900"><?php echo htmlspecialchars($tpl['short_brand']); ?></td>
-                </tr>
-                <tr>
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Manufacturer</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900"><?php echo htmlspecialchars($tpl['manufacturer']); ?></td>
-                </tr>
-                <tr class="bg-slate-50/60">
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Country</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900 flex items-center gap-1.5">
-                    <?php echo getCountryFlagHtml($tpl['manufacturer_country'], 'w-4 h-3'); ?>
-                    <span><?php echo htmlspecialchars($tpl['manufacturer_country']); ?> (Origin)</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Model</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900"><?php echo htmlspecialchars($machine['model']); ?></td>
-                </tr>
-                <tr class="bg-slate-50/60">
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Year</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900"><?php echo htmlspecialchars($machine['year']); ?></td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="bg-slate-50/60">
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold w-1/3">Brand</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words"><?php echo htmlspecialchars($tpl['short_brand']); ?></td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Manufacturer</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words"><?php echo htmlspecialchars($tpl['manufacturer']); ?></td>
+                  </tr>
+                  <tr class="bg-slate-50/60">
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Country</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900">
+                      <div class="flex items-center gap-1.5">
+                        <?php echo getCountryFlagHtml($tpl['manufacturer_country'], 'w-4 h-3 shrink-0'); ?>
+                        <span><?php echo htmlspecialchars($tpl['manufacturer_country']); ?> (Origin)</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Model</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words"><?php echo htmlspecialchars($machine['model']); ?></td>
+                  </tr>
+                  <tr class="bg-slate-50/60">
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Year</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900"><?php echo htmlspecialchars($machine['year']); ?></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <!-- Table 2: Seller Information -->
-          <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs bg-white">
+          <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs bg-white min-w-0">
             <div class="bg-slate-900 text-white px-4 py-2.5 font-black text-xs uppercase tracking-wider flex items-center gap-2">
-              <i class="fa-solid fa-store text-emerald-400"></i>
+              <i class="fa-solid fa-store text-emerald-400 shrink-0"></i>
               <span>Seller Information</span>
             </div>
-            <table class="w-full text-xs">
-              <tbody class="divide-y divide-slate-100">
-                <tr class="bg-slate-50/60">
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold w-1/3">Seller Company</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
-                </tr>
-                <tr>
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Seller Location</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
-                </tr>
-                <tr class="bg-slate-50/60">
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Machine Location</td>
-                  <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
-                </tr>
-                <tr>
-                  <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Contact Seller</td>
-                  <td class="px-3.5 py-2.5 font-bold text-emerald-700">Submit Enquiry on Joule Machine Hub</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="bg-slate-50/60">
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold w-1/3">Seller Company</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Seller Location</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
+                  </tr>
+                  <tr class="bg-slate-50/60">
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Machine Location</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Contact Seller</td>
+                    <td class="px-3.5 py-2.5 font-bold text-emerald-700">Submit Enquiry on Joule Machine Hub</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
         </div>
@@ -539,11 +545,11 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <!-- Right Title & Direct Seller Contact Desk (5 cols) -->
-      <div class="lg:col-span-5 space-y-5">
+      <div class="lg:col-span-5 space-y-5 min-w-0">
         
         <!-- Demand Asking Price Box -->
         <div class="bg-gradient-to-br from-blue-50 to-amber-50/40 rounded-2xl p-4 sm:p-5 border-2 border-blue-200 shadow-xs">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
             <span class="text-[10px] sm:text-[11px] text-slate-500 font-black uppercase tracking-wider">
               OFFICIAL ASKING VALUE:
             </span>
@@ -556,7 +562,7 @@ require_once __DIR__ . '/includes/header.php';
             <div class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 text-joule-blue break-words machine-price-display" data-price-inr="<?php echo (float)($machine['price'] ?? 0); ?>" data-price-usd="<?php echo (float)($machine['price_usd'] ?? 0); ?>" data-origin-currency="<?php echo htmlspecialchars($machine['currency_origin'] ?? 'USD'); ?>" data-origin-value="<?php echo htmlspecialchars($machine['value_raw'] ?? ''); ?>">
               <?php echo formatMachinePrice($machine); ?>
             </div>
-            <div class="text-xs sm:text-sm font-bold text-slate-600 flex items-center gap-2">
+            <div class="text-xs sm:text-sm font-bold text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="text-blue-700 font-extrabold">Ex-Works / FOB Available</span>
               <span class="text-slate-300">•</span>
               <span>Direct B2B Marketplace Inquiry</span>
@@ -585,7 +591,7 @@ require_once __DIR__ . '/includes/header.php';
               onclick="openInquiryModal(<?php echo $machineJson; ?>)" 
               class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-3.5 px-4 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-emerald-600/30 transition-all text-sm cursor-pointer"
             >
-              <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-file-signature text-white text-base"></i>
               </div>
               <div class="text-left">
@@ -624,11 +630,11 @@ require_once __DIR__ . '/includes/header.php';
   <!-- SECTION 1: [Machine Name] Overview (INTRODUCTION) -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-4">
     <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-      <div class="w-10 h-10 rounded-xl bg-blue-100 text-joule-brightblue flex items-center justify-center text-lg font-bold">
+      <div class="w-10 h-10 rounded-xl bg-blue-100 text-joule-brightblue flex items-center justify-center text-lg font-bold shrink-0">
         <i class="fa-solid fa-circle-info"></i>
       </div>
-      <div>
-        <h2 class="text-lg sm:text-xl font-black text-slate-950"><?php echo htmlspecialchars($tpl['h1']); ?></h2>
+      <div class="min-w-0">
+        <h2 class="text-lg sm:text-xl font-black text-slate-950 break-words"><?php echo htmlspecialchars($tpl['h1']); ?></h2>
         <p class="text-xs text-slate-500">Overview, primary specifications, and marketplace details.</p>
       </div>
     </div>
@@ -649,10 +655,10 @@ require_once __DIR__ . '/includes/header.php';
   <!-- SECTION 2: Machine Overview -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-4">
     <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-      <div class="w-10 h-10 rounded-xl bg-blue-100 text-joule-brightblue flex items-center justify-center text-lg font-bold">
+      <div class="w-10 h-10 rounded-xl bg-blue-100 text-joule-brightblue flex items-center justify-center text-lg font-bold shrink-0">
         <i class="fa-solid fa-gears"></i>
       </div>
-      <div>
+      <div class="min-w-0">
         <h2 class="text-lg sm:text-xl font-black text-slate-950">Machine Overview</h2>
         <p class="text-xs text-slate-500">Operating mechanism, engineering features, and industrial purpose.</p>
       </div>
@@ -678,18 +684,18 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- SECTION 3: Technical Specifications (COMPLETE STRUCTURED TABLE) -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6">
-    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center text-lg font-bold shadow-xs">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center text-lg font-bold shadow-xs shrink-0">
           <i class="fa-solid fa-list-check"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg sm:text-xl font-black text-slate-950">Technical Specifications</h2>
           <p class="text-xs text-slate-500">Manufacturer specifications and technical operating parameters.</p>
         </div>
       </div>
 
-      <span class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full border border-slate-200 hidden sm:inline">
+      <span class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full border border-slate-200 hidden sm:inline shrink-0">
         Verified Listing Parameters
       </span>
     </div>
@@ -698,64 +704,64 @@ require_once __DIR__ . '/includes/header.php';
     <div class="border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-100 text-xs sm:text-sm">
       
       <!-- Manufacturer -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-slate-50/70">
-        <span class="text-slate-500 font-semibold">Manufacturer</span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($tpl['manufacturer']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-slate-50/70">
+        <span class="text-slate-500 font-semibold shrink-0">Manufacturer</span>
+        <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($tpl['manufacturer']); ?></span>
       </div>
 
       <!-- Model -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-white">
-        <span class="text-slate-500 font-semibold">Model</span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($machine['model']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-white">
+        <span class="text-slate-500 font-semibold shrink-0">Model</span>
+        <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($machine['model']); ?></span>
       </div>
 
       <!-- Manufacturing Year -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-slate-50/70">
-        <span class="text-slate-500 font-semibold">Manufacturing Year</span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($machine['year']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-slate-50/70">
+        <span class="text-slate-500 font-semibold shrink-0">Manufacturing Year</span>
+        <span class="font-black text-slate-950 text-left sm:text-right"><?php echo htmlspecialchars($machine['year']); ?></span>
       </div>
 
       <!-- Equipment Type -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-white">
-        <span class="text-slate-500 font-semibold">Equipment Type</span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($tpl['clean_type']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-white">
+        <span class="text-slate-500 font-semibold shrink-0">Equipment Type</span>
+        <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($tpl['clean_type']); ?></span>
       </div>
 
       <!-- Machine Condition -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-slate-50/70">
-        <span class="text-slate-500 font-semibold">Machine Condition</span>
-        <span class="font-black text-emerald-700"><?php echo htmlspecialchars($machine['condition'] ?? 'Excellent (Running Condition)'); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-slate-50/70">
+        <span class="text-slate-500 font-semibold shrink-0">Machine Condition</span>
+        <span class="font-black text-emerald-700 text-left sm:text-right break-words"><?php echo htmlspecialchars($machine['condition'] ?? 'Excellent (Running Condition)'); ?></span>
       </div>
 
       <!-- Production Capacity / Primary Metric -->
       <?php if (!empty($tpl['capacity_val'])): ?>
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-white">
-        <span class="text-slate-500 font-semibold"><?php echo htmlspecialchars($tpl['capacity_key'] ?: 'Capacity / Primary Metric'); ?></span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($tpl['capacity_val']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-white">
+        <span class="text-slate-500 font-semibold shrink-0"><?php echo htmlspecialchars($tpl['capacity_key'] ?: 'Capacity / Primary Metric'); ?></span>
+        <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($tpl['capacity_val']); ?></span>
       </div>
       <?php endif; ?>
 
       <!-- Power Requirements -->
       <?php if (!empty($tpl['power_val'])): ?>
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-slate-50/70">
-        <span class="text-slate-500 font-semibold">Power Requirements</span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($tpl['power_val']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-slate-50/70">
+        <span class="text-slate-500 font-semibold shrink-0">Power Requirements</span>
+        <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($tpl['power_val']); ?></span>
       </div>
       <?php endif; ?>
 
       <!-- Dimensions -->
       <?php if (!empty($tpl['dimensions_val'])): ?>
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-white">
-        <span class="text-slate-500 font-semibold">Dimensions</span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($tpl['dimensions_val']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-white">
+        <span class="text-slate-500 font-semibold shrink-0">Dimensions</span>
+        <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($tpl['dimensions_val']); ?></span>
       </div>
       <?php endif; ?>
 
       <!-- Machine Weight -->
       <?php if (!empty($tpl['weight_val'])): ?>
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 bg-slate-50/70">
-        <span class="text-slate-500 font-semibold">Machine Weight</span>
-        <span class="font-black text-slate-950"><?php echo htmlspecialchars($tpl['weight_val']); ?></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 bg-slate-50/70">
+        <span class="text-slate-500 font-semibold shrink-0">Machine Weight</span>
+        <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($tpl['weight_val']); ?></span>
       </div>
       <?php endif; ?>
 
@@ -766,9 +772,9 @@ require_once __DIR__ . '/includes/header.php';
           $rowIdx++;
           $bgClass = ($rowIdx % 2 === 1) ? 'bg-white' : 'bg-slate-50/70';
       ?>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3.5 <?php echo $bgClass; ?>">
-          <span class="text-slate-500 font-semibold"><?php echo htmlspecialchars($specLbl); ?></span>
-          <span class="font-black text-slate-950 text-left sm:text-right"><?php echo htmlspecialchars($specVal); ?></span>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 p-3.5 <?php echo $bgClass; ?>">
+          <span class="text-slate-500 font-semibold shrink-0"><?php echo htmlspecialchars($specLbl); ?></span>
+          <span class="font-black text-slate-950 text-left sm:text-right break-words"><?php echo htmlspecialchars($specVal); ?></span>
         </div>
       <?php endforeach; ?>
 
@@ -783,17 +789,17 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- SECTION 4: Applications of [Machine Name] -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-5">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-100 text-joule-brightblue flex items-center justify-center text-lg font-bold">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-100 text-joule-brightblue flex items-center justify-center text-lg font-bold shrink-0">
           <i class="fa-solid fa-industry"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg sm:text-xl font-black text-slate-950">Applications of <?php echo htmlspecialchars($tpl['short_brand'] . ' ' . $machine['model'] . ' ' . $tpl['clean_type']); ?></h2>
           <p class="text-xs text-slate-500">Typical manufacturing operations, elevated access, and industrial processes.</p>
         </div>
       </div>
-      <span class="text-xs bg-blue-50 text-joule-brightblue font-bold px-3 py-1 rounded-full border border-blue-200 hidden sm:inline">
+      <span class="text-xs bg-blue-50 text-joule-brightblue font-bold px-3 py-1 rounded-full border border-blue-200 hidden sm:inline shrink-0">
         <?php echo htmlspecialchars($machine['category']); ?>
       </span>
     </div>
@@ -822,10 +828,10 @@ require_once __DIR__ . '/includes/header.php';
   <!-- SECTION 5: Machine Condition and Availability -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-5">
     <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-      <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold">
+      <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold shrink-0">
         <i class="fa-solid fa-clipboard-check"></i>
       </div>
-      <div>
+      <div class="min-w-0">
         <h2 class="text-lg sm:text-xl font-black text-slate-950">Machine Condition and Availability</h2>
         <p class="text-xs text-slate-500">Verification checklist and location details for prospective buyers.</p>
       </div>
@@ -918,17 +924,17 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- SECTION 7: Frequently Asked Questions (7 MACHINE-SPECIFIC QUESTIONS) -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-5">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold shrink-0">
           <i class="fa-solid fa-circle-question"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg sm:text-xl font-black text-slate-950">Frequently Asked Questions</h2>
           <p class="text-xs text-slate-500">Essential answers regarding <?php echo htmlspecialchars($tpl['short_brand'] . ' ' . $machine['model']); ?>, specifications, location, and seller enquiry.</p>
         </div>
       </div>
-      <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full border border-emerald-200 hidden sm:inline">
+      <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full border border-emerald-200 hidden sm:inline shrink-0">
         Google FAQ Schema Verified
       </span>
     </div>
@@ -937,7 +943,7 @@ require_once __DIR__ . '/includes/header.php';
       <?php foreach ($tpl['faqs'] as $idx => $faq): ?>
         <details class="group bg-slate-50 rounded-2xl border border-slate-200 p-4 transition-all open:bg-white open:border-joule-blue open:shadow-xs" <?php echo $idx === 0 ? 'open' : ''; ?>>
           <summary class="flex items-center justify-between font-black text-slate-900 text-xs sm:text-sm cursor-pointer list-none gap-3">
-            <span class="flex items-center gap-2">
+            <span class="flex items-center gap-2 min-w-0">
               <span class="w-6 h-6 rounded-full bg-blue-100 text-joule-blue flex items-center justify-center text-xs font-black shrink-0">
                 <?php echo $idx + 1; ?>
               </span>
@@ -947,7 +953,7 @@ require_once __DIR__ . '/includes/header.php';
               <i class="fa-solid fa-chevron-down text-xs"></i>
             </span>
           </summary>
-          <div class="pt-3 mt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed font-normal pl-8">
+          <div class="pt-3 mt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed font-normal sm:pl-8">
             <?php echo htmlspecialchars($faq['a']); ?>
           </div>
         </details>
@@ -958,15 +964,15 @@ require_once __DIR__ . '/includes/header.php';
   <!-- SECTION 7b: Verified Buyer & Inspection Feedback (MATCHES GOOGLE REVIEW SCHEMA) -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-      <div>
+      <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
           <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Verified Inspection Feedback</span>
         </div>
         <h2 class="text-lg sm:text-xl font-black text-slate-950 mt-1">Inspection &amp; Technical Buyer Reviews</h2>
       </div>
-      <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
-        <div class="flex text-amber-500 text-xs">
+      <div class="flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+        <div class="flex text-amber-500 text-xs shrink-0">
           <i class="fa-solid fa-star"></i>
           <i class="fa-solid fa-star"></i>
           <i class="fa-solid fa-star"></i>
@@ -1066,17 +1072,17 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- SECTION 10: Industrial Machinery Procurement & Engineering Guide -->
   <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-joule-blue text-joule-yellow flex items-center justify-center text-lg font-bold shadow-xs">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-joule-blue text-joule-yellow flex items-center justify-center text-lg font-bold shadow-xs shrink-0">
           <i class="fa-solid fa-book-open"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <h2 class="text-lg sm:text-2xl font-black text-slate-950">Industrial Machinery Procurement &amp; Engineering Guide</h2>
           <p class="text-xs sm:text-sm text-slate-500">Key considerations for evaluating, testing, and acquiring <?php echo htmlspecialchars(strtolower($tpl['clean_type'])); ?>.</p>
         </div>
       </div>
-      <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full border border-emerald-300 hidden sm:inline">
+      <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full border border-emerald-300 hidden sm:inline shrink-0">
         Verified Industry Standard
       </span>
     </div>

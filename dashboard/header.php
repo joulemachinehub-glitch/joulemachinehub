@@ -60,40 +60,57 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    html, body {
+      overflow-x: clip;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media (max-width: 767.98px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
 
   <!-- TOP MOBILE APP BAR (Visible on screens < lg) -->
-  <header class="lg:hidden bg-joule-navy text-white px-4 py-3 flex items-center justify-between border-b border-slate-800 sticky top-0 z-40 shadow-md">
-    <div class="flex items-center gap-2.5">
+  <header class="lg:hidden bg-joule-navy text-white px-3 sm:px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="flex items-center gap-2 min-w-0">
       <button 
         type="button" 
         onclick="toggleDashboardSidebar()" 
-        class="w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center hover:bg-slate-700 transition-colors"
+        class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 text-white flex items-center justify-center hover:bg-slate-700 transition-colors"
         aria-label="Toggle Navigation Menu"
       >
         <i class="fa-solid fa-bars text-sm"></i>
       </button>
-      <a href="/dashboard" class="flex items-center gap-2">
-        <span class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-[11px] shadow-sm">
+      <a href="/dashboard" class="flex items-center gap-2 min-w-0">
+        <span class="w-7 h-7 shrink-0 rounded-lg bg-blue-600 flex items-center justify-center font-black text-white text-[11px] shadow-sm">
           JMH
         </span>
-        <span class="font-extrabold text-sm tracking-tight text-white">Dashboard</span>
+        <span class="font-extrabold text-sm tracking-tight text-white truncate">Dashboard</span>
       </a>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <a 
         href="membership.php" 
-        class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full <?php echo $userSub['plan_details']['badge_color']; ?> border"
+        class="text-[10px] font-black uppercase px-2 sm:px-2.5 py-1 rounded-full <?php echo $userSub['plan_details']['badge_color']; ?> border max-w-[125px] truncate"
       >
         <?php echo htmlspecialchars($userSub['plan_name']); ?>
       </a>
       <a 
         href="/" 
         target="_blank" 
-        class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-xs"
+        class="w-8 h-8 shrink-0 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-xs"
         title="View Public Marketplace"
       >
         <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -102,12 +119,12 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
   </header>
 
   <!-- MAIN DASHBOARD SHELL: Sidebar + Main Content -->
-  <div class="flex-1 flex overflow-hidden">
+  <div class="flex-1 flex min-w-0">
     
     <!-- DESKTOP / MOBILE SIDEBAR -->
     <aside 
       id="dashboardSidebar" 
-      class="fixed inset-y-0 left-0 z-50 w-64 bg-joule-navy text-slate-300 flex flex-col transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:z-auto shadow-2xl lg:shadow-none border-r border-slate-800"
+      class="fixed inset-y-0 left-0 z-50 w-64 bg-joule-navy text-slate-300 flex flex-col transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:z-auto shadow-2xl lg:shadow-none border-r border-slate-800"
     >
       <!-- Sidebar Brand Header -->
       <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
@@ -295,12 +312,12 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
     ></div>
 
     <!-- MAIN DASHBOARD CONTENT AREA -->
-    <main class="flex-1 flex flex-col overflow-y-auto bg-slate-50 min-h-screen">
+    <main class="flex-1 min-w-0 flex flex-col bg-slate-50">
       
       <!-- DESKTOP TOP BAR -->
       <div class="hidden lg:flex items-center justify-between bg-white border-b border-slate-200 px-8 py-3.5 sticky top-0 z-30 shadow-xs">
-        <div>
-          <h2 class="text-lg font-black text-slate-900 tracking-tight">
+        <div class="min-w-0">
+          <h2 class="text-lg font-black text-slate-900 tracking-tight truncate">
             <?php echo htmlspecialchars($pageTitle); ?>
           </h2>
           <p class="text-xs text-slate-500">
@@ -308,7 +325,7 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
           </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 shrink-0">
           <!-- Public Site Button -->
           <a 
             href="/" 
@@ -338,4 +355,4 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
       </div>
 
       <!-- MAIN PAGE WRAPPER -->
-      <div class="p-4 sm:p-6 lg:p-8 flex-1 space-y-6">
+      <div class="p-3.5 sm:p-6 lg:p-8 flex-1 min-w-0 space-y-5 sm:space-y-6">

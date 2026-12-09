@@ -99,11 +99,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       ? 'bg-emerald-600 text-white'
       : ($isDraftSaved ? 'bg-slate-600 text-white' : 'bg-amber-500 text-slate-950');
   ?>
-  <div class="p-6 rounded-2xl border-2 shadow-md flex items-start gap-4 animate-in fade-in <?php echo $boxColors; ?>">
-    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-md <?php echo $iconColors; ?>">
+  <div class="p-4 sm:p-6 rounded-2xl border-2 shadow-md flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4 animate-in fade-in <?php echo $boxColors; ?>">
+    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-md <?php echo $iconColors; ?>">
       <i class="fa-solid <?php echo $isLiveNow ? 'fa-circle-check' : ($isDraftSaved ? 'fa-bookmark' : 'fa-clock-rotate-left'); ?>"></i>
     </div>
-    <div class="space-y-2">
+    <div class="space-y-2 min-w-0 flex-1">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md tracking-wider <?php echo $badgeColors; ?>">
           <?php echo $isLiveNow ? 'Live on Marketplace' : ($isDraftSaved ? 'Saved as Draft' : 'Pending Admin Approval'); ?>
@@ -143,12 +143,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 
 <?php if (!$canUpload && empty($success)): ?>
-  <div class="p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-center gap-3.5">
+  <div class="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-start sm:items-center gap-3.5 min-w-0">
       <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg shrink-0 font-black shadow-md">
         <i class="fa-solid fa-crown"></i>
       </div>
-      <div>
+      <div class="min-w-0">
         <h4 class="font-bold text-sm text-amber-950">Listing Limit Reached (<?php echo $userStats['listing_limit']; ?> Machines)</h4>
         <p class="text-xs text-amber-800 mt-0.5">
           Your current <?php echo htmlspecialchars($userSub['plan_name']); ?> allows up to <?php echo $userStats['listing_limit']; ?> machine listings. Upgrade to list more!
@@ -157,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
     <a 
       href="membership.php" 
-      class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs py-2.5 px-5 rounded-xl shadow-md transition-all shrink-0 inline-flex items-center gap-1.5"
+      class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs py-2.5 px-5 rounded-xl shadow-md transition-all shrink-0 inline-flex items-center justify-center gap-1.5 w-full sm:w-auto"
     >
       <i class="fa-solid fa-bolt text-[10px]"></i>
       <span>Upgrade to Basic (10 Machines)</span>
@@ -170,18 +170,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   
   <!-- ==================== SECTION 1: MACHINE INFORMATION ==================== -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-    <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">1</span>
-        <div>
+    <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <span class="w-7 h-7 shrink-0 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">1</span>
+        <div class="min-w-0">
           <h3 class="font-bold text-sm text-slate-900">Machine Information</h3>
           <p class="text-[11px] text-slate-500">General classification, brand, and manufacturing details</p>
         </div>
       </div>
-      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Required</span>
+      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider shrink-0">Required</span>
     </div>
 
-    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       
       <!-- Machine Name -->
       <div class="sm:col-span-2 lg:col-span-4">
@@ -351,18 +351,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <!-- ==================== SECTION 2: TECHNICAL SPECIFICATIONS ==================== -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-    <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">2</span>
-        <div>
+    <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <span class="w-7 h-7 shrink-0 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">2</span>
+        <div class="min-w-0">
           <h3 class="font-bold text-sm text-slate-900">Technical Specifications</h3>
           <p class="text-[11px] text-slate-500">Engineering dimensions, capacities, power, and detailed specs</p>
         </div>
       </div>
-      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Engineering Data</span>
+      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider shrink-0">Engineering Data</span>
     </div>
 
-    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       
       <div>
         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -483,18 +483,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <!-- ==================== SECTION 3: PRICE AND LOCATION ==================== -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-    <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">3</span>
-        <div>
+    <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <span class="w-7 h-7 shrink-0 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">3</span>
+        <div class="min-w-0">
           <h3 class="font-bold text-sm text-slate-900">Price and Location</h3>
           <p class="text-[11px] text-slate-500">Commercial terms, currency, plant city, and shipping conditions</p>
         </div>
       </div>
-      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Commercial</span>
+      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider shrink-0">Commercial</span>
     </div>
 
-    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       
       <!-- Asking Price -->
       <div>
@@ -611,27 +611,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <!-- ==================== SECTION 4: UPLOAD IMAGES AND VIDEOS ==================== -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-    <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">4</span>
-        <div>
+    <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <span class="w-7 h-7 shrink-0 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">4</span>
+        <div class="min-w-0">
           <h3 class="font-bold text-sm text-slate-900">Upload Images and Videos</h3>
           <p class="text-[11px] text-slate-500">Main photo, additional gallery photos, working video, nameplate photo &amp; PDF</p>
         </div>
       </div>
-      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
+      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider shrink-0">
         Up to <?php echo $userSub['photo_limit']; ?> Photos (<?php echo $userSub['plan_name']; ?>)
       </span>
     </div>
 
-    <div class="p-6 space-y-6">
+    <div class="p-4 sm:p-6 space-y-6">
       
       <!-- Multi-image Upload Box -->
       <div>
         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
           Machine Photos (Main &amp; Gallery - Up to <?php echo $userSub['photo_limit']; ?> Photos) <span class="text-red-500">*</span>
         </label>
-        <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:border-blue-500 transition-colors bg-slate-50/50">
+        <div class="border-2 border-dashed border-slate-300 rounded-2xl p-4 sm:p-6 text-center hover:border-blue-500 transition-colors bg-slate-50/50">
           <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-3 text-xl">
             <i class="fa-solid fa-cloud-arrow-up"></i>
           </div>
@@ -647,7 +647,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             multiple 
             accept="image/*" 
             required
-            class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+            class="w-full max-w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
           >
         </div>
       </div>
@@ -675,7 +675,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             type="file" 
             name="technical_pdf" 
             accept=".pdf,.doc,.docx" 
-            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800"
+            class="w-full max-w-full min-w-0 text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800"
           >
         </div>
       </div>
@@ -685,18 +685,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <!-- ==================== SECTION 5: CONTACT INFORMATION ==================== -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-    <div class="bg-slate-50 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">5</span>
-        <div>
+    <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <span class="w-7 h-7 shrink-0 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">5</span>
+        <div class="min-w-0">
           <h3 class="font-bold text-sm text-slate-900">Contact Information</h3>
           <p class="text-[11px] text-slate-500">Plant authorized representative for buyer inquiry notifications</p>
         </div>
       </div>
-      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Authorized</span>
+      <span class="text-[11px] text-slate-400 font-semibold uppercase tracking-wider shrink-0">Authorized</span>
     </div>
 
-    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+    <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
       
       <div>
         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -766,13 +766,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 
   <!-- FINAL ACTION BUTTONS (Section 5 Specification) -->
-  <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+  <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
     <div class="text-xs text-slate-500">
       <i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>
       Submitted machinery undergoes verification by our industrial engineering desk before going live.
     </div>
 
-    <div class="flex items-center gap-3 w-full sm:w-auto">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
       <!-- Save as Draft Button -->
       <button 
         type="submit" 

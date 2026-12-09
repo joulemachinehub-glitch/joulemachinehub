@@ -1,20 +1,21 @@
+<?php $showMobileStickyBar = empty($isPrivateSection); ?>
   <!-- ==================== CLEAN INDUSTRIAL B2B FOOTER (Exact Match to Reference Design) ==================== -->
-  <footer class="bg-[#0b132b] text-slate-400 text-xs mt-auto relative z-10 border-t border-slate-800/80 pb-20 lg:pb-0 font-sans">
+  <footer class="bg-[#0b132b] text-slate-400 text-xs mt-auto relative z-10 border-t border-slate-800/80 <?php echo $showMobileStickyBar ? 'pb-20 lg:pb-0' : ''; ?> font-sans">
     
-    <!-- MAIN 4-COLUMN FOOTER CONTENT (Responsive: Exactly 2 Sections per Row on Mobile, 4 Columns on Desktop) -->
+    <!-- MAIN 4-COLUMN FOOTER CONTENT (Responsive: 2 Columns on Mobile, 4 Columns on Tablet/Desktop) -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
-      <div class="grid grid-cols-2 lg:grid-cols-12 gap-x-6 sm:gap-x-8 gap-y-9 lg:gap-12">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-x-5 sm:gap-x-8 gap-y-9 lg:gap-12">
         
         <!-- Section 1 (Row 1 Left on Mobile, Col 1 on Desktop): Brand Logo, Bio & Socials -->
-        <div class="col-span-1 lg:col-span-4 space-y-3.5">
+        <div class="col-span-2 md:col-span-1 lg:col-span-4 space-y-3.5 min-w-0">
           <!-- Logo matching Joule Machine Hub brand -->
-          <a href="/" class="inline-block bg-white/95 px-3 py-1.5 rounded-xl shadow-sm group" title="Joule Machine Hub">
+          <a href="/" class="inline-block bg-white/95 px-3.5 py-2 rounded-xl shadow-sm group" title="Joule Machine Hub">
             <img 
               src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>" 
               alt="Joule Machine Hub" 
-              class="h-10 sm:h-12 w-auto max-w-full object-contain rounded-none transition-transform group-hover:scale-105"
-              width="168"
-              height="56"
+              class="h-14 sm:h-16 w-auto max-w-full object-contain rounded-none transition-transform group-hover:scale-105"
+              width="178"
+              height="64"
             >
           </a>
 
@@ -55,7 +56,7 @@
         </div>
 
         <!-- Section 2 (Row 1 Right on Mobile, Col 2 on Desktop): CATEGORIES -->
-        <div class="col-span-1 lg:col-span-2 space-y-3">
+        <div class="col-span-1 md:col-span-1 lg:col-span-2 space-y-3 min-w-0">
           <h4 class="text-white font-bold text-xs uppercase tracking-wider">
             CATEGORIES
           </h4>
@@ -89,7 +90,7 @@
         </div>
 
         <!-- Section 3 (Row 2 Left on Mobile, Col 3 on Desktop): POPULAR CITIES -->
-        <div class="col-span-1 lg:col-span-3 space-y-3">
+        <div class="col-span-1 md:col-span-1 lg:col-span-3 space-y-3 min-w-0">
           <h4 class="text-white font-bold text-xs uppercase tracking-wider">
             POPULAR CITIES
           </h4>
@@ -123,7 +124,7 @@
         </div>
 
         <!-- Section 4 (Row 2 Right on Mobile, Col 4 on Desktop): COMPANY & CONTACT INFO -->
-        <div class="col-span-1 lg:col-span-3 space-y-3">
+        <div class="col-span-2 md:col-span-1 lg:col-span-3 space-y-3 min-w-0">
           <h4 class="text-white font-bold text-xs uppercase tracking-wider">
             COMPANY
           </h4>
@@ -136,7 +137,7 @@
               <a href="/about#how-it-works" class="hover:text-white transition-colors block">How It Works</a>
             </li>
             <li>
-              <a href="/blog" class="hover:text-joule-yellow transition-colors block flex items-center gap-1.5 font-bold text-slate-300">
+              <a href="/blog" class="hover:text-joule-yellow transition-colors flex items-center gap-1.5 font-bold text-slate-300">
                 <i class="fa-solid fa-newspaper text-[11px] text-joule-yellow"></i>
                 <span>Machinery Blog &amp; Guides</span>
               </a>
@@ -179,19 +180,19 @@
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-blue relative animate-in fade-in duration-200">
       
       <!-- Modal Header (Blue & Yellow) -->
-      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between border-b-2 border-joule-yellow shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg">
+      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between gap-2 border-b-2 border-joule-yellow shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg shrink-0">
             <i class="fa-solid fa-phone-volume"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[10px] uppercase font-black tracking-wider text-joule-yellow">
               Direct Machine Connect
             </div>
-            <h3 class="text-base font-black text-white">Contact Machine Seller Directly</h3>
+            <h3 class="text-sm sm:text-base font-black text-white leading-tight">Contact Machine Seller Directly</h3>
           </div>
         </div>
-        <button onclick="closeCallModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+        <button onclick="closeCallModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0">
           ✕
         </button>
       </div>
@@ -212,32 +213,32 @@
         <div class="p-4 sm:p-6 space-y-4">
           
           <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-4">
-          <div class="flex items-start justify-between">
-            <div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
               <div class="text-[10px] uppercase font-bold text-blue-700">Verified Plant / Owner</div>
-              <div id="callModalSellerName" class="font-black text-slate-900 text-base"></div>
-              <div id="callModalContactPerson" class="text-xs text-slate-600 mt-0.5"></div>
+              <div id="callModalSellerName" class="font-black text-slate-900 text-sm sm:text-base break-words"></div>
+              <div id="callModalContactPerson" class="text-xs text-slate-600 mt-0.5 break-words"></div>
             </div>
-            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
               ✓ Verified Seller
             </span>
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-xs border-t border-blue-100 pt-3 mt-3 text-slate-600">
-            <div>
+            <div class="min-w-0">
               <span class="text-slate-400 block text-[10px] uppercase font-semibold">Avg Response:</span>
               <span class="font-bold text-emerald-600">Under 10 mins</span>
             </div>
-            <div>
+            <div class="min-w-0">
               <span class="text-slate-400 block text-[10px] uppercase font-semibold">Location:</span>
-              <span id="callModalSellerCity" class="font-bold text-slate-800"></span>
+              <span id="callModalSellerCity" class="font-bold text-slate-800 break-words"></span>
             </div>
           </div>
         </div>
 
         <!-- BIG NATIVE CALL BUTTON -->
-        <button type="button" onclick="closeCallModal(); openInquiryModal();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base py-3.5 px-6 rounded-2xl flex items-center justify-center gap-3 shadow-lg shadow-emerald-600/30 transition-transform hover:scale-[1.01] cursor-pointer">
-          <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+        <button type="button" onclick="closeCallModal(); openInquiryModal();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl flex items-center justify-center gap-2.5 sm:gap-3 shadow-lg shadow-emerald-600/30 transition-transform hover:scale-[1.01] cursor-pointer">
+          <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-file-signature"></i>
           </div>
           <span>Fill Instant Enquiry Form</span>
@@ -258,17 +259,17 @@
   <div id="inquiryModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-blue relative animate-in fade-in duration-200">
       
-      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between border-b-2 border-joule-yellow shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg">
+      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between gap-2 border-b-2 border-joule-yellow shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg shrink-0">
             <i class="fa-solid fa-tags"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <span class="text-[10px] uppercase font-black text-joule-yellow">B2B Machinery Sourcing</span>
-            <h3 class="text-base font-black text-white">Get Best Price & Machine Details</h3>
+            <h3 class="text-sm sm:text-base font-black text-white leading-tight">Get Best Price &amp; Machine Details</h3>
           </div>
         </div>
-        <button onclick="closeInquiryModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+        <button onclick="closeInquiryModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0">
           ✕
         </button>
       </div>
@@ -308,25 +309,25 @@
             <input type="text" name="name" id="inqName" required autocomplete="off" placeholder="Enter your full name or company name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="min-w-0">
               <label class="block text-slate-700 font-bold mb-1">Mobile / Phone Number *</label>
-              <input type="tel" name="phone" id="inqPhone" required autocomplete="off" placeholder="Enter mobile number" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs font-bold">
+              <input type="tel" name="phone" id="inqPhone" required autocomplete="off" placeholder="Enter mobile number" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs font-bold">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-slate-700 font-bold mb-1">Your City / State *</label>
-              <input type="text" name="city" id="inqCity" required autocomplete="off" placeholder="Enter your city / state" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              <input type="text" name="city" id="inqCity" required autocomplete="off" placeholder="Enter your city / state" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="min-w-0">
               <label class="block text-slate-700 font-bold mb-1">Target Budget Offer</label>
-              <input type="text" name="budget" id="inqBudget" autocomplete="off" placeholder="Enter target budget (optional)" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              <input type="text" name="budget" id="inqBudget" autocomplete="off" placeholder="Enter target budget (optional)" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-slate-700 font-bold mb-1">Purchase Timeline</label>
-              <select name="timeline" id="inqTimeline" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white">
+              <select name="timeline" id="inqTimeline" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white">
                 <option>Immediate (< 7 Days)</option>
                 <option>Within 1 Month</option>
                 <option>Just checking price</option>
@@ -355,17 +356,17 @@
   <div id="postModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-blue relative max-h-[90vh] flex flex-col">
       
-      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between border-b-2 border-joule-yellow shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg">
+      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between gap-2 border-b-2 border-joule-yellow shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg shrink-0">
             <i class="fa-solid fa-plus"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <span class="text-[10px] uppercase font-black text-joule-yellow">Direct Seller Listing</span>
-            <h3 class="text-base font-black text-white">Post Your Used or New Machine for Sale</h3>
+            <h3 class="text-sm sm:text-base font-black text-white leading-tight">Post Your Used or New Machine for Sale</h3>
           </div>
         </div>
-        <button onclick="closePostModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+        <button onclick="closePostModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0">
           ✕
         </button>
       </div>
@@ -466,17 +467,17 @@
   <div id="requirementModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-blue relative animate-in fade-in duration-200">
       
-      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between border-b-2 border-joule-yellow shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg">
+      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between gap-2 border-b-2 border-joule-yellow shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg shrink-0">
             <i class="fa-solid fa-bullhorn"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <span class="text-[10px] uppercase font-black text-joule-yellow">Direct Seller Broadcast</span>
-            <h3 class="text-base font-black text-white">Post Your Buy Requirement</h3>
+            <h3 class="text-sm sm:text-base font-black text-white leading-tight">Post Your Buy Requirement</h3>
           </div>
         </div>
-        <button onclick="closeRequirementModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+        <button onclick="closeRequirementModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0">
           ✕
         </button>
       </div>
@@ -534,55 +535,57 @@
     </div>
   </div>
 
+<?php if ($showMobileStickyBar): ?>
   <!-- UNIFIED MOBILE STICKY BOTTOM ACTION BAR (Native App Feel on Mobile & Tablet < 1024px) -->
   <aside id="mobileStickyActionBar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-slate-200 px-2 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2 shadow-2xl floating-mobile-bar">
     <?php if (!empty($isSingleProductPage) && !empty($machine)): 
       $mSafeJson = htmlspecialchars(json_encode($machine), ENT_QUOTES, 'UTF-8');
     ?>
       <!-- Product Page Specific Mobile Bar: Direct Inquiry Form & Best Price -->
-      <button type="button" onclick="openInquiryModal(<?php echo $mSafeJson; ?>)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-2.5 px-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 cursor-pointer">
-        <i class="fa-solid fa-file-signature text-xs"></i>
+      <button type="button" onclick="openInquiryModal(<?php echo $mSafeJson; ?>)" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+        <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
         <span>Enquire Now</span>
       </button>
 
-      <button type="button" onclick="openInquiryModal(<?php echo $mSafeJson; ?>)" class="flex-1 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm">
-        <i class="fa-solid fa-tags"></i>
+      <button type="button" onclick="openInquiryModal(<?php echo $mSafeJson; ?>)" class="flex-1 min-w-0 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-tags shrink-0"></i>
         <span>Best Price</span>
       </button>
     <?php elseif (str_contains($_SERVER['REQUEST_URI'] ?? '', 'blog') || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'blog')): ?>
       <!-- Blog & Article Reading Mode: Quick Inquiry & Categories -->
-      <button type="button" onclick="openRequirementModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 cursor-pointer">
-        <i class="fa-solid fa-file-signature text-xs"></i>
+      <button type="button" onclick="openRequirementModal()" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+        <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
         <span>Post RFQ</span>
       </button>
 
-      <a href="/category" class="bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-        <i class="fa-solid fa-shapes text-xs"></i>
+      <a href="/category" class="flex-1 min-w-0 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-shapes text-xs shrink-0"></i>
         <span>Categories</span>
       </a>
 
-      <a href="/blog" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-        <i class="fa-solid fa-newspaper text-xs"></i>
-        <span>All Guides</span>
+      <a href="/blog" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-newspaper text-xs shrink-0"></i>
+        <span>Guides</span>
       </a>
     <?php else: ?>
       <!-- Global Mobile Bar: Quick Enquiry & Filter/RFQ Drawer -->
-      <button type="button" onclick="openRequirementModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 cursor-pointer">
-        <i class="fa-solid fa-file-signature text-xs"></i>
+      <button type="button" onclick="openRequirementModal()" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+        <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
         <span>Enquire</span>
       </button>
 
-      <button type="button" onclick="openRequirementModal()" class="flex-1 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm">
-        <i class="fa-solid fa-clipboard-list text-xs"></i>
+      <button type="button" onclick="openRequirementModal()" class="flex-1 min-w-0 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2 sm:px-2.5 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-clipboard-list text-xs shrink-0"></i>
         <span>Post RFQ</span>
       </button>
 
-      <button type="button" onclick="if (document.getElementById('mobileFilterDrawerModal')) { openMobileFilterDrawer(); } else { window.location.href = 'index.php#catalog'; }" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm">
-        <i class="fa-solid fa-sliders text-xs"></i>
+      <button type="button" onclick="if (document.getElementById('mobileFilterDrawerModal')) { openMobileFilterDrawer(); } else { window.location.href = 'index.php#catalog'; }" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-sliders text-xs shrink-0"></i>
         <span>Filters</span>
       </button>
     <?php endif; ?>
   </aside>
+<?php endif; ?>
 
   <!-- Pre-indexed Lightweight Machine Dataset for Ultra-Fast Modal Execution -->
   <script>
