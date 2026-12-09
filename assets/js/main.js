@@ -81,8 +81,7 @@ function openInquiryModal(machine) {
       title: "Direct Plant Machinery Inquiry",
       price_display: "Factory Direct Asking Price",
       seller: { name: "Technical Procurement Desk" },
-      images: ["assets/images/machines/1/used-dingli-jcpt1412hd-scissor-lift-01.jpg"],
-      id: "GENERAL"
+      images: ["assets/images/machines/1/used-dingli-jcpt1412hd-scissor-lift-01.jpg"]
     };
   }
 
@@ -93,11 +92,9 @@ function openInquiryModal(machine) {
 
   // Set hidden inputs for machine context
   const inqTitle = document.getElementById('inqMachineTitle');
-  const inqId = document.getElementById('inqMachineId');
   const inqPrice = document.getElementById('inqMachinePrice');
   const inqSeller = document.getElementById('inqSellerName');
   if (inqTitle) inqTitle.value = machine.title || '';
-  if (inqId) inqId.value = machine.id || '';
   if (inqPrice) inqPrice.value = machine.price_display || '';
   if (inqSeller) inqSeller.value = (machine.seller && machine.seller.name) || '';
 

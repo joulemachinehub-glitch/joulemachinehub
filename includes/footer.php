@@ -318,7 +318,6 @@
         <form id="inquiryForm" onsubmit="submitInquiry(event)" autocomplete="off" class="space-y-3 text-xs">
           <input type="hidden" name="form_type" value="inquiry">
           <input type="hidden" name="machine_title" id="inqMachineTitle" value="">
-          <input type="hidden" name="machine_id" id="inqMachineId" value="">
           <input type="hidden" name="machine_price" id="inqMachinePrice" value="">
           <input type="hidden" name="seller_name" id="inqSellerName" value="">
 

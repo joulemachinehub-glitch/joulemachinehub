@@ -55,7 +55,7 @@ $dbCondition = null;
 
 if ($formType === 'inquiry') {
     $dbMachineTitle = trim($input['machine_title'] ?? 'Industrial Machine');
-    $dbMachineId = trim($input['machine_id'] ?? 'N/A');
+    $dbMachineId = null;
     $dbMachinePrice = trim($input['machine_price'] ?? 'N/A');
     $dbSellerName = trim($input['seller_name'] ?? 'N/A');
     $dbName = trim($input['name'] ?? 'Anonymous Buyer');
@@ -72,7 +72,6 @@ if ($formType === 'inquiry') {
     $leadData = [
         'Form Type' => 'Buyer Machine Inquiry',
         'Machine Title' => $dbMachineTitle,
-        'Machine ID' => $dbMachineId,
         'Listed Price' => $dbMachinePrice,
         'Original Seller' => $dbSellerName,
         'Buyer Name / Company' => $dbName,
@@ -141,14 +140,20 @@ if ($formType === 'inquiry') {
     ];
 
 } else {
-    // Generic contact form fallback
-    $dbName = trim($input['name'] ?? 'Anonymous');
-    $dbPhone = trim($input['phone'] ?? 'N/A');
-    $dbEmail = trim($input['email'] ?? '');
-    $dbNote = trim($input['message'] ?? $input['note'] ?? '');
+    // Generic contact form fallback (never include Machine ID)
+    $cleanInput = [];
+    foreach ($input as $k => $v) {
+        if (!in_array(strtolower(trim((string)$k)), ['machine_id', 'machine id'], true)) {
+            $cleanInput[$k] = $v;
+        }
+    }
+    $dbName = trim($cleanInput['name'] ?? 'Anonymous');
+    $dbPhone = trim($cleanInput['phone'] ?? 'N/A');
+    $dbEmail = trim($cleanInput['email'] ?? '');
+    $dbNote = trim($cleanInput['message'] ?? $cleanInput['note'] ?? '');
     $subject = "📬 [JMH Contact] New Submission from {$dbName}";
     $summaryText = "New form submission received on Joule Machine Hub.";
-    $leadData = array_merge(['Form Type' => 'General Inquiry'], $input, [
+    $leadData = array_merge(['Form Type' => 'General Inquiry'], $cleanInput, [
         'Submitted At' => $timestamp,
         'IP Address' => $clientIp
     ]);

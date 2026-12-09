@@ -172,7 +172,7 @@ class JmhMailer {
         $plainContent .= "$summaryText\n\n";
 
         foreach ($leadData as $key => $val) {
-            if (empty($val) || is_array($val)) continue;
+            if (empty($val) || is_array($val) || in_array(strtolower(trim((string)$key)), ['machine id', 'machine_id'], true)) continue;
             $valStr = (string)$val;
             $rows[] = [
                 'label'     => (string)$key,

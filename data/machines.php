@@ -4125,7 +4125,8 @@ function getCountryFlagHtml($countryOrCode, $class = 'w-5 h-3.5') {
         'india' => 'in', 'in' => 'in',
     ];
     $code = $map[$c] ?? 'jp';
-    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" class="' . $class . ' object-cover rounded-xs border border-slate-200 inline-block align-middle shrink-0 shadow-2xs" loading="lazy">';
+    $fitClass = ($code === 'ch') ? 'object-contain bg-[#d52b1e]' : 'object-cover bg-white';
+    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="lazy">';
 }
 
 function getCountrySymbolBadge($countryOrCode) {
@@ -4151,8 +4152,8 @@ function getCountrySymbolBadge($countryOrCode) {
         'italy' => ['code' => 'IT', 'symbol' => '€ EUR', 'icon' => 'fa-euro-sign'],
         'it' => ['code' => 'IT', 'symbol' => '€ EUR', 'icon' => 'fa-euro-sign'],
     ];
-    $meta = $map[$c] ?? ['code' => strtoupper($countryOrCode ?? 'HUB'), 'symbol' => 'USD', 'icon' => 'fa-coins'];
-    return '<span class="inline-flex items-center gap-1 bg-slate-900 text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full border border-slate-700 shrink-0"><i class="fa-solid ' . $meta['icon'] . ' text-[9px]"></i><span>' . $meta['code'] . ' • ' . $meta['symbol'] . '</span></span>';
+    $meta = $map[$c] ?? ['code' => strtoupper($countryOrCode ?? 'HUB'), 'symbol' => 'USD'];
+    return '<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-slate-200/90 shrink-0"><span class="text-joule-blue font-black">' . $meta['code'] . '</span><span class="text-slate-400">&bull;</span><span>' . $meta['symbol'] . '</span></span>';
 }
 
 $cityHubs = [

@@ -1597,117 +1597,202 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
   </div>
 </section>
 
-<!-- 3. TOP CITIES & INDUSTRIAL HUBS WITH SPECIFIC PLACE ICONS (User Requested) -->
-<section id="cities" class="bg-slate-100 py-12 border-b-2 border-slate-200">
-  <div class="max-w-7xl mx-auto px-4 space-y-6">
+<!-- 3. GLOBAL MACHINERY MARKETPLACE – MANUFACTURING COUNTRIES & REGIONAL SOURCING HUBS -->
+<?php
+  $totalHubCities = array_sum(array_map(function($h) {
+    return count($h['cities'] ?? []);
+  }, $countryHubs));
+  $totalLiveUnits = count($machines);
+?>
+<section id="cities" class="bg-gradient-to-b from-slate-50 via-white to-slate-100/90 py-12 sm:py-16 border-b-2 border-slate-200 scroll-mt-32">
+  <div class="max-w-7xl mx-auto px-4 space-y-7">
     
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <div class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-joule-brightblue bg-blue-100/80 border border-blue-200 px-3 py-1 rounded-full mb-1">
-          <i class="fa-solid fa-earth-americas"></i>
-          <span>Worldwide Industrial Network • All Countries</span>
+    <!-- Section Header + Live Network KPIs -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="space-y-2 max-w-3xl">
+        <div class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-joule-blue bg-blue-100/80 border border-blue-200 px-3.5 py-1 rounded-full">
+          <i class="fa-solid fa-earth-americas text-joule-brightblue"></i>
+          <span>Worldwide Industrial Network &bull; Direct Plant Sourcing</span>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-950">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-950 leading-tight">
           Global Machinery Marketplace – Manufacturing Countries &amp; Regional Sourcing Hubs
         </h2>
-        <p class="text-xs text-slate-600 mt-0.5">
-          Select your manufacturing country or regional hub to explore verified surplus machinery ready for physical inspection or international export.
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Select your manufacturing country or regional hub to inspect verified surplus machinery, local industrial corridors, and international container-ready inventory.
         </p>
       </div>
 
-      <div class="text-xs text-slate-500 font-bold">
-        <span>Click any country or city to view local equipment</span>
+      <!-- Compact Summary Metrics -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-2.5 shrink-0 w-full lg:w-auto">
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-center shadow-sm">
+          <div class="text-base sm:text-lg font-black text-joule-blue leading-none"><?php echo count($countryHubs); ?></div>
+          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">Countries</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-center shadow-sm">
+          <div class="text-base sm:text-lg font-black text-joule-brightblue leading-none"><?php echo $totalHubCities; ?></div>
+          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">City Hubs</div>
+        </div>
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl px-3 py-2 text-center shadow-sm">
+          <div class="text-base sm:text-lg font-black text-emerald-700 leading-none"><?php echo $totalLiveUnits; ?></div>
+          <div class="text-[10px] font-bold text-emerald-700 uppercase tracking-wide mt-1">Live Units</div>
+        </div>
       </div>
     </div>
 
-    <!-- Global Countries Quick Filter Bar -->
-    <div class="bg-white p-3 rounded-2xl border-2 border-slate-200 shadow-xs flex items-center gap-2 overflow-x-auto pb-3">
-      <span class="text-xs font-black uppercase text-slate-400 whitespace-nowrap pl-2 flex items-center gap-1.5">
-        <i class="fa-solid fa-earth-americas text-joule-blue"></i>
+    <!-- Global Countries Quick Filter Bar (Crisp SVG Flag Symbols, Wrapped Cleanly) -->
+    <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:gap-3">
+      <div class="text-[11px] font-black uppercase tracking-wider text-slate-500 whitespace-nowrap flex items-center gap-1.5 shrink-0 pl-0.5">
+        <span class="w-6 h-6 rounded-lg bg-blue-50 text-joule-brightblue flex items-center justify-center border border-blue-100">
+          <i class="fa-solid fa-filter text-[10px]"></i>
+        </span>
         <span>Filter by Country:</span>
-      </span>
-      <?php foreach ($countries as $c): 
-        $cVal = ($c === 'All Countries') ? '' : $c;
-        $isActive = ($c === 'All Countries' && empty($countryFilter)) || ($countryFilter === $c);
-      ?>
-        <a 
-          href="/<?php echo $cVal ? ('?country=' . urlencode($cVal)) : ''; ?>#catalog" 
-          class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl border transition-all flex items-center gap-1.5 <?php echo $isActive ? 'bg-joule-blue text-joule-yellow border-joule-blue shadow-sm' : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200'; ?>"
-        >
-          <span><?php echo ($countryFlags[$c] ?? '🌍'); ?></span>
-          <span><?php echo htmlspecialchars($c); ?></span>
-        </a>
-      <?php endforeach; ?>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <?php foreach ($countries as $c): 
+          $cVal = ($c === 'All Countries') ? '' : $c;
+          $isActive = ($c === 'All Countries' && empty($countryFilter)) || ($countryFilter === $c);
+          $pillCount = ($c === 'All Countries')
+            ? $totalLiveUnits
+            : count(array_filter($machines, function($m) use ($c) {
+                return isset($m['country']) && strtolower($m['country']) === strtolower($c);
+              }));
+        ?>
+          <a 
+            href="/<?php echo $cVal ? ('?country=' . urlencode($cVal)) : ''; ?>#catalog" 
+            class="text-xs sm:text-[13px] font-extrabold px-3 sm:px-3.5 py-2 rounded-xl border transition-all inline-flex items-center gap-2 <?php echo $isActive ? 'bg-joule-blue text-joule-yellow border-joule-blue shadow-md' : 'bg-slate-50 hover:bg-blue-50 text-slate-900 border-slate-200 hover:border-joule-brightblue/70'; ?>"
+          >
+            <?php if ($c === 'All Countries'): ?>
+              <span class="w-5 h-5 inline-flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-earth-americas text-sm <?php echo $isActive ? 'text-joule-yellow' : 'text-joule-brightblue'; ?>"></i>
+              </span>
+            <?php else: ?>
+              <?php echo getCountryFlagHtml($c, 'w-7 h-5'); ?>
+            <?php endif; ?>
+            <span><?php echo htmlspecialchars($c); ?></span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full <?php echo $isActive ? 'bg-white/15 text-amber-200' : 'bg-white text-slate-600 border border-slate-200'; ?>">
+              <?php echo $pillCount; ?>
+            </span>
+          </a>
+        <?php endforeach; ?>
+      </div>
     </div>
 
-    <!-- 1. WORLDWIDE COUNTRY HUBS (7 Manufacturing Powerhouses) -->
+    <!-- 1. WORLDWIDE COUNTRY HUBS (3x3 Balanced Sourcing Hub Grid) -->
     <div id="globalHubsSection" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-earth-americas text-joule-brightblue"></i>
-            <span>Worldwide Industrial Hubs & Countries</span>
+            <i class="fa-solid fa-compass text-joule-brightblue"></i>
+            <span>Regional Sourcing Countries &amp; Manufacturing Hubs</span>
           </h3>
-          <p class="text-xs text-slate-500 mt-0.5">Click any country to explore its regional manufacturing cities & local factory equipment</p>
+          <p class="text-xs text-slate-500 mt-0.5">Select any country hub to browse its regional factory clusters and verified equipment</p>
         </div>
-        <span class="text-xs text-slate-500 font-semibold bg-slate-100 px-3 py-1 rounded-full border border-slate-200 self-start sm:self-auto">
+        <span class="text-[11px] text-slate-600 font-bold bg-white px-3 py-1 rounded-full border border-slate-200 shadow-2xs self-start sm:self-auto">
           <?php echo count($countryHubs); ?> Manufacturing Powerhouses
         </span>
       </div>
 
-      <!-- Country Cards Grid (Global Manufacturing Countries With Active Machinery) -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <?php foreach ($countryHubs as $cName => $cHub): 
-          $cCount = count(array_filter($machines, function($m) use ($cName) {
-            return isset($m['country']) && strtolower($m['country']) === strtolower($cName);
-          }));
+      <!-- Country Cards Grid: 1 col mobile, 2 cols tablet (with full-width last item if odd), 3 cols desktop (3x3 balanced) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <?php 
+          $hubList = array_values($countryHubs);
+          $hubTotal = count($hubList);
+          foreach ($hubList as $hubIdx => $cHub): 
+            $cName = $cHub['name'];
+            $cCount = count(array_filter($machines, function($m) use ($cName) {
+              return isset($m['country']) && strtolower($m['country']) === strtolower($cName);
+            }));
+            $hubCities = $cHub['cities'] ?? [];
+            $cityTotal = count($hubCities);
+            $previewCities = array_slice($hubCities, 0, 3);
+            $extraCityCount = max(0, $cityTotal - count($previewCities));
+            $isLastOddTablet = ($hubTotal % 2 === 1 && $hubIdx === $hubTotal - 1);
         ?>
           <a 
             href="<?php echo htmlspecialchars(getCountryUrl($cName)); ?>" 
-            class="bg-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue hover:shadow-xl transition-all group flex flex-col justify-between overflow-hidden shadow-2xs"
+            class="bg-white rounded-2xl border-2 border-slate-200/90 hover:border-joule-brightblue shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between overflow-hidden <?php echo $isLastOddTablet ? 'sm:col-span-2 lg:col-span-1' : ''; ?>"
           >
-            <div>
-              <!-- Flag Banner Container with Floating Currency Pill -->
-              <div class="w-full aspect-[16/10] bg-gradient-to-br from-slate-50 via-white to-slate-100 rounded-lg sm:rounded-xl overflow-hidden mb-2 sm:mb-3 border border-slate-200/90 flex items-center justify-center p-2 sm:p-3.5 group-hover:border-joule-brightblue transition-all duration-300 relative shadow-2xs">
-                <img 
-                  src="<?php echo htmlspecialchars('/' . ltrim($cHub['flag'], '/')); ?>" 
-                  alt="<?php echo htmlspecialchars($cName); ?> Flag" 
-                  class="w-auto h-auto max-w-[85%] max-h-[85%] object-contain drop-shadow-md rounded-xs border border-slate-200/70 group-hover:scale-105 transition-transform duration-300" 
-                  loading="lazy"
-                >
-                <!-- Floating Currency Badge Overlay (Saves Space on Mobile) -->
-                <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 text-[8px] sm:text-[9px] bg-slate-950/85 backdrop-blur-xs text-amber-300 font-black px-1.5 sm:px-2 py-0.5 rounded-full border border-white/20 shadow-xs flex items-center gap-1 z-10">
+            <!-- PROMINENT DARK-NAVY COUNTRY FLAG STAGE (Large & Unmistakable While Scrolling) -->
+            <div class="bg-gradient-to-br from-[#071626] via-[#0B2545] to-[#133362] px-4 pt-3 pb-4 border-b-4 border-joule-yellow space-y-3">
+              <!-- Top Ribbon Strip Above Flag (Zero Overlap With Flag) -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 bg-white/10 text-amber-300 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-white/15">
                   <span><?php echo htmlspecialchars($cHub['code']); ?></span>
-                  <span class="text-slate-500">•</span>
+                  <span class="text-white/40">&bull;</span>
                   <span><?php echo htmlspecialchars($cHub['symbol'] ?? $cHub['currency']); ?></span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 font-black text-[11px] px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span><?php echo $cCount; ?> Live</span>
                 </span>
               </div>
 
-              <!-- Country Title (Gets 100% of Width - No Truncation!) -->
-              <div class="space-y-0.5">
-                <h3 class="font-black text-slate-900 text-xs sm:text-sm group-hover:text-joule-brightblue transition-colors flex items-center gap-1.5 truncate">
-                  <span class="truncate"><?php echo htmlspecialchars($cName); ?></span>
-                </h3>
-                <p class="text-[10px] sm:text-[11px] text-slate-500 font-semibold line-clamp-1 leading-snug" title="<?php echo htmlspecialchars($cHub['tagline']); ?>">
-                  <?php echo htmlspecialchars($cHub['tagline']); ?>
-                </p>
-                <p class="text-[9px] sm:text-[10px] text-joule-blue font-semibold line-clamp-1 flex items-center gap-1" title="<?php echo htmlspecialchars($cHub['specialties'] ?? ''); ?>">
-                  <i class="fa-solid fa-industry text-[8px] text-joule-brightblue shrink-0"></i>
-                  <span class="truncate"><?php echo htmlspecialchars($cHub['specialties'] ?? ''); ?></span>
-                </p>
+              <!-- Large Centered Country Flag Emblem -->
+              <div class="flex items-center justify-center py-1 min-h-[122px] sm:min-h-[132px]">
+                <?php
+                  $isSwiss = (strtolower($cHub['code'] ?? '') === 'ch');
+                  $flagSizeClass = $isSwiss ? 'w-[106px] h-[106px] sm:w-[116px] sm:h-[116px] rounded-xl' : 'w-40 h-[106px] sm:w-44 sm:h-[116px] rounded-xl';
+                ?>
+                <div class="p-1.5 rounded-2xl bg-white/10 border border-white/20 shadow-lg group-hover:scale-105 group-hover:border-joule-yellow/80 transition-all duration-300">
+                  <?php echo getCountryFlagHtml($cName, $flagSizeClass); ?>
+                </div>
               </div>
             </div>
 
-            <!-- Card Footer: Live Count & Direct Arrow -->
-            <div class="mt-2.5 pt-2 sm:mt-3 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-[11px]">
-              <span class="font-black text-emerald-700 flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                <span><?php echo $cCount; ?> Units Live</span>
-              </span>
-              <span class="text-slate-400 group-hover:text-joule-brightblue group-hover:translate-x-1 transition-all font-bold flex items-center gap-0.5">
-                <span class="hidden sm:inline text-[10px]">Hub</span>
-                <i class="fa-solid fa-arrow-right text-[9px]"></i>
-              </span>
+            <!-- Card Details Body -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3.5">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-black text-slate-950 text-lg sm:text-xl leading-tight group-hover:text-joule-brightblue transition-colors">
+                    <?php echo htmlspecialchars($cName); ?>
+                  </h4>
+                  <span class="text-[11px] font-bold text-slate-500 shrink-0">
+                    <?php echo $cityTotal . ' ' . ($cityTotal === 1 ? 'City Hub' : 'City Hubs'); ?>
+                  </span>
+                </div>
+
+                <!-- Tagline (Clean multi-line wrap, zero truncation) -->
+                <p class="text-xs text-slate-600 font-medium leading-relaxed">
+                  <?php echo htmlspecialchars($cHub['tagline']); ?>
+                </p>
+
+                <!-- Equipment Focus Pill -->
+                <div class="bg-blue-50/70 border border-blue-100 rounded-xl px-3 py-2 flex items-start gap-2 text-[11px] text-joule-blue font-bold">
+                  <i class="fa-solid fa-industry text-joule-brightblue mt-0.5 shrink-0 text-[10px]"></i>
+                  <span class="leading-snug"><?php echo htmlspecialchars($cHub['specialties'] ?? ''); ?></span>
+                </div>
+
+                <!-- Regional Sourcing Cities Chips -->
+                <?php if (!empty($previewCities)): ?>
+                  <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5 flex items-center gap-1">
+                      <i class="fa-solid fa-location-dot text-rose-500 text-[9px]"></i>
+                      <span>Hubs:</span>
+                    </span>
+                    <?php foreach ($previewCities as $cityItem): ?>
+                      <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200/70">
+                        <?php echo htmlspecialchars($cityItem['name']); ?>
+                      </span>
+                    <?php endforeach; ?>
+                    <?php if ($extraCityCount > 0): ?>
+                      <span class="bg-amber-50 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-amber-200/80">
+                        +<?php echo $extraCityCount; ?> more
+                      </span>
+                    <?php endif; ?>
+                  </div>
+                <?php endif; ?>
+              </div>
+
+              <!-- Card Footer CTA -->
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <span class="text-emerald-700 font-extrabold text-[11px]">
+                  Verified Local Inventory
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-black text-joule-blue group-hover:bg-joule-blue group-hover:text-joule-yellow px-3 py-1.5 rounded-xl transition-all text-xs">
+                  <span>Explore <?php echo htmlspecialchars($cName); ?></span>
+                  <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
+                </span>
+              </div>
             </div>
           </a>
         <?php endforeach; ?>

@@ -191,9 +191,11 @@ require_once __DIR__ . '/includes/header.php';
             onchange="location = this.value;" 
             class="w-full sm:w-auto bg-white text-slate-900 font-bold px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none cursor-pointer shadow-sm"
           >
-            <?php foreach ($countryHubs as $cName => $cData): ?>
+            <?php foreach ($countryHubs as $cName => $cData): 
+              $hubCityCount = count($cData['cities']);
+            ?>
               <option value="<?php echo htmlspecialchars(getCountryUrl($cName)); ?>" <?php echo $cName === $currentHub['name'] ? 'selected' : ''; ?>>
-                <?php echo $cData['flag'] . ' ' . htmlspecialchars($cName) . ' (' . count($cData['cities']) . ' Cities)'; ?>
+                <?php echo htmlspecialchars(($cData['code'] ?? '') . ' - ' . $cName . ' (' . $hubCityCount . ' ' . ($hubCityCount === 1 ? 'City' : 'Cities') . ')'); ?>
               </option>
             <?php endforeach; ?>
           </select>

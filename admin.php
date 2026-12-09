@@ -645,7 +645,7 @@ require_once __DIR__ . '/includes/header.php';
                   loading="lazy"
                 >
                 <span class="absolute top-2 left-2 bg-slate-900/90 text-white text-[9px] font-black px-2 py-0.5 rounded border border-white/20">
-                  #<?php echo $idx + 1; ?> • ID: <?php echo htmlspecialchars($m['id']); ?>
+                  #<?php echo $idx + 1; ?>
                 </span>
                 <span class="absolute top-2 right-2 bg-joule-yellow text-slate-950 text-[10px] font-black px-2 py-0.5 rounded shadow">
                   <?php echo formatMachinePrice($m); ?>
@@ -1416,7 +1416,7 @@ function saveNewMachine(e) {
   .then(res => res.json())
   .then(data => {
     if (data.success) {
-      alert('✓ Success! New machine listing added and saved in MySQL database (ID: ' + data.machine_id + '). It is now live on the site!');
+      alert('✓ Success! New machine listing added and saved in MySQL database. It is now live on the site!');
       closeAddMachineModal();
       window.location.reload();
     } else {
