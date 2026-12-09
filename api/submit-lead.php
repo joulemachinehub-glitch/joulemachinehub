@@ -3,6 +3,7 @@
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/mailer.php';
 
 // Allow POST requests only
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -11,12 +12,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$notificationEmails = [
-    'balamuruganp0405@gmail.com',
-    'joulemachinehub@gmail.com'
-];
+$notificationEmails = JmhMailer::RECIPIENTS;
 $adminEmailList = implode(', ', $notificationEmails);
-$adminEmail = 'joulemachinehub@gmail.com';
+$adminEmail = JmhMailer::RECIPIENTS[0];
 $timestamp = date('Y-m-d H:i:s T');
 $clientIp = $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
 $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
@@ -304,7 +302,6 @@ $emailHtml = "
 </html>
 ";
 
-require_once __DIR__ . '/../includes/mailer.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/seller.php';
 

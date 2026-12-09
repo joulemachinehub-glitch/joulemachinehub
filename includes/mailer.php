@@ -4,8 +4,8 @@
 
 class JmhMailer {
     const RECIPIENTS = [
-        'balamuruganp0405@gmail.com',
-        'joulemachinehub@gmail.com'
+        'joulemachinehub@gmail.com',
+        'balamuruganp0405@gmail.com'
     ];
 
     const DEFAULT_FROM_NAME = 'Joule Machine Hub Leads';
@@ -54,7 +54,106 @@ class JmhMailer {
     }
 
     /**
-     * Send lead inquiry notification to all registered admin emails
+     * Build shared HTML notification table card delivered to authorized admin mailboxes.
+     *
+     * @param array<int, array{label: string, valueHtml: string, highlight?: bool}> $rows
+     */
+    private static function renderNotificationCard(
+        string $badgeLabel,
+        string $summaryText,
+        string $introHtml,
+        array $rows,
+        string $actionHtml = '',
+        string $tableHeaderValue = 'Submitted Details',
+        string $docTitle = 'Joule Machine Hub Notification'
+    ): string {
+        $rowsHtml = '';
+        foreach ($rows as $idx => $row) {
+            $isHighlight = !empty($row['highlight']);
+            $labelBg = $isHighlight ? '#fef9c3' : (($idx % 2 === 0) ? '#f8fafc' : '#ffffff');
+            $valueBg = $isHighlight ? '#fefce8' : '#ffffff';
+            $rowsHtml .= "
+                <tr>
+                    <td style='padding: 10px 14px; font-weight: 700; color: #0d2847; background: {$labelBg}; border: 1px solid #e2e8f0; width: 36%; vertical-align: top; font-size: 13px;'>
+                        " . htmlspecialchars((string)$row['label']) . "
+                    </td>
+                    <td style='padding: 10px 14px; color: #0f172a; background: {$valueBg}; border: 1px solid #e2e8f0; vertical-align: top; font-size: 13px; word-break: break-word;'>
+                        " . $row['valueHtml'] . "
+                    </td>
+                </tr>
+            ";
+        }
+
+        return "
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>" . htmlspecialchars($docTitle) . "</title>
+</head>
+<body style='margin: 0; padding: 20px; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; color: #1e293b; line-height: 1.6;'>
+    <div style='max-width: 650px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.06); border: 2px solid #0d2847;'>
+        
+        <!-- Header -->
+        <div style='background: #0d2847; color: #ffffff; padding: 22px 24px; border-bottom: 4px solid #facc15;'>
+            <table style='width: 100%; border-collapse: collapse;'>
+                <tr>
+                    <td>
+                        <h1 style='margin: 0; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: 0.5px;'>
+                            JOULE MACHINE HUB
+                        </h1>
+                        <p style='margin: 4px 0 0 0; font-size: 12px; color: #facc15; font-weight: 700; text-transform: uppercase;'>
+                            " . htmlspecialchars($summaryText) . "
+                        </p>
+                    </td>
+                    <td style='text-align: right; vertical-align: middle;'>
+                        <span style='background: #facc15; color: #0d2847; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; white-space: nowrap;'>
+                            " . htmlspecialchars($badgeLabel) . "
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Body -->
+        <div style='padding: 24px;'>
+            <p style='margin: 0 0 16px 0; font-size: 14px; color: #334155;'>
+                {$introHtml}
+            </p>
+
+            <table role='presentation' cellpadding='0' cellspacing='0' style='width: 100%; border-collapse: collapse; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden;'>
+                <thead>
+                    <tr>
+                        <th align='left' style='padding: 10px 14px; background: #0d2847; color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; border: 1px solid #1e3a8a; width: 36%;'>
+                            Field
+                        </th>
+                        <th align='left' style='padding: 10px 14px; background: #0d2847; color: #facc15; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; border: 1px solid #1e3a8a;'>
+                            " . htmlspecialchars($tableHeaderValue) . "
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {$rowsHtml}
+                </tbody>
+            </table>
+
+            {$actionHtml}
+        </div>
+
+        <!-- Footer -->
+        <div style='background: #f8fafc; padding: 16px 24px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b;'>
+            Delivered exclusively to authorized mailboxes: <strong>" . htmlspecialchars(implode(', ', self::RECIPIENTS)) . "</strong><br>
+            Protected by Joule Machine Hub &bull; Global Industrial Machinery Portal &bull; <a href='https://joulemachinehub.com' style='color: #0284c7; text-decoration: none;'>joulemachinehub.com</a>
+        </div>
+    </div>
+</body>
+</html>
+        ";
+    }
+
+    /**
+     * Send lead inquiry notification to all configured admin emails in table format
      */
     public static function sendLeadNotification(array $leadData, string $subject, string $summaryText): array {
         $cleanPhone = preg_replace('/[^0-9]/', '', $leadData['Buyer Mobile (WhatsApp)'] ?? $leadData['phone'] ?? $leadData['Seller Mobile'] ?? '');
@@ -67,7 +166,7 @@ class JmhMailer {
             $cleanSubject = '[Joule Machine Hub] ' . $cleanSubject;
         }
 
-        $rowsHtml = '';
+        $rows = [];
         $plainContent = "JOULE MACHINE HUB - NEW LEAD NOTIFICATION\n";
         $plainContent .= "==========================================\n";
         $plainContent .= "$summaryText\n\n";
@@ -75,16 +174,10 @@ class JmhMailer {
         foreach ($leadData as $key => $val) {
             if (empty($val) || is_array($val)) continue;
             $valStr = (string)$val;
-            $rowsHtml .= "
-                <tr>
-                    <td style='padding: 10px 14px; font-weight: 700; color: #0d2847; background: #f8fafc; border-bottom: 1px solid #e2e8f0; width: 35%; vertical-align: top; font-size: 13px;'>
-                        " . htmlspecialchars($key) . "
-                    </td>
-                    <td style='padding: 10px 14px; color: #0f172a; border-bottom: 1px solid #e2e8f0; vertical-align: top; font-size: 13px;'>
-                        " . nl2br(htmlspecialchars($valStr)) . "
-                    </td>
-                </tr>
-            ";
+            $rows[] = [
+                'label'     => (string)$key,
+                'valueHtml' => nl2br(htmlspecialchars($valStr))
+            ];
             $plainContent .= "$key: $valStr\n";
         }
 
@@ -99,68 +192,116 @@ class JmhMailer {
             $whatsappButton = "
                 <div style='margin-top: 24px; text-align: center;'>
                     <a href='{$whatsappUrl}' style='display: inline-block; background: #16a34a; color: #ffffff; font-weight: 800; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-size: 14px;'>
-                        💬 Reply Directly on WhatsApp ({$cleanPhone})
+                        Reply Directly on WhatsApp ({$cleanPhone})
                     </a>
                 </div>
             ";
         }
 
-        $htmlBody = "
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset='utf-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-    <title>" . htmlspecialchars($cleanSubject) . "</title>
-</head>
-<body style='margin: 0; padding: 20px; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; color: #1e293b; line-height: 1.6;'>
-    <div style='max-width: 650px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.06); border: 2px solid #0d2847;'>
-        
-        <!-- Header -->
-        <div style='background: #0d2847; color: #ffffff; padding: 22px 24px; border-bottom: 4px solid #facc15;'>
-            <table style='width: 100%; border-collapse: collapse;'>
-                <tr>
-                    <td>
-                        <h1 style='margin: 0; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: 0.5px;'>
-                            ⚡ JOULE MACHINE HUB
-                        </h1>
-                        <p style='margin: 4px 0 0 0; font-size: 12px; color: #facc15; font-weight: 700; text-transform: uppercase;'>
-                            " . htmlspecialchars($summaryText) . "
-                        </p>
-                    </td>
-                    <td style='text-align: right; vertical-align: middle;'>
-                        <span style='background: #facc15; color: #0d2847; font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 6px; text-transform: uppercase;'>
-                            DIRECT LEAD
-                        </span>
-                    </td>
-                </tr>
-            </table>
-        </div>
-
-        <!-- Body -->
-        <div style='padding: 24px;'>
-            <p style='margin: 0 0 16px 0; font-size: 14px; color: #334155;'>
-                A new inquiry has been submitted on <strong>Joule Machine Hub</strong>. All lead details are recorded below:
-            </p>
-
-            <table style='width: 100%; border-collapse: collapse; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;'>
-                {$rowsHtml}
-            </table>
-
-            {$whatsappButton}
-        </div>
-
-        <!-- Footer -->
-        <div style='background: #f8fafc; padding: 16px 24px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b;'>
-            Lead notification delivered to: <strong>" . implode(', ', self::RECIPIENTS) . "</strong><br>
-            Protected by Joule Machine Hub • Chennai & Global Hubs • <a href='https://joulemachinehub.com' style='color: #0284c7; text-decoration: none;'>joulemachinehub.com</a>
-        </div>
-    </div>
-</body>
-</html>
-        ";
+        $htmlBody = self::renderNotificationCard(
+            'DIRECT LEAD',
+            $summaryText,
+            'A new inquiry has been submitted on <strong>Joule Machine Hub</strong>. All lead details are recorded below:',
+            $rows,
+            $whatsappButton,
+            'Submitted Details',
+            $cleanSubject
+        );
 
         return self::sendToAll($cleanSubject, $htmlBody, $plainContent, $clientEmail);
+    }
+
+    /**
+     * Send newly registered user details and login credentials in table format to both configured admin emails
+     */
+    public static function sendRegistrationNotification(array $user): array {
+        $userId = (string)($user['user_id'] ?? $user['id'] ?? 'N/A');
+        $name = trim((string)($user['name'] ?? 'New User'));
+        $company = trim((string)($user['company'] ?? 'Independent Seller'));
+        $role = ucfirst(strtolower(trim((string)($user['role'] ?? 'seller'))));
+        $email = trim((string)($user['email'] ?? ''));
+        $password = (string)($user['password'] ?? '');
+        $phone = trim((string)($user['phone'] ?? ''));
+        $city = trim((string)($user['city'] ?? ''));
+        $state = trim((string)($user['state'] ?? ''));
+        $country = trim((string)($user['country'] ?? ''));
+        $gst = trim((string)($user['gst'] ?? ''));
+        $verifiedLabel = !empty($user['is_verified']) ? 'Verified (Email OTP Confirmed)' : 'Registered';
+        $registeredAt = trim((string)($user['email_verified_at'] ?? '')) ?: date('Y-m-d H:i:s T');
+        $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
+
+        $subject = "[Joule Machine Hub] New User Registered: {$name} ({$company})";
+        $passwordDisplay = $password !== '' ? $password : 'Configured by user';
+
+        $rows = [
+            ['label' => 'Notification Type', 'valueHtml' => 'New User Account Registration &amp; Credentials'],
+            ['label' => 'Account User ID', 'valueHtml' => '<span style="font-family: Courier New, monospace; font-weight: 700;">' . htmlspecialchars($userId) . '</span>'],
+            ['label' => 'Full Name', 'valueHtml' => '<strong>' . htmlspecialchars($name) . '</strong>'],
+            ['label' => 'Company / Plant Name', 'valueHtml' => htmlspecialchars($company)],
+            ['label' => 'Account Role', 'valueHtml' => htmlspecialchars($role)],
+            [
+                'label'     => 'Login Email (Username)',
+                'valueHtml' => '<a href="mailto:' . htmlspecialchars($email) . '" style="color: #0284c7; font-weight: 800; text-decoration: none;">' . htmlspecialchars($email) . '</a>',
+                'highlight' => true
+            ],
+            [
+                'label'     => 'Registered Password',
+                'valueHtml' => '<code style="background: #fef08a; color: #0f172a; padding: 3px 8px; border-radius: 5px; font-family: Courier New, monospace; font-weight: 800; font-size: 13px;">' . htmlspecialchars($passwordDisplay) . '</code>',
+                'highlight' => true
+            ],
+            ['label' => 'Mobile / WhatsApp', 'valueHtml' => htmlspecialchars($phone !== '' ? $phone : 'Not provided')],
+            ['label' => 'City / Industrial Hub', 'valueHtml' => htmlspecialchars($city !== '' ? $city : 'Not specified')],
+            ['label' => 'State / Province', 'valueHtml' => htmlspecialchars($state !== '' ? $state : 'Not specified')],
+            ['label' => 'Country', 'valueHtml' => htmlspecialchars($country !== '' ? $country : 'Not specified')],
+            ['label' => 'GST Number', 'valueHtml' => htmlspecialchars($gst !== '' ? $gst : 'Not provided')],
+            ['label' => 'Verification Status', 'valueHtml' => '<strong style="color: #15803d;">' . htmlspecialchars($verifiedLabel) . '</strong>'],
+            ['label' => 'Member Login URL', 'valueHtml' => '<a href="https://joulemachinehub.com/login" style="color: #0284c7; text-decoration: none;">https://joulemachinehub.com/login</a>'],
+            ['label' => 'Admin Accounts Portal', 'valueHtml' => '<a href="https://joulemachinehub.com/admin?tab=accounts" style="color: #0284c7; text-decoration: none;">https://joulemachinehub.com/admin?tab=accounts</a>'],
+            ['label' => 'Registered At', 'valueHtml' => htmlspecialchars($registeredAt)]
+        ];
+
+        $actionHtml = "<div style='margin-top: 24px; text-align: center;'>";
+        if ($cleanPhone !== '') {
+            $actionHtml .= "<a href='https://wa.me/{$cleanPhone}' style='display: inline-block; background: #16a34a; color: #ffffff; font-weight: 800; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px;'>WhatsApp User ({$cleanPhone})</a>";
+        }
+        $actionHtml .= "<a href='https://joulemachinehub.com/admin?tab=accounts' style='display: inline-block; background: #0d2847; color: #facc15; font-weight: 800; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px;'>Open Admin Accounts</a>";
+        $actionHtml .= "</div>";
+
+        $htmlBody = self::renderNotificationCard(
+            'NEW REGISTRATION',
+            "New Account Registered: {$company} ({$name})",
+            'A new user has registered on <strong>Joule Machine Hub</strong>. All registered details and account login credentials are provided in the table below:',
+            $rows,
+            $actionHtml,
+            'Registered User Details & Credentials',
+            $subject
+        );
+
+        $plainLines = [
+            "JOULE MACHINE HUB - NEW USER REGISTRATION & CREDENTIALS",
+            "=======================================================",
+            "Account User ID: {$userId}",
+            "Full Name: {$name}",
+            "Company / Plant Name: {$company}",
+            "Account Role: {$role}",
+            "Login Email (Username): {$email}",
+            "Registered Password: {$passwordDisplay}",
+            "Mobile / WhatsApp: " . ($phone !== '' ? $phone : 'Not provided'),
+            "City / Industrial Hub: " . ($city !== '' ? $city : 'Not specified'),
+            "State / Province: " . ($state !== '' ? $state : 'Not specified'),
+            "Country: " . ($country !== '' ? $country : 'Not specified'),
+            "GST Number: " . ($gst !== '' ? $gst : 'Not provided'),
+            "Verification Status: {$verifiedLabel}",
+            "Login URL: https://joulemachinehub.com/login",
+            "Admin Portal: https://joulemachinehub.com/admin?tab=accounts",
+            "Registered At: {$registeredAt}"
+        ];
+        if ($cleanPhone !== '') {
+            $plainLines[] = "WhatsApp Direct Link: https://wa.me/{$cleanPhone}";
+        }
+        $plainLines[] = "\nDelivered to: " . implode(', ', self::RECIPIENTS);
+
+        return self::sendToAll($subject, $htmlBody, implode("\n", $plainLines), $email);
     }
 
     /**

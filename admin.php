@@ -1,6 +1,7 @@
 <?php
 // Joule Machine Hub - Super Administrator Portal
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/mailer.php';
 require_once __DIR__ . '/includes/seller.php';
 require_once __DIR__ . '/data/machines.php';
 
@@ -439,7 +440,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <?php if (empty($adminNotifications)): ?>
           <div class="text-center py-6 text-xs text-slate-500">
-            No notifications recorded yet. Alerts for new account signups and seller product submissions will appear here and be emailed to <strong><?php echo htmlspecialchars(JMH_ADMIN_EMAIL); ?></strong>.
+            No notifications recorded yet. Alerts for new account signups and seller product submissions will appear here and be emailed to <strong><?php echo htmlspecialchars(implode(', ', JmhMailer::RECIPIENTS)); ?></strong>.
           </div>
         <?php else: ?>
           <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -764,8 +765,9 @@ require_once __DIR__ . '/includes/header.php';
               <span class="text-xs font-black uppercase tracking-wider text-joule-yellow">Live Lead Email Alert Delivery</span>
             </div>
             <p class="text-xs text-slate-300 mt-1 break-words">
-              Every inquiry is instantly delivered to 2 verified mailboxes: <br class="hidden sm:inline">
-              <strong class="text-white break-all">balamuruganp0405@gmail.com</strong>, <strong class="text-white break-all">joulemachinehub@gmail.com</strong>
+              Every inquiry &amp; new registration is instantly delivered to <?php echo count(JmhMailer::RECIPIENTS); ?> verified mailboxes: <br class="hidden sm:inline">
+              <strong class="text-white break-all"><?php echo htmlspecialchars(JmhMailer::RECIPIENTS[0]); ?></strong> (Primary),
+              <strong class="text-white break-all"><?php echo htmlspecialchars(JmhMailer::RECIPIENTS[1] ?? ''); ?></strong> (Backup)
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -791,7 +793,6 @@ require_once __DIR__ . '/includes/header.php';
 
         <!-- Collapsible Hostinger SMTP Setup Card -->
         <?php 
-          require_once __DIR__ . '/includes/mailer.php';
           $smtpCfg = JmhMailer::getSmtpConfig();
         ?>
         <div id="smtpConfigBox" class="hidden bg-slate-950/80 rounded-xl p-4 border border-blue-500/40 space-y-3 text-xs">

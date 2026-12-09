@@ -210,18 +210,7 @@ function notifyAdminNewAccount(array $user): void {
     );
 
     try {
-        JmhMailer::sendLeadNotification([
-            'Notification Type'   => 'New Registered Seller Account',
-            'Account User ID'     => $userId,
-            'Contact Name'        => $name,
-            'Company / Plant'     => $company,
-            'Account Email'       => $email,
-            'Mobile / WhatsApp'   => $phone ?: 'Not provided',
-            'Location'            => $location ?: 'Not specified',
-            'Verification Status' => !empty($user['is_verified']) ? 'Verified Account' : 'Registered',
-            'Admin Portal Link'   => 'https://joulemachinehub.com/admin?tab=accounts',
-            'Registered At'       => date('Y-m-d H:i:s T')
-        ], "New Account Created: {$company} ({$name})", "A new user created an account on Joule Machine Hub.");
+        JmhMailer::sendRegistrationNotification($user);
     } catch (Throwable $e) {
         error_log("Admin new account email alert failed: " . $e->getMessage());
     }
