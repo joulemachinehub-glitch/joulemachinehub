@@ -237,25 +237,25 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
       overflow-x: clip !important;
       max-width: 100% !important;
     }
-    /* Explicit header & logo height floor across breakpoints (Balanced medium-plus size) */
+    /* Explicit header & logo height floor across breakpoints (Super-slightly larger balanced size) */
     #mainSiteLogo {
-      height: 54px;
+      height: 58px;
       width: auto;
     }
     @media (min-width: 380px) {
-      #mainSiteLogo { height: 60px; }
+      #mainSiteLogo { height: 64px; }
     }
     @media (min-width: 640px) {
-      #mainSiteLogo { height: 68px; }
+      #mainSiteLogo { height: 72px; }
     }
     @media (min-width: 768px) {
-      #mainSiteLogo { height: 78px; }
+      #mainSiteLogo { height: 83px; }
     }
     @media (min-width: 1024px) {
-      #mainSiteLogo { height: 84px; }
+      #mainSiteLogo { height: 89px; }
     }
     @media (min-width: 1280px) {
-      #mainSiteLogo { height: 100px; }
+      #mainSiteLogo { height: 106px; }
     }
   </style>
 </head>
@@ -263,18 +263,18 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
 
   <!-- MAIN NAVIGATION: Clean White Theme with Navy & Gold Brand Accents -->
   <header id="mainSiteHeader" class="bg-white text-slate-800 sticky top-0 z-40 shadow-sm border-b border-slate-200 w-full">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-4 xl:px-5 py-2.5 sm:py-3 lg:py-3.5">
-      <div class="flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-2 xl:gap-3 min-h-[58px] sm:min-h-[74px] md:min-h-[84px] lg:min-h-[92px] xl:min-h-[104px]">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-4 xl:px-5 py-[4px] sm:py-[5px]">
+      <div class="flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-2 xl:gap-3 min-h-0">
         
         <!-- Logo (Top navigation left) -->
-        <a href="/" class="flex items-center group shrink-0 min-w-0" title="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network">
+        <a href="/" class="flex items-center group shrink-0 min-w-0 leading-none" title="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network">
           <img 
             id="mainSiteLogo"
             src="/assets/images/logo-v2.png?v=<?php echo $logoVer; ?>" 
             alt="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network" 
-            class="h-[54px] min-[380px]:h-[60px] sm:h-[68px] md:h-[78px] lg:h-[84px] xl:h-[100px] w-auto <?php echo $logged ? 'max-w-[36vw] min-[390px]:max-w-[42vw]' : 'max-w-[46vw]'; ?> sm:max-w-[240px] md:max-w-none object-contain transition-transform group-hover:scale-[1.02] rounded-none"
-            width="278"
-            height="100"
+            class="block h-[58px] min-[380px]:h-[64px] sm:h-[72px] md:h-[83px] lg:h-[89px] xl:h-[106px] w-auto <?php echo $logged ? 'max-w-[36vw] min-[390px]:max-w-[42vw]' : 'max-w-[46vw]'; ?> sm:max-w-[260px] md:max-w-none object-contain transition-transform group-hover:scale-[1.02] rounded-none"
+            width="298"
+            height="106"
           >
         </a>
 
