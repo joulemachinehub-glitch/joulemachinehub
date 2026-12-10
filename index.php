@@ -13,6 +13,7 @@ header("Pragma: no-cache");
 header("Expires: 0");
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';
+require_once __DIR__ . '/data/articles.php';
 
 // Dynamic filter categories, countries, and cities from machines
 $categories = array_merge(['All Categories'], array_values(array_unique(array_filter(array_column($machines, 'category')))));
@@ -1873,16 +1874,33 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           <h3 class="font-black text-slate-950 text-base mb-1">Instant RFQ Requirement</h3>
           <p class="text-[11px] text-slate-500 mb-3">Verified sellers with matching equipment will send direct price quotations.</p>
 
-          <form onsubmit="submitRequirement(event)" class="space-y-3 text-xs">
+          <form id="homeRfqForm" onsubmit="submitRequirement(event)" class="space-y-2.5 text-xs">
+            <input type="hidden" name="form_type" value="requirement">
+            <div id="homeRfqError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-3 py-2 rounded-xl"></div>
             <div>
-              <input type="text" required placeholder="Machine Needed (e.g. 200T Moulding, Haas VMC)" class="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+              <input type="text" name="required_machine" required placeholder="Machine Needed * (e.g. 200T Press, Haas VMC)" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" required placeholder="Target Budget (e.g. ₹15 Lakh)" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
-              <input type="text" placeholder="Your City (e.g. Pune)" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+              <input type="text" name="buyer_name" required placeholder="Your Full Name *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+              <input type="text" name="buyer_company" required placeholder="Company Name *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="email" name="buyer_email" required placeholder="Email Address *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+              <input type="tel" name="buyer_phone" required placeholder="Mobile Number *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-black text-slate-900">
             </div>
             <div>
-              <input type="tel" required placeholder="Your Contact Number for Quotation *" class="w-full px-3 py-2.5 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-black text-slate-900">
+              <input type="text" name="budget" required placeholder="Target Budget *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select name="country" id="homeRfqCountry" required class="w-full min-w-0 px-2.5 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold bg-white text-slate-800">
+                <option value="">Country *</option>
+              </select>
+              <select name="state" id="homeRfqState" required class="w-full min-w-0 px-2.5 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold bg-white text-slate-800">
+                <option value="">State *</option>
+              </select>
+              <select name="preferred_city" id="homeRfqCity" required class="w-full min-w-0 px-2.5 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold bg-white text-slate-800">
+                <option value="">City *</option>
+              </select>
             </div>
             <button type="submit" class="w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300">
               <i class="fa-solid fa-paper-plane"></i>
@@ -2091,6 +2109,67 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
   </div>
 </section>
+
+<!-- 6. TECHNICAL MACHINERY BUYING GUIDES & BLOG (Direct 1-Hop Links for Fast Indexing) -->
+<?php if (!empty($articles) && is_array($articles)): ?>
+<section id="buying-guides" class="bg-white py-12 sm:py-16 border-t border-slate-200 scroll-mt-36">
+  <div class="max-w-7xl mx-auto px-4 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-100 pb-4">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-black uppercase tracking-wider">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Engineering Guides &amp; Blog</span>
+        </span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-950">
+          Used Industrial Machinery Buying Guides
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-2xl">
+          Practical plant-floor inspection checklists, OEM builder verification steps, and procurement intelligence for buyers.
+        </p>
+      </div>
+      <a href="/blog" class="inline-flex items-center gap-1.5 bg-joule-blue hover:bg-blue-900 text-joule-yellow font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition-colors shrink-0 self-start sm:self-auto">
+        <span>Browse All <?php echo count($articles); ?> Guides</span>
+        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <?php foreach ($articles as $homeArt): ?>
+        <article class="bg-slate-50/70 rounded-2xl border border-slate-200 hover:border-joule-brightblue overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group min-w-0">
+          <div>
+            <a href="/blog/<?php echo htmlspecialchars($homeArt['slug']); ?>" class="block relative h-40 bg-slate-900 overflow-hidden">
+              <img src="/<?php echo htmlspecialchars(ltrim($homeArt['featured_image'], '/')); ?>" alt="<?php echo htmlspecialchars($homeArt['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <span class="absolute top-2.5 left-2.5 bg-joule-blue text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm">
+                <?php echo htmlspecialchars($homeArt['category']); ?>
+              </span>
+              <span class="absolute bottom-2.5 right-2.5 bg-slate-950/85 text-white text-[10px] font-bold px-2 py-0.5 rounded border border-white/20">
+                <?php echo htmlspecialchars($homeArt['read_time']); ?>
+              </span>
+            </a>
+            <div class="p-4 space-y-2">
+              <h3 class="text-sm font-black text-slate-900 group-hover:text-joule-brightblue transition-colors leading-snug line-clamp-2">
+                <a href="/blog/<?php echo htmlspecialchars($homeArt['slug']); ?>">
+                  <?php echo htmlspecialchars($homeArt['title']); ?>
+                </a>
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                <?php echo htmlspecialchars($homeArt['excerpt']); ?>
+              </p>
+            </div>
+          </div>
+          <div class="px-4 pb-4 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-bold">
+            <span class="text-slate-400"><?php echo htmlspecialchars($homeArt['published_date']); ?></span>
+            <a href="/blog/<?php echo htmlspecialchars($homeArt['slug']); ?>" class="text-joule-brightblue font-black inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              <span>Read Guide</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
 
 <!-- ==================== LIVE CLIENT-SIDE INSTANT FILTER ENGINE ==================== -->
 <!-- High-performance instant mobile & desktop filtering (0ms latency, zero page reloads) -->

@@ -53,20 +53,52 @@ $dbBrand = null;
 $dbYear = null;
 $dbCondition = null;
 
+function validateLeadRequirements(array $requiredFields, string $emailValue = ''): void {
+    foreach ($requiredFields as $label => $value) {
+        if (trim((string)$value) === '') {
+            http_response_code(422);
+            echo json_encode(['success' => false, 'error' => $label . ' is required.']);
+            exit;
+        }
+    }
+    if ($emailValue !== '' && !filter_var($emailValue, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(422);
+        echo json_encode(['success' => false, 'error' => 'Please enter a valid email address.']);
+        exit;
+    }
+}
+
 if ($formType === 'inquiry') {
     $dbMachineTitle = trim($input['machine_title'] ?? 'Industrial Machine');
     $dbMachineId = null;
     $dbMachinePrice = trim($input['machine_price'] ?? 'N/A');
     $dbSellerName = trim($input['seller_name'] ?? 'N/A');
-    $dbName = trim($input['name'] ?? 'Anonymous Buyer');
-    $dbPhone = trim($input['phone'] ?? 'N/A');
+    $dbName = trim($input['name'] ?? '');
+    $dbCompany = trim($input['company_name'] ?? $input['company'] ?? '');
+    $dbPhone = trim($input['phone'] ?? '');
     $dbEmail = trim($input['email'] ?? '');
-    $dbCity = trim($input['city'] ?? 'N/A');
-    $dbBudget = trim($input['budget'] ?? 'N/A');
-    $dbTimeline = trim($input['timeline'] ?? 'N/A');
-    $dbNote = trim($input['note'] ?? 'No notes provided');
+    $dbCountry = trim($input['country'] ?? '');
+    $dbState = trim($input['state'] ?? '');
+    $dbCityOnly = trim($input['city'] ?? '');
+    $dbCity = trim($dbCityOnly . ($dbState !== '' ? ', ' . $dbState : '') . ($dbCountry !== '' ? ', ' . $dbCountry : ''));
+    $dbBudget = trim($input['budget'] ?? '');
+    $dbTimeline = trim($input['timeline'] ?? '');
+    $dbNote = trim($input['note'] ?? '');
 
-    $subject = "🔥 [JMH Lead] Machine Inquiry for {$dbMachineTitle} from {$dbName}";
+    validateLeadRequirements([
+        'Full Name' => $dbName,
+        'Company Name' => $dbCompany,
+        'Email Address' => $dbEmail,
+        'Mobile / Phone Number' => $dbPhone,
+        'Country' => $dbCountry,
+        'State / Province' => $dbState,
+        'City' => $dbCityOnly,
+        'Target Budget Offer' => $dbBudget,
+        'Purchase Timeline' => $dbTimeline,
+        'Note to Seller' => $dbNote
+    ], $dbEmail);
+
+    $subject = "🔥 [JMH Lead] Machine Inquiry for {$dbMachineTitle} from {$dbName} ({$dbCompany})";
     $summaryText = "New machine purchase inquiry submitted on Joule Machine Hub.";
 
     $leadData = [
@@ -74,10 +106,13 @@ if ($formType === 'inquiry') {
         'Machine Title' => $dbMachineTitle,
         'Listed Price' => $dbMachinePrice,
         'Original Seller' => $dbSellerName,
-        'Buyer Name / Company' => $dbName,
-        'Buyer Mobile (WhatsApp)' => $dbPhone,
+        'Person Name' => $dbName,
+        'Company Name' => $dbCompany,
         'Buyer Email' => $dbEmail,
-        'Buyer Location' => $dbCity,
+        'Buyer Mobile (WhatsApp)' => $dbPhone,
+        'Country' => $dbCountry,
+        'State / Province' => $dbState,
+        'City' => $dbCityOnly,
         'Target Budget Offer' => $dbBudget,
         'Purchase Timeline' => $dbTimeline,
         'Buyer Note / Question' => $dbNote,
@@ -86,16 +121,36 @@ if ($formType === 'inquiry') {
     ];
 
 } elseif ($formType === 'post_machine') {
-    $dbMachineTitle = trim($input['machine_name'] ?? 'N/A');
-    $dbCategory = trim($input['category'] ?? 'N/A');
-    $dbBrand = trim($input['brand'] ?? 'N/A');
-    $dbYear = trim($input['year'] ?? 'N/A');
-    $dbMachinePrice = trim($input['price'] ?? 'N/A');
-    $dbCondition = trim($input['condition'] ?? 'N/A');
-    $dbCompany = trim($input['company_name'] ?? 'N/A');
-    $dbName = trim($input['contact_person'] ?? 'N/A');
-    $dbPhone = trim($input['seller_mobile'] ?? 'N/A');
+    $dbMachineTitle = trim($input['machine_name'] ?? '');
+    $dbCategory = trim($input['category'] ?? '');
+    $dbBrand = trim($input['brand'] ?? '');
+    $dbYear = trim($input['year'] ?? '');
+    $dbMachinePrice = trim($input['price'] ?? '');
+    $dbCondition = trim($input['condition'] ?? '');
+    $dbCompany = trim($input['company_name'] ?? '');
+    $dbName = trim($input['contact_person'] ?? '');
+    $dbPhone = trim($input['seller_mobile'] ?? '');
     $dbEmail = trim($input['seller_email'] ?? '');
+    $dbCountry = trim($input['country'] ?? '');
+    $dbState = trim($input['state'] ?? '');
+    $dbCityOnly = trim($input['city'] ?? '');
+    $dbCity = trim($dbCityOnly . ($dbState !== '' ? ', ' . $dbState : '') . ($dbCountry !== '' ? ', ' . $dbCountry : ''));
+
+    validateLeadRequirements([
+        'Machine Name & Model' => $dbMachineTitle,
+        'Category' => $dbCategory,
+        'Brand / Make' => $dbBrand,
+        'Year of Make' => $dbYear,
+        'Demand Price' => $dbMachinePrice,
+        'Condition' => $dbCondition,
+        'Company / Plant Name' => $dbCompany,
+        'Contact Person' => $dbName,
+        'Seller Email Address' => $dbEmail,
+        'Seller Mobile Number' => $dbPhone,
+        'Country' => $dbCountry,
+        'State / Province' => $dbState,
+        'City' => $dbCityOnly
+    ], $dbEmail);
 
     $subject = "📦 [JMH Listing] New Machine for Sale: {$dbMachineTitle} by {$dbCompany}";
     $summaryText = "A seller has submitted a new used machine listing for approval.";
@@ -112,29 +167,51 @@ if ($formType === 'inquiry') {
         'Contact Person' => $dbName,
         'Seller Mobile' => $dbPhone,
         'Seller Email' => $dbEmail,
+        'Country' => $dbCountry,
+        'State / Province' => $dbState,
+        'City' => $dbCityOnly,
         'Submitted At' => $timestamp,
         'IP Address' => $clientIp
     ];
 
 } elseif ($formType === 'requirement') {
-    $dbMachineTitle = trim($input['required_machine'] ?? 'N/A');
-    $dbBudget = trim($input['budget'] ?? 'N/A');
-    $dbCity = trim($input['preferred_city'] ?? 'N/A');
-    $dbName = trim($input['buyer_name'] ?? 'N/A');
-    $dbPhone = trim($input['buyer_phone'] ?? 'N/A');
+    $dbMachineTitle = trim($input['required_machine'] ?? '');
+    $dbBudget = trim($input['budget'] ?? '');
+    $dbCountry = trim($input['country'] ?? '');
+    $dbState = trim($input['state'] ?? '');
+    $dbCityOnly = trim($input['preferred_city'] ?? $input['city'] ?? '');
+    $dbCity = trim($dbCityOnly . ($dbState !== '' ? ', ' . $dbState : '') . ($dbCountry !== '' ? ', ' . $dbCountry : ''));
+    $dbName = trim($input['buyer_name'] ?? '');
+    $dbCompany = trim($input['buyer_company'] ?? $input['company_name'] ?? $input['company'] ?? '');
+    $dbPhone = trim($input['buyer_phone'] ?? '');
     $dbEmail = trim($input['buyer_email'] ?? '');
 
-    $subject = "📢 [JMH RFQ] New Buy Requirement: {$dbMachineTitle} from {$dbName}";
+    validateLeadRequirements([
+        'Required Machine Type / Model' => $dbMachineTitle,
+        'Full Name' => $dbName,
+        'Company Name' => $dbCompany,
+        'Email Address' => $dbEmail,
+        'Mobile Number' => $dbPhone,
+        'Budget Range' => $dbBudget,
+        'Country' => $dbCountry,
+        'State / Province' => $dbState,
+        'City' => $dbCityOnly
+    ], $dbEmail);
+
+    $subject = "📢 [JMH RFQ] New Buy Requirement: {$dbMachineTitle} from {$dbName} ({$dbCompany})";
     $summaryText = "A buyer has posted a custom machinery requirement (RFQ).";
 
     $leadData = [
         'Form Type' => 'Post Buy Requirement (RFQ)',
         'Required Machine' => $dbMachineTitle,
-        'Budget Range' => $dbBudget,
-        'Preferred City' => $dbCity,
-        'Buyer Name' => $dbName,
-        'Buyer Mobile' => $dbPhone,
+        'Person Name' => $dbName,
+        'Company Name' => $dbCompany,
         'Buyer Email' => $dbEmail,
+        'Buyer Mobile' => $dbPhone,
+        'Country' => $dbCountry,
+        'State / Province' => $dbState,
+        'City' => $dbCityOnly,
+        'Budget Range' => $dbBudget,
         'Submitted At' => $timestamp,
         'IP Address' => $clientIp
     ];
@@ -336,10 +413,10 @@ if ($formType === 'post_machine') {
         'price'           => $priceInr,
         'price_usd'       => $priceUsd,
         'price_display'   => $priceUsd > 0 ? ('$' . number_format($priceUsd) . ' USD (₹' . number_format($priceInr / 100000, 2) . ' Lakhs)') : ($dbMachinePrice ?: 'Price on Request'),
-        'country'         => $currentUser['country'] ?? 'India',
-        'city'            => $currentUser['city'] ?? 'Chennai',
-        'location'        => 'Direct Plant Floor • ' . ($currentUser['city'] ?? 'Chennai') . ', ' . ($currentUser['country'] ?? 'India'),
-        'plant_address'   => $currentUser['city'] ?? 'Verified Plant Location',
+        'country'         => $dbCountry ?: ($currentUser['country'] ?? 'India'),
+        'city'            => $dbCityOnly ?: ($currentUser['city'] ?? 'Chennai'),
+        'location'        => 'Direct Plant Floor • ' . ($dbCity ?: (($currentUser['city'] ?? 'Chennai') . ', ' . ($currentUser['country'] ?? 'India'))),
+        'plant_address'   => $dbCity ?: ($currentUser['city'] ?? 'Verified Plant Location'),
         'condition'       => $dbCondition ?: 'Used',
         'condition_state' => $dbCondition ?: 'Used',
         'hours_run'       => 'Plant Maintained',

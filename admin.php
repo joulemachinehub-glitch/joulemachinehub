@@ -858,18 +858,38 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-700 py-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-700 py-3">
                 <div class="min-w-0 break-words">
-                  <span class="text-slate-400 block text-[10px] uppercase font-bold">Buyer / Company:</span>
-                  <span class="font-black text-slate-900"><?php echo htmlspecialchars($data['Buyer Name / Company'] ?? $data['Buyer Name'] ?? $data['Contact Person'] ?? 'N/A'); ?></span>
+                  <span class="text-slate-400 block text-[10px] uppercase font-bold">Person / Company:</span>
+                  <?php
+                    $leadPerson = $data['Person Name'] ?? $data['Buyer Name / Company'] ?? $data['Buyer Name'] ?? $data['Contact Person'] ?? 'N/A';
+                    $leadCompany = $data['Company Name'] ?? $data['Company / Plant Name'] ?? '';
+                    $leadEmail = $data['Buyer Email'] ?? $data['Email Address'] ?? $data['Seller Email'] ?? '';
+                  ?>
+                  <span class="font-black text-slate-900"><?php echo htmlspecialchars($leadPerson); ?></span>
+                  <?php if (!empty($leadCompany)): ?>
+                    <span class="block text-[11px] font-semibold text-slate-600"><?php echo htmlspecialchars($leadCompany); ?></span>
+                  <?php endif; ?>
+                </div>
+                <div class="min-w-0 break-words">
+                  <span class="text-slate-400 block text-[10px] uppercase font-bold">Email Address:</span>
+                  <span class="font-bold text-slate-900"><?php echo htmlspecialchars($leadEmail ?: 'N/A'); ?></span>
                 </div>
                 <div class="min-w-0 break-words">
                   <span class="text-slate-400 block text-[10px] uppercase font-bold">Contact Phone:</span>
                   <span class="font-bold text-slate-900"><?php echo htmlspecialchars($data['Buyer Mobile (WhatsApp)'] ?? $data['Buyer Mobile'] ?? $data['Seller Mobile'] ?? 'N/A'); ?></span>
                 </div>
                 <div class="min-w-0 break-words">
-                  <span class="text-slate-400 block text-[10px] uppercase font-bold">City / Location:</span>
-                  <span class="font-bold text-slate-900"><?php echo htmlspecialchars($data['Buyer Location'] ?? $data['Preferred City'] ?? 'N/A'); ?></span>
+                  <span class="text-slate-400 block text-[10px] uppercase font-bold">City / State / Country:</span>
+                  <?php
+                    $locParts = array_filter([
+                      $data['City'] ?? null,
+                      $data['State / Province'] ?? null,
+                      $data['Country'] ?? null
+                    ]);
+                    $leadLocation = !empty($locParts) ? implode(', ', $locParts) : ($data['Buyer Location'] ?? $data['Preferred City'] ?? 'N/A');
+                  ?>
+                  <span class="font-bold text-slate-900"><?php echo htmlspecialchars($leadLocation); ?></span>
                 </div>
               </div>
 

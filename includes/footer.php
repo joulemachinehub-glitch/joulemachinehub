@@ -136,6 +136,19 @@
                 <span>Machinery Blog &amp; Guides</span>
               </a>
             </li>
+            <?php
+              if (file_exists(__DIR__ . '/../data/articles.php')) {
+                  require_once __DIR__ . '/../data/articles.php';
+              }
+              if (!empty($articles) && is_array($articles)):
+                foreach ($articles as $footerArt):
+            ?>
+            <li class="pl-3.5 border-l border-slate-800">
+              <a href="/blog/<?php echo htmlspecialchars($footerArt['slug']); ?>" class="text-[11px] text-slate-400 hover:text-joule-yellow transition-colors block leading-snug">
+                <?php echo htmlspecialchars($footerArt['short_title'] ?? $footerArt['title']); ?>
+              </a>
+            </li>
+            <?php endforeach; endif; ?>
             <li>
               <button type="button" onclick="openRequirementModal()" class="hover:text-white transition-colors cursor-pointer text-left block">Contact Us</button>
             </li>
@@ -315,40 +328,70 @@
           <input type="hidden" name="machine_price" id="inqMachinePrice" value="">
           <input type="hidden" name="seller_name" id="inqSellerName" value="">
 
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Your Full Name / Company *</label>
-            <input type="text" name="name" id="inqName" required autocomplete="off" placeholder="Enter your full name or company name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+          <div id="inquiryError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-3 py-2 rounded-xl"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">Your Full Name *</label>
+              <input type="text" name="name" id="inqName" required autocomplete="off" placeholder="Enter your full name" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+            </div>
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">Company Name *</label>
+              <input type="text" name="company_name" id="inqCompany" required autocomplete="off" placeholder="Enter your company name" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">Email Address *</label>
+              <input type="email" name="email" id="inqEmail" required autocomplete="off" placeholder="Enter your email address" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+            </div>
             <div class="min-w-0">
               <label class="block text-slate-700 font-bold mb-1">Mobile / Phone Number *</label>
               <input type="tel" name="phone" id="inqPhone" required autocomplete="off" placeholder="Enter mobile number" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs font-bold">
             </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="min-w-0">
-              <label class="block text-slate-700 font-bold mb-1">Your City / State *</label>
-              <input type="text" name="city" id="inqCity" required autocomplete="off" placeholder="Enter your city / state" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              <label class="block text-slate-700 font-bold mb-1">Country *</label>
+              <select name="country" id="inqCountry" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                <option value="">Select Country *</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">State / Province *</label>
+              <select name="state" id="inqState" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                <option value="">Select State *</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">City *</label>
+              <select name="city" id="inqCity" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                <option value="">Select City *</option>
+              </select>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="min-w-0">
-              <label class="block text-slate-700 font-bold mb-1">Target Budget Offer</label>
-              <input type="text" name="budget" id="inqBudget" autocomplete="off" placeholder="Enter target budget (optional)" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              <label class="block text-slate-700 font-bold mb-1">Target Budget Offer *</label>
+              <input type="text" name="budget" id="inqBudget" required autocomplete="off" placeholder="Enter target budget" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
             </div>
             <div class="min-w-0">
-              <label class="block text-slate-700 font-bold mb-1">Purchase Timeline</label>
-              <select name="timeline" id="inqTimeline" class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white">
-                <option>Immediate (< 7 Days)</option>
-                <option>Within 1 Month</option>
-                <option>Just checking price</option>
+              <label class="block text-slate-700 font-bold mb-1">Purchase Timeline *</label>
+              <select name="timeline" id="inqTimeline" required class="w-full min-w-0 px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white">
+                <option value="">Select purchase timeline...</option>
+                <option value="Immediate (< 7 Days)">Immediate (&lt; 7 Days)</option>
+                <option value="Within 1 Month">Within 1 Month</option>
+                <option value="Within 2-3 Months">Within 2-3 Months</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label class="block text-slate-700 font-bold mb-1">Note to Seller</label>
-            <textarea name="note" id="inqNote" rows="2" autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs" placeholder="Enter notes or requirement specifications (optional)"></textarea>
+            <label class="block text-slate-700 font-bold mb-1">Note to Seller *</label>
+            <textarea name="note" id="inqNote" rows="2" required autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs" placeholder="Enter your requirements or notes for seller"></textarea>
           </div>
 
           <div class="pt-2">
@@ -396,6 +439,7 @@
 
         <form id="postForm" onsubmit="submitPostMachine(event)" autocomplete="off" class="space-y-3.5 text-xs">
           <input type="hidden" name="form_type" value="post_machine">
+          <div id="postError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-3 py-2 rounded-xl"></div>
           <div class="bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-xl text-[11px] flex items-center gap-2">
             <i class="fa-solid fa-shield-halved text-amber-600 text-base shrink-0"></i>
             <span>Submit your machine details below. Admin receives an instant notification and reviews every listing before publishing it live.</span>
@@ -445,19 +489,43 @@
           </div>
 
           <div class="border-t border-slate-200 pt-3">
-            <div class="font-black text-slate-900 text-sm mb-2">Seller Contact & Plant Details</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="font-black text-slate-900 text-sm mb-2">Seller Contact &amp; Plant Details</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-700 font-bold mb-1">Contact Person *</label>
+                <input type="text" name="contact_person" required autocomplete="off" placeholder="Enter your full name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              </div>
               <div>
                 <label class="block text-slate-700 font-bold mb-1">Company / Plant Name *</label>
                 <input type="text" name="company_name" required autocomplete="off" placeholder="Enter company name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
               </div>
               <div>
-                <label class="block text-slate-700 font-bold mb-1">Contact Person *</label>
-                <input type="text" name="contact_person" required autocomplete="off" placeholder="Enter contact person" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+                <label class="block text-slate-700 font-bold mb-1">Email Address *</label>
+                <input type="email" name="seller_email" required autocomplete="off" placeholder="Enter email address" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
               </div>
               <div>
                 <label class="block text-slate-700 font-bold mb-1">Seller Mobile Number *</label>
                 <input type="tel" name="seller_mobile" required autocomplete="off" placeholder="Enter mobile number" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs font-bold text-slate-900">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
+              <div class="min-w-0">
+                <label class="block text-slate-700 font-bold mb-1">Country *</label>
+                <select name="country" id="postCountry" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                  <option value="">Select Country *</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-slate-700 font-bold mb-1">State / Province *</label>
+                <select name="state" id="postState" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                  <option value="">Select State *</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-slate-700 font-bold mb-1">City *</label>
+                <select name="city" id="postCity" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                  <option value="">Select City *</option>
+                </select>
               </div>
             </div>
           </div>
@@ -507,6 +575,7 @@
 
         <form id="requirementForm" onsubmit="submitRequirement(event)" autocomplete="off" class="space-y-3 text-xs">
           <input type="hidden" name="form_type" value="requirement">
+          <div id="requirementError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-3 py-2 rounded-xl"></div>
           <div>
             <label class="block text-slate-700 font-bold mb-1">Required Machine Type / Model *</label>
             <input type="text" name="required_machine" required autocomplete="off" placeholder="Enter machine type or model needed" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
@@ -514,23 +583,49 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-slate-700 font-bold mb-1">Your Budget Range *</label>
-              <input type="text" name="budget" required autocomplete="off" placeholder="Enter target budget" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              <label class="block text-slate-700 font-bold mb-1">Your Full Name *</label>
+              <input type="text" name="buyer_name" required autocomplete="off" placeholder="Enter your full name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
             </div>
             <div>
-              <label class="block text-slate-700 font-bold mb-1">Preferred City</label>
-              <input type="text" name="preferred_city" autocomplete="off" placeholder="Enter preferred city (optional)" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              <label class="block text-slate-700 font-bold mb-1">Company Name *</label>
+              <input type="text" name="buyer_company" required autocomplete="off" placeholder="Enter company name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-slate-700 font-bold mb-1">Your Name *</label>
-              <input type="text" name="buyer_name" required autocomplete="off" placeholder="Enter your full name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+              <label class="block text-slate-700 font-bold mb-1">Email Address *</label>
+              <input type="email" name="buyer_email" required autocomplete="off" placeholder="Enter your email address" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
             </div>
             <div>
-              <label class="block text-slate-700 font-bold mb-1">Mobile for Seller Calls *</label>
+              <label class="block text-slate-700 font-bold mb-1">Mobile / Phone Number *</label>
               <input type="tel" name="buyer_phone" required autocomplete="off" placeholder="Enter mobile number" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs font-bold text-slate-900">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Your Budget Range *</label>
+            <input type="text" name="budget" required autocomplete="off" placeholder="Enter target budget" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">Country *</label>
+              <select name="country" id="reqCountry" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                <option value="">Select Country *</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">State / Province *</label>
+              <select name="state" id="reqState" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                <option value="">Select State *</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-slate-700 font-bold mb-1">City *</label>
+              <select name="preferred_city" id="reqCity" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
+                <option value="">Select City *</option>
+              </select>
             </div>
           </div>
 
@@ -627,7 +722,8 @@
     ?>;
   </script>
 
-  <!-- JavaScript for Modals & Direct Calling -->
+  <!-- JavaScript for Cascading Locations, Modals & Direct Calling -->
+  <script src="/assets/js/locations.js?v=<?php echo $assetVer ?? time(); ?>"></script>
   <script src="/assets/js/main.js?v=<?php echo $assetVer ?? time(); ?>"></script>
 </body>
 </html>

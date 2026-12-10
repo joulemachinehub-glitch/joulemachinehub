@@ -6,6 +6,14 @@ require_once __DIR__ . '/data/machines.php';
 require_once __DIR__ . '/data/articles.php';
 require_once __DIR__ . '/includes/machine_template.php';
 
+// Canonical 301 Redirect: Normalize /blog.php, /blogs, /blogs/, /blog/ to /blog
+$reqBlogPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+if (preg_match('#^/(blog\.php|blogs/?|blog/+)$#i', $reqBlogPath)) {
+    header("HTTP/1.1 301 Moved Permanently");
+    header("Location: /blog");
+    exit;
+}
+
 $canonicalBase = "https://joulemachinehub.com";
 $pageTitle = "Used Machines Buying Guides & Technical Blog | Joule Machine Hub";
 $pageDesc = "Authoritative guides for buying verified used industrial machines, second hand machinery, and imported equipment. Step-by-step plant floor inspection checklists, CNC backlash tests, and pricing formulas.";

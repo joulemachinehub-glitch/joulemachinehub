@@ -16,6 +16,15 @@ if (!$article) {
     exit;
 }
 
+// Canonical 301 Redirect: Enforce clean /blog/<slug> without trailing slash or blog-post.php
+$canonicalBlogPath = '/blog/' . $article['slug'];
+$reqPostPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+if (str_contains($reqPostPath, 'blog-post.php') || ($reqPostPath !== '' && $reqPostPath !== $canonicalBlogPath)) {
+    header("HTTP/1.1 301 Moved Permanently");
+    header("Location: " . $canonicalBlogPath);
+    exit;
+}
+
 // Canonical and SEO tags
 $canonicalBase = 'https://joulemachinehub.com';
 $pageTitle = $article['meta_title'] ?? ($article['title'] . " | Joule Machine Hub");
@@ -70,7 +79,8 @@ $showcaseMachines = array_slice($matchedMachines, 0, 4);
 $toc = [];
 $processedContent = preg_replace_callback('/<h2([^>]*)>(.*?)<\/h2>/i', function($matches) use (&$toc) {
     $attrs = $matches[1];
-    $title = strip_tags($matches[2]);
+    $title = html_entity_decode(trim(strip_tags($matches[2])), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $title = preg_replace('/^\d+\.\s*/', '', $title);
     $id = '';
     if (preg_match('/id=["\']([^"\']+)["\']/i', $attrs, $idMatch)) {
         $id = $idMatch[1];

@@ -156,8 +156,8 @@ class JmhMailer {
      * Send lead inquiry notification to all configured admin emails in table format
      */
     public static function sendLeadNotification(array $leadData, string $subject, string $summaryText): array {
-        $cleanPhone = preg_replace('/[^0-9]/', '', $leadData['Buyer Mobile (WhatsApp)'] ?? $leadData['phone'] ?? $leadData['Seller Mobile'] ?? '');
-        $clientEmail = $leadData['Buyer Email'] ?? $leadData['email'] ?? $leadData['Seller Email'] ?? '';
+        $cleanPhone = preg_replace('/[^0-9]/', '', $leadData['Buyer Mobile (WhatsApp)'] ?? $leadData['Buyer Mobile'] ?? $leadData['Seller Mobile'] ?? $leadData['Mobile / Phone Number'] ?? $leadData['phone'] ?? '');
+        $clientEmail = trim((string)($leadData['Buyer Email'] ?? $leadData['Email Address'] ?? $leadData['Seller Email'] ?? $leadData['email'] ?? ''));
 
         // Clean subject from spam trigger characters
         $cleanSubject = preg_replace('/[\xF0-\xF7].../s', '', $subject);
@@ -184,26 +184,29 @@ class JmhMailer {
         if (!empty($cleanPhone)) {
             $plainContent .= "\nWhatsApp Direct Link: https://wa.me/$cleanPhone\n";
         }
+        if ($clientEmail !== '' && filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
+            $plainContent .= "Reply Email: mailto:$clientEmail\n";
+        }
         $plainContent .= "\nDelivered from: https://joulemachinehub.com\n";
 
-        $whatsappButton = '';
+        $actionButtons = [];
         if (!empty($cleanPhone)) {
             $whatsappUrl = "https://wa.me/" . $cleanPhone;
-            $whatsappButton = "
-                <div style='margin-top: 24px; text-align: center;'>
-                    <a href='{$whatsappUrl}' style='display: inline-block; background: #16a34a; color: #ffffff; font-weight: 800; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-size: 14px;'>
-                        Reply Directly on WhatsApp ({$cleanPhone})
-                    </a>
-                </div>
-            ";
+            $actionButtons[] = "<a href='{$whatsappUrl}' style='display: inline-block; background: #16a34a; color: #ffffff; font-weight: 800; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px;'>Reply Directly on WhatsApp ({$cleanPhone})</a>";
         }
+        if ($clientEmail !== '' && filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
+            $safeMailHref = 'mailto:' . htmlspecialchars($clientEmail, ENT_QUOTES, 'UTF-8');
+            $safeMailText = htmlspecialchars($clientEmail);
+            $actionButtons[] = "<a href='{$safeMailHref}' style='display: inline-block; background: #0d2847; color: #facc15; font-weight: 800; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px;'>Reply via Email ({$safeMailText})</a>";
+        }
+        $actionHtml = !empty($actionButtons) ? "<div style='margin-top: 24px; text-align: center;'>" . implode('', $actionButtons) . "</div>" : '';
 
         $htmlBody = self::renderNotificationCard(
             'DIRECT LEAD',
             $summaryText,
             'A new inquiry has been submitted on <strong>Joule Machine Hub</strong>. All lead details are recorded below:',
             $rows,
-            $whatsappButton,
+            $actionHtml,
             'Submitted Details',
             $cleanSubject
         );

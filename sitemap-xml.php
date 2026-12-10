@@ -51,7 +51,7 @@ function sitemapUrl($loc, $priority = '0.8', $changefreq = 'weekly', $lastmod = 
 sitemapUrl($baseUrl . '/', '1.0', 'daily');
 sitemapUrl($baseUrl . '/about', '0.9', 'weekly');
 sitemapUrl($baseUrl . '/category', '0.9', 'daily');
-sitemapUrl($baseUrl . '/blog', '0.8', 'daily');
+sitemapUrl($baseUrl . '/blog', '0.9', 'daily');
 sitemapUrl($baseUrl . '/sitemap.php', '0.7', 'weekly');
 
 // 2. Category Pages
@@ -120,12 +120,19 @@ foreach ($machines as $m) {
     sitemapUrl($mUrl, '0.9', 'weekly', null, $imgs);
 }
 
-// 6. Articles / Blog Posts
+// 6. Articles / Blog Posts (High-priority indexing with images)
 if (!empty($articles) && is_array($articles)) {
     foreach ($articles as $art) {
         $slug = $art['slug'] ?? '';
         if (!empty($slug)) {
-            sitemapUrl($baseUrl . '/blog/' . $slug, '0.8', 'monthly');
+            $artImgs = [];
+            if (!empty($art['featured_image'])) {
+                $artImgs[] = [
+                    'url' => $baseUrl . '/' . ltrim($art['featured_image'], '/'),
+                    'title' => $art['title'] ?? 'Used Machinery Buying Guide'
+                ];
+            }
+            sitemapUrl($baseUrl . '/blog/' . $slug, '0.9', 'daily', $today, $artImgs);
         }
     }
 }

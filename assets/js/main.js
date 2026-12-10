@@ -108,38 +108,86 @@ function closeInquiryModal() {
   document.getElementById('inquiryModal').classList.add('hidden');
 }
 
-function submitInquiry(e) {
+function showFormError(errEl, msg) {
+  if (!errEl) {
+    alert(msg);
+    return;
+  }
+  errEl.textContent = msg;
+  errEl.classList.remove('hidden');
+}
+
+function submitLeadForm(e, config) {
   e.preventDefault();
-  const form = document.getElementById('inquiryForm');
-  const btn = document.getElementById('inqSubmitBtn');
+  const form = (e && e.currentTarget && e.currentTarget.tagName === 'FORM')
+    ? e.currentTarget
+    : document.getElementById(config.fallbackFormId);
+  if (!form) return;
+
+  if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
+    return;
+  }
+
+  const errEl = (config.errorId && document.getElementById(config.errorId))
+    || form.querySelector('[id$="Error"]');
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+  }
+
+  const btn = (config.btnId && document.getElementById(config.btnId))
+    || form.querySelector('button[type="submit"]');
   const origHtml = btn ? btn.innerHTML : '';
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending Inquiry...</span>';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>' + config.loadingText + '</span>';
   }
 
   const formData = new FormData(form);
-  const machineTitle = formData.get('machine_title') || '';
+  const subjectTitle = formData.get(config.titleField) || '';
 
-  // GA4 Event Dispatch
-  dispatchGa4Event('machine_enquiry_submit', {
-    machine_title: machineTitle,
-    phone: formData.get('phone') || ''
-  });
+  if (typeof config.onEvent === 'function') {
+    config.onEvent(formData, subjectTitle);
+  }
 
   fetch('/api/submit-lead.php', {
     method: 'POST',
     body: formData
   })
-  .then(res => res.json())
-  .then(data => {
-    const ref = data && data.lead_ref ? data.lead_ref : '';
-    window.location.href = 'thank-you.php?type=inquiry&ref=' + encodeURIComponent(ref) + '&machine=' + encodeURIComponent(machineTitle);
+  .then(res => res.json().catch(() => ({ success: false, error: 'Invalid server response.' })).then(data => ({ ok: res.ok, data })))
+  .then(({ ok, data }) => {
+    if (!ok || !data || data.success === false) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+      showFormError(errEl, (data && data.error) ? data.error : 'Please complete all mandatory fields.');
+      return;
+    }
+    const ref = data.lead_ref ? data.lead_ref : '';
+    window.location.href = 'thank-you.php?type=' + encodeURIComponent(config.leadType) + '&ref=' + encodeURIComponent(ref) + '&machine=' + encodeURIComponent(subjectTitle);
   })
   .catch(err => {
     console.warn('Submission network fallback:', err);
-    window.location.href = 'thank-you.php?type=inquiry&machine=' + encodeURIComponent(machineTitle);
+    window.location.href = 'thank-you.php?type=' + encodeURIComponent(config.leadType) + '&machine=' + encodeURIComponent(subjectTitle);
+  });
+}
+
+function submitInquiry(e) {
+  submitLeadForm(e, {
+    fallbackFormId: 'inquiryForm',
+    errorId: 'inquiryError',
+    btnId: 'inqSubmitBtn',
+    loadingText: 'Sending Inquiry...',
+    titleField: 'machine_title',
+    leadType: 'inquiry',
+    onEvent: function(formData, machineTitle) {
+      dispatchGa4Event('machine_enquiry_submit', {
+        machine_title: machineTitle,
+        phone: formData.get('phone') || ''
+      });
+    }
   });
 }
 
@@ -155,38 +203,20 @@ function closePostModal() {
 }
 
 function submitPostMachine(e) {
-  e.preventDefault();
-  const form = document.getElementById('postForm');
-  const btn = document.getElementById('postSubmitBtn');
-  const origHtml = btn ? btn.innerHTML : '';
-
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting for Approval...</span>';
-  }
-
-  const formData = new FormData(form);
-  const machineName = formData.get('machine_name') || '';
-
-  // GA4 Event Dispatch
-  dispatchGa4Event('sell', {
-    machine_name: machineName,
-    brand: formData.get('brand') || '',
-    category: formData.get('category') || ''
-  });
-
-  fetch('/api/submit-lead.php', {
-    method: 'POST',
-    body: formData
-  })
-  .then(res => res.json())
-  .then(data => {
-    const ref = data && data.lead_ref ? data.lead_ref : '';
-    window.location.href = 'thank-you.php?type=post_machine&ref=' + encodeURIComponent(ref) + '&machine=' + encodeURIComponent(machineName);
-  })
-  .catch(err => {
-    console.warn('Submission network fallback:', err);
-    window.location.href = 'thank-you.php?type=post_machine&machine=' + encodeURIComponent(machineName);
+  submitLeadForm(e, {
+    fallbackFormId: 'postForm',
+    errorId: 'postError',
+    btnId: 'postSubmitBtn',
+    loadingText: 'Submitting for Approval...',
+    titleField: 'machine_name',
+    leadType: 'post_machine',
+    onEvent: function(formData, machineName) {
+      dispatchGa4Event('sell', {
+        machine_name: machineName,
+        brand: formData.get('brand') || '',
+        category: formData.get('category') || ''
+      });
+    }
   });
 }
 
@@ -202,40 +232,43 @@ function closeRequirementModal() {
 }
 
 function submitRequirement(e) {
-  e.preventDefault();
-  const form = document.getElementById('requirementForm');
-  const btn = document.getElementById('reqSubmitBtn');
-  const origHtml = btn ? btn.innerHTML : '';
-
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Broadcasting RFQ...</span>';
-  }
-
-  const formData = new FormData(form);
-  const reqMachine = formData.get('required_machine') || '';
-
-  // GA4 Event Dispatch
-  dispatchGa4Event('rfq_submit', {
-    required_machine: reqMachine,
-    budget: formData.get('target_budget') || '',
-    city: formData.get('city') || ''
-  });
-
-  fetch('/api/submit-lead.php', {
-    method: 'POST',
-    body: formData
-  })
-  .then(res => res.json())
-  .then(data => {
-    const ref = data && data.lead_ref ? data.lead_ref : '';
-    window.location.href = 'thank-you.php?type=requirement&ref=' + encodeURIComponent(ref) + '&machine=' + encodeURIComponent(reqMachine);
-  })
-  .catch(err => {
-    console.warn('Submission network fallback:', err);
-    window.location.href = 'thank-you.php?type=requirement&machine=' + encodeURIComponent(reqMachine);
+  submitLeadForm(e, {
+    fallbackFormId: 'requirementForm',
+    errorId: 'requirementError',
+    btnId: 'reqSubmitBtn',
+    loadingText: 'Broadcasting RFQ...',
+    titleField: 'required_machine',
+    leadType: 'requirement',
+    onEvent: function(formData, reqMachine) {
+      dispatchGa4Event('rfq_submit', {
+        required_machine: reqMachine,
+        budget: formData.get('budget') || '',
+        city: formData.get('preferred_city') || ''
+      });
+    }
   });
 }
+
+// Initialize cascading Country -> State -> City dropdowns across all inquiry/RFQ/sell forms
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.JmhLocationCascade) {
+    [
+      { countryId: 'inqCountry', stateId: 'inqState', cityId: 'inqCity' },
+      { countryId: 'postCountry', stateId: 'postState', cityId: 'postCity' },
+      { countryId: 'reqCountry', stateId: 'reqState', cityId: 'reqCity' },
+      { countryId: 'homeRfqCountry', stateId: 'homeRfqState', cityId: 'homeRfqCity' }
+    ].forEach(function(cfg) {
+      window.JmhLocationCascade.init({
+        countryId: cfg.countryId,
+        stateId: cfg.stateId,
+        cityId: cfg.cityId,
+        countryPlaceholder: 'Select Country *',
+        statePlaceholder: 'Select State *',
+        cityPlaceholder: 'Select City *'
+      });
+    });
+  }
+});
 
 // Close modals on Escape key
 document.addEventListener('keydown', function(e) {

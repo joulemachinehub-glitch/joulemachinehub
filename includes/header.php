@@ -263,8 +263,8 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
 
   <!-- MAIN NAVIGATION: Clean White Theme with Navy & Gold Brand Accents -->
   <header id="mainSiteHeader" class="bg-white text-slate-800 sticky top-0 z-40 shadow-sm border-b border-slate-200 w-full">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-4 xl:px-6 py-2.5 sm:py-3 lg:py-3.5">
-      <div class="flex items-center justify-between gap-1.5 sm:gap-4 lg:gap-2 xl:gap-6 min-h-[58px] sm:min-h-[74px] md:min-h-[84px] lg:min-h-[92px] xl:min-h-[104px]">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-4 xl:px-5 py-2.5 sm:py-3 lg:py-3.5">
+      <div class="flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-2 xl:gap-3 min-h-[58px] sm:min-h-[74px] md:min-h-[84px] lg:min-h-[92px] xl:min-h-[104px]">
         
         <!-- Logo (Top navigation left) -->
         <a href="/" class="flex items-center group shrink-0 min-w-0" title="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network">
@@ -279,25 +279,30 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
         </a>
 
         <!-- CENTER NAVIGATION LINKS (Visible on lg screens only) -->
-        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-0.5 xl:gap-2 text-[13px] xl:text-base font-bold text-slate-700">
-          <a href="/#catalog" class="px-2 xl:px-4 py-2.5 xl:py-3 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-boxes-stacked text-amber-500 text-xs xl:text-base"></i>
-            <span>Browse Machines</span>
+        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13px] xl:text-[14px] font-bold text-slate-700 min-w-0">
+          <a href="/#catalog" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-boxes-stacked text-amber-500 text-xs xl:text-sm"></i>
+            <span><span class="hidden xl:inline">Browse </span>Machines</span>
           </a>
 
-          <a href="/category" class="px-2 xl:px-4 py-2.5 xl:py-3 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-shapes text-amber-500 text-xs xl:text-base"></i>
+          <a href="/category" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-shapes text-amber-500 text-xs xl:text-sm"></i>
             <span>Categories</span>
           </a>
 
-          <a href="/about" class="px-2 xl:px-4 py-2.5 xl:py-3 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-circle-info text-amber-500 text-xs xl:text-base"></i>
+          <a href="/blog" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-newspaper text-emerald-600 text-xs xl:text-sm"></i>
+            <span>Blog</span>
+          </a>
+
+          <a href="/about" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-circle-info text-amber-500 text-xs xl:text-sm"></i>
             <span>About Us</span>
           </a>
         </nav>
 
         <!-- RIGHT ACTION CTAs -->
-        <div class="flex items-center gap-1 sm:gap-2 lg:gap-1.5 xl:gap-2.5 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-1.5 lg:gap-1.5 xl:gap-2 shrink-0">
           
           <?php if ($logged): ?>
             <div class="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl p-1 sm:p-1.5 xl:pl-3">
@@ -331,7 +336,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
               <a 
                 href="login.php" 
                 rel="nofollow"
-                class="text-xs xl:text-[15px] font-bold text-slate-700 hover:text-joule-blue border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 rounded-xl px-2.5 xl:px-3.5 py-2 lg:py-2.5 xl:py-3 flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                class="text-xs xl:text-sm font-bold text-slate-700 hover:text-joule-blue border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 rounded-xl px-2.5 xl:px-3 py-2 lg:py-2 xl:py-2.5 flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <i class="fa-solid fa-arrow-right-to-bracket text-amber-500"></i>
                 <span>Sign In</span>
@@ -339,7 +344,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
               <a 
                 href="register.php" 
                 rel="nofollow"
-                class="text-xs xl:text-[15px] font-black text-white bg-joule-blue hover:bg-blue-900 rounded-xl px-3 xl:px-4 py-2 lg:py-2.5 xl:py-3 flex items-center gap-1.5 transition-colors shadow-xs whitespace-nowrap"
+                class="text-xs xl:text-sm font-black text-white bg-joule-blue hover:bg-blue-900 rounded-xl px-2.5 xl:px-3.5 py-2 lg:py-2 xl:py-2.5 flex items-center gap-1.5 transition-colors shadow-xs whitespace-nowrap"
               >
                 <i class="fa-solid fa-user-plus text-joule-yellow"></i>
                 <span>Register</span>
@@ -352,7 +357,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             <button 
               type="button" 
               onclick="toggleCurrencyDropdown(event)" 
-              class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs xl:text-[15px] px-2 sm:px-2.5 xl:px-3 py-2 lg:py-2.5 xl:py-3 rounded-xl flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs xl:text-sm px-2 sm:px-2.5 py-2 lg:py-2 xl:py-2.5 rounded-xl flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Change Display Currency"
               aria-label="Currency Selector"
             >
@@ -383,9 +388,9 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
           <button 
             type="button" 
             onclick="openPostModal()" 
-            class="bg-joule-yellow hover:bg-amber-400 text-slate-950 text-xs xl:text-[15px] font-black px-2.5 sm:px-3 xl:px-4 py-2 lg:py-2.5 xl:py-3 rounded-xl shadow-xs hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer border border-amber-300 shrink-0 whitespace-nowrap"
+            class="bg-joule-yellow hover:bg-amber-400 text-slate-950 text-xs xl:text-sm font-black px-2.5 sm:px-3 xl:px-3.5 py-2 lg:py-2 xl:py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer border border-amber-300 shrink-0 whitespace-nowrap"
           >
-            <i class="fa-solid fa-circle-plus text-xs xl:text-base"></i>
+            <i class="fa-solid fa-circle-plus text-xs xl:text-sm"></i>
             <span class="font-black">Sell</span>
           </button>
 

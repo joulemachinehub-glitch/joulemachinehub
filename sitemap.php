@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';
+require_once __DIR__ . '/data/articles.php';
 
 $categories = array_values(array_unique(array_filter(array_column($machines, 'category'))));
 
@@ -136,7 +137,7 @@ arsort($uniqueBrands);
         <li>
           <a href="/blog" class="hover:text-joule-brightblue flex items-center justify-between gap-2 font-bold text-joule-blue">
             <span class="min-w-0">Machinery Blog &amp; Engineering Guides</span>
-            <span class="text-[10px] bg-amber-100 text-amber-950 font-bold px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">5 Guides</span>
+            <span class="text-[10px] bg-amber-100 text-amber-950 font-bold px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap"><?php echo count($articles ?? []); ?> Guides</span>
           </a>
         </li>
         <li>
@@ -204,6 +205,37 @@ arsort($uniqueBrands);
     </div>
 
   </div>
+
+  <!-- 2B. Technical Machinery Buying Guides & Blog Articles -->
+  <?php if (!empty($articles) && is_array($articles)): ?>
+  <div id="blog-guides" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs scroll-mt-36">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <h3 class="text-sm sm:text-base font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+        <i class="fa-solid fa-newspaper text-emerald-600"></i>
+        <span>Technical Machinery Buying Guides &amp; Blog (All <?php echo count($articles); ?> Articles)</span>
+      </h3>
+      <a href="/blog" class="text-xs font-black text-joule-brightblue hover:underline">Open Blog Hub &rarr;</a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <?php foreach ($articles as $artItem): ?>
+        <a href="/blog/<?php echo htmlspecialchars($artItem['slug']); ?>" class="p-3.5 rounded-xl border border-slate-200 hover:border-joule-brightblue hover:bg-blue-50/40 transition-all group block">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/70">
+              <?php echo htmlspecialchars($artItem['category']); ?>
+            </span>
+            <span class="text-[10px] text-slate-400 font-semibold">
+              <?php echo htmlspecialchars($artItem['read_time']); ?>
+            </span>
+          </div>
+          <div class="font-bold text-xs text-slate-900 group-hover:text-joule-brightblue leading-snug">
+            <?php echo htmlspecialchars($artItem['title']); ?>
+          </div>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+  <?php endif; ?>
 
   <!-- 3. Machinery Categories (All Core Sectors) -->
   <div id="collections" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs scroll-mt-36">
