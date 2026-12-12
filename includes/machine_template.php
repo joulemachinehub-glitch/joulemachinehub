@@ -756,83 +756,172 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
 
 if (!function_exists('renderVerifiedEquipmentReviewsSection')) {
     /**
-     * Render visible verified inspection & buyer review cards matching the Product schema on blog pages.
+     * Render visible verified inspection & buyer review carousel (touch-swipe + slide controls) matching Review schema.
+     *
+     * @param array<string, mixed>|string $options Heading override or config array.
      */
-    function renderVerifiedEquipmentReviewsSection(array $machine, array $reviews, array $tpl, string $heading = 'Verified Plant Engineer &amp; Equipment Reviews'): string {
+    function renderVerifiedEquipmentReviewsSection(array $machine, array $reviews, array $tpl, $options = []): string {
+        if (empty($reviews)) {
+            return '';
+        }
+
+        if (is_string($options)) {
+            $options = ['heading' => $options];
+        }
+
+        $heading = $options['heading'] ?? 'Verified Plant Engineer &amp; Equipment Reviews';
+        $kicker = $options['kicker'] ?? '';
+        $showMachineLink = array_key_exists('showMachineLink', $options) ? (bool)$options['showMachineLink'] : true;
+        $countLabel = $options['countLabel'] ?? 'Verified Reviews';
+
         $machineUrl = '/' . ltrim(getMachineUrl($machine), '/');
         $machineTitle = htmlspecialchars($tpl['h1'] ?? ($machine['title'] ?? 'Verified Industrial Machinery'));
         $reviewCount = count($reviews);
+        $sliderId = 'jmhReviewSlider_' . substr(md5(($machine['slug'] ?? $machineTitle) . $heading), 0, 8);
+
         ob_start();
         ?>
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-5" aria-label="Verified Equipment Reviews">
+        <section
+          id="<?php echo htmlspecialchars($sliderId); ?>"
+          data-review-slider
+          class="jmh-review-slider bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-5"
+          aria-label="Verified Equipment Reviews"
+        >
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-            <div class="flex items-start sm:items-center gap-3">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
               <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 border border-amber-200 flex items-center justify-center text-base shrink-0">
                 <i class="fa-solid fa-star"></i>
               </div>
-              <div>
-                <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
+              <div class="min-w-0">
+                <?php if ($kicker !== ''): ?>
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700"><?php echo htmlspecialchars($kicker); ?></span>
+                  </div>
+                <?php endif; ?>
+                <h2 class="text-base sm:text-lg lg:text-xl font-black text-slate-950 leading-snug">
                   <?php echo $heading; ?>
-                </h3>
-                <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
-                  Reviewed equipment in this guide:
-                  <a href="<?php echo htmlspecialchars($machineUrl); ?>" class="text-joule-brightblue font-bold hover:underline">
-                    <?php echo $machineTitle; ?>
-                  </a>
-                </p>
+                </h2>
+                <?php if ($showMachineLink): ?>
+                  <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+                    Reviewed equipment:
+                    <a href="<?php echo htmlspecialchars($machineUrl); ?>" class="text-joule-brightblue font-bold hover:underline">
+                      <?php echo $machineTitle; ?>
+                    </a>
+                  </p>
+                <?php endif; ?>
               </div>
             </div>
 
-            <div class="inline-flex items-center gap-2 bg-slate-950 text-white px-3.5 py-2 rounded-xl border border-slate-800 shrink-0 self-start sm:self-auto">
-              <div class="flex items-center gap-0.5 text-amber-400 text-xs" aria-label="Rated 5 out of 5">
-                <i class="fa-solid fa-star"></i>
-                <i class="fa-solid fa-star"></i>
-                <i class="fa-solid fa-star"></i>
-                <i class="fa-solid fa-star"></i>
-                <i class="fa-solid fa-star"></i>
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 shrink-0">
+              <div class="inline-flex items-center gap-2 bg-slate-950 text-white px-3.5 py-2 rounded-xl border border-slate-800">
+                <div class="flex items-center gap-0.5 text-amber-400 text-xs" aria-label="Rated 5 out of 5">
+                  <i class="fa-solid fa-star"></i>
+                  <i class="fa-solid fa-star"></i>
+                  <i class="fa-solid fa-star"></i>
+                  <i class="fa-solid fa-star"></i>
+                  <i class="fa-solid fa-star"></i>
+                </div>
+                <span class="text-xs font-black text-amber-300">5.0 / 5.0</span>
+                <span class="text-[11px] text-slate-300 font-semibold">(<?php echo $reviewCount; ?> <?php echo htmlspecialchars($countLabel); ?>)</span>
               </div>
-              <span class="text-xs font-black text-amber-300">5.0 / 5.0</span>
-              <span class="text-[11px] text-slate-300 font-semibold">(<?php echo $reviewCount; ?> Verified Reviews)</span>
+
+              <!-- Slide Prev / Next Arrows -->
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-review-prev
+                  aria-label="Previous review"
+                  class="jmh-review-prev w-9 h-9 rounded-xl border-2 border-slate-200 bg-white hover:border-joule-blue hover:bg-joule-blue hover:text-joule-yellow text-slate-700 flex items-center justify-center text-xs transition-colors cursor-pointer shadow-2xs"
+                >
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button
+                  type="button"
+                  data-review-next
+                  aria-label="Next review"
+                  class="jmh-review-next w-9 h-9 rounded-xl border-2 border-slate-200 bg-white hover:border-joule-blue hover:bg-joule-blue hover:text-joule-yellow text-slate-700 flex items-center justify-center text-xs transition-colors cursor-pointer shadow-2xs"
+                >
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <?php foreach ($reviews as $rev): ?>
-              <article class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col justify-between space-y-3">
-                <div class="space-y-2">
+          <!-- Horizontal Touch-Swipe & Drag Carousel Track -->
+          <div
+            data-review-track
+            class="jmh-review-track flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1 cursor-grab active:cursor-grabbing select-none"
+            tabindex="0"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Verified customer inspection reviews"
+          >
+            <?php foreach ($reviews as $rIdx => $rev): ?>
+              <article
+                data-review-slide
+                data-slide-index="<?php echo $rIdx; ?>"
+                class="jmh-review-slide w-[86%] sm:w-[70%] md:w-[calc(58%-0.5rem)] lg:w-[calc(48%-0.5rem)] shrink-0 snap-start bg-slate-50 rounded-2xl border border-slate-200 hover:border-joule-brightblue/60 p-4 sm:p-5 flex flex-col justify-between space-y-3.5 transition-colors"
+              >
+                <div class="space-y-2.5">
                   <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-0.5 text-amber-500 text-[11px]">
-                      <i class="fa-solid fa-star"></i>
-                      <i class="fa-solid fa-star"></i>
-                      <i class="fa-solid fa-star"></i>
-                      <i class="fa-solid fa-star"></i>
-                      <i class="fa-solid fa-star"></i>
+                    <div class="flex items-center gap-0.5 text-amber-500 text-xs">
+                      <?php for ($s = 0; $s < ($rev['rating'] ?? 5); $s++): ?>
+                        <i class="fa-solid fa-star"></i>
+                      <?php endfor; ?>
                     </div>
-                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
-                      Verified Buyer
-                    </span>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+                        Verified Buyer
+                      </span>
+                      <span class="text-[10px] text-slate-400 font-mono">
+                        <?php echo htmlspecialchars($rev['date'] ?? $rev['date_formatted'] ?? ''); ?>
+                      </span>
+                    </div>
                   </div>
-                  <h4 class="text-xs font-black text-slate-900 leading-snug">
+                  <h3 class="text-xs sm:text-sm font-black text-slate-900 leading-snug">
                     <?php echo htmlspecialchars($rev['title']); ?>
-                  </h4>
-                  <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
+                  </h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
                     &ldquo;<?php echo htmlspecialchars($rev['body']); ?>&rdquo;
                   </p>
                 </div>
 
-                <div class="pt-2.5 border-t border-slate-200/70">
-                  <div class="text-xs font-black text-slate-900">
-                    <?php echo htmlspecialchars($rev['author_name']); ?>
+                <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-circle-check text-emerald-500 text-[11px] shrink-0"></i>
+                      <span class="truncate"><?php echo htmlspecialchars($rev['author_name']); ?></span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-semibold truncate pl-4">
+                      <?php echo htmlspecialchars($rev['author_role']); ?>
+                    </div>
                   </div>
-                  <div class="text-[10px] text-slate-500 font-semibold line-clamp-1">
-                    <?php echo htmlspecialchars($rev['author_role']); ?>
-                  </div>
-                  <div class="text-[10px] text-slate-400 font-medium mt-0.5">
-                    <?php echo htmlspecialchars($rev['date_formatted']); ?>
-                  </div>
+                  <span class="text-[10px] font-bold text-slate-400 shrink-0 font-mono">
+                    #<?php echo ($rIdx + 1); ?>/<?php echo $reviewCount; ?>
+                  </span>
                 </div>
               </article>
             <?php endforeach; ?>
+          </div>
+
+          <!-- Pagination Dots + Swipe Indicator -->
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <span class="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-hand-pointer text-joule-brightblue/80 text-xs"></i>
+              <span>Swipe or use arrows to browse reviews</span>
+            </span>
+            <div class="flex items-center gap-1.5" data-review-dots>
+              <?php foreach ($reviews as $rIdx => $rev): ?>
+                <button
+                  type="button"
+                  data-review-dot="<?php echo $rIdx; ?>"
+                  aria-label="Go to review <?php echo ($rIdx + 1); ?>"
+                  aria-current="<?php echo $rIdx === 0 ? 'true' : 'false'; ?>"
+                  class="jmh-review-dot h-2 rounded-full transition-all duration-200 cursor-pointer <?php echo $rIdx === 0 ? 'w-6 bg-joule-blue' : 'w-2 bg-slate-300 hover:bg-slate-400'; ?>"
+                ></button>
+              <?php endforeach; ?>
+            </div>
           </div>
         </section>
         <?php

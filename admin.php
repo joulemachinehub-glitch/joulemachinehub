@@ -850,7 +850,7 @@ require_once __DIR__ . '/includes/header.php';
                     <?php echo htmlspecialchars($data['Form Type'] ?? 'Buyer Inquiry'); ?>
                   </span>
                   <h3 class="font-black text-slate-950 text-base mt-1">
-                    <?php echo htmlspecialchars($data['Machine Title'] ?? $data['Required Machine'] ?? $data['Machine Name & Model'] ?? 'General Inquiry'); ?>
+                    <?php echo htmlspecialchars($data['Clicked Product'] ?? $data['Machine Title'] ?? $data['Required Machine'] ?? $data['Machine Name & Model'] ?? 'General Inquiry'); ?>
                   </h3>
                 </div>
                 <div class="text-[11px] text-slate-400 shrink-0">

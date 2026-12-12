@@ -174,7 +174,7 @@ if ($spotlightMachine) {
               <span class="truncate">View Details</span>
               <i class="fa-solid fa-arrow-right text-[10px] shrink-0"></i>
             </a>
-            <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto min-w-0 px-3 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1.5 border border-white/20 transition-colors cursor-pointer min-h-[46px]">
+            <button type="button" onclick="openInquiryModal(\'' . htmlspecialchars((string)($spotlightMachine['id'] ?? ''), ENT_QUOTES, 'UTF-8') . '\')" class="col-span-1 col-1 w-full sm:w-auto min-w-0 px-3 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1.5 border border-white/20 transition-colors cursor-pointer min-h-[46px]">
               <i class="fa-solid fa-file-signature text-amber-400 text-xs shrink-0"></i>
               <span class="truncate">Request Quote</span>
             </button>
@@ -469,19 +469,18 @@ require_once __DIR__ . '/includes/header.php';
             <span class="text-[10px] text-slate-300 font-bold bg-white/10 px-2 py-0.5 rounded">B2B Portal</span>
           </div>
           <h4 class="text-sm font-black text-white leading-snug">
-            Need Equipment Sourcing for Your Plant?
+            Explore Verified Machinery for Your Plant
           </h4>
           <p class="text-xs text-slate-200 leading-relaxed font-normal">
-            Post your technical machinery requirements to receive direct quotes from verified factory owners.
+            Browse verified machinery listings and click Enquire Now on any machine to connect directly with its seller.
           </p>
-          <button 
-            type="button" 
-            onclick="openRequirementModal()" 
+          <a 
+            href="/#catalog" 
             class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:scale-[1.02] transition-transform cursor-pointer"
           >
-            <i class="fa-solid fa-paper-plane text-xs"></i>
-            <span>Submit Instant Machinery RFQ</span>
-          </button>
+            <i class="fa-solid fa-boxes-stacked text-xs"></i>
+            <span>Browse Verified Machines</span>
+          </a>
         </div>
       </div>
 
@@ -555,15 +554,14 @@ require_once __DIR__ . '/includes/header.php';
                 <span>Equipment Sourcing Desk</span>
               </div>
               <h4 class="text-base sm:text-lg md:text-xl font-black text-white">Looking for Verified Industrial Machinery?</h4>
-              <p class="text-xs text-slate-300 leading-relaxed max-w-xl">Submit your technical requirement. Our B2B machinery desk connects you directly with matching available inventory.</p>
+              <p class="text-xs text-slate-300 leading-relaxed max-w-xl">Browse our verified machine catalog and click Enquire Now on any listing to connect directly with its seller.</p>
             </div>
-            <button 
-              type="button" 
-              onclick="openRequirementModal()" 
+            <a 
+              href="/#catalog" 
               class="w-full sm:w-auto bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black py-3 px-6 rounded-xl text-xs uppercase tracking-wider whitespace-nowrap shadow-lg shadow-amber-400/20 transition-all hover:scale-105 cursor-pointer border border-amber-300 text-center"
             >
-              Post Machine RFQ
-            </button>
+              Browse Machines &amp; Enquire
+            </a>
           </div>
 
           <!-- Tags Bar -->
@@ -709,7 +707,7 @@ require_once __DIR__ . '/includes/header.php';
                     <span class="truncate">View Details</span>
                     <i class="fa-solid fa-arrow-right text-[10px] shrink-0"></i>
                   </a>
-                  <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full px-2 sm:px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1 sm:gap-1.5 transition-all text-center border border-amber-300 shadow-sm cursor-pointer min-h-[42px]">
+                  <button type="button" onclick="openInquiryModal('<?php echo htmlspecialchars((string)($m['id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>')" class="col-span-1 col-1 w-full px-2 sm:px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center gap-1 sm:gap-1.5 transition-all text-center border border-amber-300 shadow-sm cursor-pointer min-h-[42px]">
                     <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
                     <span class="truncate">Enquire Now</span>
                   </button>
@@ -725,13 +723,13 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-magnifying-glass"></i>
               </div>
               <div>
-                <div class="text-xs sm:text-sm font-black text-slate-900">Looking for a specific model or technical specification?</div>
-                <div class="text-[11px] text-slate-600">Post your technical machinery requirement. Our B2B desk will source and verify it for you.</div>
+                <div class="text-xs sm:text-sm font-black text-slate-900">Looking for a specific machine or technical specification?</div>
+                <div class="text-[11px] text-slate-600">Browse all verified listings in our catalog and enquire directly on the model you need.</div>
               </div>
             </div>
-            <button type="button" onclick="openRequirementModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-joule-blue text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0 cursor-pointer">
-              Post Machine Requirement &rarr;
-            </button>
+            <a href="/#catalog" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-joule-blue text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0 cursor-pointer text-center">
+              Browse All Machines &rarr;
+            </a>
           </div>
         </section>
         <?php endif; ?>
@@ -749,23 +747,8 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </div>
 
-          <div class="space-y-3 pt-2">
-            <?php foreach ($article['faqs'] as $fIdx => $faq): ?>
-              <details class="group bg-slate-50 hover:bg-slate-100/70 rounded-xl border border-slate-200 open:bg-blue-50/40 open:border-blue-300 transition-colors">
-                <summary class="flex items-center justify-between p-4 cursor-pointer font-bold text-xs sm:text-sm text-slate-900 select-none">
-                  <span class="flex items-center gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-100 text-joule-brightblue text-[10px] font-black flex items-center justify-center shrink-0">
-                      Q<?php echo ($fIdx + 1); ?>
-                    </span>
-                    <span><?php echo htmlspecialchars($faq['q']); ?></span>
-                  </span>
-                  <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform ml-2"></i>
-                </summary>
-                <div class="px-5 pb-4 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-200/60 pt-3">
-                  <?php echo htmlspecialchars($faq['a']); ?>
-                </div>
-              </details>
-            <?php endforeach; ?>
+          <div class="pt-1">
+            <?php echo renderJmhFaqItems($article['faqs']); ?>
           </div>
         </section>
         <?php endif; ?>
@@ -867,19 +850,18 @@ require_once __DIR__ . '/includes/header.php';
             <span>B2B Machinery Sourcing</span>
           </div>
           <h4 class="text-base font-black text-white leading-snug">
-            Need Verified Used Machinery for Your Plant?
+            Browse Verified Used Machinery Inventory
           </h4>
           <p class="text-xs text-slate-300 leading-relaxed">
-            Connect with verified machinery listings. Submit your machine requirements to receive structured pricing from our mediated B2B desk.
+            Explore verified machine listings across every category and submit a direct enquiry on the exact model you want.
           </p>
-          <button 
-            type="button" 
-            onclick="openRequirementModal()" 
+          <a 
+            href="/#catalog" 
             class="w-full bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300"
           >
-            <i class="fa-solid fa-paper-plane"></i>
-            <span>Post an Equipment RFQ</span>
-          </button>
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Browse &amp; Enquire Now</span>
+          </a>
         </div>
 
         <!-- SIDEBAR LIVE MACHINERY INVENTORY WIDGET -->
@@ -922,14 +904,13 @@ require_once __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
           </div>
 
-          <button 
-            type="button" 
-            onclick="openRequirementModal()" 
+          <a 
+            href="/category" 
             class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors border border-slate-300 cursor-pointer"
           >
-            <i class="fa-solid fa-file-signature text-amber-500 text-xs"></i>
-            <span>Submit Custom Sourcing RFQ</span>
-          </button>
+            <i class="fa-solid fa-shapes text-amber-500 text-xs"></i>
+            <span>Browse All Categories</span>
+          </a>
         </div>
         <?php endif; ?>
 

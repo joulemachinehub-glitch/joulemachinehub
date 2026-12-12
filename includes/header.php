@@ -10,6 +10,7 @@ if (!headers_sent() && !ob_get_level()) {
 // Header component for Joule Machine Hub with Auth Integration & Enhanced Navigation
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../data/machines.php';
+require_once __DIR__ . '/faq_accordion.php';
 
 $currentCategory = isset($_GET['category']) ? $_GET['category'] : 'All Categories';
 $currentCity = isset($_GET['city']) ? $_GET['city'] : 'All Cities';
@@ -492,10 +493,10 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
         </div>
       </div>
 
-      <!-- Instant Machine Enquiry Form Button in Drawer -->
-      <button type="button" onclick="closeMobileMenu(); openRequirementModal();" class="block w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm text-center border border-emerald-600 shadow-sm cursor-pointer">
-        <i class="fa-solid fa-file-signature mr-1.5"></i> Instant Machine Enquiry Form
-      </button>
+      <!-- Browse Machinery Button in Drawer -->
+      <a href="/#catalog" onclick="toggleMobileMenu()" class="block w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm text-center border border-emerald-600 shadow-sm cursor-pointer">
+        <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Browse Machinery &amp; Enquire
+      </a>
     </div>
 
   </header>

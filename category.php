@@ -457,12 +457,12 @@ require_once __DIR__ . '/includes/header.php';
       </div>
       <h3 class="font-bold text-slate-800 text-base">No listings currently active in this category filter</h3>
       <p class="text-xs text-slate-500 max-w-md mx-auto">
-        Please reset your filters or post a requirement to notify verified plant liquidators immediately.
+        Please reset your filters or explore other verified machinery categories available on Joule Machine Hub.
       </p>
       <div class="pt-2">
-        <button type="button" onclick="openRequirementModal()" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl">
-          Post Buy Requirement (RFQ)
-        </button>
+        <a href="/category" class="inline-block bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl">
+          View All Categories
+        </a>
       </div>
     </div>
   <?php endif; ?>
@@ -610,40 +610,19 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
 
-      <div class="space-y-3">
-        <?php foreach ($categoryFaqs as $fIndex => $fItem): ?>
-          <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
-            <button 
-              type="button" 
-              onclick="toggleCategoryFaq(<?php echo $fIndex; ?>)" 
-              class="w-full p-4 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer hover:bg-slate-100/60 transition-colors"
-            >
-              <span class="flex items-center gap-3">
-                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold"><?php echo $fIndex + 1; ?></span>
-                <span><?php echo htmlspecialchars($fItem['q']); ?></span>
-              </span>
-              <span id="cat-faq-icon-<?php echo $fIndex; ?>" class="w-6 h-6 rounded-lg bg-white text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 <?php echo $fIndex === 0 ? 'rotate-180' : ''; ?>">
-                <i class="fa-solid fa-chevron-down"></i>
-              </span>
-            </button>
-            <div id="cat-faq-ans-<?php echo $fIndex; ?>" class="<?php echo $fIndex === 0 ? '' : 'hidden'; ?> px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-200/60 bg-white">
-              <p class="mt-2"><?php echo htmlspecialchars($fItem['a']); ?></p>
-            </div>
-          </div>
-        <?php endforeach; ?>
-      </div>
+      <?php echo renderJmhFaqItems($categoryFaqs); ?>
 
-      <!-- Category RFQ & Seller Contact Banner -->
+      <!-- Category Catalog & Seller Contact Banner -->
       <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
         <div>
-          <div class="font-black text-slate-900 text-sm">Need a specific <?php echo htmlspecialchars($categoryName); ?> model?</div>
-          <div class="text-slate-600 text-[11px] mt-0.5">Submit your target machine specifications and budget. Our mediator desk connects you with sellers globally.</div>
+          <div class="font-black text-slate-900 text-sm">Looking for a specific <?php echo htmlspecialchars($categoryName); ?> model?</div>
+          <div class="text-slate-600 text-[11px] mt-0.5">Browse verified machine listings and click Enquire Now on the unit you need to connect directly with its seller.</div>
         </div>
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
-          <button type="button" onclick="openRequirementModal()" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
-            <i class="fa-solid fa-file-signature"></i>
-            <span>Submit RFQ</span>
-          </button>
+          <a href="/#catalog" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Browse All Machines</span>
+          </a>
           <a href="register.php?role=seller" rel="nofollow" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-store text-amber-400"></i>
             <span>Sell in this Category</span>
@@ -674,20 +653,6 @@ function sortCategoryMachines(criteria) {
   });
   
   cards.forEach(card => grid.appendChild(card));
-}
-
-function toggleCategoryFaq(idx) {
-  const ans = document.getElementById('cat-faq-ans-' + idx);
-  const icon = document.getElementById('cat-faq-icon-' + idx);
-  if (!ans) return;
-  const isHidden = ans.classList.contains('hidden');
-  if (isHidden) {
-    ans.classList.remove('hidden');
-    if (icon) icon.classList.add('rotate-180');
-  } else {
-    ans.classList.add('hidden');
-    if (icon) icon.classList.remove('rotate-180');
-  }
 }
 
 document.addEventListener('DOMContentLoaded', function() {

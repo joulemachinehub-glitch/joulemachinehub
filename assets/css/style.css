@@ -627,6 +627,17 @@ a, button, input, select, textarea, label {
   }
 }
 
+/* Swipeable Reviews Carousel */
+.jmh-review-track {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.jmh-review-track::-webkit-scrollbar {
+  display: none;
+}
+
 
 
 

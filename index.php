@@ -252,10 +252,10 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-boxes-stacked"></i>
           <span>Browse Machinery</span>
         </a>
-        <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 border border-emerald-300 cursor-pointer min-h-[44px]">
-          <i class="fa-solid fa-file-signature"></i>
-          <span>Submit RFQ</span>
-        </button>
+        <a href="/category" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 border border-emerald-300 cursor-pointer min-h-[44px]">
+          <i class="fa-solid fa-shapes"></i>
+          <span>Categories</span>
+        </a>
         <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
           <i class="fa-solid fa-store text-amber-400"></i>
           <span>List Machinery</span>
@@ -862,32 +862,29 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
       </div>
 
-      <!-- 6. Buyer Direct Assistance & RFQ Callout -->
+      <!-- 6. Buyer Direct Assistance Callout -->
       <div class="border-t border-slate-100 pt-2.5 space-y-2">
         <div class="bg-gradient-to-br from-slate-900 to-joule-blue text-white p-2.5 rounded-xl shadow-xs space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-black text-amber-300 uppercase tracking-wide flex items-center gap-1">
-              <i class="fa-solid fa-headset"></i> Procurement Desk
+              <i class="fa-solid fa-headset"></i> Direct Product Enquiry
             </span>
             <span class="text-[9px] bg-emerald-500/20 text-emerald-300 font-bold px-1.5 py-0.5 rounded-full flex items-center gap-1 border border-emerald-500/30">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Direct
             </span>
           </div>
-          <div class="pt-0.5">
-            <button type="button" onclick="openRequirementModal()" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-1.5 px-2 rounded-lg text-[10px] text-center transition-colors flex items-center justify-center gap-1 shadow-xs cursor-pointer">
-              <i class="fa-solid fa-file-signature text-[9px]"></i> Submit Machine Inquiry
-            </button>
-          </div>
+          <p class="text-[10px] text-blue-100 leading-snug">
+            Click <strong>Enquire Now</strong> on any machine card to connect directly with its verified seller.
+          </p>
         </div>
 
-        <button 
-          type="button" 
-          onclick="openRequirementModal()" 
+        <a 
+          href="/category" 
           class="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-bold py-1.5 rounded-lg text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200"
         >
-          <i class="fa-solid fa-plus-circle text-blue-600"></i>
-          <span>Can't Find Model? Post RFQ</span>
-        </button>
+          <i class="fa-solid fa-shapes text-blue-600"></i>
+          <span>Browse All Categories</span>
+        </a>
       </div>
 
       </aside>
@@ -1602,10 +1599,10 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         <i class="fa-solid fa-layer-group text-amber-400"></i>
         <span>View Paid Plans</span>
       </a>
-      <button type="button" onclick="openRequirementModal()" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-4 sm:px-6 py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 border border-emerald-400/30 transition-all hover:scale-105 cursor-pointer min-h-[44px]">
-        <i class="fa-solid fa-file-signature text-emerald-400"></i>
-        <span>Submit Buyer RFQ</span>
-      </button>
+      <a href="#catalog" onclick="scrollToCatalog();" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-4 sm:px-6 py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 border border-emerald-400/30 transition-all hover:scale-105 cursor-pointer min-h-[44px]">
+        <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
+        <span>Browse Verified Machines</span>
+      </a>
     </div>
   </div>
 </section>
@@ -1847,73 +1844,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
   </div>
 </section>
 
-<!-- 4. FAST RFQ LEAD GENERATION DESK (Worldwide Machinery RFQ) -->
-<section class="bg-gradient-to-r from-blue-900 via-joule-blue to-slate-900 text-white py-12 border-t-4 border-joule-yellow">
-  <div class="max-w-7xl mx-auto px-4">
-    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 lg:p-10 border border-white/20 shadow-2xl">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        <div class="lg:col-span-7 space-y-3">
-          <span class="bg-joule-yellow text-slate-950 font-black text-[10px] uppercase px-3 py-1 rounded-full">
-            Global Machinery RFQ Broadcast
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-black text-white leading-snug">
-            Submit RFQ – Global Industrial Machinery Sourcing Desk
-          </h2>
-          <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-            Submit your machinery requirements below. We broadcast your request to verified manufacturing plants, importers and dealers across 50+ countries. Get direct factory price offers with competitive international pricing.
-          </p>
-          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300 pt-2">
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-joule-yellow"></i> 100% Free Service</span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-joule-yellow"></i> 0% Buyer Commission</span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-joule-yellow"></i> GST Verified Plants</span>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 text-slate-800 shadow-xl border-2 border-joule-yellow">
-          <h3 class="font-black text-slate-950 text-base mb-1">Instant RFQ Requirement</h3>
-          <p class="text-[11px] text-slate-500 mb-3">Verified sellers with matching equipment will send direct price quotations.</p>
-
-          <form id="homeRfqForm" onsubmit="submitRequirement(event)" class="space-y-2.5 text-xs">
-            <input type="hidden" name="form_type" value="requirement">
-            <div id="homeRfqError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-3 py-2 rounded-xl"></div>
-            <div>
-              <input type="text" name="required_machine" required placeholder="Machine Needed * (e.g. 200T Press, Haas VMC)" class="w-full px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" name="buyer_name" required placeholder="Your Full Name *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
-              <input type="text" name="buyer_company" required placeholder="Company Name *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="email" name="buyer_email" required placeholder="Email Address *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
-              <input type="tel" name="buyer_phone" required placeholder="Mobile Number *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-black text-slate-900">
-            </div>
-            <div>
-              <input type="text" name="budget" required placeholder="Target Budget *" class="w-full min-w-0 px-3 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <select name="country" id="homeRfqCountry" required class="w-full min-w-0 px-2.5 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold bg-white text-slate-800">
-                <option value="">Country *</option>
-              </select>
-              <select name="state" id="homeRfqState" required class="w-full min-w-0 px-2.5 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold bg-white text-slate-800">
-                <option value="">State *</option>
-              </select>
-              <select name="preferred_city" id="homeRfqCity" required class="w-full min-w-0 px-2.5 py-2 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold bg-white text-slate-800">
-                <option value="">City *</option>
-              </select>
-            </div>
-            <button type="submit" class="w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300">
-              <i class="fa-solid fa-paper-plane"></i>
-              <span>Receive Direct Factory Quotes</span>
-            </button>
-          </form>
-        </div>
-
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- 5. FREQUENTLY ASKED QUESTIONS (Simple Accordion Design) -->
 <section id="faqs" class="bg-slate-50 py-12 sm:py-16 border-t border-slate-200 scroll-mt-36">
   <div class="max-w-4xl mx-auto px-4 space-y-8">
@@ -1931,179 +1861,55 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       </p>
     </div>
 
-    <!-- Accordion Items Container -->
-    <div class="space-y-3">
-
-      <!-- FAQ 1 -->
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden shadow-xs">
-        <button 
-          type="button" 
-          onclick="toggleFaq(1)" 
-          class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">1</span>
-            <span>How do I submit an enquiry for a machine?</span>
-          </span>
-          <span id="faq-icon-1" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200 rotate-180">
-            <i class="fa-solid fa-chevron-down"></i>
-          </span>
-        </button>
-        <div id="faq-ans-1" class="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
-          <p class="mt-2.5">
-            When you click <strong>"Enquire Now"</strong> or <strong>"Get Best Price"</strong>, simply enter your contact details and machine requirements. Your enquiry is forwarded directly to the listing seller so you can discuss machine availability, pricing, and purchase arrangements.
-          </p>
-        </div>
-      </div>
-
-      <!-- FAQ 2 -->
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden shadow-xs">
-        <button 
-          type="button" 
-          onclick="toggleFaq(2)" 
-          class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">2</span>
-            <span>Can I inspect the machine before making a purchase?</span>
-          </span>
-          <span id="faq-icon-2" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200">
-            <i class="fa-solid fa-chevron-down"></i>
-          </span>
-        </button>
-        <div id="faq-ans-2" class="hidden px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
-          <p class="mt-2.5">
-            Yes. Once an enquiry is submitted, you can connect directly with the listing seller to request operating videos, maintenance logs, and coordinate an on-site physical inspection at the machine's current location before completing your purchase.
-          </p>
-        </div>
-      </div>
-
-      <!-- FAQ 3 -->
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden shadow-xs">
-        <button 
-          type="button" 
-          onclick="toggleFaq(3)" 
-          class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">3</span>
-            <span>What is Joule Machine Hub and how does it work?</span>
-          </span>
-          <span id="faq-icon-3" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200">
-            <i class="fa-solid fa-chevron-down"></i>
-          </span>
-        </button>
-        <div id="faq-ans-3" class="hidden px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
-          <p class="mt-2.5">
-            Joule Machine Hub is an online B2B industrial machinery portal that acts as a mediator connecting machinery buyers with machine owners and sellers worldwide. Sellers list their surplus, used, or new machinery on our portal, and interested buyers can browse machine specifications and connect directly with sellers for pricing and purchase terms.
-          </p>
-        </div>
-      </div>
-
-      <!-- FAQ 4 -->
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden shadow-xs">
-        <button 
-          type="button" 
-          onclick="toggleFaq(4)" 
-          class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">4</span>
-            <span>How are machine listings added to Joule Machine Hub?</span>
-          </span>
-          <span id="faq-icon-4" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200">
-            <i class="fa-solid fa-chevron-down"></i>
-          </span>
-        </button>
-        <div id="faq-ans-4" class="hidden px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
-          <p class="mt-2.5">
-            Machine owners and sellers register their machines with detailed technical specifications, manufacturer details, photographs, and current machine location. Once submitted, listings are published on our marketplace for industrial buyers across India and internationally.
-          </p>
-        </div>
-      </div>
-
-      <!-- FAQ 5 -->
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden shadow-xs">
-        <button 
-          type="button" 
-          onclick="toggleFaq(5)" 
-          class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">5</span>
-            <span>Does Joule Machine Hub provide machine rigging, transportation, or delivery?</span>
-          </span>
-          <span id="faq-icon-5" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200">
-            <i class="fa-solid fa-chevron-down"></i>
-          </span>
-        </button>
-        <div id="faq-ans-5" class="hidden px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
-          <p class="mt-2.5">
-            No. Joule Machine Hub is an online machinery marketplace that connects buyers and sellers. Physical inspection, machinery rigging, transportation, delivery, and payment arrangements are handled independently and directly between the buyer and seller.
-          </p>
-        </div>
-      </div>
-
-      <!-- FAQ 6 -->
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden shadow-xs">
-        <button 
-          type="button" 
-          onclick="toggleFaq(6)" 
-          class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">6</span>
-            <span>How can a machine owner list equipment for sale?</span>
-          </span>
-          <span id="faq-icon-6" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200">
-            <i class="fa-solid fa-chevron-down"></i>
-          </span>
-        </button>
-        <div id="faq-ans-6" class="hidden px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
-          <p class="mt-2.5">
-            Machine owners can click the yellow <strong>"Sell"</strong> button in the navigation header, select an appropriate seller plan, and enter their machine details (brand, model, manufacturing year, technical parameters, location, and photos). Once listed, buyers can discover and enquire about your machine directly.
-          </p>
-        </div>
-      </div>
-
-      <!-- FAQ 7 -->
-      <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden shadow-xs">
-        <button 
-          type="button" 
-          onclick="toggleFaq(7)" 
-          class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer"
-        >
-          <span class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">7</span>
-            <span>Does Joule Machine Hub own or physically inspect the listed equipment?</span>
-          </span>
-          <span id="faq-icon-7" class="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200">
-            <i class="fa-solid fa-chevron-down"></i>
-          </span>
-        </button>
-        <div id="faq-ans-7" class="hidden px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100">
-          <p class="mt-2.5">
-            No. Machine specifications, photographs, pricing, availability, and location details are provided by the respective listing sellers. Joule Machine Hub operates as an online marketplace connecting machinery buyers and sellers and does not own or physically inspect the listed equipment. Buyers are responsible for independently verifying machine condition, specifications, seller credentials, commercial terms, and location before completing a transaction.
-          </p>
-        </div>
-      </div>
-
-    </div>
+    <!-- Accordion Items Container (All collapsed initially; click question to reveal answer) -->
+    <?php
+      $homeFaqs = [
+        [
+          'q' => 'How do I submit an enquiry for a machine?',
+          'a' => 'When you click <strong>"Enquire Now"</strong> or <strong>"Get Best Price"</strong>, simply enter your contact details and machine requirements. Your enquiry is forwarded directly to the listing seller so you can discuss machine availability, pricing, and purchase arrangements.'
+        ],
+        [
+          'q' => 'Can I inspect the machine before making a purchase?',
+          'a' => 'Yes. Once an enquiry is submitted, you can connect directly with the listing seller to request operating videos, maintenance logs, and coordinate an on-site physical inspection at the machine\'s current location before completing your purchase.'
+        ],
+        [
+          'q' => 'What is Joule Machine Hub and how does it work?',
+          'a' => 'Joule Machine Hub is an online B2B industrial machinery portal that acts as a mediator connecting machinery buyers with machine owners and sellers worldwide. Sellers list their surplus, used, or new machinery on our portal, and interested buyers can browse machine specifications and connect directly with sellers for pricing and purchase terms.'
+        ],
+        [
+          'q' => 'How are machine listings added to Joule Machine Hub?',
+          'a' => 'Machine owners and sellers register their machines with detailed technical specifications, manufacturer details, photographs, and current machine location. Once submitted, listings are published on our marketplace for industrial buyers across India and internationally.'
+        ],
+        [
+          'q' => 'Does Joule Machine Hub provide machine rigging, transportation, or delivery?',
+          'a' => 'No. Joule Machine Hub is an online machinery marketplace that connects buyers and sellers. Physical inspection, machinery rigging, transportation, delivery, and payment arrangements are handled independently and directly between the buyer and seller.'
+        ],
+        [
+          'q' => 'How can a machine owner list equipment for sale?',
+          'a' => 'Machine owners can click the yellow <strong>"Sell"</strong> button in the navigation header, select an appropriate seller plan, and enter their machine details (brand, model, manufacturing year, technical parameters, location, and photos). Once listed, buyers can discover and enquire about your machine directly.'
+        ],
+        [
+          'q' => 'Does Joule Machine Hub own or physically inspect the listed equipment?',
+          'a' => 'No. Machine specifications, photographs, pricing, availability, and location details are provided by the respective listing sellers. Joule Machine Hub operates as an online marketplace connecting machinery buyers and sellers and does not own or physically inspect the listed equipment. Buyers are responsible for independently verifying machine condition, specifications, seller credentials, commercial terms, and location before completing a transaction.'
+        ]
+      ];
+      echo renderJmhFaqItems($homeFaqs, true);
+    ?>
 
     <!-- Quick Help Contact Banner inside FAQ -->
     <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-6 text-center space-y-2">
-      <h3 class="font-black text-slate-900 text-sm sm:text-base">Have More Questions?</h3>
+      <h3 class="font-black text-slate-900 text-sm sm:text-base">Ready to Enquire About a Machine?</h3>
       <p class="text-xs text-slate-600 max-w-md mx-auto">
-        Connect with our B2B mediator portal to submit your machinery requirements or post an RFQ.
+        Browse our verified inventory and click <strong>Enquire Now</strong> on the specific machine you are interested in.
       </p>
       <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-center gap-2 sm:gap-3 pt-1 max-w-sm sm:max-w-none mx-auto jmh-mobile-grid-2">
-        <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto bg-joule-blue text-joule-yellow hover:bg-blue-900 font-black text-xs px-2 sm:px-4 py-2.5 rounded-xl flex items-center justify-center text-center gap-1.5 shadow-sm transition-colors cursor-pointer min-h-[40px]">
-          <i class="fa-solid fa-file-signature"></i>
-          <span>Instant RFQ</span>
-        </button>
-        <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-bold text-xs px-2 sm:px-4 py-2.5 rounded-xl flex items-center justify-center text-center gap-1.5 transition-colors cursor-pointer min-h-[40px]">
-          <span>Submit Query</span>
-        </button>
+        <a href="#catalog" onclick="scrollToCatalog();" class="col-span-1 col-1 w-full sm:w-auto bg-joule-blue text-joule-yellow hover:bg-blue-900 font-black text-xs px-2 sm:px-4 py-2.5 rounded-xl flex items-center justify-center text-center gap-1.5 shadow-sm transition-colors cursor-pointer min-h-[40px]">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span>Browse Catalog</span>
+        </a>
+        <a href="/category" class="col-span-1 col-1 w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 font-bold text-xs px-2 sm:px-4 py-2.5 rounded-xl flex items-center justify-center text-center gap-1.5 transition-colors cursor-pointer min-h-[40px]">
+          <span>All Categories</span>
+        </a>
       </div>
     </div>
 

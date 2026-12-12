@@ -628,21 +628,22 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 
   <!-- Frequently Asked Questions -->
-  <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-4 shadow-xs">
-    <h3 class="text-base sm:text-lg font-black text-slate-950 flex items-center gap-2">
-      <i class="fa-solid fa-circle-question text-joule-brightblue"></i>
-      <span>Frequently Asked Questions for <?php echo htmlspecialchars($cityName); ?> Machinery</span>
-    </h3>
-
-    <div class="space-y-3 pt-2 text-xs">
-      <?php foreach ($cityFaqs as $faq): ?>
-        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-1.5">
-          <div class="font-bold text-slate-900"><?php echo htmlspecialchars($faq['q']); ?></div>
-          <p class="text-slate-600 leading-relaxed"><?php echo htmlspecialchars($faq['a']); ?></p>
+  <section class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs">
+    <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-joule-brightblue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full mb-1.5">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>Help &amp; FAQs</span>
         </div>
-      <?php endforeach; ?>
+        <h3 class="text-lg sm:text-xl font-black text-slate-950">
+          Frequently Asked Questions for <?php echo htmlspecialchars($cityName); ?> Machinery
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Click any question below to view details on inspection, documentation, and local sourcing.</p>
+      </div>
     </div>
-  </div>
+
+    <?php echo renderJmhFaqItems($cityFaqs); ?>
+  </section>
 
 </main>
 

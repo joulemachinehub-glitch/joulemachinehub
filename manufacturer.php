@@ -361,9 +361,9 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <div>
-      <button type="button" onclick="openRequirementModal()" class="px-4 py-2 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-xs border border-amber-300 cursor-pointer">
-        <i class="fa-solid fa-file-signature mr-1"></i> Post RFQ for <?php echo htmlspecialchars($mfgName); ?>
-      </button>
+      <a href="/#catalog" class="inline-block px-4 py-2 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-xs border border-amber-300 cursor-pointer">
+        <i class="fa-solid fa-boxes-stacked mr-1"></i> Browse All Machinery
+      </a>
     </div>
   </div>
 
@@ -427,11 +427,11 @@ require_once __DIR__ . '/includes/header.php';
       <i class="fa-solid fa-boxes-packing text-slate-400 text-3xl"></i>
       <h3 class="font-black text-slate-900 text-base">No Current Listings for <?php echo htmlspecialchars($mfgName); ?></h3>
       <p class="text-xs text-slate-500 max-w-md mx-auto">
-        We frequently receive surplus equipment from manufacturing plant liquidations. Submit your RFQ below to be alerted when matching <?php echo htmlspecialchars($mfgName); ?> machines arrive.
+        We frequently receive surplus equipment from manufacturing plant liquidations. Browse our full catalog to enquire on available machines.
       </p>
-      <button type="button" onclick="openRequirementModal()" class="px-5 py-2.5 bg-joule-yellow text-slate-950 font-black text-xs rounded-xl shadow-xs">
-        Submit <?php echo htmlspecialchars($mfgName); ?> Requirement
-      </button>
+      <a href="/#catalog" class="inline-block px-5 py-2.5 bg-joule-yellow text-slate-950 font-black text-xs rounded-xl shadow-xs">
+        Browse All Machinery
+      </a>
     </div>
   <?php endif; ?>
 
@@ -471,31 +471,19 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
 
-      <div class="space-y-3">
-        <?php foreach ($currentMfg['faqs'] as $idx => $f): ?>
-          <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-1.5">
-            <h3 class="font-black text-slate-900 text-xs sm:text-sm flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5"><?php echo $idx + 1; ?></span>
-              <span><?php echo htmlspecialchars($f['q']); ?></span>
-            </h3>
-            <p class="text-xs text-slate-600 leading-relaxed pl-7">
-              <?php echo htmlspecialchars($f['a']); ?>
-            </p>
-          </div>
-        <?php endforeach; ?>
-      </div>
+      <?php echo renderJmhFaqItems($currentMfg['faqs']); ?>
 
-      <!-- Buyer RFQ CTA -->
+      <!-- Buyer Catalog CTA -->
       <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
         <div>
-          <div class="font-black text-slate-900 text-sm">Need a specific <?php echo htmlspecialchars($mfgName); ?> model?</div>
-          <div class="text-slate-600 text-[11px] mt-0.5">Submit your target machine specifications. Our mediator desk connects you with sellers globally.</div>
+          <div class="font-black text-slate-900 text-sm">Looking for a specific <?php echo htmlspecialchars($mfgName); ?> model?</div>
+          <div class="text-slate-600 text-[11px] mt-0.5">Browse verified machine listings and click Enquire Now on any machine to connect directly with its seller.</div>
         </div>
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
-          <button type="button" onclick="openRequirementModal()" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
-            <i class="fa-solid fa-file-signature"></i>
-            <span>Submit RFQ</span>
-          </button>
+          <a href="/#catalog" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Browse All Machines</span>
+          </a>
           <a href="register.php?role=seller" rel="nofollow" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-store text-amber-400"></i>
             <span>List <?php echo htmlspecialchars($mfgName); ?> Machine</span>

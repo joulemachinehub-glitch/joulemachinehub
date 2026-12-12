@@ -136,21 +136,8 @@
                 <span>Machinery Blog &amp; Guides</span>
               </a>
             </li>
-            <?php
-              if (file_exists(__DIR__ . '/../data/articles.php')) {
-                  require_once __DIR__ . '/../data/articles.php';
-              }
-              if (!empty($articles) && is_array($articles)):
-                foreach ($articles as $footerArt):
-            ?>
-            <li class="pl-3.5 border-l border-slate-800">
-              <a href="/blog/<?php echo htmlspecialchars($footerArt['slug']); ?>" class="text-[11px] text-slate-400 hover:text-joule-yellow transition-colors block leading-snug">
-                <?php echo htmlspecialchars($footerArt['short_title'] ?? $footerArt['title']); ?>
-              </a>
-            </li>
-            <?php endforeach; endif; ?>
             <li>
-              <button type="button" onclick="openRequirementModal()" class="hover:text-white transition-colors cursor-pointer text-left block">Contact Us</button>
+              <a href="/#catalog" class="hover:text-white transition-colors block">Browse Machinery</a>
             </li>
             <li>
               <a href="/#faqs" class="hover:text-white transition-colors block">Privacy Policy</a>
@@ -262,7 +249,7 @@
         </div>
 
         <!-- BIG NATIVE CALL BUTTON -->
-        <button type="button" onclick="closeCallModal(); openInquiryModal();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl flex items-center justify-center gap-2.5 sm:gap-3 shadow-lg shadow-emerald-600/30 transition-transform hover:scale-[1.01] cursor-pointer">
+        <button type="button" onclick="closeCallModal(); openInquiryModal(window.jmhCurrentMachine);" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl flex items-center justify-center gap-2.5 sm:gap-3 shadow-lg shadow-emerald-600/30 transition-transform hover:scale-[1.01] cursor-pointer">
           <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-file-signature"></i>
           </div>
@@ -304,6 +291,7 @@
         <img id="inquiryModalImg" src="" alt="Machine" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0">
         <div class="min-w-0 flex-1 text-xs">
           <div id="inquiryModalTitle" class="font-bold text-slate-900 truncate"></div>
+          <div id="inquiryModalMeta" class="text-[11px] font-semibold text-slate-600 truncate"></div>
           <div id="inquiryModalPrice" class="text-joule-brightblue font-black text-sm"></div>
           <div class="text-slate-500 text-[11px]">Seller: <span id="inquiryModalSeller" class="font-semibold text-slate-700"></span></div>
         </div>
@@ -324,7 +312,14 @@
 
         <form id="inquiryForm" onsubmit="submitInquiry(event)" autocomplete="off" class="space-y-3 text-xs">
           <input type="hidden" name="form_type" value="inquiry">
+          <input type="hidden" name="machine_id" id="inqMachineId" value="">
           <input type="hidden" name="machine_title" id="inqMachineTitle" value="">
+          <input type="hidden" name="machine_brand" id="inqMachineBrand" value="">
+          <input type="hidden" name="machine_model" id="inqMachineModel" value="">
+          <input type="hidden" name="machine_category" id="inqMachineCategory" value="">
+          <input type="hidden" name="machine_year" id="inqMachineYear" value="">
+          <input type="hidden" name="machine_location" id="inqMachineLocation" value="">
+          <input type="hidden" name="machine_url" id="inqMachineUrl" value="">
           <input type="hidden" name="machine_price" id="inqMachinePrice" value="">
           <input type="hidden" name="seller_name" id="inqSellerName" value="">
 
@@ -542,110 +537,15 @@
     </div>
   </div>
 
-  <!-- 4. POST REQUIREMENT MODAL (Matchmaking) -->
-  <div id="requirementModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-blue relative animate-in fade-in duration-200">
-      
-      <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between gap-2 border-b-2 border-joule-yellow shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center font-bold text-lg shrink-0">
-            <i class="fa-solid fa-bullhorn"></i>
-          </div>
-          <div class="min-w-0">
-            <span class="text-[10px] uppercase font-black text-joule-yellow">Direct Seller Broadcast</span>
-            <h3 class="text-sm sm:text-base font-black text-white leading-tight">Post Your Buy Requirement</h3>
-          </div>
-        </div>
-        <button onclick="closeRequirementModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0">
-          ✕
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
-        <div id="requirementSuccess" class="hidden text-center py-6 space-y-3">
-          <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
-            ✓
-          </div>
-          <h4 class="text-lg font-black text-slate-900">Requirement Broadcasted!</h4>
-          <p class="text-xs text-slate-600">Verified machinery sellers matching your specifications have been notified and will call you directly.</p>
-          <button onclick="closeRequirementModal()" class="bg-joule-blue text-white font-bold text-xs py-2 px-6 rounded-xl mt-2 cursor-pointer">
-            Done
-          </button>
-        </div>
-
-        <form id="requirementForm" onsubmit="submitRequirement(event)" autocomplete="off" class="space-y-3 text-xs">
-          <input type="hidden" name="form_type" value="requirement">
-          <div id="requirementError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs px-3 py-2 rounded-xl"></div>
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Required Machine Type / Model *</label>
-            <input type="text" name="required_machine" required autocomplete="off" placeholder="Enter machine type or model needed" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-slate-700 font-bold mb-1">Your Full Name *</label>
-              <input type="text" name="buyer_name" required autocomplete="off" placeholder="Enter your full name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-700 font-bold mb-1">Company Name *</label>
-              <input type="text" name="buyer_company" required autocomplete="off" placeholder="Enter company name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-slate-700 font-bold mb-1">Email Address *</label>
-              <input type="email" name="buyer_email" required autocomplete="off" placeholder="Enter your email address" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-700 font-bold mb-1">Mobile / Phone Number *</label>
-              <input type="tel" name="buyer_phone" required autocomplete="off" placeholder="Enter mobile number" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs font-bold text-slate-900">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Your Budget Range *</label>
-            <input type="text" name="budget" required autocomplete="off" placeholder="Enter target budget" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="min-w-0">
-              <label class="block text-slate-700 font-bold mb-1">Country *</label>
-              <select name="country" id="reqCountry" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
-                <option value="">Select Country *</option>
-              </select>
-            </div>
-            <div class="min-w-0">
-              <label class="block text-slate-700 font-bold mb-1">State / Province *</label>
-              <select name="state" id="reqState" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
-                <option value="">Select State *</option>
-              </select>
-            </div>
-            <div class="min-w-0">
-              <label class="block text-slate-700 font-bold mb-1">City *</label>
-              <select name="preferred_city" id="reqCity" required class="w-full min-w-0 px-2.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 text-xs bg-white font-semibold">
-                <option value="">Select City *</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <button type="submit" id="reqSubmitBtn" class="w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-3 px-4 rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300">
-              <i class="fa-solid fa-paper-plane"></i>
-              <span>Receive Direct Quotes from Verified Sellers</span>
-            </button>
-          </div>
-        </form>
-      </div>
-
-    </div>
-  </div>
-
 <?php if ($showMobileStickyBar): ?>
   <!-- UNIFIED MOBILE STICKY BOTTOM ACTION BAR (Native App Feel on Mobile & Tablet < 1024px) -->
   <aside id="mobileStickyActionBar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-slate-200 px-2 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2 shadow-2xl floating-mobile-bar">
     <?php if (!empty($isSingleProductPage) && !empty($machine)): 
-      $mSafeJson = htmlspecialchars(json_encode($machine), ENT_QUOTES, 'UTF-8');
+      $mForBar = $machine;
+      if (function_exists('getMachineUrl')) {
+        $mForBar['url'] = '/' . ltrim(getMachineUrl($machine), '/');
+      }
+      $mSafeJson = htmlspecialchars(json_encode($mForBar), ENT_QUOTES, 'UTF-8');
     ?>
       <!-- Product Page Specific Mobile Bar: Direct Inquiry Form & Best Price -->
       <button type="button" onclick="openInquiryModal(<?php echo $mSafeJson; ?>)" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
@@ -658,11 +558,11 @@
         <span>Best Price</span>
       </button>
     <?php elseif (str_contains($_SERVER['REQUEST_URI'] ?? '', 'blog') || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'blog')): ?>
-      <!-- Blog & Article Reading Mode: Quick Inquiry & Categories -->
-      <button type="button" onclick="openRequirementModal()" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
-        <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
-        <span>Post RFQ</span>
-      </button>
+      <!-- Blog & Article Reading Mode: Browse Machines & Categories -->
+      <a href="/#catalog" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+        <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
+        <span>Machines</span>
+      </a>
 
       <a href="/category" class="flex-1 min-w-0 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
         <i class="fa-solid fa-shapes text-xs shrink-0"></i>
@@ -674,18 +574,18 @@
         <span>Guides</span>
       </a>
     <?php else: ?>
-      <!-- Global Mobile Bar: Quick Enquiry & Filter/RFQ Drawer -->
-      <button type="button" onclick="openRequirementModal()" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
-        <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
-        <span>Enquire</span>
-      </button>
+      <!-- Global Mobile Bar: Browse Machines, Categories & Filters -->
+      <a href="/#catalog" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+        <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
+        <span>Machines</span>
+      </a>
 
-      <button type="button" onclick="openRequirementModal()" class="flex-1 min-w-0 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2 sm:px-2.5 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
-        <i class="fa-solid fa-clipboard-list text-xs shrink-0"></i>
-        <span>Post RFQ</span>
-      </button>
+      <a href="/category" class="flex-1 min-w-0 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2 sm:px-2.5 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-shapes text-xs shrink-0"></i>
+        <span>Categories</span>
+      </a>
 
-      <button type="button" onclick="if (document.getElementById('mobileFilterDrawerModal')) { openMobileFilterDrawer(); } else { window.location.href = 'index.php#catalog'; }" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+      <button type="button" onclick="if (document.getElementById('mobileFilterDrawerModal')) { openMobileFilterDrawer(); } else { window.location.href = '/#catalog'; }" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
         <i class="fa-solid fa-sliders text-xs shrink-0"></i>
         <span>Filters</span>
       </button>
@@ -713,7 +613,9 @@
               'model' => $m['model'] ?? '',
               'category' => $m['category'] ?? '',
               'city' => $m['city'] ?? '',
-              'country' => $m['country'] ?? ''
+              'country' => $m['country'] ?? '',
+              'slug' => $m['slug'] ?? '',
+              'url' => function_exists('getMachineUrl') ? ('/' . ltrim(getMachineUrl($m), '/')) : (!empty($m['slug']) ? '/product/' . ltrim($m['slug'], '/') : '')
             ];
           }
         }

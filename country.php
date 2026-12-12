@@ -79,7 +79,30 @@ $pageRobots = $isCountryFiltered
     ? 'noindex, follow'
     : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-// JSON-LD Breadcrumbs and CollectionPage Schema
+$countryFaqs = [
+    [
+        'q' => "How can I inspect a machine listed in " . $currentHub['name'] . "?",
+        'a' => "Once an enquiry is submitted, you can request operating videos, maintenance records, and coordinate on-site physical inspection directly with the listing seller in " . $currentHub['name'] . "."
+    ],
+    [
+        'q' => "Can operational condition and photographs be verified before purchase?",
+        'a' => "Yes. Buyers can request timestamped photos, live walkthrough videos, and technical specification sheets directly from the listing seller."
+    ],
+    [
+        'q' => "Does Joule Machine Hub provide rigging or transport in " . $currentHub['name'] . "?",
+        'a' => "No. Joule Machine Hub is an online marketplace that connects buyers and sellers. Physical inspection, machinery rigging, transportation, export documentation, and delivery are arranged directly between the buyer and seller."
+    ],
+    [
+        'q' => "What commercial documentation is provided by the seller?",
+        'a' => "Sellers provide commercial documentation (e.g. GST invoice in India, CE declaration or commercial invoice for international equipment) directly to the buyer upon agreement."
+    ],
+    [
+        'q' => "How does Joule Machine Hub facilitate machinery sourcing in " . $currentHub['name'] . "?",
+        'a' => "Joule Machine Hub operates as an online B2B mediator portal connecting machinery buyers with verified equipment owners and sellers in " . $currentHub['name'] . " and globally."
+    ]
+];
+
+// JSON-LD Breadcrumbs, CollectionPage, ItemList and FAQPage Schema
 $jsonLd = [
     '@context' => 'https://schema.org/',
     '@graph' => [
@@ -130,6 +153,19 @@ $jsonLd = [
                     'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
                 ];
             }, array_slice($countryMachines, 0, 10), array_keys(array_slice($countryMachines, 0, 10))))
+        ],
+        [
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(function($f) {
+                return [
+                    '@type' => 'Question',
+                    'name' => $f['q'],
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => $f['a']
+                    ]
+                ];
+            }, $countryFaqs)
         ]
     ]
 ];
@@ -386,15 +422,15 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <h3 class="text-xl font-black text-slate-900">No Machines Found in <?php echo htmlspecialchars($selectedCity !== 'All Cities' ? $selectedCity : $currentHub['name']); ?></h3>
         <p class="text-xs text-slate-500 max-w-sm mx-auto">
-          We are adding verified listings from this cluster daily. Submit an instant RFQ to request direct factory quotes.
+          We are adding verified listings from this cluster daily. Explore our global catalog to enquire on available machines.
         </p>
         <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-2">
           <a href="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>#catalog" class="w-full sm:w-auto text-center bg-joule-blue text-joule-yellow font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm">
             View All in <?php echo htmlspecialchars($currentHub['name']); ?>
           </a>
-          <button type="button" onclick="openRequirementModal()" class="w-full sm:w-auto text-center bg-joule-yellow text-slate-950 font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm cursor-pointer">
-            Post RFQ Requirement
-          </button>
+          <a href="/#catalog" class="w-full sm:w-auto text-center bg-joule-yellow text-slate-950 font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm cursor-pointer">
+            Browse Global Catalog
+          </a>
         </div>
       </div>
     <?php else: ?>
@@ -621,76 +657,9 @@ require_once __DIR__ . '/includes/header.php';
       </p>
     </div>
 
-    <div class="space-y-3">
-      <?php 
-      $countryFaqs = [
-        [
-          'q' => "How can I inspect a machine listed in " . $currentHub['name'] . "?",
-          'a' => "Once an enquiry is submitted, you can request operating videos, maintenance records, and coordinate on-site physical inspection directly with the listing seller in " . $currentHub['name'] . "."
-        ],
-        [
-          'q' => "Can operational condition and photographs be verified before purchase?",
-          'a' => "Yes. Buyers can request timestamped photos, live walkthrough videos, and technical specification sheets directly from the listing seller."
-        ],
-        [
-          'q' => "Does Joule Machine Hub provide rigging or transport in " . $currentHub['name'] . "?",
-          'a' => "No. Joule Machine Hub is an online marketplace that connects buyers and sellers. Physical inspection, machinery rigging, transportation, export documentation, and delivery are arranged directly between the buyer and seller."
-        ],
-        [
-          'q' => "What commercial documentation is provided by the seller?",
-          'a' => "Sellers provide commercial documentation (e.g. GST invoice in India, CE declaration or commercial invoice for international equipment) directly to the buyer upon agreement."
-        ],
-        [
-          'q' => "How does Joule Machine Hub facilitate machinery sourcing in " . $currentHub['name'] . "?",
-          'a' => "Joule Machine Hub operates as an online B2B mediator portal connecting machinery buyers with verified equipment owners and sellers in " . $currentHub['name'] . " and globally."
-        ]
-      ];
-
-      foreach ($countryFaqs as $idx => $faq): 
-      ?>
-        <div class="border-2 border-slate-200 hover:border-joule-brightblue rounded-2xl overflow-hidden transition-all shadow-xs">
-          <button 
-            type="button" 
-            onclick="toggleCountryFaq(<?php echo $idx; ?>)" 
-            class="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-black text-slate-900 text-xs sm:text-sm cursor-pointer bg-slate-50/50 hover:bg-blue-50/40"
-          >
-            <span class="flex items-center gap-3">
-              <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs shrink-0 font-bold">
-                <?php echo $idx + 1; ?>
-              </span>
-              <span><?php echo htmlspecialchars($faq['q']); ?></span>
-            </span>
-            <span id="country-faq-icon-<?php echo $idx; ?>" class="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center text-xs shrink-0 transition-transform duration-200">
-              <i class="fa-solid fa-chevron-down"></i>
-            </span>
-          </button>
-          <div id="country-faq-ans-<?php echo $idx; ?>" class="hidden px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-white">
-            <p class="mt-3">
-              <?php echo htmlspecialchars($faq['a']); ?>
-            </p>
-          </div>
-        </div>
-      <?php endforeach; ?>
-    </div>
+    <?php echo renderJmhFaqItems($countryFaqs); ?>
   </section>
 
 </main>
-
-<script>
-function toggleCountryFaq(idx) {
-  const ans = document.getElementById('country-faq-ans-' + idx);
-  const icon = document.getElementById('country-faq-icon-' + idx);
-  if (!ans) return;
-
-  const isHidden = ans.classList.contains('hidden');
-  if (isHidden) {
-    ans.classList.remove('hidden');
-    if (icon) icon.classList.add('rotate-180');
-  } else {
-    ans.classList.add('hidden');
-    if (icon) icon.classList.remove('rotate-180');
-  }
-}
-</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

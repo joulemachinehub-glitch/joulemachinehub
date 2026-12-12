@@ -326,41 +326,39 @@ require_once __DIR__ . '/includes/header.php';
     </div>
     <h3 class="text-lg font-black text-slate-950">No Matching Category Found</h3>
     <p class="text-xs text-slate-500 max-w-md mx-auto">
-      We couldn't find a machinery category matching your search. Submit your requirement below and our team will broadcast it to verified manufacturing facilities.
+      We couldn't find a machinery category matching your search. Explore our live industrial machine catalog directly.
     </p>
-    <button 
-      type="button" 
-      onclick="openRequirementModal()" 
-      class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-2.5 px-6 rounded-xl text-xs cursor-pointer shadow-md"
+    <a 
+      href="/#catalog" 
+      class="inline-block bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-2.5 px-6 rounded-xl text-xs cursor-pointer shadow-md"
     >
-      Post Machinery Requirement (RFQ)
-    </button>
+      Browse All Machinery
+    </a>
   </div>
 
-  <!-- 4. CUSTOM RFQ & PROCUREMENT CALLOUT BANNER -->
+  <!-- 4. DIRECT SOURCING CALLOUT BANNER -->
   <section class="bg-gradient-to-r from-joule-navy to-joule-blue text-white rounded-3xl p-6 sm:p-10 border-2 border-joule-yellow shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
     <div class="space-y-2 text-center lg:text-left">
       <div class="inline-flex items-center gap-1.5 bg-joule-yellow/20 border border-joule-yellow/40 text-joule-yellow text-[10px] font-black uppercase px-3 py-1 rounded-full">
-        <i class="fa-solid fa-bullhorn"></i>
-        <span>Can't Find Your Exact Category or Model?</span>
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <span>Verified Global Inventory</span>
       </div>
       <h2 class="text-xl sm:text-2xl lg:text-3xl font-black text-white">
-        Submit Your Custom Machinery Specification
+        Explore Verified Industrial Machinery Listings
       </h2>
       <p class="text-xs sm:text-sm text-blue-100 max-w-2xl leading-relaxed">
-        Our verified seller network spans 50+ countries. Post your target tonnage, brand, model, and budget to receive structured offers through our mediated B2B machinery desk.
+        Our verified seller network spans 50+ countries. Browse individual machine listings and click Enquire Now on the exact machine you need to connect directly with its seller.
       </p>
     </div>
 
     <div class="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
-      <button 
-        type="button" 
-        onclick="openRequirementModal()" 
+      <a 
+        href="/#catalog" 
         class="w-full sm:w-auto bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm py-3.5 px-6 rounded-xl shadow-lg cursor-pointer transition-transform hover:scale-105 border border-amber-300 flex items-center justify-center gap-2"
       >
-        <i class="fa-solid fa-clipboard-list"></i>
-        <span>Post RFQ Requirement</span>
-      </button>
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <span>Browse All Machines</span>
+      </a>
 
       <button 
         type="button" 
@@ -385,21 +383,7 @@ require_once __DIR__ . '/includes/header.php';
       </h2>
     </div>
 
-    <div class="space-y-3">
-      <?php foreach ($categoryFaqs as $idx => $faq): ?>
-        <details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden transition-all duration-200" <?php echo $idx === 0 ? 'open' : ''; ?>>
-          <summary class="flex items-center justify-between p-4 cursor-pointer font-black text-slate-900 text-xs sm:text-sm hover:text-joule-brightblue select-none">
-            <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-circle-chevron-right text-joule-brightblue group-open:rotate-90 transition-transform"></i>
-              <span><?php echo htmlspecialchars($faq['q']); ?></span>
-            </span>
-          </summary>
-          <div class="px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-200/60 font-medium">
-            <?php echo htmlspecialchars($faq['a']); ?>
-          </div>
-        </details>
-      <?php endforeach; ?>
-    </div>
+    <?php echo renderJmhFaqItems($categoryFaqs); ?>
   </section>
 
 </main>

@@ -547,10 +547,10 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-boxes-stacked text-amber-400 text-xs shrink-0"></i>
           <span class="leading-tight">Explore Machinery</span>
         </a>
-        <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-emerald-400/30 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 cursor-pointer hover:scale-105 min-h-[46px]">
-          <i class="fa-solid fa-file-signature text-emerald-400 text-xs shrink-0"></i>
-          <span class="leading-tight">Post Machinery RFQ</span>
-        </button>
+        <a href="/category" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-emerald-400/30 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 cursor-pointer hover:scale-105 min-h-[46px]">
+          <i class="fa-solid fa-shapes text-emerald-400 text-xs shrink-0"></i>
+          <span class="leading-tight">Browse Categories</span>
+        </a>
         <a href="#who-we-serve" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-blue-400/30 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 hover:scale-105 min-h-[46px]">
           <i class="fa-solid fa-users text-amber-400 text-xs shrink-0"></i>
           <span class="leading-tight">Who We Serve</span>
@@ -985,10 +985,10 @@ require_once __DIR__ . '/includes/header.php';
           <span class="leading-tight">Register as Seller</span>
         </a>
 
-        <button type="button" onclick="openRequirementModal()" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider transition-all shadow-md flex items-center justify-center text-center gap-1.5 sm:gap-2 cursor-pointer min-h-[46px]">
-          <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
-          <span class="leading-tight">Post Machinery RFQ</span>
-        </button>
+        <a href="/category" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider transition-all shadow-md flex items-center justify-center text-center gap-1.5 sm:gap-2 cursor-pointer min-h-[46px]">
+          <i class="fa-solid fa-shapes text-xs shrink-0"></i>
+          <span class="leading-tight">Browse Categories</span>
+        </a>
       </div>
 
     </div>

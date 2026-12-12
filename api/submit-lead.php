@@ -4,6 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/mailer.php';
+require_once __DIR__ . '/../data/machines.php';
 
 // Allow POST requests only
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -69,10 +70,72 @@ function validateLeadRequirements(array $requiredFields, string $emailValue = ''
 }
 
 if ($formType === 'inquiry') {
-    $dbMachineTitle = trim($input['machine_title'] ?? 'Industrial Machine');
-    $dbMachineId = null;
+    $dbMachineId = trim($input['machine_id'] ?? '');
+    $dbMachineTitle = trim($input['machine_title'] ?? '');
+    $dbMachineBrand = trim($input['machine_brand'] ?? '');
+    $dbMachineModel = trim($input['machine_model'] ?? '');
+    $dbMachineCategory = trim($input['machine_category'] ?? '');
+    $dbMachineYear = trim($input['machine_year'] ?? '');
+    $dbMachineLocation = trim($input['machine_location'] ?? '');
+    $dbMachineUrl = trim($input['machine_url'] ?? '');
     $dbMachinePrice = trim($input['machine_price'] ?? 'N/A');
     $dbSellerName = trim($input['seller_name'] ?? 'N/A');
+
+    // Resolve and enrich exact product details from catalog when available
+    $matchedMachine = null;
+    if (function_exists('findMachineBySlugOrId')) {
+        if ($dbMachineId !== '') {
+            $matchedMachine = findMachineBySlugOrId($dbMachineId);
+        }
+        if (!$matchedMachine && $dbMachineUrl !== '') {
+            $urlPath = parse_url($dbMachineUrl, PHP_URL_PATH) ?: '';
+            $matchedMachine = findMachineBySlugOrId($urlPath);
+        }
+        if (!$matchedMachine && $dbMachineTitle !== '' && !empty($machines)) {
+            foreach ($machines as $mItem) {
+                if (strcasecmp(trim((string)($mItem['title'] ?? '')), $dbMachineTitle) === 0) {
+                    $matchedMachine = $mItem;
+                    break;
+                }
+            }
+        }
+    }
+
+    if ($matchedMachine) {
+        $dbMachineId = (string)($matchedMachine['id'] ?? $dbMachineId);
+        $dbMachineTitle = trim((string)($matchedMachine['title'] ?? $dbMachineTitle));
+        if ($dbMachineBrand === '') $dbMachineBrand = trim((string)($matchedMachine['brand'] ?? ''));
+        if ($dbMachineModel === '') $dbMachineModel = trim((string)($matchedMachine['model'] ?? ''));
+        if ($dbMachineCategory === '') $dbMachineCategory = trim((string)($matchedMachine['category'] ?? ''));
+        if ($dbMachineYear === '') $dbMachineYear = trim((string)($matchedMachine['year'] ?? ''));
+        if ($dbMachineLocation === '') {
+            $dbMachineLocation = trim(implode(', ', array_filter([
+                trim((string)($matchedMachine['city'] ?? '')),
+                trim((string)($matchedMachine['country'] ?? ''))
+            ])));
+        }
+        if ($dbMachineUrl === '' && function_exists('getMachineUrl')) {
+            $dbMachineUrl = 'https://joulemachinehub.com/' . ltrim(getMachineUrl($matchedMachine), '/');
+        }
+        if ($dbMachinePrice === '' || $dbMachinePrice === 'N/A') {
+            $dbMachinePrice = trim((string)($matchedMachine['price_display'] ?? 'Price on Request'));
+        }
+        if ($dbSellerName === '' || $dbSellerName === 'N/A') {
+            $dbSellerName = trim((string)($matchedMachine['seller']['name'] ?? 'Technical Procurement Desk'));
+        }
+    }
+
+    if ($dbMachineTitle === '' || in_array(strtolower($dbMachineTitle), ['direct plant machinery inquiry', 'industrial machine'], true)) {
+        http_response_code(422);
+        echo json_encode(['success' => false, 'error' => 'Please click Enquire Now on a specific product listing before submitting an enquiry.']);
+        exit;
+    }
+
+    $dbCategory = $dbMachineCategory !== '' ? $dbMachineCategory : null;
+    $dbBrand = $dbMachineBrand !== '' ? $dbMachineBrand : null;
+    $dbYear = $dbMachineYear !== '' ? $dbMachineYear : null;
+    $dbMachineId = $dbMachineId !== '' ? $dbMachineId : null;
+
     $dbName = trim($input['name'] ?? '');
     $dbCompany = trim($input['company_name'] ?? $input['company'] ?? '');
     $dbPhone = trim($input['phone'] ?? '');
@@ -86,6 +149,7 @@ if ($formType === 'inquiry') {
     $dbNote = trim($input['note'] ?? '');
 
     validateLeadRequirements([
+        'Product Name' => $dbMachineTitle,
         'Full Name' => $dbName,
         'Company Name' => $dbCompany,
         'Email Address' => $dbEmail,
@@ -98,12 +162,23 @@ if ($formType === 'inquiry') {
         'Note to Seller' => $dbNote
     ], $dbEmail);
 
-    $subject = "🔥 [JMH Lead] Machine Inquiry for {$dbMachineTitle} from {$dbName} ({$dbCompany})";
-    $summaryText = "New machine purchase inquiry submitted on Joule Machine Hub.";
+    $subjectProduct = $dbMachineTitle;
+    if ($dbMachineModel !== '' && stripos($subjectProduct, $dbMachineModel) === false) {
+        $subjectProduct .= " ({$dbMachineModel})";
+    }
+
+    $subject = "Product Enquiry: {$subjectProduct} | {$dbName} ({$dbCompany})";
+    $summaryText = "Product Enquiry for {$subjectProduct}";
 
     $leadData = [
-        'Form Type' => 'Buyer Machine Inquiry',
-        'Machine Title' => $dbMachineTitle,
+        'Form Type' => 'Product Page Enquiry',
+        'Clicked Product' => $dbMachineTitle,
+        'Brand / Make' => $dbMachineBrand,
+        'Model' => $dbMachineModel,
+        'Category' => $dbMachineCategory,
+        'Manufacturing Year' => $dbMachineYear,
+        'Machine Location' => $dbMachineLocation,
+        'Product URL' => $dbMachineUrl,
         'Listed Price' => $dbMachinePrice,
         'Original Seller' => $dbSellerName,
         'Person Name' => $dbName,
@@ -174,66 +249,14 @@ if ($formType === 'inquiry') {
         'IP Address' => $clientIp
     ];
 
-} elseif ($formType === 'requirement') {
-    $dbMachineTitle = trim($input['required_machine'] ?? '');
-    $dbBudget = trim($input['budget'] ?? '');
-    $dbCountry = trim($input['country'] ?? '');
-    $dbState = trim($input['state'] ?? '');
-    $dbCityOnly = trim($input['preferred_city'] ?? $input['city'] ?? '');
-    $dbCity = trim($dbCityOnly . ($dbState !== '' ? ', ' . $dbState : '') . ($dbCountry !== '' ? ', ' . $dbCountry : ''));
-    $dbName = trim($input['buyer_name'] ?? '');
-    $dbCompany = trim($input['buyer_company'] ?? $input['company_name'] ?? $input['company'] ?? '');
-    $dbPhone = trim($input['buyer_phone'] ?? '');
-    $dbEmail = trim($input['buyer_email'] ?? '');
-
-    validateLeadRequirements([
-        'Required Machine Type / Model' => $dbMachineTitle,
-        'Full Name' => $dbName,
-        'Company Name' => $dbCompany,
-        'Email Address' => $dbEmail,
-        'Mobile Number' => $dbPhone,
-        'Budget Range' => $dbBudget,
-        'Country' => $dbCountry,
-        'State / Province' => $dbState,
-        'City' => $dbCityOnly
-    ], $dbEmail);
-
-    $subject = "📢 [JMH RFQ] New Buy Requirement: {$dbMachineTitle} from {$dbName} ({$dbCompany})";
-    $summaryText = "A buyer has posted a custom machinery requirement (RFQ).";
-
-    $leadData = [
-        'Form Type' => 'Post Buy Requirement (RFQ)',
-        'Required Machine' => $dbMachineTitle,
-        'Person Name' => $dbName,
-        'Company Name' => $dbCompany,
-        'Buyer Email' => $dbEmail,
-        'Buyer Mobile' => $dbPhone,
-        'Country' => $dbCountry,
-        'State / Province' => $dbState,
-        'City' => $dbCityOnly,
-        'Budget Range' => $dbBudget,
-        'Submitted At' => $timestamp,
-        'IP Address' => $clientIp
-    ];
-
 } else {
-    // Generic contact form fallback (never include Machine ID)
-    $cleanInput = [];
-    foreach ($input as $k => $v) {
-        if (!in_array(strtolower(trim((string)$k)), ['machine_id', 'machine id'], true)) {
-            $cleanInput[$k] = $v;
-        }
-    }
-    $dbName = trim($cleanInput['name'] ?? 'Anonymous');
-    $dbPhone = trim($cleanInput['phone'] ?? 'N/A');
-    $dbEmail = trim($cleanInput['email'] ?? '');
-    $dbNote = trim($cleanInput['message'] ?? $cleanInput['note'] ?? '');
-    $subject = "📬 [JMH Contact] New Submission from {$dbName}";
-    $summaryText = "New form submission received on Joule Machine Hub.";
-    $leadData = array_merge(['Form Type' => 'General Inquiry'], $cleanInput, [
-        'Submitted At' => $timestamp,
-        'IP Address' => $clientIp
+    // Disallow Post Buy Requirement (RFQ) and any unlinked generic submissions
+    http_response_code(410);
+    echo json_encode([
+        'success' => false,
+        'error' => 'General RFQ submissions are disabled. Please click Enquire Now on a specific machine listing.'
     ]);
+    exit;
 }
 
 // 1. SAVE DIRECTLY INTO HOSTINGER MYSQL DATABASE (`leads` TABLE)
@@ -511,11 +534,11 @@ foreach ($mailResults as $r) {
 }
 
 // 5. RETURN SUCCESS RESPONSE / REDIRECT URL
-$redirectUrl = 'thank-you.php?type=' . urlencode($formType) . '&ref=' . urlencode($leadRef) . '&machine=' . urlencode($dbMachineTitle ?? '');
+$redirectUrl = '/thank-you.php?type=' . urlencode($formType) . '&ref=' . urlencode($leadRef) . '&machine=' . urlencode($dbMachineTitle ?? '');
 
 // If regular non-AJAX form submission, redirect directly
 if (!empty($_POST) && (empty($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest') && (isset($_SERVER['CONTENT_TYPE']) && str_contains($_SERVER['CONTENT_TYPE'], 'application/x-www-form-urlencoded'))) {
-    header("Location: ../" . $redirectUrl);
+    header("Location: " . $redirectUrl);
     exit;
 }
 

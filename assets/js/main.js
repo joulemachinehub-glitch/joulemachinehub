@@ -76,27 +76,61 @@ function openInquiryModal(machine) {
       }
     }
   }
-  if (!machine) {
-    machine = {
-      title: "Direct Plant Machinery Inquiry",
-      price_display: "Factory Direct Asking Price",
-      seller: { name: "Technical Procurement Desk" },
-      images: ["assets/images/machines/1/used-dingli-jcpt1412hd-scissor-lift-01.jpg"]
-    };
+  if (!machine || typeof machine !== 'object' || !machine.title) {
+    if (typeof showToast === 'function') {
+      showToast('Please select a machine listing and click Enquire Now.', 'fa-circle-info');
+    }
+    return;
   }
 
-  document.getElementById('inquiryModalTitle').innerText = machine.title;
-  document.getElementById('inquiryModalPrice').innerText = machine.price_display;
-  document.getElementById('inquiryModalSeller').innerText = machine.seller.name;
-  document.getElementById('inquiryModalImg').src = machine.images[0];
+  window.jmhCurrentMachine = machine;
 
-  // Set hidden inputs for machine context
-  const inqTitle = document.getElementById('inqMachineTitle');
-  const inqPrice = document.getElementById('inqMachinePrice');
-  const inqSeller = document.getElementById('inqSellerName');
-  if (inqTitle) inqTitle.value = machine.title || '';
-  if (inqPrice) inqPrice.value = machine.price_display || '';
-  if (inqSeller) inqSeller.value = (machine.seller && machine.seller.name) || '';
+  const machineId = machine.id || machine.product_ref || '';
+  const machineTitle = machine.title || '';
+  const machineBrand = machine.brand || '';
+  const machineModel = machine.model || '';
+  const machineCategory = machine.category || '';
+  const machineYear = machine.year ? String(machine.year) : '';
+  const machineLocation = [machine.city, machine.country].filter(Boolean).join(', ');
+  const machinePrice = machine.price_display || 'Price on Request';
+  const sellerName = (machine.seller && machine.seller.name) || machine.seller_company || 'Technical Procurement Desk';
+  const machineImg = (Array.isArray(machine.images) && machine.images[0]) ? machine.images[0] : '/assets/images/haas-vmc-1.jpg';
+  let machineUrl = window.location.href;
+  if (machine.url) {
+    try {
+      machineUrl = new URL(machine.url, window.location.origin).href;
+    } catch (e) {
+      machineUrl = window.location.origin + '/' + String(machine.url).replace(/^\/+/, '');
+    }
+  } else if (machine.slug) {
+    machineUrl = window.location.origin + '/product/' + String(machine.slug).replace(/^\/+/, '');
+  }
+
+  document.getElementById('inquiryModalTitle').innerText = machineTitle;
+  const metaEl = document.getElementById('inquiryModalMeta');
+  if (metaEl) {
+    const metaParts = [machineBrand, machineModel, machineYear, machineLocation].filter(Boolean);
+    metaEl.innerText = metaParts.join(' • ');
+  }
+  document.getElementById('inquiryModalPrice').innerText = machinePrice;
+  document.getElementById('inquiryModalSeller').innerText = sellerName;
+  document.getElementById('inquiryModalImg').src = machineImg;
+
+  // Set hidden inputs for exact clicked machine context
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val || '';
+  };
+  setVal('inqMachineId', machineId);
+  setVal('inqMachineTitle', machineTitle);
+  setVal('inqMachineBrand', machineBrand);
+  setVal('inqMachineModel', machineModel);
+  setVal('inqMachineCategory', machineCategory);
+  setVal('inqMachineYear', machineYear);
+  setVal('inqMachineLocation', machineLocation);
+  setVal('inqMachineUrl', machineUrl);
+  setVal('inqMachinePrice', machinePrice);
+  setVal('inqSellerName', sellerName);
 
   document.getElementById('inquiryForm').classList.remove('hidden');
   document.getElementById('inquirySuccess').classList.add('hidden');
@@ -166,11 +200,11 @@ function submitLeadForm(e, config) {
       return;
     }
     const ref = data.lead_ref ? data.lead_ref : '';
-    window.location.href = 'thank-you.php?type=' + encodeURIComponent(config.leadType) + '&ref=' + encodeURIComponent(ref) + '&machine=' + encodeURIComponent(subjectTitle);
+    window.location.href = '/thank-you.php?type=' + encodeURIComponent(config.leadType) + '&ref=' + encodeURIComponent(ref) + '&machine=' + encodeURIComponent(subjectTitle);
   })
   .catch(err => {
     console.warn('Submission network fallback:', err);
-    window.location.href = 'thank-you.php?type=' + encodeURIComponent(config.leadType) + '&machine=' + encodeURIComponent(subjectTitle);
+    window.location.href = '/thank-you.php?type=' + encodeURIComponent(config.leadType) + '&machine=' + encodeURIComponent(subjectTitle);
   });
 }
 
@@ -220,43 +254,12 @@ function submitPostMachine(e) {
   });
 }
 
-// Post Requirement Modal
-function openRequirementModal() {
-  document.getElementById('requirementForm').classList.remove('hidden');
-  document.getElementById('requirementSuccess').classList.add('hidden');
-  document.getElementById('requirementModal').classList.remove('hidden');
-}
-
-function closeRequirementModal() {
-  document.getElementById('requirementModal').classList.add('hidden');
-}
-
-function submitRequirement(e) {
-  submitLeadForm(e, {
-    fallbackFormId: 'requirementForm',
-    errorId: 'requirementError',
-    btnId: 'reqSubmitBtn',
-    loadingText: 'Broadcasting RFQ...',
-    titleField: 'required_machine',
-    leadType: 'requirement',
-    onEvent: function(formData, reqMachine) {
-      dispatchGa4Event('rfq_submit', {
-        required_machine: reqMachine,
-        budget: formData.get('budget') || '',
-        city: formData.get('preferred_city') || ''
-      });
-    }
-  });
-}
-
-// Initialize cascading Country -> State -> City dropdowns across all inquiry/RFQ/sell forms
+// Initialize cascading Country -> State -> City dropdowns across inquiry and sell forms
 document.addEventListener('DOMContentLoaded', function() {
   if (window.JmhLocationCascade) {
     [
       { countryId: 'inqCountry', stateId: 'inqState', cityId: 'inqCity' },
-      { countryId: 'postCountry', stateId: 'postState', cityId: 'postCity' },
-      { countryId: 'reqCountry', stateId: 'reqState', cityId: 'reqCity' },
-      { countryId: 'homeRfqCountry', stateId: 'homeRfqState', cityId: 'homeRfqCity' }
+      { countryId: 'postCountry', stateId: 'postState', cityId: 'postCity' }
     ].forEach(function(cfg) {
       window.JmhLocationCascade.init({
         countryId: cfg.countryId,
@@ -276,7 +279,6 @@ document.addEventListener('keydown', function(e) {
     closeCallModal();
     closeInquiryModal();
     closePostModal();
-    closeRequirementModal();
   }
 });
 
@@ -310,6 +312,60 @@ function toggleMobileFilters() {
       }
     }
   }
+}
+
+// Unified Interactive FAQ Accordion Toggle (All answers start hidden; click question to reveal/collapse)
+function toggleJmhFaq(btn) {
+  if (!btn) return;
+  const item = btn.closest('.jmh-faq-item');
+  const group = btn.closest('.jmh-faq-group');
+  if (!item) return;
+
+  const ans = item.querySelector('.jmh-faq-ans');
+  if (!ans) return;
+  const willOpen = ans.classList.contains('hidden');
+
+  const setFaqItemState = function(el, isOpen) {
+    const elBtn = el.querySelector('.jmh-faq-btn');
+    const elAns = el.querySelector('.jmh-faq-ans');
+    const elIcon = el.querySelector('.jmh-faq-icon');
+    const elNum = el.querySelector('.jmh-faq-num');
+
+    if (elAns) elAns.classList.toggle('hidden', !isOpen);
+    if (elBtn) elBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+    el.classList.toggle('border-joule-blue', isOpen);
+    el.classList.toggle('bg-white', isOpen);
+    el.classList.toggle('shadow-md', isOpen);
+    el.classList.toggle('ring-2', isOpen);
+    el.classList.toggle('ring-blue-100', isOpen);
+    el.classList.toggle('border-slate-200/90', !isOpen);
+    el.classList.toggle('bg-slate-50/75', !isOpen);
+
+    if (elIcon) {
+      elIcon.classList.toggle('rotate-180', isOpen);
+      elIcon.classList.toggle('bg-joule-blue', isOpen);
+      elIcon.classList.toggle('text-joule-yellow', isOpen);
+      elIcon.classList.toggle('border-joule-blue', isOpen);
+      elIcon.classList.toggle('bg-white', !isOpen);
+      elIcon.classList.toggle('text-slate-500', !isOpen);
+      elIcon.classList.toggle('border-slate-200', !isOpen);
+    }
+    if (elNum) {
+      elNum.classList.toggle('bg-joule-blue', isOpen);
+      elNum.classList.toggle('text-joule-yellow', isOpen);
+      elNum.classList.toggle('bg-blue-100', !isOpen);
+      elNum.classList.toggle('text-joule-blue', !isOpen);
+    }
+  };
+
+  if (group) {
+    group.querySelectorAll('.jmh-faq-item').forEach(function(sibling) {
+      if (sibling !== item) setFaqItemState(sibling, false);
+    });
+  }
+
+  setFaqItemState(item, willOpen);
 }
 
 // Simple FAQ Accordion Toggle
@@ -783,7 +839,7 @@ function openComparisonModal() {
         </div>
 
         <div class="pt-2 border-t border-slate-100 space-y-2">
-          <button type="button" onclick="closeQuickViewModal(); openInquiryModal();" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+          <button type="button" onclick="closeComparisonModal(); openInquiryModal('${String(m.id || '').replace(/'/g, "\\'")}');" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
             <i class="fa-solid fa-file-signature"></i> Enquire Now (Fill Form)
           </button>
           <button type="button" onclick="toggleCompareMachine('${m.id}')" class="w-full text-center text-xs text-rose-600 font-bold hover:underline py-1">
@@ -804,6 +860,109 @@ function closeComparisonModal() {
   if (modal) modal.classList.add('hidden');
 }
 
+function initJmhReviewSliders() {
+  document.querySelectorAll('[data-review-slider]').forEach(function(slider) {
+    const track = slider.querySelector('[data-review-track]');
+    const slides = Array.from(slider.querySelectorAll('[data-review-slide]'));
+    const dots = Array.from(slider.querySelectorAll('[data-review-dot]'));
+    const prevBtn = slider.querySelector('[data-review-prev]');
+    const nextBtn = slider.querySelector('[data-review-next]');
+    if (!track || !slides.length) return;
+
+    let currentIdx = 0;
+
+    function updateDots(activeIdx) {
+      currentIdx = activeIdx;
+      dots.forEach(function(dot, i) {
+        const isActive = i === activeIdx;
+        dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+        dot.classList.toggle('w-6', isActive);
+        dot.classList.toggle('bg-joule-blue', isActive);
+        dot.classList.toggle('w-2', !isActive);
+        dot.classList.toggle('bg-slate-300', !isActive);
+      });
+    }
+
+    function goToSlide(idx) {
+      const total = slides.length;
+      const targetIdx = ((idx % total) + total) % total;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      let targetLeft = slides[targetIdx].offsetLeft - slides[0].offsetLeft;
+      if (targetIdx === total - 1 || targetLeft > maxScroll) {
+        targetLeft = maxScroll;
+      }
+      track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      updateDots(targetIdx);
+    }
+
+    function syncActiveFromScroll() {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll > 0 && track.scrollLeft >= maxScroll - 6) {
+        updateDots(slides.length - 1);
+        return;
+      }
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      const baseLeft = slides[0].offsetLeft;
+      slides.forEach(function(sl, i) {
+        const dist = Math.abs((sl.offsetLeft - baseLeft) - track.scrollLeft);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      });
+      updateDots(bestIdx);
+    }
+
+    let scrollTimer = null;
+    track.addEventListener('scroll', function() {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(syncActiveFromScroll, 60);
+    }, { passive: true });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function() {
+        goToSlide(currentIdx - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function() {
+        goToSlide(currentIdx + 1);
+      });
+    }
+    dots.forEach(function(dot) {
+      dot.addEventListener('click', function() {
+        const idx = parseInt(dot.getAttribute('data-review-dot') || '0', 10);
+        goToSlide(idx);
+      });
+    });
+
+    // Mouse drag-to-swipe support on desktop
+    let isDragging = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    track.addEventListener('mousedown', function(e) {
+      isDragging = true;
+      startX = e.pageX;
+      startScrollLeft = track.scrollLeft;
+      track.style.scrollSnapType = 'none';
+      track.style.scrollBehavior = 'auto';
+    });
+    window.addEventListener('mousemove', function(e) {
+      if (!isDragging) return;
+      const dx = e.pageX - startX;
+      track.scrollLeft = startScrollLeft - dx;
+    });
+    window.addEventListener('mouseup', function() {
+      if (!isDragging) return;
+      isDragging = false;
+      track.style.scrollSnapType = '';
+      track.style.scrollBehavior = '';
+      syncActiveFromScroll();
+    });
+  });
+}
+
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', function() {
   const savedCurrency = getActiveCurrency();
@@ -811,4 +970,5 @@ document.addEventListener('DOMContentLoaded', function() {
     setCurrency(savedCurrency);
   }
   initMetricCounters();
+  initJmhReviewSliders();
 });

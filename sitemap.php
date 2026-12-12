@@ -92,10 +92,10 @@ arsort($uniqueBrands);
       </div>
 
       <div class="flex items-center gap-2">
-        <button type="button" onclick="openRequirementModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
-          <i class="fa-solid fa-file-signature"></i>
-          <span>Instant Machine Inquiry</span>
-        </button>
+        <a href="/#catalog" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span>Browse &amp; Enquire Machines</span>
+        </a>
       </div>
     </div>
   </div>
@@ -163,10 +163,10 @@ arsort($uniqueBrands);
           </button>
         </li>
         <li>
-          <button type="button" onclick="openRequirementModal()" class="w-full text-left hover:text-joule-brightblue flex items-center justify-between gap-2 cursor-pointer">
-            <span class="min-w-0">Post Machinery Buy Requirement (RFQ)</span>
+          <a href="/#catalog" class="w-full text-left hover:text-joule-brightblue flex items-center justify-between gap-2 cursor-pointer">
+            <span class="min-w-0">Browse &amp; Enquire on Listed Machines</span>
             <span class="text-[10px] bg-emerald-100 text-emerald-950 font-bold px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">Direct Match</span>
-          </button>
+          </a>
         </li>
         <li>
           <a href="login.php" rel="nofollow" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
@@ -191,8 +191,8 @@ arsort($uniqueBrands);
       </h3>
       <div class="space-y-2 text-xs text-blue-100">
         <div class="flex items-center gap-2">
-          <i class="fa-solid fa-file-signature text-joule-yellow"></i>
-          <span>Direct Inquiry Desk: <button type="button" onclick="openRequirementModal()" class="font-bold text-joule-yellow hover:underline ml-1 cursor-pointer">Fill Inquiry Form →</button></span>
+          <i class="fa-solid fa-boxes-stacked text-joule-yellow"></i>
+          <span>Browse Machinery: <a href="/#catalog" class="font-bold text-joule-yellow hover:underline ml-1 cursor-pointer">Select &amp; Enquire →</a></span>
         </div>
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-envelope text-joule-yellow"></i>

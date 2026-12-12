@@ -63,13 +63,12 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Secondary Help Link -->
     <div class="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500">
       Looking for a specific machine? 
-      <button 
-        type="button" 
-        onclick="openRequirementModal()" 
-        class="text-blue-600 hover:text-blue-800 font-bold underline ml-1 cursor-pointer"
+      <a 
+        href="/category" 
+        class="text-blue-600 hover:text-blue-800 font-bold underline ml-1"
       >
-        Post an RFQ Requirement
-      </button>
+        Explore All Machinery Categories
+      </a>
     </div>
 
   </div>

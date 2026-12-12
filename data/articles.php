@@ -76,13 +76,10 @@ $articles = [
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">
   <h3 class="text-lg font-black text-slate-950">Looking to Buy Used Industrial Machinery Today?</h3>
   <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
-    Explore our verified catalog of used and new industrial machinery or submit an RFQ to receive direct price offers from verified equipment sellers.
+    Explore our verified catalog of used and new industrial machinery and enquire directly on the model you need.
   </p>
   <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-    <button type="button" onclick="openRequirementModal()" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 cursor-pointer">
-      <i class="fa-solid fa-file-signature mr-1"></i> Submit Machinery RFQ
-    </button>
-    <a href="/#catalog" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors">
+    <a href="/#catalog" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 transition-colors">
       Browse Machinery Catalog →
     </a>
   </div>
@@ -172,13 +169,10 @@ HTML
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">
   <h3 class="text-lg font-black text-slate-950">Ready to Find Your Next Second Hand CNC Machine?</h3>
   <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
-    Browse our live CNC machining center inventory or post your specific model requirements to receive competitive factory quotes.
+    Browse our live CNC machining center inventory and enquire directly on any listed model.
   </p>
   <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-    <button type="button" onclick="openRequirementModal()" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 cursor-pointer">
-      <i class="fa-solid fa-file-signature mr-1"></i> Post CNC Requirement (RFQ)
-    </button>
-    <a href="/category/used-cnc-machining-centers" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors">
+    <a href="/category/used-cnc-machining-centers" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 transition-colors">
       View Used CNC Centers →
     </a>
   </div>
@@ -268,13 +262,10 @@ HTML
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">
   <h3 class="text-lg font-black text-slate-950">Looking for a Verified Used Power Press?</h3>
   <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
-    Explore available mechanical stamping presses or submit your target tonnage and bolster requirements for direct seller quotations.
+    Explore available mechanical stamping presses and submit a direct enquiry on any machine listing.
   </p>
   <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-    <button type="button" onclick="openRequirementModal()" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 cursor-pointer">
-      <i class="fa-solid fa-file-signature mr-1"></i> Post Press Requirement (RFQ)
-    </button>
-    <a href="/category/used-presses-stamping" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors">
+    <a href="/category/used-presses-stamping" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 transition-colors">
       View Power Presses Catalog →
     </a>
   </div>
@@ -364,13 +355,10 @@ HTML
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">
   <h3 class="text-lg font-black text-slate-950">Looking for a Verified Used Lathe Machine?</h3>
   <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
-    Explore our turning machinery listings or submit your target bar capacity and spindle requirements for direct seller offers.
+    Explore our turning machinery listings and enquire directly on the model that fits your bar capacity.
   </p>
   <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-    <button type="button" onclick="openRequirementModal()" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 cursor-pointer">
-      <i class="fa-solid fa-file-signature mr-1"></i> Post Lathe Requirement (RFQ)
-    </button>
-    <a href="/category/used-lathes-turning" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors">
+    <a href="/category/used-lathes-turning" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 transition-colors">
       View Lathes Catalog →
     </a>
   </div>
@@ -460,13 +448,10 @@ HTML
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">
   <h3 class="text-lg font-black text-slate-950">Looking for a Used Injection Moulding Machine?</h3>
   <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
-    Browse our live injection molding inventory or post your required clamping tonnage and shot volume to receive direct offers from sellers.
+    Browse our live injection molding inventory and enquire directly on the machine matching your clamping tonnage.
   </p>
   <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-    <button type="button" onclick="openRequirementModal()" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 cursor-pointer">
-      <i class="fa-solid fa-file-signature mr-1"></i> Post Molding RFQ
-    </button>
-    <a href="/category/used-plastic-injection-molding" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors">
+    <a href="/category/used-plastic-injection-molding" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 transition-colors">
       View Injection Molding Machines →
     </a>
   </div>

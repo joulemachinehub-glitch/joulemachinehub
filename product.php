@@ -246,7 +246,9 @@ $jsonLd = [
     ]
 ];
 
-$machineJson = htmlspecialchars(json_encode($machine), ENT_QUOTES, 'UTF-8');
+$machineForJson = $machine;
+$machineForJson['url'] = '/' . ltrim(getMachineUrl($machine), '/');
+$machineJson = htmlspecialchars(json_encode($machineForJson), ENT_QUOTES, 'UTF-8');
 
 // Find 4 related machines for SEO internal linking
 $relatedMachines = [];
@@ -939,79 +941,16 @@ require_once __DIR__ . '/includes/header.php';
       </span>
     </div>
 
-    <div class="space-y-3">
-      <?php foreach ($tpl['faqs'] as $idx => $faq): ?>
-        <details class="group bg-slate-50 rounded-2xl border border-slate-200 p-4 transition-all open:bg-white open:border-joule-blue open:shadow-xs" <?php echo $idx === 0 ? 'open' : ''; ?>>
-          <summary class="flex items-center justify-between font-black text-slate-900 text-xs sm:text-sm cursor-pointer list-none gap-3">
-            <span class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 rounded-full bg-blue-100 text-joule-blue flex items-center justify-center text-xs font-black shrink-0">
-                <?php echo $idx + 1; ?>
-              </span>
-              <span><?php echo htmlspecialchars($faq['q']); ?></span>
-            </span>
-            <span class="text-slate-400 group-open:rotate-180 transition-transform shrink-0">
-              <i class="fa-solid fa-chevron-down text-xs"></i>
-            </span>
-          </summary>
-          <div class="pt-3 mt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed font-normal sm:pl-8">
-            <?php echo htmlspecialchars($faq['a']); ?>
-          </div>
-        </details>
-      <?php endforeach; ?>
-    </div>
+    <?php echo renderJmhFaqItems($tpl['faqs']); ?>
   </div>
 
-  <!-- SECTION 7b: Verified Buyer & Inspection Feedback (MATCHES GOOGLE REVIEW SCHEMA) -->
-  <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Verified Inspection Feedback</span>
-        </div>
-        <h2 class="text-lg sm:text-xl font-black text-slate-950 mt-1">Inspection &amp; Technical Buyer Reviews</h2>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
-        <div class="flex text-amber-500 text-xs shrink-0">
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-        </div>
-        <span class="text-xs font-black text-slate-900">5.0 / 5.0</span>
-        <span class="text-[11px] text-slate-500 font-semibold">(<?php echo count($productReviews); ?> Verified Inspections)</span>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <?php foreach ($productReviews as $rev): ?>
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between space-y-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex text-amber-400 text-xs">
-                <?php for ($i = 0; $i < ($rev['rating'] ?? 5); $i++): ?>
-                  <i class="fa-solid fa-star"></i>
-                <?php endfor; ?>
-              </div>
-              <span class="text-[10px] text-slate-400 font-mono"><?php echo htmlspecialchars($rev['date']); ?></span>
-            </div>
-            <h3 class="text-xs font-bold text-slate-900"><?php echo htmlspecialchars($rev['title']); ?></h3>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              &ldquo;<?php echo htmlspecialchars($rev['body']); ?>&rdquo;
-            </p>
-          </div>
-          <div class="pt-2 border-t border-slate-200/70 text-[11px]">
-            <div class="font-bold text-slate-900 flex items-center gap-1">
-              <i class="fa-solid fa-circle-check text-emerald-500 text-[10px]"></i>
-              <span><?php echo htmlspecialchars($rev['author_name']); ?></span>
-            </div>
-            <div class="text-[10px] text-slate-500 truncate"><?php echo htmlspecialchars($rev['author_role']); ?></div>
-          </div>
-        </div>
-      <?php endforeach; ?>
-    </div>
-  </div>
+  <!-- SECTION 7b: Verified Buyer & Inspection Feedback Carousel (MATCHES GOOGLE REVIEW SCHEMA) -->
+  <?php echo renderVerifiedEquipmentReviewsSection($machine, $productReviews, $tpl, [
+      'kicker' => 'Verified Inspection Feedback',
+      'heading' => 'Inspection &amp; Technical Buyer Reviews',
+      'showMachineLink' => false,
+      'countLabel' => 'Verified Inspections'
+  ]); ?>
 
   <!-- SECTION 8: Disclaimer (EXACT WORDING FROM USER) -->
   <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-5 sm:p-6 shadow-xs space-y-2.5">

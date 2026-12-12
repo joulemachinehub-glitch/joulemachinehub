@@ -18,9 +18,6 @@ $badgeText = "Verified Inquiry Submitted";
 if ($formType === 'post_machine') {
     $heading = "Submitted for Admin Approval!";
     $badgeText = "Pending Admin Review";
-} elseif ($formType === 'requirement') {
-    $heading = "Thank You! Buy Requirement Broadcasted";
-    $badgeText = "RFQ Active & Dispatched";
 }
 
 // 4 suggested machines for continued browsing
