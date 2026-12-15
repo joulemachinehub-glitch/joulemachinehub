@@ -19,6 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
     }
     file_put_contents($leadsFile, json_encode($allLeads, JSON_PRETTY_PRINT));
+    if (function_exists('logUserActivity')) {
+        logUserActivity('lead', 'enquiry_status_updated', "Updated enquiry #{$leadRef} status to {$newStatus}", '', $currentUser, $leadRef);
+    }
 }
 
 $statusFilter = $_GET['status'] ?? 'all';

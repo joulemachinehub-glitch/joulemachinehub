@@ -180,4 +180,52 @@ CREATE TABLE IF NOT EXISTS `machines` (
   INDEX (`year`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------
+-- Table structure for table `admin_notifications`
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `admin_notifications` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `notif_id` VARCHAR(60) NOT NULL UNIQUE,
+  `type` VARCHAR(50) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `message` TEXT DEFAULT NULL,
+  `ref_id` VARCHAR(80) DEFAULT NULL,
+  `meta_json` LONGTEXT DEFAULT NULL,
+  `action_url` VARCHAR(255) DEFAULT '/admin?tab=approvals',
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`type`),
+  INDEX (`is_read`),
+  INDEX (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `user_activity_logs`
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `user_activity_logs` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `activity_id` VARCHAR(64) NOT NULL UNIQUE,
+  `user_id` VARCHAR(64) DEFAULT NULL,
+  `user_name` VARCHAR(150) DEFAULT NULL,
+  `user_company` VARCHAR(200) DEFAULT NULL,
+  `user_email` VARCHAR(150) DEFAULT NULL,
+  `user_role` VARCHAR(40) DEFAULT 'visitor',
+  `category` VARCHAR(50) NOT NULL,
+  `action` VARCHAR(80) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `details` TEXT DEFAULT NULL,
+  `target_ref` VARCHAR(100) DEFAULT NULL,
+  `page_url` VARCHAR(255) DEFAULT NULL,
+  `ip_address` VARCHAR(64) DEFAULT NULL,
+  `user_agent` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`user_id`),
+  INDEX (`user_email`),
+  INDEX (`category`),
+  INDEX (`action`),
+  INDEX (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 COMMIT;

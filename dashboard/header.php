@@ -22,6 +22,10 @@ $userSub = getUserSubscription($userId);
 $userStats = getUserListingStats($userId);
 $currentScript = basename($_SERVER['PHP_SELF'] ?? 'index.php');
 
+if (function_exists('logDashboardPageVisitIfNeeded')) {
+    logDashboardPageVisitIfNeeded($currentUser, $currentScript);
+}
+
 $pageRobots = "noindex, nofollow, noarchive, nosnippet";
 $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine Hub";
 ?>

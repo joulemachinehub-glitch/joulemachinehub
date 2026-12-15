@@ -91,6 +91,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 regenerateStaticSitemap();
                 $success = "Machinery listing updated live!";
             }
+            if (function_exists('logUserActivity')) {
+                logUserActivity('product', 'machine_edited', "Edited machine listing: {$title}", "Ref: #{$ref} | Status: {$newStatus}", $currentUser, $ref);
+            }
             $machine = $updatedProduct;
         }
     }

@@ -283,6 +283,33 @@ function initDatabaseTables($pdo) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ";
 
+    // 10. User Activity Logs Table (Complete Audit Trail of Registrations, Logins, Dashboard & Listing Activity)
+    $userActivityTable = "
+    CREATE TABLE IF NOT EXISTS `user_activity_logs` (
+        `id` INT AUTO_INCREMENT PRIMARY KEY,
+        `activity_id` VARCHAR(64) NOT NULL UNIQUE,
+        `user_id` VARCHAR(64) DEFAULT NULL,
+        `user_name` VARCHAR(150) DEFAULT NULL,
+        `user_company` VARCHAR(200) DEFAULT NULL,
+        `user_email` VARCHAR(150) DEFAULT NULL,
+        `user_role` VARCHAR(40) DEFAULT 'visitor',
+        `category` VARCHAR(50) NOT NULL,
+        `action` VARCHAR(80) NOT NULL,
+        `title` VARCHAR(255) NOT NULL,
+        `details` TEXT DEFAULT NULL,
+        `target_ref` VARCHAR(100) DEFAULT NULL,
+        `page_url` VARCHAR(255) DEFAULT NULL,
+        `ip_address` VARCHAR(64) DEFAULT NULL,
+        `user_agent` VARCHAR(255) DEFAULT NULL,
+        `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX (`user_id`),
+        INDEX (`user_email`),
+        INDEX (`category`),
+        INDEX (`action`),
+        INDEX (`created_at`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ";
+
     try {
         $pdo->exec($usersTable);
         $pdo->exec($leadsTable);
@@ -293,6 +320,7 @@ function initDatabaseTables($pdo) {
         $pdo->exec($paymentsTable);
         $pdo->exec($passwordResetsTable);
         $pdo->exec($adminNotificationsTable);
+        $pdo->exec($userActivityTable);
 
         // Idempotent schema upgrades for pre-existing tables
         $migrations = [

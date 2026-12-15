@@ -21,8 +21,10 @@ $isAdmin = isAdmin()
     && !empty($_SESSION['admin_authenticated'])
     && !empty($_SESSION['admin_access']);
 
-// 2. If Not Logged In, Handle Admin Authentication Form
+// 2. If Not Logged In, Handle Admin Authentication & Email-OTP Password Reset
 $loginError = '';
+$loginSuccess = isset($_GET['reset_success']) ? 'Master password updated successfully! Please log in below.' : '';
+$resetMode = (($_GET['mode'] ?? '') === 'reset') || in_array($_POST['admin_action'] ?? '', ['request_reset_otp', 'verify_reset_otp'], true);
 
 // Generate or refresh captcha
 if (empty($_SESSION['admin_captcha_ans']) || isset($_GET['new_captcha'])) {
@@ -34,43 +36,75 @@ if (empty($_SESSION['admin_captcha_ans']) || isset($_GET['new_captcha'])) {
 }
 
 if (!$isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = strtolower(trim($_POST['admin_email'] ?? ''));
-    $password = trim($_POST['admin_password'] ?? '');
-    $captchaInput = intval($_POST['admin_captcha'] ?? -999);
-    $expectedCaptcha = intval($_SESSION['admin_captcha_ans'] ?? -998);
+    $adminAction = trim((string)($_POST['admin_action'] ?? 'login'));
 
-    if (empty($email) || empty($password)) {
-        $loginError = 'Please enter both your administrator email and password.';
-    } elseif ($captchaInput !== $expectedCaptcha) {
-        $loginError = 'Security verification failed: Incorrect captcha answer. Please try again.';
-        $n1 = rand(6, 28);
-        $n2 = rand(4, 18);
-        $_SESSION['admin_captcha_n1'] = $n1;
-        $_SESSION['admin_captcha_n2'] = $n2;
-        $_SESSION['admin_captcha_ans'] = $n1 + $n2;
-    } elseif (!verifyAdminCredentials($email, $password)) {
-        $loginError = 'Authentication failed: Invalid administrator credentials.';
-        $n1 = rand(6, 28);
-        $n2 = rand(4, 18);
-        $_SESSION['admin_captcha_n1'] = $n1;
-        $_SESSION['admin_captcha_n2'] = $n2;
-        $_SESSION['admin_captcha_ans'] = $n1 + $n2;
+    if ($adminAction === 'request_reset_otp') {
+        $resetMode = true;
+        $otpRes = requestAdminPasswordResetOtp();
+        if (!empty($otpRes['success'])) {
+            $loginSuccess = $otpRes['message'];
+        } else {
+            $loginError = $otpRes['message'] ?? 'Unable to send admin reset verification code.';
+        }
+    } elseif ($adminAction === 'verify_reset_otp') {
+        $resetMode = true;
+        $enteredOtp = trim((string)($_POST['reset_otp'] ?? ''));
+        $newPass = trim((string)($_POST['new_password'] ?? ''));
+        $confirmPass = trim((string)($_POST['confirm_password'] ?? ''));
+
+        if ($newPass !== $confirmPass) {
+            $loginError = 'New password and confirmation password do not match.';
+        } else {
+            $verRes = verifyAdminPasswordResetOtp($enteredOtp, $newPass);
+            if (!empty($verRes['success'])) {
+                $isAdmin = true;
+            } else {
+                $loginError = $verRes['message'] ?? 'Invalid verification code.';
+            }
+        }
     } else {
-        // Authenticated Successfully
-        $_SESSION['admin_authenticated'] = true;
-        $_SESSION['admin_access'] = true;
-        $_SESSION['user'] = [
-            'id' => 'usr-admin-joule',
-            'user_id' => 'usr-admin-joule',
-            'name' => 'Joule Super Admin',
-            'company' => 'Joule Machine Hub Global Desk',
-            'email' => JMH_ADMIN_EMAIL,
-            'phone' => '',
-            'role' => 'admin',
-            'city' => 'Chennai'
-        ];
-        unset($_SESSION['admin_captcha_n1'], $_SESSION['admin_captcha_n2'], $_SESSION['admin_captcha_ans']);
-        $isAdmin = true;
+        $email = strtolower(trim($_POST['admin_email'] ?? ''));
+        $password = trim($_POST['admin_password'] ?? '');
+        $captchaInput = intval($_POST['admin_captcha'] ?? -999);
+        $expectedCaptcha = intval($_SESSION['admin_captcha_ans'] ?? -998);
+
+        if (empty($email) || empty($password)) {
+            $loginError = 'Please enter both your administrator email and password.';
+        } elseif ($captchaInput !== $expectedCaptcha) {
+            $loginError = 'Security verification failed: Incorrect captcha answer. Please try again.';
+            $n1 = rand(6, 28);
+            $n2 = rand(4, 18);
+            $_SESSION['admin_captcha_n1'] = $n1;
+            $_SESSION['admin_captcha_n2'] = $n2;
+            $_SESSION['admin_captcha_ans'] = $n1 + $n2;
+        } elseif (!verifyAdminCredentials($email, $password)) {
+            $loginError = 'Authentication failed: Invalid administrator credentials.';
+            logUserActivity('auth', 'admin_login_failed', 'Failed Admin Portal login attempt', 'Attempted email: ' . $email, [
+                'id' => 'usr-admin-joule', 'name' => 'Admin Login Attempt', 'email' => $email, 'role' => 'admin'
+            ], 'usr-admin-joule');
+            $n1 = rand(6, 28);
+            $n2 = rand(4, 18);
+            $_SESSION['admin_captcha_n1'] = $n1;
+            $_SESSION['admin_captcha_n2'] = $n2;
+            $_SESSION['admin_captcha_ans'] = $n1 + $n2;
+        } else {
+            // Authenticated Successfully
+            $_SESSION['admin_authenticated'] = true;
+            $_SESSION['admin_access'] = true;
+            $_SESSION['user'] = [
+                'id' => 'usr-admin-joule',
+                'user_id' => 'usr-admin-joule',
+                'name' => 'Joule Super Admin',
+                'company' => 'Joule Machine Hub Global Desk',
+                'email' => JMH_ADMIN_EMAIL,
+                'phone' => '',
+                'role' => 'admin',
+                'city' => 'Chennai'
+            ];
+            unset($_SESSION['admin_captcha_n1'], $_SESSION['admin_captcha_n2'], $_SESSION['admin_captcha_ans']);
+            logUserActivity('auth', 'admin_login_success', 'Super Admin logged into Admin Portal', 'Email: ' . JMH_ADMIN_EMAIL, $_SESSION['user'], 'usr-admin-joule');
+            $isAdmin = true;
+        }
     }
 }
 
@@ -98,6 +132,13 @@ if (!$isAdmin) {
         </div>
 
         <div class="p-6 sm:p-8 space-y-5">
+          <?php if (!empty($loginSuccess)): ?>
+            <div class="bg-emerald-50 border-2 border-emerald-300 text-emerald-900 rounded-xl p-3.5 text-xs flex items-center gap-2 font-semibold">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0"></i>
+              <span><?php echo htmlspecialchars($loginSuccess); ?></span>
+            </div>
+          <?php endif; ?>
+
           <?php if (!empty($loginError)): ?>
             <div class="bg-rose-50 border-2 border-rose-300 text-rose-800 rounded-xl p-3.5 text-xs flex items-center gap-2 font-semibold">
               <i class="fa-solid fa-circle-exclamation text-rose-600 text-base shrink-0"></i>
@@ -105,7 +146,9 @@ if (!$isAdmin) {
             </div>
           <?php endif; ?>
 
+          <?php if (!$resetMode): ?>
           <form action="" method="POST" autocomplete="off" class="space-y-4 text-xs">
+            <input type="hidden" name="admin_action" value="login">
             
             <!-- Email -->
             <div>
@@ -119,9 +162,10 @@ if (!$isAdmin) {
                 <input 
                   type="email" 
                   name="admin_email" 
+                  value="<?php echo htmlspecialchars($_POST['admin_email'] ?? JMH_ADMIN_EMAIL); ?>"
                   required 
                   autocomplete="off" 
-                  placeholder="Enter administrator email" 
+                  placeholder="joulemachinehub@gmail.com" 
                   class="w-full pl-10 pr-3.5 py-3 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold text-slate-900"
                 >
               </div>
@@ -129,9 +173,11 @@ if (!$isAdmin) {
 
             <!-- Password -->
             <div>
-              <label class="block text-slate-700 font-black mb-1.5">
-                Master Password *
-              </label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-slate-700 font-black">
+                  Master Password *
+                </label>
+              </div>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                   <i class="fa-solid fa-lock"></i>
@@ -178,9 +224,67 @@ if (!$isAdmin) {
               class="w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-3.5 px-4 rounded-xl text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300 mt-2"
             >
               <i class="fa-solid fa-right-to-bracket"></i>
-              <span>Authenticate & Enter Admin Desk</span>
+              <span>Authenticate &amp; Enter Admin Desk</span>
             </button>
           </form>
+
+          <!-- Forgot / Set Admin Password via Email OTP -->
+          <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-key text-joule-brightblue"></i>
+              <span>Forgot or Never Set Master Password?</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Send a 6-digit verification code directly to <strong><?php echo htmlspecialchars(JMH_ADMIN_EMAIL); ?></strong> to set a new master password and open the Admin Portal immediately.
+            </p>
+            <form action="" method="POST">
+              <input type="hidden" name="admin_action" value="request_reset_otp">
+              <button type="submit" class="w-full bg-joule-blue hover:bg-blue-900 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                <i class="fa-solid fa-paper-plane text-joule-yellow"></i>
+                <span>Send 6-Digit Reset Code to <?php echo htmlspecialchars(JMH_ADMIN_EMAIL); ?></span>
+              </button>
+            </form>
+          </div>
+          <?php else: ?>
+          <!-- Admin Email-OTP Password Reset Form -->
+          <div class="space-y-4 text-xs">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-[11px] text-slate-700">
+              Enter the 6-digit verification code sent to <strong><?php echo htmlspecialchars(JMH_ADMIN_EMAIL); ?></strong> and set your new master password.
+            </div>
+
+            <form action="" method="POST" autocomplete="off" class="space-y-3.5">
+              <input type="hidden" name="admin_action" value="verify_reset_otp">
+
+              <div>
+                <label class="block text-slate-700 font-black mb-1">6-Digit Email Verification Code *</label>
+                <input type="text" name="reset_otp" required maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit OTP" class="w-full px-3.5 py-3 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-sm font-mono font-black text-center tracking-widest text-slate-900">
+              </div>
+
+              <div>
+                <label class="block text-slate-700 font-black mb-1">New Master Password *</label>
+                <input type="password" name="new_password" required minlength="6" autocomplete="new-password" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold text-slate-900">
+              </div>
+
+              <div>
+                <label class="block text-slate-700 font-black mb-1">Confirm New Password *</label>
+                <input type="password" name="confirm_password" required minlength="6" autocomplete="new-password" placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 border-2 border-slate-300 rounded-xl focus:outline-none focus:border-joule-blue text-xs font-semibold text-slate-900">
+              </div>
+
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-shield-check"></i>
+                <span>Save Master Password &amp; Open Admin Portal</span>
+              </button>
+            </form>
+
+            <div class="flex items-center justify-between pt-1">
+              <form action="" method="POST">
+                <input type="hidden" name="admin_action" value="request_reset_otp">
+                <button type="submit" class="text-[11px] font-bold text-joule-brightblue hover:underline cursor-pointer">Resend Verification Code</button>
+              </form>
+              <a href="admin.php" class="text-[11px] font-bold text-slate-600 hover:text-slate-900">Back to Password Login</a>
+            </div>
+          </div>
+          <?php endif; ?>
 
           <div class="border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
             <a href="/" class="text-slate-600 hover:text-slate-900 font-bold inline-flex items-center gap-1">
@@ -199,6 +303,30 @@ if (!$isAdmin) {
 
 // 4. Authenticated Admin Dashboard Below
 $currentUser = getCurrentUser();
+$adminBannerSuccess = '';
+$adminBannerError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['admin_logged_action'])) {
+    if ($_POST['admin_logged_action'] === 'change_admin_password') {
+        $currPass = trim((string)($_POST['current_password'] ?? ''));
+        $newPass = trim((string)($_POST['new_password'] ?? ''));
+        $confirmPass = trim((string)($_POST['confirm_password'] ?? ''));
+        if (!verifyAdminCredentials(JMH_ADMIN_EMAIL, $currPass)) {
+            $adminBannerError = 'Current master password entered is incorrect.';
+        } elseif ($newPass !== $confirmPass) {
+            $adminBannerError = 'New password and confirmation do not match.';
+        } else {
+            $upRes = updateAdminPasswordHash($newPass);
+            if (!empty($upRes['success'])) {
+                logUserActivity('security', 'admin_password_changed', 'Super Admin updated master password', 'Email: ' . JMH_ADMIN_EMAIL, $currentUser, 'usr-admin-joule');
+                $adminBannerSuccess = $upRes['message'];
+            } else {
+                $adminBannerError = $upRes['message'] ?? 'Unable to update password.';
+            }
+        }
+    }
+}
+
 $totalMachines = count($machines);
 
 // Load inquiries
@@ -234,7 +362,7 @@ foreach ($adminNotifications as $an) {
     }
 }
 
-// Load registered user accounts (merge MySQL + JSON)
+// Load registered user accounts (merge MySQL + JSON cleanly)
 $accountsByEmail = [];
 foreach (getUsers() as $uItem) {
     $uMail = strtolower(trim((string)($uItem['email'] ?? '')));
@@ -248,8 +376,16 @@ if ($pdoAcc) {
         $stAcc = $pdoAcc->query("SELECT * FROM `users` ORDER BY `id` DESC");
         foreach ($stAcc->fetchAll(PDO::FETCH_ASSOC) as $dbU) {
             $uMail = strtolower(trim((string)($dbU['email'] ?? '')));
-            if ($uMail !== '' && $uMail !== JMH_ADMIN_EMAIL && !isset($accountsByEmail[$uMail])) {
-                $accountsByEmail[$uMail] = $dbU;
+            if ($uMail !== '' && $uMail !== JMH_ADMIN_EMAIL) {
+                if (!isset($accountsByEmail[$uMail])) {
+                    $accountsByEmail[$uMail] = $dbU;
+                } else {
+                    foreach ($dbU as $dk => $dv) {
+                        if ($dv !== null && $dv !== '' && empty($accountsByEmail[$uMail][$dk])) {
+                            $accountsByEmail[$uMail][$dk] = $dv;
+                        }
+                    }
+                }
             }
         }
     } catch (Throwable $e) {}
@@ -257,15 +393,57 @@ if ($pdoAcc) {
 $registeredAccounts = array_values($accountsByEmail);
 $totalAccounts = count($registeredAccounts);
 
-// Choose initial tab cleanly (?tab=approvals|products|images|leads|accounts)
+// Per-user uploaded product statistics
+$sellerListingStatsByUser = [];
+foreach ($allSellerProducts as $spRow) {
+    $uKey = trim((string)($spRow['user_id'] ?? ''));
+    $eKey = strtolower(trim((string)($spRow['seller_email'] ?? '')));
+    $stVal = strtolower(trim((string)($spRow['status'] ?? 'pending_approval')));
+    foreach (array_unique(array_filter([$uKey, $eKey])) as $k) {
+        if (!isset($sellerListingStatsByUser[$k])) {
+            $sellerListingStatsByUser[$k] = ['total' => 0, 'approved' => 0, 'pending' => 0, 'sold' => 0];
+        }
+        $sellerListingStatsByUser[$k]['total']++;
+        if (in_array($stVal, ['active', 'approved', 'published'], true)) {
+            $sellerListingStatsByUser[$k]['approved']++;
+        } elseif (in_array($stVal, ['pending', 'pending_approval'], true)) {
+            $sellerListingStatsByUser[$k]['pending']++;
+        } elseif ($stVal === 'sold') {
+            $sellerListingStatsByUser[$k]['sold']++;
+        }
+    }
+}
+
+// Load User Activity Logs, Per-User Summaries, and Pending OTP Registrations
+$userActivities = getUserActivities(500);
+$totalActivities = count($userActivities);
+$activitySummaryMap = getUserActivitySummaryMap();
+$pendingOtps = array_values(loadPendingOtps());
+
+$todayPrefix = date('Y-m-d');
+$activitiesToday = 0;
+$activityCountsByCat = ['registration' => 0, 'auth' => 0, 'product' => 0, 'dashboard' => 0, 'lead' => 0, 'billing' => 0];
+foreach ($userActivities as $actRow) {
+    if (str_starts_with((string)($actRow['created_at'] ?? ''), $todayPrefix)) {
+        $activitiesToday++;
+    }
+    $cKey = strtolower((string)($actRow['category'] ?? ''));
+    if (isset($activityCountsByCat[$cKey])) {
+        $activityCountsByCat[$cKey]++;
+    }
+}
+
+// Choose initial tab cleanly (?tab=approvals|products|images|leads|accounts|activity)
 $requestedTab = strtolower(trim((string)($_GET['tab'] ?? '')));
 $tabMap = [
     'approvals' => 'approvalsTab',
     'products'  => 'productsTab',
     'images'    => 'imagesTab',
     'leads'     => 'leadsTab',
-    'accounts'  => 'accountsTab'
+    'accounts'  => 'accountsTab',
+    'activity'  => 'activityTab'
 ];
+$requestedActivityUser = trim((string)($_GET['user'] ?? ''));
 if (isset($tabMap[$requestedTab])) {
     $initialTab = $tabMap[$requestedTab];
 } elseif ($pendingCount > 0 || $unreadNotifsCount > 0) {
@@ -317,6 +495,10 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-circle-plus text-sm"></i>
             <span>Add Machine (Save in DB)</span>
           </button>
+          <button type="button" onclick="openAdminPasswordModal()" class="bg-blue-900/80 hover:bg-blue-800 text-white font-bold text-xs px-3 py-2 rounded-xl border border-blue-700/80 transition-colors flex items-center gap-1.5 cursor-pointer" title="Update Admin Password">
+            <i class="fa-solid fa-key text-amber-400"></i>
+            <span>Password</span>
+          </button>
           <a href="/" target="_blank" class="bg-blue-900/80 hover:bg-blue-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl border border-blue-700/80 transition-colors flex items-center gap-1.5">
             <i class="fa-solid fa-arrow-up-right-from-square text-amber-400"></i>
             <span>View Live Site</span>
@@ -329,8 +511,8 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <!-- Quick KPI Counters -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
-        <div class="bg-slate-900/60 rounded-xl p-3 border border-white/10 min-w-0">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 mt-5">
+        <div onclick="switchAdminTab('productsTab')" class="bg-slate-900/60 rounded-xl p-3 border border-white/10 cursor-pointer transition-colors min-w-0">
           <div class="text-[10px] uppercase font-bold text-blue-200">Live Website Catalog</div>
           <div class="text-lg sm:text-2xl font-black text-white"><?php echo $totalMachines; ?> Machines</div>
         </div>
@@ -342,13 +524,34 @@ require_once __DIR__ . '/includes/header.php';
           <div class="text-[10px] uppercase font-bold text-emerald-300">User Accounts</div>
           <div class="text-lg sm:text-2xl font-black text-emerald-300"><?php echo $totalAccounts; ?> Registered</div>
         </div>
-        <div onclick="switchAdminTab('leadsTab')" class="bg-slate-900/60 rounded-xl p-3 border border-white/10 cursor-pointer transition-colors min-w-0">
-          <div class="text-[10px] uppercase font-bold text-blue-200">Total Leads / RFQs</div>
+        <div onclick="switchAdminTab('activityTab')" class="bg-slate-900/60 rounded-xl p-3 border border-cyan-400/30 cursor-pointer transition-colors min-w-0">
+          <div class="text-[10px] uppercase font-bold text-cyan-300">User Activity Log</div>
+          <div class="text-lg sm:text-2xl font-black text-cyan-300"><?php echo $totalActivities; ?> Events</div>
+        </div>
+        <div onclick="switchAdminTab('leadsTab')" class="bg-slate-900/60 rounded-xl p-3 border border-white/10 cursor-pointer transition-colors min-w-0 col-span-2 sm:col-span-1">
+          <div class="text-[10px] uppercase font-bold text-blue-200">Total Leads</div>
           <div class="text-lg sm:text-2xl font-black text-white"><?php echo $totalLeads; ?> Submissions</div>
         </div>
       </div>
     </div>
   </div>
+
+  <?php if (!empty($adminBannerSuccess)): ?>
+    <div class="max-w-7xl mx-auto px-4 mt-4">
+      <div class="bg-emerald-50 border-2 border-emerald-400 text-emerald-900 rounded-2xl p-3.5 text-xs font-bold flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+        <span><?php echo htmlspecialchars($adminBannerSuccess); ?></span>
+      </div>
+    </div>
+  <?php endif; ?>
+  <?php if (!empty($adminBannerError)): ?>
+    <div class="max-w-7xl mx-auto px-4 mt-4">
+      <div class="bg-rose-50 border-2 border-rose-400 text-rose-900 rounded-2xl p-3.5 text-xs font-bold flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation text-rose-600 text-base"></i>
+        <span><?php echo htmlspecialchars($adminBannerError); ?></span>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <?php if ($pendingCount > 0 || $unreadNotifsCount > 0): ?>
     <div class="max-w-7xl mx-auto px-4 mt-4">
@@ -406,6 +609,11 @@ require_once __DIR__ . '/includes/header.php';
       <button type="button" onclick="switchAdminTab('accountsTab')" id="btnAccountsTab" class="admin-tab-btn shrink-0 md:flex-1 min-w-[145px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap <?php echo $initialTab === 'accountsTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
         <i class="fa-solid fa-users text-purple-600"></i>
         <span>Accounts (<?php echo $totalAccounts; ?>)</span>
+      </button>
+
+      <button type="button" onclick="switchAdminTab('activityTab')" id="btnActivityTab" class="admin-tab-btn shrink-0 md:flex-1 min-w-[155px] py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap <?php echo $initialTab === 'activityTab' ? 'bg-joule-blue text-white font-black shadow-sm' : 'font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100'; ?>">
+        <i class="fa-solid fa-chart-line text-cyan-600"></i>
+        <span>User Activity (<?php echo $totalActivities; ?>)</span>
       </button>
     </div>
   </div>
@@ -711,7 +919,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- ========================================== -->
     <!-- TAB 2: 1-CLICK IMAGE ROTATOR & ALIGNMENT   -->
     <!-- ========================================== -->
-    <div id="imagesTab" class="admin-tab-content hidden space-y-6">
+    <div id="imagesTab" class="admin-tab-content <?php echo $initialTab === 'imagesTab' ? '' : 'hidden'; ?> space-y-6">
       
       <!-- Select Machine Dropdown -->
       <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs">
@@ -745,7 +953,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- ========================================== -->
     <!-- TAB 3: BUYER INQUIRIES & LEADS DESK        -->
     <!-- ========================================== -->
-    <div id="leadsTab" class="admin-tab-content hidden space-y-4">
+    <div id="leadsTab" class="admin-tab-content <?php echo $initialTab === 'leadsTab' ? '' : 'hidden'; ?> space-y-4">
       <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="min-w-0">
           <h2 class="text-lg font-black text-slate-900">Incoming Buyer Inquiries & Quotes</h2>
@@ -929,55 +1137,322 @@ require_once __DIR__ . '/includes/header.php';
     <!-- TAB 5: REGISTERED USER ACCOUNTS DIRECTORY                  -->
     <!-- ========================================================== -->
     <div id="accountsTab" class="admin-tab-content <?php echo $initialTab === 'accountsTab' ? '' : 'hidden'; ?> space-y-4">
-      <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-black text-slate-900">Registered Seller &amp; Buyer Accounts (<?php echo $totalAccounts; ?>)</h2>
-          <p class="text-xs text-slate-500">All user accounts created on Joule Machine Hub. Products added by any user require Admin approval before publishing.</p>
+          <p class="text-xs text-slate-500">All user accounts created on Joule Machine Hub with live activity tracking &amp; listing counts.</p>
         </div>
-        <span class="bg-purple-100 text-purple-800 text-xs font-black px-3 py-1 rounded-full shrink-0">
-          <?php echo $totalAccounts; ?> Registered Users
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative w-full sm:w-64">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+              <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </span>
+            <input type="text" id="accountSearchInput" onkeyup="filterAdminAccounts()" placeholder="Search name, company, email..." class="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+          </div>
+          <span class="bg-purple-100 text-purple-800 text-xs font-black px-3 py-2 rounded-xl shrink-0">
+            <?php echo $totalAccounts; ?> Users
+          </span>
+        </div>
       </div>
+
+      <?php if (!empty($pendingOtps)): ?>
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-black text-amber-950 flex items-center gap-2">
+              <i class="fa-solid fa-hourglass-half text-amber-600"></i>
+              <span>Pending Email OTP Registrations (<?php echo count($pendingOtps); ?>)</span>
+            </h3>
+            <span class="text-[10px] font-bold text-amber-800 uppercase">Awaiting 6-Digit OTP Verification</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <?php foreach ($pendingOtps as $po): ?>
+              <div class="bg-white border border-amber-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-black text-slate-900 truncate"><?php echo htmlspecialchars($po['name'] ?? 'Pending User'); ?> (<?php echo htmlspecialchars($po['company'] ?? 'Company'); ?>)</div>
+                  <div class="text-[11px] text-blue-700 font-semibold truncate"><?php echo htmlspecialchars($po['email'] ?? ''); ?> • <?php echo htmlspecialchars($po['phone'] ?? ''); ?></div>
+                </div>
+                <span class="text-[10px] font-black bg-amber-100 text-amber-900 px-2 py-1 rounded-lg shrink-0">OTP Pending</span>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      <?php endif; ?>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <?php if (empty($registeredAccounts)): ?>
           <div class="p-10 text-center text-xs text-slate-500">No external user accounts registered yet.</div>
         <?php else: ?>
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] text-left text-xs">
+            <table class="w-full min-w-[820px] text-left text-xs">
               <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
                 <tr>
                   <th class="p-3.5">User / Company</th>
                   <th class="p-3.5">Email &amp; Phone</th>
                   <th class="p-3.5">Location</th>
-                  <th class="p-3.5">Role &amp; Status</th>
-                  <th class="p-3.5 text-right">Joined</th>
+                  <th class="p-3.5">Role &amp; Listings</th>
+                  <th class="p-3.5">Activity Monitor</th>
+                  <th class="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-slate-100" id="accountsTableBody">
                 <?php foreach ($registeredAccounts as $acc): ?>
-                  <tr class="hover:bg-slate-50/70">
+                  <?php
+                    $accUid = (string)($acc['user_id'] ?? $acc['id'] ?? '');
+                    $accEmail = strtolower(trim((string)($acc['email'] ?? '')));
+                    $accPhoneClean = preg_replace('/[^0-9]/', '', (string)($acc['phone'] ?? ''));
+                    $actSum = $activitySummaryMap[$accUid] ?? $activitySummaryMap[$accEmail] ?? null;
+                    $lStats = $sellerListingStatsByUser[$accUid] ?? $sellerListingStatsByUser[$accEmail] ?? ['total' => 0, 'approved' => 0, 'pending' => 0, 'sold' => 0];
+                    $searchStr = strtolower(
+                        ($acc['name'] ?? '') . ' ' .
+                        ($acc['company'] ?? '') . ' ' .
+                        ($acc['email'] ?? '') . ' ' .
+                        ($acc['phone'] ?? '') . ' ' .
+                        ($acc['city'] ?? '') . ' ' .
+                        ($acc['country'] ?? '') . ' ' .
+                        $accUid
+                    );
+                  ?>
+                  <tr class="hover:bg-slate-50/70 account-row" data-search="<?php echo htmlspecialchars($searchStr); ?>">
                     <td class="p-3.5">
                       <div class="font-bold text-slate-900"><?php echo htmlspecialchars($acc['name'] ?? 'User'); ?></div>
-                      <div class="text-[11px] text-slate-500"><?php echo htmlspecialchars($acc['company'] ?? ''); ?></div>
-                    </td>
-                    <td class="p-3.5">
-                      <div class="font-semibold text-blue-700"><?php echo htmlspecialchars($acc['email'] ?? ''); ?></div>
-                      <div class="text-[11px] text-slate-500"><?php echo htmlspecialchars($acc['phone'] ?? 'No phone'); ?></div>
-                    </td>
-                    <td class="p-3.5 text-slate-600">
-                      <?php echo htmlspecialchars(trim(($acc['city'] ?? '') . (!empty($acc['country']) ? ', ' . $acc['country'] : '')) ?: 'N/A'); ?>
-                    </td>
-                    <td class="p-3.5">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-100 text-blue-800">
-                        <?php echo htmlspecialchars($acc['role'] ?? 'seller'); ?>
-                      </span>
-                      <?php if (!empty($acc['is_verified'])): ?>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 ml-1">Verified</span>
+                      <div class="text-[11px] text-slate-600 font-semibold"><?php echo htmlspecialchars($acc['company'] ?? ''); ?></div>
+                      <?php if ($accUid !== ''): ?>
+                        <div class="text-[10px] font-mono text-slate-400 mt-0.5"><?php echo htmlspecialchars($accUid); ?></div>
                       <?php endif; ?>
                     </td>
-                    <td class="p-3.5 text-right text-[11px] text-slate-500">
-                      <?php echo htmlspecialchars($acc['joined'] ?? ($acc['created_at'] ?? '')); ?>
+                    <td class="p-3.5">
+                      <div class="font-semibold text-blue-700 break-all"><?php echo htmlspecialchars($acc['email'] ?? ''); ?></div>
+                      <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+                        <span><?php echo htmlspecialchars($acc['phone'] ?: 'No phone'); ?></span>
+                        <?php if ($accPhoneClean !== ''): ?>
+                          <a href="https://wa.me/<?php echo $accPhoneClean; ?>" target="_blank" class="text-emerald-600 hover:text-emerald-700" title="WhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i>
+                          </a>
+                        <?php endif; ?>
+                      </div>
+                    </td>
+                    <td class="p-3.5 text-slate-600">
+                      <div><?php echo htmlspecialchars(trim(($acc['city'] ?? '') . (!empty($acc['state']) ? ', ' . $acc['state'] : '') . (!empty($acc['country']) ? ', ' . $acc['country'] : '')) ?: 'N/A'); ?></div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">Joined: <?php echo htmlspecialchars($acc['joined'] ?? ($acc['created_at'] ?? 'N/A')); ?></div>
+                    </td>
+                    <td class="p-3.5">
+                      <div class="flex flex-wrap items-center gap-1">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-100 text-blue-800">
+                          <?php echo htmlspecialchars($acc['role'] ?? 'seller'); ?>
+                        </span>
+                        <?php if (!empty($acc['is_verified']) || !empty($acc['email_verified_at'])): ?>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800">Verified</span>
+                        <?php endif; ?>
+                      </div>
+                      <div class="text-[11px] text-slate-600 mt-1">
+                        Machines: <strong><?php echo $lStats['total']; ?></strong>
+                        <?php if ($lStats['pending'] > 0): ?>
+                          <span class="text-amber-700 font-bold">(<?php echo $lStats['pending']; ?> pending)</span>
+                        <?php endif; ?>
+                      </div>
+                    </td>
+                    <td class="p-3.5">
+                      <?php if ($actSum): ?>
+                        <div class="font-black text-slate-900"><?php echo $actSum['count']; ?> Actions <span class="font-normal text-slate-500">(<?php echo $actSum['login_count']; ?> logins)</span></div>
+                        <div class="text-[11px] text-slate-600 truncate max-w-[220px]" title="<?php echo htmlspecialchars($actSum['last_action']); ?>">
+                          Last: <?php echo htmlspecialchars($actSum['last_action']); ?>
+                        </div>
+                        <div class="text-[10px] text-slate-400"><?php echo htmlspecialchars($actSum['last_active']); ?></div>
+                      <?php else: ?>
+                        <div class="text-[11px] text-slate-400">Registered (awaiting next session log)</div>
+                      <?php endif; ?>
+                    </td>
+                    <td class="p-3.5 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onclick="viewUserActivity('<?php echo htmlspecialchars($accEmail, ENT_QUOTES); ?>')"
+                        class="bg-joule-blue hover:bg-blue-900 text-joule-yellow font-black text-[11px] px-3 py-1.5 rounded-xl cursor-pointer inline-flex items-center gap-1 shadow-2xs"
+                      >
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>View Activity</span>
+                      </button>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- TAB 6: LIVE USER ACTIVITY MONITOR (ALL USER ACTIONS)       -->
+    <!-- ========================================================== -->
+    <div id="activityTab" class="admin-tab-content <?php echo $initialTab === 'activityTab' ? '' : 'hidden'; ?> space-y-4">
+      <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-cyan-600"></i>
+              <span>User Activity Monitor (All User Actions)</span>
+            </h2>
+            <p class="text-xs text-slate-500">Tracks registrations, Email OTP verifications, logins, dashboard page visits, machine uploads/edits/deletions, profile changes, plan upgrades, and leads.</p>
+          </div>
+          <span class="bg-cyan-100 text-cyan-900 text-xs font-black px-3 py-1.5 rounded-full shrink-0 w-fit">
+            Showing <span id="visibleActivityCount"><?php echo $totalActivities; ?></span> / <?php echo $totalActivities; ?> Events
+          </span>
+        </div>
+
+        <!-- Activity Breakdown KPI Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Today</div>
+            <div class="text-base font-black text-slate-900"><?php echo $activitiesToday; ?> Events</div>
+          </div>
+          <div class="bg-purple-50 border border-purple-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-purple-600">Registrations</div>
+            <div class="text-base font-black text-purple-900"><?php echo $activityCountsByCat['registration']; ?></div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-blue-600">Logins / Auth</div>
+            <div class="text-base font-black text-blue-900"><?php echo $activityCountsByCat['auth']; ?></div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-amber-700">Product Actions</div>
+            <div class="text-base font-black text-amber-950"><?php echo $activityCountsByCat['product']; ?></div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Dashboard Views</div>
+            <div class="text-base font-black text-slate-900"><?php echo $activityCountsByCat['dashboard']; ?></div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-emerald-700">Leads &amp; Billing</div>
+            <div class="text-base font-black text-emerald-950"><?php echo $activityCountsByCat['lead'] + $activityCountsByCat['billing']; ?></div>
+          </div>
+        </div>
+
+        <!-- Activity Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+          <div class="sm:col-span-5 relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="activitySearchInput" onkeyup="filterUserActivities()" placeholder="Search user, email, action, ref, IP..." class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+          </div>
+          <div class="sm:col-span-3">
+            <select id="activityUserFilter" onchange="filterUserActivities()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="">All Users</option>
+              <?php foreach ($registeredAccounts as $accOpt): ?>
+                <?php $optMail = strtolower(trim((string)($accOpt['email'] ?? ''))); if ($optMail === '') continue; ?>
+                <option value="<?php echo htmlspecialchars($optMail); ?>" <?php echo ($requestedActivityUser !== '' && strtolower($requestedActivityUser) === $optMail) ? 'selected' : ''; ?>>
+                  <?php echo htmlspecialchars(($accOpt['name'] ?? 'User') . ' (' . $optMail . ')'); ?>
+                </option>
+              <?php endforeach; ?>
+              <option value="<?php echo htmlspecialchars(JMH_ADMIN_EMAIL); ?>">Super Admin (<?php echo htmlspecialchars(JMH_ADMIN_EMAIL); ?>)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="activityCategoryFilter" onchange="filterUserActivities()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+              <option value="">All Activity Types</option>
+              <option value="registration">Registration &amp; OTP</option>
+              <option value="auth">Login / Logout</option>
+              <option value="dashboard">Dashboard Navigation</option>
+              <option value="product">Product Uploads &amp; Edits</option>
+              <option value="profile">Profile Updates</option>
+              <option value="security">Password &amp; Security</option>
+              <option value="billing">Membership &amp; Payments</option>
+              <option value="lead">Buyer Enquiries &amp; Leads</option>
+              <option value="admin">Admin Actions</option>
+            </select>
+          </div>
+          <div class="sm:col-span-1">
+            <button type="button" onclick="resetActivityFilters()" class="w-full py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl border border-slate-300 cursor-pointer" title="Reset Filters">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <?php if (empty($userActivities)): ?>
+          <div class="p-10 text-center text-xs text-slate-500 space-y-2">
+            <i class="fa-solid fa-clock-rotate-left text-3xl text-slate-300"></i>
+            <div class="font-bold text-slate-700">No activity events logged yet.</div>
+            <p>All new registrations, OTP checks, logins, dashboard views, machine uploads/edits, profile updates, and enquiries will appear here automatically.</p>
+          </div>
+        <?php else: ?>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[860px] text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">Timestamp</th>
+                  <th class="p-3.5">User / Company</th>
+                  <th class="p-3.5">Category / Action</th>
+                  <th class="p-3.5">Activity Details</th>
+                  <th class="p-3.5 text-right">Page &amp; IP</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100" id="activityTableBody">
+                <?php foreach ($userActivities as $act): ?>
+                  <?php
+                    $cat = strtolower((string)($act['category'] ?? 'dashboard'));
+                    $catColors = [
+                        'registration' => 'bg-purple-100 text-purple-800 border-purple-200',
+                        'auth'         => 'bg-blue-100 text-blue-800 border-blue-200',
+                        'dashboard'    => 'bg-slate-100 text-slate-700 border-slate-200',
+                        'product'      => 'bg-amber-100 text-amber-900 border-amber-200',
+                        'profile'      => 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                        'security'     => 'bg-rose-100 text-rose-800 border-rose-200',
+                        'billing'      => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                        'lead'         => 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                        'admin'        => 'bg-slate-900 text-amber-300 border-slate-800'
+                    ];
+                    $badgeCls = $catColors[$cat] ?? 'bg-slate-100 text-slate-700 border-slate-200';
+                    $actEmail = strtolower(trim((string)($act['user_email'] ?? '')));
+                    $actSearch = strtolower(
+                        ($act['user_name'] ?? '') . ' ' .
+                        ($act['user_company'] ?? '') . ' ' .
+                        $actEmail . ' ' .
+                        ($act['user_id'] ?? '') . ' ' .
+                        ($act['title'] ?? '') . ' ' .
+                        ($act['details'] ?? '') . ' ' .
+                        ($act['action'] ?? '') . ' ' .
+                        ($act['target_ref'] ?? '') . ' ' .
+                        ($act['ip_address'] ?? '')
+                    );
+                  ?>
+                  <tr
+                    class="hover:bg-slate-50/70 activity-row"
+                    data-user="<?php echo htmlspecialchars($actEmail); ?>"
+                    data-category="<?php echo htmlspecialchars($cat); ?>"
+                    data-search="<?php echo htmlspecialchars($actSearch); ?>"
+                  >
+                    <td class="p-3.5 whitespace-nowrap text-[11px] text-slate-500 font-mono">
+                      <?php echo htmlspecialchars($act['created_at'] ?? ''); ?>
+                    </td>
+                    <td class="p-3.5">
+                      <div class="font-bold text-slate-900"><?php echo htmlspecialchars($act['user_name'] ?? 'Visitor'); ?></div>
+                      <?php if (!empty($act['user_company'])): ?>
+                        <div class="text-[11px] text-slate-600"><?php echo htmlspecialchars($act['user_company']); ?></div>
+                      <?php endif; ?>
+                      <?php if ($actEmail !== ''): ?>
+                        <div class="text-[11px] text-blue-700 font-semibold break-all"><?php echo htmlspecialchars($actEmail); ?></div>
+                      <?php endif; ?>
+                    </td>
+                    <td class="p-3.5 whitespace-nowrap">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase border <?php echo $badgeCls; ?>">
+                        <?php echo htmlspecialchars($cat); ?>
+                      </span>
+                      <div class="text-[10px] font-mono text-slate-400 mt-1"><?php echo htmlspecialchars($act['action'] ?? ''); ?></div>
+                    </td>
+                    <td class="p-3.5">
+                      <div class="font-bold text-slate-900"><?php echo htmlspecialchars($act['title'] ?? ''); ?></div>
+                      <?php if (!empty($act['details'])): ?>
+                        <div class="text-[11px] text-slate-600 mt-0.5"><?php echo htmlspecialchars($act['details']); ?></div>
+                      <?php endif; ?>
+                      <?php if (!empty($act['target_ref'])): ?>
+                        <span class="inline-block text-[10px] font-mono bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded mt-1">Ref: <?php echo htmlspecialchars($act['target_ref']); ?></span>
+                      <?php endif; ?>
+                    </td>
+                    <td class="p-3.5 text-right whitespace-nowrap text-[11px] text-slate-500">
+                      <div class="font-mono text-[10px] text-slate-600 max-w-[180px] truncate ml-auto"><?php echo htmlspecialchars($act['page_url'] ?? ''); ?></div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">IP: <?php echo htmlspecialchars($act['ip_address'] ?? 'Unknown'); ?></div>
                     </td>
                   </tr>
                 <?php endforeach; ?>
@@ -990,6 +1465,40 @@ require_once __DIR__ . '/includes/header.php';
 
   </div>
 
+</div>
+
+<!-- ========================================== -->
+<!-- CHANGE ADMIN PASSWORD MODAL                -->
+<!-- ========================================== -->
+<div id="adminPasswordModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-joule-blue">
+    <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between border-b-2 border-joule-yellow">
+      <div>
+        <span class="text-[10px] uppercase font-black text-joule-yellow">Super Admin Security</span>
+        <h3 class="text-base font-black text-white">Change Master Password</h3>
+      </div>
+      <button type="button" onclick="closeAdminPasswordModal()" class="w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+    </div>
+    <form action="" method="POST" autocomplete="off" class="p-5 space-y-3.5 text-xs">
+      <input type="hidden" name="admin_logged_action" value="change_admin_password">
+      <div>
+        <label class="block text-slate-700 font-bold mb-1">Current Master Password *</label>
+        <input type="password" name="current_password" required autocomplete="current-password" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+      </div>
+      <div>
+        <label class="block text-slate-700 font-bold mb-1">New Master Password *</label>
+        <input type="password" name="new_password" required minlength="6" autocomplete="new-password" placeholder="Minimum 6 characters" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+      </div>
+      <div>
+        <label class="block text-slate-700 font-bold mb-1">Confirm New Password *</label>
+        <input type="password" name="confirm_password" required minlength="6" autocomplete="new-password" class="w-full px-3 py-2 border border-slate-300 rounded-xl">
+      </div>
+      <div class="pt-2 flex justify-end gap-2">
+        <button type="button" onclick="closeAdminPasswordModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-700 font-bold cursor-pointer">Cancel</button>
+        <button type="submit" class="px-5 py-2 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl border border-amber-300 cursor-pointer">Update Password</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- ========================================== -->
@@ -1327,6 +1836,7 @@ function switchAdminTab(tabId) {
   if (tabId === 'imagesTab') activeBtnId = 'btnImagesTab';
   if (tabId === 'leadsTab') activeBtnId = 'btnLeadsTab';
   if (tabId === 'accountsTab') activeBtnId = 'btnAccountsTab';
+  if (tabId === 'activityTab') activeBtnId = 'btnActivityTab';
 
   const btn = document.getElementById(activeBtnId);
   if (btn) {
@@ -1339,6 +1849,86 @@ function switchAdminTab(tabId) {
     if (sel) renderRotatorGallery(sel.value);
   }
 }
+
+function filterAdminAccounts() {
+  const query = (document.getElementById('accountSearchInput')?.value || '').toLowerCase().trim();
+  document.querySelectorAll('#accountsTableBody .account-row').forEach(row => {
+    const data = row.getAttribute('data-search') || '';
+    row.style.display = data.includes(query) ? '' : 'none';
+  });
+}
+
+function filterUserActivities() {
+  const q = (document.getElementById('activitySearchInput')?.value || '').toLowerCase().trim();
+  const userVal = (document.getElementById('activityUserFilter')?.value || '').toLowerCase().trim();
+  const catVal = (document.getElementById('activityCategoryFilter')?.value || '').toLowerCase().trim();
+  let visible = 0;
+
+  document.querySelectorAll('#activityTableBody .activity-row').forEach(row => {
+    const rowUser = row.getAttribute('data-user') || '';
+    const rowCat = row.getAttribute('data-category') || '';
+    const rowSearch = row.getAttribute('data-search') || '';
+
+    const matchUser = !userVal || rowUser === userVal;
+    const matchCat = !catVal || rowCat === catVal;
+    const matchSearch = !q || rowSearch.includes(q);
+
+    if (matchUser && matchCat && matchSearch) {
+      row.style.display = '';
+      visible++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+
+  const cntEl = document.getElementById('visibleActivityCount');
+  if (cntEl) cntEl.innerText = visible;
+}
+
+function resetActivityFilters() {
+  const s = document.getElementById('activitySearchInput');
+  const u = document.getElementById('activityUserFilter');
+  const c = document.getElementById('activityCategoryFilter');
+  if (s) s.value = '';
+  if (u) u.value = '';
+  if (c) c.value = '';
+  filterUserActivities();
+}
+
+function viewUserActivity(email) {
+  switchAdminTab('activityTab');
+  const uSel = document.getElementById('activityUserFilter');
+  const sInp = document.getElementById('activitySearchInput');
+  const cSel = document.getElementById('activityCategoryFilter');
+  if (cSel) cSel.value = '';
+  if (uSel) {
+    uSel.value = (email || '').toLowerCase();
+    if (uSel.value !== (email || '').toLowerCase() && sInp) {
+      sInp.value = email || '';
+    } else if (sInp) {
+      sInp.value = '';
+    }
+  } else if (sInp) {
+    sInp.value = email || '';
+  }
+  filterUserActivities();
+}
+
+function openAdminPasswordModal() {
+  const m = document.getElementById('adminPasswordModal');
+  if (m) m.classList.remove('hidden');
+}
+
+function closeAdminPasswordModal() {
+  const m = document.getElementById('adminPasswordModal');
+  if (m) m.classList.add('hidden');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('activityTableBody')) {
+    filterUserActivities();
+  }
+});
 
 function filterAdminMachines() {
   const query = document.getElementById('adminSearchInput').value.toLowerCase().trim();

@@ -39,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 } catch (Throwable $e) {}
             }
             regenerateStaticSitemap();
+            if (function_exists('logUserActivity')) {
+                logUserActivity('product', 'machine_deleted', "Deleted machine listing #{$ref}", '', $currentUser, $ref);
+            }
             $message = "Machine listing #{$ref} deleted successfully.";
         }
     } elseif ($act === 'toggle_sold') {
@@ -56,6 +59,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     } catch (Throwable $e) {}
                 }
                 $message = ($p['status'] === 'sold') ? "Machine marked as SOLD." : "Machine marked as ACTIVE.";
+                if (function_exists('logUserActivity')) {
+                    logUserActivity('product', ($p['status'] === 'sold') ? 'machine_marked_sold' : 'machine_marked_active', "Marked listing #{$ref} as " . strtoupper($p['status']), "Title: " . ($p['title'] ?? ''), $currentUser, $ref);
+                }
                 break;
             }
         }
@@ -74,6 +80,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     } catch (Throwable $e) {}
                 }
                 notifyAdminProductPendingApproval($p, 'product_resubmitted');
+                if (function_exists('logUserActivity')) {
+                    logUserActivity('product', 'machine_resubmitted', "Resubmitted listing #{$ref} for approval", "Title: " . ($p['title'] ?? ''), $currentUser, $ref);
+                }
                 $message = "Machine #{$ref} submitted for admin approval! Admin notification sent.";
                 break;
             }

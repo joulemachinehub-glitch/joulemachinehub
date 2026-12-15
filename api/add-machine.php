@@ -396,6 +396,17 @@ if ($listingStatus === 'active') {
     notifyAdminProductPendingApproval($newMachine, 'product_submitted');
 }
 
+if (function_exists('logUserActivity')) {
+    logUserActivity(
+        'product',
+        $isAdminUser ? 'admin_machine_added' : 'machine_submitted',
+        ($isAdminUser ? 'Admin added live machine: ' : 'Submitted machine via API: ') . $title,
+        "Ref: {$productRef} | Brand: {$brand} {$model} | Status: {$listingStatus}",
+        $currentUser ?: ['id' => $newMachine['user_id'], 'email' => $seller['email'], 'name' => $seller['contact_person'], 'company' => $seller['name']],
+        $productRef
+    );
+}
+
 echo json_encode([
     'success' => true,
     'message' => $listingStatus === 'active'

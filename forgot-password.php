@@ -21,18 +21,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $email = trim(strtolower($_POST['email'] ?? ''));
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = 'Please enter a valid registered email address.';
-        } elseif ($email === JMH_ADMIN_EMAIL) {
-            $success = "If that email is registered in our database, password reset instructions have been sent via secure administrator channel.";
         } else {
-            // Check if user exists in JSON or MySQL
+            // Check if user exists in JSON or MySQL (including Super Admin joulemachinehub@gmail.com)
             $users = getUsers();
-            $found = false;
-            $recipientName = 'Valued Member';
-            foreach ($users as $u) {
-                if (strtolower($u['email'] ?? '') === $email) {
-                    $found = true;
-                    $recipientName = $u['name'] ?? $recipientName;
-                    break;
+            $found = ($email === JMH_ADMIN_EMAIL);
+            $recipientName = ($email === JMH_ADMIN_EMAIL) ? 'Joule Super Admin' : 'Valued Member';
+            if (!$found) {
+                foreach ($users as $u) {
+                    if (strtolower($u['email'] ?? '') === $email) {
+                        $found = true;
+                        $recipientName = $u['name'] ?? $recipientName;
+                        break;
+                    }
                 }
             }
             if (!$found) {
@@ -82,6 +82,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 } catch (Throwable $e) {
                     error_log("Password reset mail error: " . $e->getMessage());
                 }
+                logUserActivity('security', 'password_reset_requested', 'Requested password reset link', 'Email: ' . $email, [
+                    'id' => ($email === JMH_ADMIN_EMAIL) ? 'usr-admin-joule' : '',
+                    'name' => $recipientName,
+                    'email' => $email,
+                    'role' => ($email === JMH_ADMIN_EMAIL) ? 'admin' : 'seller'
+                ]);
             }
             $success = "If that email is registered in our database, password reset instructions have been sent to your email inbox.";
         }
@@ -97,29 +103,39 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         } else {
             $tokenFile = __DIR__ . '/data/password_resets.json';
             $resets = file_exists($tokenFile) ? (json_decode(@file_get_contents($tokenFile), true) ?: []) : [];
-            if (isset($resets[$token]) && strtotime($resets[$token]['expires_at']) > time() && strtolower($resets[$token]['email'] ?? '') !== JMH_ADMIN_EMAIL) {
+            if (isset($resets[$token]) && strtotime($resets[$token]['expires_at']) > time()) {
                 $email = strtolower($resets[$token]['email']);
-                $newHash = password_hash($newPass, PASSWORD_BCRYPT);
-                $users = getUsers();
-                foreach ($users as &$u) {
-                    if (strtolower($u['email'] ?? '') === $email) {
-                        $u['password'] = $newPass;
-                        $u['password_hash'] = $newHash;
-                        break;
+                if ($email === JMH_ADMIN_EMAIL) {
+                    updateAdminPasswordHash($newPass);
+                    logUserActivity('security', 'admin_password_reset', 'Admin password updated via email reset link', 'Email: ' . $email, [
+                        'id' => 'usr-admin-joule', 'name' => 'Joule Super Admin', 'email' => $email, 'role' => 'admin'
+                    ], 'usr-admin-joule');
+                } else {
+                    $newHash = password_hash($newPass, PASSWORD_BCRYPT);
+                    $users = getUsers();
+                    $resetUser = ['name' => $email, 'email' => $email, 'role' => 'seller'];
+                    foreach ($users as &$u) {
+                        if (strtolower($u['email'] ?? '') === $email) {
+                            $u['password'] = $newPass;
+                            $u['password_hash'] = $newHash;
+                            $resetUser = $u;
+                            break;
+                        }
                     }
-                }
-                unset($u);
-                saveUsers($users);
-                $pdo = getDbConnection();
-                if ($pdo) {
-                    try {
-                        $stmt = $pdo->prepare("UPDATE `users` SET `password` = ? WHERE LOWER(`email`) = ?");
-                        $stmt->execute([$newHash, $email]);
-                    } catch (Throwable $e) {}
+                    unset($u);
+                    saveUsers($users);
+                    $pdo = getDbConnection();
+                    if ($pdo) {
+                        try {
+                            $stmt = $pdo->prepare("UPDATE `users` SET `password` = ? WHERE LOWER(`email`) = ?");
+                            $stmt->execute([$newHash, $email]);
+                        } catch (Throwable $e) {}
+                    }
+                    logUserActivity('security', 'password_reset_completed', 'Completed password reset via email link', 'Email: ' . $email, $resetUser, (string)($resetUser['id'] ?? ''));
                 }
                 unset($resets[$token]);
                 @file_put_contents($tokenFile, json_encode($resets, JSON_PRETTY_PRINT));
-                header('Location: login.php?reset_success=1');
+                header('Location: ' . ($email === JMH_ADMIN_EMAIL ? 'admin.php?reset_success=1' : 'login.php?reset_success=1'));
                 exit;
             } else {
                 $error = 'This reset link has expired or is invalid. Please request a new one.';

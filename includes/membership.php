@@ -1,6 +1,7 @@
 <?php
 // Joule Machine Hub - Membership, Subscriptions, Payments & Billing Service
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/activity.php';
 
 /**
  * Returns available membership subscription plans
@@ -254,6 +255,10 @@ function activateUserSubscription($userId, $planKey, $amount, $currency = 'INR',
         $txnId
     );
 
+    if (function_exists('logUserActivity')) {
+        logUserActivity('billing', 'plan_upgraded', "Activated {$plan['name']} subscription", "Amount: {$currency} {$amount} | Gateway: {$gateway} | TXN: {$txnId}", $_SESSION['user'] ?? ['id' => $userId], $txnId);
+    }
+
     return ['success' => true, 'message' => "Successfully upgraded to {$plan['name']}!", 'subscription' => $subRecord];
 }
 
@@ -282,6 +287,10 @@ function createPaymentRecord($userId, $type, $title, $amount, $currency = 'INR',
     $payments = file_exists($payFile) ? (json_decode(file_get_contents($payFile), true) ?: []) : [];
     array_unshift($payments, $record);
     file_put_contents($payFile, json_encode($payments, JSON_PRETTY_PRINT));
+
+    if (function_exists('logUserActivity') && $type !== 'membership') {
+        logUserActivity('billing', 'payment_completed', "Completed payment: {$title}", "Invoice: {$invoiceId} | {$currency} {$amount} via {$gateway}", $_SESSION['user'] ?? ['id' => $userId], $invoiceId);
+    }
 
     return $record;
 }

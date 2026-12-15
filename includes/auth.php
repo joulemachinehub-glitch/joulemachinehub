@@ -3,6 +3,7 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/mailer.php';
 require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/activity.php';
 
 if (!defined('JMH_ADMIN_EMAIL')) {
     define('JMH_ADMIN_EMAIL', 'joulemachinehub@gmail.com');
@@ -122,17 +123,226 @@ function verifyAdminCredentials(string $email, string $password): bool {
         }
     }
 
-    // Check JSON archive for modern hash
+    // Check JSON archive for modern hash (takes precedence if DB still has legacy default seed hash)
+    $jsonHash = '';
     foreach (getUsers() as $u) {
         if (strtolower($u['email'] ?? '') === JMH_ADMIN_EMAIL) {
             $jsonHash = (string)($u['password_hash'] ?? '');
-            if ($jsonHash !== '') {
-                return verifyPasswordString($password, $jsonHash, false);
-            }
+            break;
         }
     }
 
+    // Check MySQL first if admin explicitly changed password to a modern hash
+    $pdo = getDbConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->prepare("SELECT `password` FROM `users` WHERE LOWER(`email`) = ? LIMIT 1");
+            $stmt->execute([JMH_ADMIN_EMAIL]);
+            $dbPass = (string)($stmt->fetchColumn() ?: '');
+            if ($dbPass !== '' && (str_starts_with($dbPass, 'pbkdf2_sha256:') || str_starts_with($dbPass, '$2') || str_starts_with($dbPass, '$argon'))) {
+                if ($dbPass !== JMH_ADMIN_PASSWORD_HASH || $jsonHash === '' || $jsonHash === JMH_ADMIN_PASSWORD_HASH) {
+                    return verifyPasswordString($password, $dbPass, false);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log("Admin DB credential check failed: " . $e->getMessage());
+        }
+    }
+
+    if ($jsonHash !== '') {
+        return verifyPasswordString($password, $jsonHash, false);
+    }
+
     return verifyPasswordString($password, JMH_ADMIN_PASSWORD_HASH, false);
+}
+
+/**
+ * Update Super Admin password hash safely across both MySQL and data/users.json.
+ */
+function updateAdminPasswordHash(string $newPassword): array {
+    if (strlen($newPassword) < 6) {
+        return ['success' => false, 'message' => 'Admin password must be at least 6 characters long.'];
+    }
+
+    $salt = bin2hex(random_bytes(16));
+    $derivedHex = bin2hex(hash_pbkdf2('sha256', $newPassword, $salt, 100000, 32, true));
+    $newHash = "pbkdf2_sha256:100000:{$salt}:{$derivedHex}";
+
+    $users = getUsers();
+    $updatedJson = false;
+    foreach ($users as &$u) {
+        if (strtolower($u['email'] ?? '') === JMH_ADMIN_EMAIL) {
+            $u['role'] = 'admin';
+            $u['password_hash'] = $newHash;
+            $u['password_updated_at'] = date('Y-m-d H:i:s');
+            unset($u['password']);
+            $updatedJson = true;
+            break;
+        }
+    }
+    unset($u);
+
+    if (!$updatedJson) {
+        array_unshift($users, [
+            'id'                  => 'usr-admin-joule',
+            'user_id'             => 'usr-admin-joule',
+            'name'                => 'Joule Super Admin',
+            'company'             => 'Joule Machine Hub Global Desk',
+            'email'               => JMH_ADMIN_EMAIL,
+            'phone'               => '',
+            'role'                => 'admin',
+            'city'                => 'Chennai',
+            'gst'                 => '33AAACJ1234F1Z0',
+            'password_hash'       => $newHash,
+            'is_verified'         => true,
+            'joined'              => 'March 2016',
+            'password_updated_at' => date('Y-m-d H:i:s')
+        ]);
+    }
+    saveUsers($users);
+
+    $pdo = getDbConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO `users` (`user_id`, `name`, `company`, `email`, `phone`, `role`, `city`, `password`, `is_verified`, `joined`)
+                VALUES ('usr-admin-joule', 'Joule Super Admin', 'Joule Machine Hub Global Desk', ?, '', 'admin', 'Chennai', ?, 1, 'March 2016')
+                ON DUPLICATE KEY UPDATE `role` = 'admin', `password` = VALUES(`password`), `is_verified` = 1
+            ");
+            $stmt->execute([JMH_ADMIN_EMAIL, $newHash]);
+        } catch (Throwable $e) {
+            error_log("Admin DB password update failed: " . $e->getMessage());
+        }
+    }
+
+    return ['success' => true, 'message' => 'Admin password updated successfully!'];
+}
+
+function getPendingAdminResetFile(): string {
+    return __DIR__ . '/../data/pending_admin_reset.json';
+}
+
+function getPendingAdminReset(): ?array {
+    $data = $_SESSION['pending_admin_reset'] ?? null;
+    if (!is_array($data)) {
+        $file = getPendingAdminResetFile();
+        if (file_exists($file)) {
+            $decoded = json_decode(@file_get_contents($file), true);
+            if (is_array($decoded)) {
+                $data = $decoded;
+                $_SESSION['pending_admin_reset'] = $data;
+            }
+        }
+    }
+    if (!is_array($data) || intval($data['expires_at'] ?? 0) < time()) {
+        return null;
+    }
+    return $data;
+}
+
+/**
+ * Send 6-digit Admin Password Reset OTP strictly to joulemachinehub@gmail.com.
+ */
+function requestAdminPasswordResetOtp(): array {
+    $existing = getPendingAdminReset();
+    if ($existing && (time() - intval($existing['last_sent_at'] ?? 0)) < 60) {
+        $remaining = 60 - (time() - intval($existing['last_sent_at'] ?? 0));
+        return [
+            'success'   => false,
+            'throttled' => true,
+            'remaining' => $remaining,
+            'message'   => "Reset code already sent to " . JMH_ADMIN_EMAIL . ". Please wait {$remaining} seconds before requesting another."
+        ];
+    }
+
+    $otp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+    $payload = [
+        'email'        => JMH_ADMIN_EMAIL,
+        'otp'          => $otp,
+        'expires_at'   => time() + (15 * 60),
+        'last_sent_at' => time(),
+        'attempts'     => 0
+    ];
+
+    $_SESSION['pending_admin_reset'] = $payload;
+    $file = getPendingAdminResetFile();
+    if (!is_dir(dirname($file))) {
+        @mkdir(dirname($file), 0777, true);
+    }
+    @file_put_contents($file, json_encode($payload, JSON_PRETTY_PRINT));
+
+    $mailRes = JmhMailer::sendOtpMail(JMH_ADMIN_EMAIL, 'Joule Super Admin', $otp);
+    logUserActivity('security', 'admin_reset_otp_sent', 'Admin password reset OTP dispatched', 'Sent to ' . JMH_ADMIN_EMAIL, [
+        'id'    => 'usr-admin-joule',
+        'name'  => 'Joule Super Admin',
+        'email' => JMH_ADMIN_EMAIL,
+        'role'  => 'admin'
+    ], 'usr-admin-joule');
+
+    if (empty($mailRes['sent'])) {
+        return [
+            'success' => false,
+            'message' => 'Failed to dispatch OTP email to ' . JMH_ADMIN_EMAIL . '. Please verify host SMTP settings.'
+        ];
+    }
+
+    return [
+        'success' => true,
+        'message' => 'A 6-digit reset verification code has been sent to ' . JMH_ADMIN_EMAIL . '.'
+    ];
+}
+
+/**
+ * Verify Admin Email OTP and save new master password.
+ */
+function verifyAdminPasswordResetOtp(string $enteredOtp, string $newPassword): array {
+    $pending = getPendingAdminReset();
+    if (!$pending) {
+        return ['success' => false, 'message' => 'Admin reset code has expired or was not requested. Please request a new code.'];
+    }
+
+    $cleanOtp = preg_replace('/[^0-9]/', '', trim($enteredOtp));
+    $expectedOtp = preg_replace('/[^0-9]/', '', (string)($pending['otp'] ?? ''));
+    $attempts = intval($pending['attempts'] ?? 0);
+
+    if ($attempts >= 5) {
+        return ['success' => false, 'message' => 'Maximum verification attempts reached. Please request a new code.'];
+    }
+
+    if (strlen($cleanOtp) !== 6 || !hash_equals($expectedOtp, $cleanOtp)) {
+        $attempts++;
+        $pending['attempts'] = $attempts;
+        $_SESSION['pending_admin_reset'] = $pending;
+        @file_put_contents(getPendingAdminResetFile(), json_encode($pending, JSON_PRETTY_PRINT));
+        return ['success' => false, 'message' => 'Invalid 6-digit verification code. Attempts remaining: ' . max(0, 5 - $attempts) . '.'];
+    }
+
+    $upRes = updateAdminPasswordHash($newPassword);
+    if (empty($upRes['success'])) {
+        return $upRes;
+    }
+
+    unset($_SESSION['pending_admin_reset']);
+    @unlink(getPendingAdminResetFile());
+
+    $adminUser = [
+        'id'      => 'usr-admin-joule',
+        'user_id' => 'usr-admin-joule',
+        'name'    => 'Joule Super Admin',
+        'company' => 'Joule Machine Hub Global Desk',
+        'email'   => JMH_ADMIN_EMAIL,
+        'phone'   => '',
+        'role'    => 'admin',
+        'city'    => 'Chennai',
+        'joined'  => 'March 2016'
+    ];
+    $_SESSION['user'] = $adminUser;
+    $_SESSION['admin_authenticated'] = true;
+    $_SESSION['admin_access'] = true;
+
+    logUserActivity('security', 'admin_password_reset', 'Super Admin password reset & verified via Email OTP', 'Admin email: ' . JMH_ADMIN_EMAIL, $adminUser, 'usr-admin-joule');
+
+    return ['success' => true, 'user' => $adminUser, 'message' => 'Master password updated! Welcome to the Super Admin Portal.'];
 }
 
 function isAdmin() {
@@ -166,8 +376,12 @@ function loginUser($emailOrPhone, $password) {
             $_SESSION['user'] = $adminUser;
             $_SESSION['admin_authenticated'] = true;
             $_SESSION['admin_access'] = true;
+            logUserActivity('auth', 'admin_login_success', 'Super Admin signed in', 'Email: ' . JMH_ADMIN_EMAIL, $adminUser, 'usr-admin-joule');
             return ['success' => true, 'user' => $adminUser];
         }
+        logUserActivity('auth', 'admin_login_failed', 'Failed Super Admin login attempt', 'Email: ' . $cleanInput, [
+            'id' => 'usr-admin-joule', 'name' => 'Admin Login Attempt', 'email' => $cleanInput, 'role' => 'admin'
+        ], 'usr-admin-joule');
         return ['success' => false, 'message' => 'Invalid administrator email or password. Please try again.'];
     }
 
@@ -205,6 +419,7 @@ function loginUser($emailOrPhone, $password) {
                         'joined' => $dbUser['joined'] ?? date('F Y')
                     ];
                     $_SESSION['user'] = $sessionUser;
+                    logUserActivity('auth', 'login_success', 'User logged into dashboard', 'Role: ' . $dbRole . ' | Company: ' . ($sessionUser['company'] ?? ''), $sessionUser, (string)$sessionUser['id']);
                     return ['success' => true, 'user' => $sessionUser];
                 }
             }
@@ -234,10 +449,14 @@ function loginUser($emailOrPhone, $password) {
                 $user['role'] = 'seller';
             }
             $_SESSION['user'] = $user;
+            logUserActivity('auth', 'login_success', 'User logged into dashboard', 'Role: ' . ($user['role'] ?? 'seller') . ' | Company: ' . ($user['company'] ?? ''), $user, (string)($user['id'] ?? $user['user_id'] ?? ''));
             return ['success' => true, 'user' => $user];
         }
     }
 
+    logUserActivity('auth', 'login_failed', 'Failed user login attempt', 'Attempted: ' . $cleanInput, [
+        'id' => 'guest', 'name' => $cleanInput ?: 'Unknown', 'email' => filter_var($cleanInput, FILTER_VALIDATE_EMAIL) ? $cleanInput : '', 'role' => 'visitor'
+    ]);
     return ['success' => false, 'message' => 'Invalid email/phone or password. Please try again.'];
 }
 
@@ -322,8 +541,11 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
     saveUsers($users);
 
     $_SESSION['user'] = $newUser;
-    if ($notifyAdmin && function_exists('notifyAdminNewAccount')) {
-        notifyAdminNewAccount($newUser);
+    if ($notifyAdmin) {
+        logUserActivity('registration', 'account_registered', 'Registered new account: ' . $newUser['name'], 'Company: ' . $newUser['company'] . ' | Location: ' . $locationDisplay, $newUser, $userId);
+        if (function_exists('notifyAdminNewAccount')) {
+            notifyAdminNewAccount($newUser);
+        }
     }
     return ['success' => true, 'user' => $newUser];
 }
@@ -378,6 +600,8 @@ function updateUserProfile($userId, $data) {
     if ($found) {
         saveUsers($users);
     }
+    $actUser = $_SESSION['user'] ?? ['id' => $userId, 'name' => trim($data['name'] ?? 'User'), 'company' => trim($data['company'] ?? '')];
+    logUserActivity('profile', 'profile_updated', 'Updated company profile details', 'Company: ' . trim($data['company'] ?? '') . ' | City: ' . trim($data['city'] ?? '') . ' | Phone: ' . trim($data['phone'] ?? ''), $actUser, (string)$userId);
     return ['success' => true, 'message' => 'Profile updated successfully!'];
 }
 
@@ -420,6 +644,7 @@ function changeUserPassword($userId, $oldPassword, $newPassword) {
                 } catch (Throwable $e) {}
             }
 
+            logUserActivity('security', 'password_changed', 'Changed account password from dashboard', '', $u, (string)$userId);
             return ['success' => true, 'message' => 'Password updated successfully!'];
         }
     }
@@ -427,7 +652,11 @@ function changeUserPassword($userId, $oldPassword, $newPassword) {
 }
 
 function logoutUser() {
-    unset($_SESSION['user'], $_SESSION['admin_access'], $_SESSION['admin_authenticated']);
+    if (!empty($_SESSION['user']) && is_array($_SESSION['user'])) {
+        $u = $_SESSION['user'];
+        logUserActivity('auth', 'logout', 'User signed out', 'Role: ' . ($u['role'] ?? 'seller'), $u, (string)($u['id'] ?? $u['user_id'] ?? ''));
+    }
+    unset($_SESSION['user'], $_SESSION['admin_access'], $_SESSION['admin_authenticated'], $_SESSION['jmh_last_dash_visit']);
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_destroy();
     }
@@ -553,11 +782,18 @@ function generateSellerRegistrationOtp(array $regData): array {
     $mailRes = JmhMailer::sendOtpMail($cleanEmail, $recipientName, $emailOtp);
     if (empty($mailRes['sent'])) {
         cancelPendingSellerRegistration();
+        logUserActivity('registration', 'otp_send_failed', 'Registration OTP email delivery failed', 'Email: ' . $cleanEmail . ' | Company: ' . trim($regData['company'] ?? ''), [
+            'id' => 'pending', 'name' => $recipientName, 'company' => trim($regData['company'] ?? ''), 'email' => $cleanEmail, 'role' => 'seller'
+        ]);
         return [
             'success' => false,
             'message' => "Unable to send verification email to {$cleanEmail}. Please verify your email address or try again."
         ];
     }
+
+    logUserActivity('registration', 'otp_requested', 'Started registration & Email OTP sent', 'Company: ' . trim($regData['company'] ?? '') . ' | Phone: ' . $rawPhone . ' | City: ' . trim($regData['city'] ?? '') . ', ' . trim($regData['country'] ?? ''), [
+        'id' => 'pending', 'name' => $recipientName, 'company' => trim($regData['company'] ?? ''), 'email' => $cleanEmail, 'role' => 'seller'
+    ]);
 
     return [
         'success'    => true,
@@ -618,6 +854,10 @@ function resendSellerRegistrationOtp(): array {
             'message' => "Unable to resend verification email to {$cleanEmail}. Please try again shortly."
         ];
     }
+
+    logUserActivity('registration', 'otp_resent', 'Resent registration Email OTP', 'Company: ' . trim($pending['company'] ?? ''), [
+        'id' => 'pending', 'name' => $recipientName, 'company' => trim($pending['company'] ?? ''), 'email' => $cleanEmail, 'role' => 'seller'
+    ]);
 
     return [
         'success'    => true,
@@ -723,6 +963,9 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp): array {
         savePendingOtps($otps);
 
         $left = max(0, 5 - $attempts);
+        logUserActivity('registration', 'otp_failed', 'Entered invalid registration Email OTP', "Attempts remaining: {$left}", [
+            'id' => 'pending', 'name' => $pending['name'] ?? 'Pending User', 'company' => $pending['company'] ?? '', 'email' => $pending['email'] ?? '', 'role' => 'seller'
+        ]);
         $msg = $left > 0
             ? "Incorrect Email OTP. Please check your inbox or spam folder ({$left} attempts remaining)."
             : 'Incorrect Email OTP. Maximum attempts reached—please click "Resend Email OTP" for a new code.';
@@ -783,7 +1026,15 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp): array {
     // Clear pending OTP state
     cancelPendingSellerRegistration();
 
-    // Notify admin (in-app notification feed + email alert) about newly created & verified account
+    // Record registration activity and notify admin (in-app notification feed + email alert)
+    logUserActivity(
+        'registration',
+        'account_registered',
+        'Verified Email OTP & registered new account: ' . ($user['name'] ?? ''),
+        'Company: ' . ($user['company'] ?? '') . ' | Phone: ' . ($user['phone'] ?? '') . ' | Location: ' . ($user['city'] ?? '') . ', ' . ($user['country'] ?? ''),
+        $user,
+        (string)($user['user_id'] ?? $user['id'] ?? '')
+    );
     notifyAdminNewAccount($user);
 
     return [

@@ -4,6 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/mailer.php';
+require_once __DIR__ . '/../includes/activity.php';
 require_once __DIR__ . '/../data/machines.php';
 
 // Allow POST requests only
@@ -523,7 +524,28 @@ if ($formType === 'post_machine') {
     $leadData['Approve / Review Link'] = 'https://joulemachinehub.com/admin?tab=approvals';
 }
 
-// 5. SEND EMAIL VIA HOSTINGER-OPTIMIZED MAILER TO CONFIGURED RECIPIENTS INDIVIDUALLY
+// 5. RECORD USER ACTIVITY & SEND EMAIL VIA HOSTINGER-OPTIMIZED MAILER
+if (function_exists('logUserActivity')) {
+    if ($formType === 'inquiry') {
+        logUserActivity(
+            'lead',
+            'product_enquiry_submitted',
+            "Product enquiry: {$dbMachineTitle}",
+            "Buyer: {$dbName} ({$dbCompany}) | Email: {$dbEmail} | Phone: {$dbPhone} | Budget: {$dbBudget}",
+            ['id' => $currentUser['id'] ?? 'buyer-lead', 'name' => $dbName, 'company' => $dbCompany, 'email' => $dbEmail, 'role' => 'buyer'],
+            $leadRef
+        );
+    } elseif ($formType === 'post_machine') {
+        logUserActivity(
+            'product',
+            'quick_machine_submitted',
+            "Quick sell listing submitted: {$dbMachineTitle}",
+            "Company: {$dbCompany} | Ref: " . ($prodRef ?? $leadRef) . " | Price: {$dbMachinePrice}",
+            $currentUser ?: ['id' => 'seller-lead', 'name' => $dbName, 'company' => $dbCompany, 'email' => $dbEmail, 'role' => 'seller'],
+            $prodRef ?? $leadRef
+        );
+    }
+}
 $mailResults = JmhMailer::sendLeadNotification($leadData, $subject, $summaryText);
 $anyMailSent = false;
 foreach ($mailResults as $r) {

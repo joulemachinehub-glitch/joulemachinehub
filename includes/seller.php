@@ -4,6 +4,7 @@
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/activity.php';
 
 /**
  * Map a country name to its ISO code and emoji flag.
@@ -460,7 +461,15 @@ function handleSellerMachineUpload($data, $files, $user) {
     array_unshift($existing, $productRecord);
     file_put_contents($jsonFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
-    // 7. Trigger Admin Notification if submitted for approval
+    // 7. Trigger Admin Notification & Record User Activity
+    if (function_exists('logUserActivity')) {
+        $actAction = ($finalStatus === 'draft') ? 'machine_draft_saved' : 'machine_submitted';
+        $actTitle = ($finalStatus === 'draft')
+            ? "Saved machine draft: {$cleanTitle}"
+            : "Submitted machine listing: {$cleanTitle}";
+        $actDetails = "Ref: #{$productRef} | Brand: {$brand} {$model} | Price: {$priceDisplay} | Status: {$finalStatus}";
+        logUserActivity('product', $actAction, $actTitle, $actDetails, $user, $productRef);
+    }
     if ($finalStatus === 'pending_approval') {
         notifyAdminProductPendingApproval($productRecord, 'product_submitted');
         $responseMessage = "Machine submitted for Admin approval! Notification sent to admin and it will appear on the website once approved.";
@@ -756,6 +765,9 @@ function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachin
 
     markAdminNotificationsRead(null, $ref);
     regenerateStaticSitemap();
+    if (function_exists('logUserActivity')) {
+        logUserActivity('admin', 'listing_approved', "Admin approved & published listing: {$title}", "Ref: #{$ref} | Seller: " . ($product['seller_company'] ?? $product['seller_email'] ?? 'Seller'), null, $ref);
+    }
 
     // Notify seller via email that listing is now live
     $sellerEmail = trim((string)($product['seller_email'] ?? ($product['seller']['email'] ?? '')));
@@ -859,6 +871,9 @@ function rejectSellerProduct(string $refOrId, string $reason = '', string $rejec
 
     markAdminNotificationsRead(null, $ref);
     regenerateStaticSitemap();
+    if (function_exists('logUserActivity')) {
+        logUserActivity('admin', 'listing_rejected', "Admin rejected/unpublished listing #{$ref}", "Title: " . ($product['title'] ?? 'Machine') . " | Reason: {$cleanReason}", null, $ref);
+    }
 
     // Notify seller politely with feedback
     $sellerEmail = trim((string)($product['seller_email'] ?? ($product['seller']['email'] ?? '')));
