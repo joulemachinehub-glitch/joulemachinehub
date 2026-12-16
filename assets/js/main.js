@@ -92,7 +92,7 @@ function openInquiryModal(machine) {
   const machineCategory = machine.category || '';
   const machineYear = machine.year ? String(machine.year) : '';
   const machineLocation = [machine.city, machine.country].filter(Boolean).join(', ');
-  const machinePrice = machine.price_display || 'Price on Request';
+  const machinePrice = 'Price on Enquiry — Submit details below for best quote';
   const sellerName = (machine.seller && machine.seller.name) || machine.seller_company || 'Technical Procurement Desk';
   const machineImg = (Array.isArray(machine.images) && machine.images[0]) ? machine.images[0] : '/assets/images/haas-vmc-1.jpg';
   let machineUrl = window.location.href;
@@ -596,28 +596,9 @@ function setCurrency(curr, silent = false) {
   const menu = document.getElementById('currencyDropdownMenu');
   if (menu) menu.classList.add('hidden');
 
-  // Update all machine price elements on page
+  // All product prices removed — display Price on Enquiry across any legacy elements
   document.querySelectorAll('.machine-price-display').forEach(el => {
-    const inr = parseFloat(el.getAttribute('data-price-inr'));
-    const usd = parseFloat(el.getAttribute('data-price-usd'));
-
-    if (!isNaN(inr) && inr > 0) {
-      if (!silent) {
-        el.classList.add('price-update-flash');
-        setTimeout(() => el.classList.remove('price-update-flash'), 400);
-      }
-
-      if (curr === 'INR') {
-        el.innerText = formatInrPrice(inr);
-      } else if (curr === 'USD') {
-        const usdVal = !isNaN(usd) && usd > 0 ? usd : Math.round(inr / CURRENCY_RATES.USD.rate);
-        el.innerText = '$' + usdVal.toLocaleString('en-US') + ' USD';
-      } else if (curr === 'EUR') {
-        const baseUsd = !isNaN(usd) && usd > 0 ? usd : (inr / CURRENCY_RATES.USD.rate);
-        const eurVal = Math.round(baseUsd * 0.92);
-        el.innerText = '€' + eurVal.toLocaleString('de-DE') + ' EUR';
-      }
-    }
+    el.innerText = 'Price on Enquiry';
   });
 
   if (!silent) {
@@ -815,9 +796,7 @@ function openComparisonModal() {
   const desktopCols = comparedMachines.length >= 3 ? 'lg:grid-cols-3' : `lg:grid-cols-${comparedMachines.length}`;
   let html = `<div class="grid grid-cols-1 md:grid-cols-2 ${desktopCols} gap-4">`;
   comparedMachines.forEach(m => {
-    let displayPrice = m.price_display;
-    if (curr === 'USD') displayPrice = '$' + Math.round(m.price / CURRENCY_RATES.USD.rate).toLocaleString('en-US') + ' USD';
-    if (curr === 'EUR') displayPrice = '€' + Math.round(m.price / CURRENCY_RATES.EUR.rate).toLocaleString('de-DE') + ' EUR';
+    const displayPrice = 'Price on Enquiry';
 
     html += `
       <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 space-y-3 flex flex-col justify-between min-w-0">
@@ -828,7 +807,7 @@ function openComparisonModal() {
           </div>
           <div class="text-[10px] font-black uppercase text-blue-600">${m.brand}</div>
           <h4 class="font-black text-slate-950 text-sm leading-snug line-clamp-2">${m.title}</h4>
-          <div class="text-lg font-black text-slate-950">${displayPrice}</div>
+          <div class="text-sm font-black text-emerald-700">${displayPrice}</div>
           
           <div class="space-y-1.5 text-xs border-t border-slate-100 pt-2 text-slate-700">
             <div class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="text-slate-400 shrink-0">Mfg Year</span><span class="font-bold text-right">${m.year}</span></div>

@@ -4528,12 +4528,16 @@ function getUserDetectedCurrency() {
     return !empty($country) ? 'USD' : 'INR';
 }
 
-function formatMachinePrice($machine, $currency = null) {
+function formatMachinePrice($machine, $currency = null, bool $showInternalPrice = false) {
+    if (!$showInternalPrice) {
+        return 'Price on Enquiry';
+    }
+
     $priceInr = floatval($machine['price'] ?? 0);
     $priceUsd = floatval($machine['price_usd'] ?? ($priceInr > 0 ? $priceInr / 85 : 0));
     
     if ($priceInr <= 0 && $priceUsd <= 0) {
-        return 'Price on Request';
+        return 'Price on Enquiry';
     }
 
     if ($currency === null) {

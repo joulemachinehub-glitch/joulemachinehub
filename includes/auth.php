@@ -108,21 +108,6 @@ function verifyAdminCredentials(string $email, string $password): bool {
         return false;
     }
 
-    // Check MySQL first if admin explicitly changed password to a modern hash
-    $pdo = getDbConnection();
-    if ($pdo) {
-        try {
-            $stmt = $pdo->prepare("SELECT `password` FROM `users` WHERE LOWER(`email`) = ? LIMIT 1");
-            $stmt->execute([JMH_ADMIN_EMAIL]);
-            $dbPass = (string)($stmt->fetchColumn() ?: '');
-            if ($dbPass !== '' && (str_starts_with($dbPass, 'pbkdf2_sha256:') || str_starts_with($dbPass, '$2') || str_starts_with($dbPass, '$argon'))) {
-                return verifyPasswordString($password, $dbPass, false);
-            }
-        } catch (Throwable $e) {
-            error_log("Admin DB credential check failed: " . $e->getMessage());
-        }
-    }
-
     // Check JSON archive for modern hash (takes precedence if DB still has legacy default seed hash)
     $jsonHash = '';
     foreach (getUsers() as $u) {

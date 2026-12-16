@@ -328,37 +328,11 @@ require_once __DIR__ . '/includes/header.php';
 
           </div>
 
-          <!-- Quick Budget & Filter Chips Row (Hero Inline Filter - Flex Wrap on Mobile so all text is visible) -->
+          <!-- Quick Status Row Under Search -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
-            
-            <div class="flex flex-wrap items-center gap-1.5 py-1">
-              <span class="font-black text-slate-900 text-[11px] uppercase tracking-wider shrink-0 flex items-center gap-1 mr-0.5">
-                <i class="fa-solid fa-filter text-joule-brightblue"></i> Budget:
-              </span>
-              <?php
-                $heroBudgets = [
-                  'all' => 'All Budgets',
-                  'under10' => 'Under ₹10L',
-                  '10to40' => '₹10L - ₹40L',
-                  '40to70' => '₹40L - ₹70L',
-                  'above70' => 'Above ₹70L'
-                ];
-                foreach ($heroBudgets as $hbKey => $hbLabel):
-              ?>
-                <label class="cursor-pointer shrink-0">
-                  <input 
-                    type="radio" 
-                    name="heroBudgetRadio" 
-                    value="<?php echo $hbKey; ?>" 
-                    onchange="setLiveBudget(this.value)" 
-                    <?php echo $hbKey === 'all' ? 'checked' : ''; ?>
-                    class="hidden peer"
-                  >
-                  <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold peer-checked:bg-joule-blue peer-checked:text-joule-yellow peer-checked:border-joule-blue bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 shrink-0 inline-block">
-                    <?php echo $hbLabel; ?>
-                  </span>
-                </label>
-              <?php endforeach; ?>
+            <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-tags text-emerald-600"></i>
+              <span>All Listed Machines: <strong>Price Available on Direct Enquiry</strong></span>
             </div>
 
             <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500">
@@ -368,7 +342,6 @@ require_once __DIR__ . '/includes/header.php';
               <span class="hidden sm:inline">•</span>
               <span class="hidden sm:inline"><?php echo count($machines); ?> Verified Units</span>
             </div>
-
           </div>
 
         </form>
@@ -423,15 +396,7 @@ $yearRangesList = [
   'pre1990' => 'Pre-1990 (Heavy Duty Vintage)'
 ];
 
-$budgetsList = [
-  'all' => 'All Budgets',
-  'under10' => 'Under ₹10 Lakh',
-  '10to40' => '₹10 Lakh - ₹40 Lakh',
-  '40to70' => '₹40 Lakh - ₹70 Lakh',
-  'above70' => 'Above ₹70 Lakh'
-];
-
-$hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All Countries' || $cityFilter !== 'All Cities' || !empty($searchQuery) || $priceFilter !== 'all' || $brandFilter !== 'All Brands' || $yearFilter !== 'all');
+$hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All Countries' || $cityFilter !== 'All Cities' || !empty($searchQuery) || $brandFilter !== 'All Brands' || $yearFilter !== 'all');
 ?>
 
 <!-- 2. MAIN MARKETPLACE SECTION: Machines with Sticky Left Filter Sidebar -->
@@ -460,8 +425,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-joule-blue cursor-pointer"
       >
         <option value="featured">Featured / Recommended</option>
-        <option value="priceLow">Price: Low to High</option>
-        <option value="priceHigh">Price: High to Low</option>
         <option value="yearNew">Mfg Year: Newest First</option>
       </select>
     </div>
@@ -502,8 +465,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <option value="featured" <?php echo $sortBy === 'featured' ? 'selected' : ''; ?>>Sort: Featured</option>
-            <option value="priceLow" <?php echo $sortBy === 'priceLow' ? 'selected' : ''; ?>>Sort: Price Low</option>
-            <option value="priceHigh" <?php echo $sortBy === 'priceHigh' ? 'selected' : ''; ?>>Sort: Price High</option>
             <option value="yearNew" <?php echo $sortBy === 'yearNew' ? 'selected' : ''; ?>>Sort: Newest</option>
           </select>
         </div>
@@ -577,12 +538,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
-          <?php if ($priceFilter !== 'all'): ?>
-            <a rel="nofollow" href="<?php echo buildFilterUrl(['price' => 'all']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
-              <span><?php echo htmlspecialchars($priceFilter); ?></span>
-              <i class="fa-solid fa-xmark text-[10px]"></i>
-            </a>
-          <?php endif; ?>
         </div>
         <a rel="nofollow" href="/#catalog" class="text-rose-700 font-bold text-[11px] hover:underline shrink-0">
           Clear All
@@ -652,11 +607,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             <?php if ($yearFilter !== 'all'): ?>
               <a rel="nofollow" href="<?php echo buildFilterUrl(['year_range' => 'all']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-amber-200">
                 <span><?php echo htmlspecialchars($yearFilter); ?></span> <i class="fa-solid fa-xmark text-[9px]"></i>
-              </a>
-            <?php endif; ?>
-            <?php if ($priceFilter !== 'all'): ?>
-              <a rel="nofollow" href="<?php echo buildFilterUrl(['price' => 'all']); ?>" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold hover:bg-rose-100 hover:text-rose-700 border border-slate-200">
-                <span>Price</span> <i class="fa-solid fa-xmark text-[9px]"></i>
               </a>
             <?php endif; ?>
             <?php if ($cityFilter !== 'All Cities'): ?>
@@ -837,29 +787,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             </select>
           </div>
         </div>
-
-        <!-- Budget Quick Filter Row -->
-        <div class="grid grid-cols-4 gap-1 text-center">
-          <?php 
-            $budgetCompact = [
-              'all' => 'Any',
-              'under5' => '< ₹5L',
-              '5to15' => '₹5-15L',
-              'above30' => '₹30L+'
-            ];
-            foreach ($budgetCompact as $bKey => $bShort):
-              $isBActive = ($priceFilter === $bKey);
-          ?>
-            <a 
-              rel="nofollow"
-              href="<?php echo buildFilterUrl(['price' => $bKey]); ?>" 
-              class="px-1 py-1 rounded text-[10px] font-bold transition-all truncate <?php echo $isBActive ? 'bg-joule-blue text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'; ?>"
-              title="<?php echo htmlspecialchars($budgetsList[$bKey] ?? $bShort); ?>"
-            >
-              <?php echo $bShort; ?>
-            </a>
-          <?php endforeach; ?>
-        </div>
       </div>
 
       <!-- 6. Buyer Direct Assistance Callout -->
@@ -960,7 +887,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               data-city="<?php echo htmlspecialchars($machine['city'] ?? ''); ?>"
               data-brand="<?php echo htmlspecialchars($machine['brand'] ?? ''); ?>"
               data-year="<?php echo (int)($machine['year'] ?? 0); ?>"
-              data-price="<?php echo (float)($machine['price'] ?? 0); ?>"
               data-search="<?php echo htmlspecialchars($searchBlob); ?>"
               data-index="<?php echo $idx; ?>"
             >
@@ -1027,20 +953,19 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                     </a>
                   </h3>
 
-                  <!-- Price -->
-                  <div class="flex flex-wrap items-baseline gap-2 mt-2">
-                    <span class="text-xl sm:text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo (float)($machine['price'] ?? 0); ?>" data-price-usd="<?php echo (float)($machine['price_usd'] ?? 0); ?>">
-                      <?php echo formatMachinePrice($machine); ?>
+                  <!-- Price on Enquiry -->
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    <button
+                      type="button"
+                      onclick="openInquiryModal('<?php echo $mId; ?>')"
+                      class="inline-flex items-center gap-1.5 text-sm font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 cursor-pointer transition-colors"
+                    >
+                      <i class="fa-solid fa-tags text-xs"></i>
+                      <span>Enquire for Price</span>
+                    </button>
+                    <span class="text-[11px] font-semibold text-slate-500">
+                      Direct Seller Quote
                     </span>
-                    <?php if ((float)($machine['price'] ?? 0) > 0 || (float)($machine['price_usd'] ?? 0) > 0): ?>
-                      <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        Negotiable (Ex-Works)
-                      </span>
-                    <?php else: ?>
-                      <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                        Price on Request
-                      </span>
-                    <?php endif; ?>
                   </div>
 
                   <!-- Specs Grid -->
@@ -1315,27 +1240,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               >
                 <span class="truncate text-[11px]"><?php echo htmlspecialchars($bLabel); ?></span>
                 <span class="text-[10px] font-mono opacity-80">(<?php echo $bCount; ?>)</span>
-              </button>
-            <?php endforeach; ?>
-          </div>
-        </div>
-
-        <!-- Budget Range -->
-        <div class="border-t border-slate-100 pt-3">
-          <label class="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2">
-            BUDGET RANGE
-          </label>
-          <div class="grid grid-cols-2 gap-1.5">
-            <?php foreach ($budgetsList as $bKey => $bLabel): 
-              $isBActive = ($priceFilter === $bKey);
-            ?>
-              <button 
-                type="button" 
-                onclick="setLiveBudget('<?php echo addslashes($bKey); ?>')" 
-                data-budget="<?php echo htmlspecialchars($bKey); ?>"
-                class="drawer-budget-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center text-center cursor-pointer transition-all <?php echo $isBActive ? 'bg-joule-blue text-joule-yellow font-black' : 'bg-slate-50 border border-slate-200 text-slate-700'; ?>"
-              >
-                <span><?php echo $bLabel; ?></span>
               </button>
             <?php endforeach; ?>
           </div>
@@ -1990,7 +1894,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     city: <?php echo json_encode($cityFilter); ?>,
     brand: <?php echo json_encode($brandFilter); ?>,
     year: <?php echo json_encode($yearFilter); ?>,
-    budget: <?php echo json_encode($priceFilter); ?>,
     sort: <?php echo json_encode($sortBy); ?>
   };
 
@@ -2064,15 +1967,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     applyCatalogFilters();
   };
 
-  window.setLiveBudget = function(budget) {
-    liveState.budget = budget || "all";
-    const b1 = document.getElementById("sidebarBudgetSelect");
-    if (b1 && b1.value !== budget) b1.value = budget;
-    const radios = document.querySelectorAll("input[name='heroBudgetRadio']");
-    radios.forEach(r => { r.checked = (r.value === budget); });
-    applyCatalogFilters();
-  };
-
   window.setLiveSort = function(sort) {
     liveState.sort = sort || "featured";
     const s1 = document.getElementById("desktopSortSelect");
@@ -2089,7 +1983,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     liveState.city = "All Cities";
     liveState.brand = "All Brands";
     liveState.year = "all";
-    liveState.budget = "all";
     liveState.sort = "featured";
 
     const s1 = document.getElementById("heroSearchInput"); if (s1) s1.value = "";
@@ -2103,14 +1996,10 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     const co2 = document.getElementById("mobileCountrySelect"); if (co2) co2.value = "All Countries";
 
     const y1 = document.getElementById("sidebarYearSelect"); if (y1) y1.value = "all";
-    const b1 = document.getElementById("sidebarBudgetSelect"); if (b1) b1.value = "all";
     const ctSelect = document.getElementById("sidebarCitySelect"); if (ctSelect) ctSelect.value = "All Cities";
 
     const sDesk = document.getElementById("desktopSortSelect"); if (sDesk) sDesk.value = "featured";
     const sMob = document.getElementById("mobileSortSelect"); if (sMob) sMob.value = "featured";
-
-    const radios = document.querySelectorAll("input[name='heroBudgetRadio']");
-    radios.forEach(r => { r.checked = (r.value === "all"); });
 
     applyCatalogFilters();
   };
@@ -2154,8 +2043,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       (liveState.country !== "All Countries" && liveState.country !== "") ||
       (liveState.city !== "All Cities" && liveState.city !== "") ||
       (liveState.brand !== "All Brands" && liveState.brand !== "") ||
-      (liveState.year !== "all" && liveState.year !== "") ||
-      (liveState.budget !== "all" && liveState.budget !== "")
+      (liveState.year !== "all" && liveState.year !== "")
     );
 
     cards.forEach((card, idx) => {
@@ -2200,15 +2088,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         else if (liveState.year === "pre1990" && y >= 1990) match = false;
       }
 
-      // 7. Budget Range
-      if (match && liveState.budget && liveState.budget !== "all") {
-        const price = parseFloat(card.dataset.price || 0);
-        if (liveState.budget === "under10" && price >= 1000000) match = false;
-        else if (liveState.budget === "10to40" && (price < 1000000 || price > 4000000)) match = false;
-        else if (liveState.budget === "40to70" && (price < 4000000 || price > 7000000)) match = false;
-        else if (liveState.budget === "above70" && price <= 7000000) match = false;
-      }
-
       if (match) {
         if (!hasActive && !window.viewAllExpanded && idx >= 10) {
           card.classList.add("hidden");
@@ -2238,11 +2117,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     const grid = document.getElementById("catalogMachinesGrid");
     if (grid) {
       const sorted = cards.slice().sort((a, b) => {
-        if (liveState.sort === "priceLow") {
-          return parseFloat(a.dataset.price || 0) - parseFloat(b.dataset.price || 0);
-        } else if (liveState.sort === "priceHigh") {
-          return parseFloat(b.dataset.price || 0) - parseFloat(a.dataset.price || 0);
-        } else if (liveState.sort === "yearNew") {
+        if (liveState.sort === "yearNew") {
           return parseInt(b.dataset.year || 0, 10) - parseInt(a.dataset.year || 0, 10);
         }
         return parseInt(a.dataset.index || 0, 10) - parseInt(b.dataset.index || 0, 10);
@@ -2303,9 +2178,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         if (liveState.brand !== "All Brands") {
           chipsCont.appendChild(createChip(liveState.brand, () => setLiveBrand("All Brands")));
         }
-        if (liveState.budget !== "all") {
-          chipsCont.appendChild(createChip("Budget: " + liveState.budget, () => setLiveBudget("all")));
-        }
         if (liveState.year !== "all") {
           chipsCont.appendChild(createChip("Year: " + liveState.year, () => setLiveYear("all")));
         }
@@ -2335,9 +2207,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         }
         if (liveState.brand !== "All Brands") {
           mobTagsList.appendChild(createChip(liveState.brand, () => setLiveBrand("All Brands")));
-        }
-        if (liveState.budget !== "all") {
-          mobTagsList.appendChild(createChip("Budget: " + liveState.budget, () => setLiveBudget("all")));
         }
         if (liveState.search !== "") {
           mobTagsList.appendChild(createChip('"' + liveState.search + '"', () => syncLiveSearch("")));
@@ -2396,19 +2265,6 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         btn.classList.remove("bg-slate-50", "border-slate-200", "text-slate-700");
       } else {
         btn.classList.remove("bg-[#071626]", "text-white", "font-black");
-        btn.classList.add("bg-slate-50", "border-slate-200", "text-slate-700");
-      }
-    });
-
-    // Budget buttons
-    document.querySelectorAll(".live-budget-btn, .drawer-budget-btn").forEach(btn => {
-      const bg = btn.dataset.budget || "";
-      const isActive = (bg === liveState.budget);
-      if (isActive) {
-        btn.classList.add("bg-joule-blue", "text-joule-yellow", "font-black");
-        btn.classList.remove("bg-slate-50", "border-slate-200", "text-slate-700");
-      } else {
-        btn.classList.remove("bg-joule-blue", "text-joule-yellow", "font-black");
         btn.classList.add("bg-slate-50", "border-slate-200", "text-slate-700");
       }
     });

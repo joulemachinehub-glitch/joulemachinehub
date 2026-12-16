@@ -430,7 +430,7 @@ arsort($uniqueBrands);
                   <?php echo htmlspecialchars($m['title'] ?? 'Verified Machinery'); ?>
                 </h4>
                 <div class="flex items-center justify-between gap-2 mt-1 text-[11px]">
-                  <span class="font-black text-slate-950 min-w-0 truncate"><?php echo htmlspecialchars($m['price_display'] ?? (!empty($m['price']) ? '₹' . number_format($m['price']) : 'Request Price')); ?></span>
+                  <span class="font-black text-emerald-700 min-w-0 truncate">Enquire for Price</span>
                   <span class="text-slate-500 truncate max-w-[45%] shrink-0 text-right"><?php echo htmlspecialchars($m['city'] ?? 'Global Hub'); ?></span>
                 </div>
               </div>

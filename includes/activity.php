@@ -140,6 +140,58 @@ function logUserActivity(
     }
     @file_put_contents($file, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
+    // Mirror meaningful non-admin user actions into Admin Dashboard Notifications Feed
+    $skipNotificationActions = [
+        'page_visit',
+        'account_registered',
+        'machine_submitted',
+        'machine_edited',
+        'machine_resubmitted',
+        'admin_login_success',
+        'admin_login_failed',
+        'admin_reset_otp_sent',
+        'admin_password_reset',
+        'admin_machine_added',
+        'listing_approved',
+        'listing_rejected'
+    ];
+    if (
+        $record['user_role'] !== 'admin'
+        && $record['category'] !== 'admin'
+        && !in_array($record['action'], $skipNotificationActions, true)
+    ) {
+        if (!function_exists('addAdminNotification') && file_exists(__DIR__ . '/notifications.php')) {
+            require_once __DIR__ . '/notifications.php';
+        }
+        if (function_exists('addAdminNotification')) {
+            $actorLabel = $record['user_name'];
+            if ($record['user_company'] !== '') {
+                $actorLabel .= ' (' . $record['user_company'] . ')';
+            }
+            $notifMsg = trim($actorLabel . ($record['details'] !== '' ? ' — ' . $record['details'] : ''));
+            $notifUrl = '/admin?tab=activity';
+            if ($record['category'] === 'product') {
+                $notifUrl = '/admin?tab=approvals';
+            } elseif ($record['category'] === 'lead' && $record['action'] === 'product_enquiry_submitted') {
+                $notifUrl = '/admin?tab=leads';
+            }
+            addAdminNotification(
+                'user_' . ($record['action'] !== '' ? $record['action'] : $record['category']),
+                $record['title'] !== '' ? $record['title'] : 'User Activity Alert',
+                $notifMsg,
+                [
+                    'activity_id' => $record['activity_id'],
+                    'user_email'  => $record['user_email'],
+                    'user_name'   => $record['user_name'],
+                    'category'    => $record['category'],
+                    'action'      => $record['action'],
+                    'target_ref'  => $record['target_ref']
+                ],
+                $notifUrl
+            );
+        }
+    }
+
     return $record;
 }
 

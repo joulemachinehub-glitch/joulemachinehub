@@ -114,7 +114,7 @@ if ($spotlightMachine) {
     $spotlightLoc = htmlspecialchars($spotlightMachine['city'] . ', ' . $spotlightMachine['country']);
     $spotlightFlag = $spotlightMachine['flag'];
     $spotlightYear = htmlspecialchars((string)$spotlightMachine['year']);
-    $spotlightPrice = htmlspecialchars($spotlightMachine['price_display'] ?: 'Price on Request');
+    $spotlightPrice = 'Price on Enquiry';
     
     // Pick 2 key specs
     $specsSnippet = '';
@@ -694,10 +694,12 @@ require_once __DIR__ . '/includes/header.php';
                   </div>
                   <?php endif; ?>
 
-                  <!-- Price -->
+                  <!-- Price on Enquiry -->
                   <div class="mb-3">
-                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Asking Price:</span>
-                    <span class="text-sm font-black text-joule-brightblue"><?php echo htmlspecialchars($m['price_display'] ?: 'Price on Request'); ?></span>
+                    <span class="text-[10px] text-slate-400 uppercase font-bold block">Commercial Pricing:</span>
+                    <button type="button" onclick="openInquiryModal('<?php echo htmlspecialchars((string)($m['id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>')" class="text-sm font-black text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer">
+                      Enquire for Price &rarr;
+                    </button>
                   </div>
                 </div>
 

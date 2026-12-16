@@ -55,8 +55,8 @@ $sellerResponse = $machine['seller']['response_time'] ?? 'Within 2–4 Hours';
 $pageAuthor = $sellerName . " via Joule Machine Hub";
 $geoPlacename = $tpl['machine_location'];
 $geoRegion = $machine['country_code'] ?? 'CN';
-$productPrice = $machine['price'] ?? 0;
-$productCurrency = $machine['currency_origin'] ?? 'USD';
+$productPrice = null;
+$productCurrency = null;
 
 $canonicalBase = 'https://joulemachinehub.com';
 $canonicalUrl = $canonicalBase . '/' . ltrim(getMachineUrl($machine), '/');
@@ -96,17 +96,6 @@ $schemaReviews = array_map(function($r) {
     ];
 }, $productReviews);
 
-// Detect accurate offer currency and price
-$offerCurrency = 'INR';
-$offerPrice = (float)($machine['price'] ?? 0);
-if (!empty($machine['currency_origin']) && $machine['currency_origin'] === 'USD' && !empty($machine['price_usd'])) {
-    $offerCurrency = 'USD';
-    $offerPrice = (float)$machine['price_usd'];
-} elseif (!empty($machine['price'])) {
-    $offerCurrency = 'INR';
-    $offerPrice = (float)$machine['price'];
-}
-
 // 2. ENRICHED GOOGLE JSON-LD SCHEMA: Product + Offer + AggregateRating + Review + Breadcrumbs + FAQPage
 $jsonLd = [
     '@context' => 'https://schema.org/',
@@ -144,9 +133,6 @@ $jsonLd = [
             'offers' => [
                 '@type' => 'Offer',
                 'url' => $canonicalUrl,
-                'priceCurrency' => $offerCurrency,
-                'price' => $offerPrice,
-                'priceValidUntil' => date('Y-12-31', strtotime('+1 year')),
                 'itemCondition' => $schemaCondition,
                 'availability' => 'https://schema.org/InStock',
                 'hasMerchantReturnPolicy' => [
@@ -159,11 +145,6 @@ $jsonLd = [
                 ],
                 'shippingDetails' => [
                     '@type' => 'OfferShippingDetails',
-                    'shippingRate' => [
-                        '@type' => 'MonetaryAmount',
-                        'value' => '0',
-                        'currency' => $offerCurrency
-                    ],
                     'shippingDestination' => [
                         '@type' => 'DefinedRegion',
                         'addressCountry' => $machine['country_code'] ?? 'IN'
@@ -248,6 +229,8 @@ $jsonLd = [
 
 $machineForJson = $machine;
 $machineForJson['url'] = '/' . ltrim(getMachineUrl($machine), '/');
+$machineForJson['price_display'] = 'Price on Enquiry';
+unset($machineForJson['price'], $machineForJson['price_usd'], $machineForJson['price_inr'], $machineForJson['value_raw']);
 $machineJson = htmlspecialchars(json_encode($machineForJson), ENT_QUOTES, 'UTF-8');
 
 // Find 4 related machines for SEO internal linking
@@ -387,7 +370,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center flex flex-col justify-between min-h-[96px]">
         <div class="text-[10px] text-slate-500 font-bold uppercase tracking-tight">Condition</div>
         <div class="my-auto py-0.5 text-[11px] sm:text-xs font-black text-emerald-700 leading-tight break-words">
-          Excellent
+          <?php echo htmlspecialchars($machine['condition'] ?? $machine['condition_state'] ?? 'Excellent'); ?>
         </div>
         <div class="text-[9px] text-slate-500 font-semibold">Running Condition</div>
       </div>
@@ -549,26 +532,29 @@ require_once __DIR__ . '/includes/header.php';
       <!-- Right Title & Direct Seller Contact Desk (5 cols) -->
       <div class="lg:col-span-5 space-y-5 min-w-0">
         
-        <!-- Demand Asking Price Box -->
+        <!-- Price on Enquiry Box -->
         <div class="bg-gradient-to-br from-blue-50 to-amber-50/40 rounded-2xl p-4 sm:p-5 border-2 border-blue-200 shadow-xs">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <span class="text-[10px] sm:text-[11px] text-slate-500 font-black uppercase tracking-wider">
-              OFFICIAL ASKING VALUE:
+              COMMERCIAL PRICING:
             </span>
             <span class="text-[10px] sm:text-xs font-bold text-blue-800 bg-blue-100 border border-blue-300 px-2 sm:px-2.5 py-0.5 rounded-full shrink-0">
               Verified Machinery Listing
             </span>
           </div>
           
-          <div class="mt-2 space-y-1">
-            <div class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 text-joule-blue break-words machine-price-display" data-price-inr="<?php echo (float)($machine['price'] ?? 0); ?>" data-price-usd="<?php echo (float)($machine['price_usd'] ?? 0); ?>" data-origin-currency="<?php echo htmlspecialchars($machine['currency_origin'] ?? 'USD'); ?>" data-origin-value="<?php echo htmlspecialchars($machine['value_raw'] ?? ''); ?>">
-              <?php echo formatMachinePrice($machine); ?>
-            </div>
-            <div class="text-xs sm:text-sm font-bold text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span class="text-blue-700 font-extrabold">Ex-Works / FOB Available</span>
-              <span class="text-slate-300">•</span>
-              <span>Direct B2B Marketplace Inquiry</span>
-            </div>
+          <div class="mt-2 space-y-1.5">
+            <button
+              type="button"
+              onclick="openInquiryModal(<?php echo $machineJson; ?>)"
+              class="text-left text-2xl sm:text-3xl font-black text-joule-blue hover:text-emerald-700 transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <span>Price on Enquiry</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-base text-emerald-600"></i>
+            </button>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600">
+              Need pricing or best quote? Click Enquire below to receive direct Ex-Works / FOB pricing and availability.
+            </p>
           </div>
 
           <div class="text-[11px] text-slate-600 mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between">
@@ -1001,7 +987,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </div>
           <div class="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between">
-            <span class="font-black text-slate-950 text-xs machine-price-display" data-price-inr="<?php echo (float)($rm['price'] ?? 0); ?>" data-price-usd="<?php echo (float)($rm['price_usd'] ?? 0); ?>"><?php echo formatMachinePrice($rm); ?></span>
+            <span class="font-black text-emerald-700 text-xs">Enquire for Price</span>
             <span class="text-xs text-joule-brightblue font-bold group-hover:translate-x-1 transition-transform">Details &rarr;</span>
           </div>
         </a>
@@ -1086,9 +1072,7 @@ document.addEventListener('DOMContentLoaded', function() {
       item_id: <?php echo json_encode((string)($machine['id'] ?? $machine['slug'])); ?>,
       item_name: <?php echo json_encode($tpl['h1']); ?>,
       item_brand: <?php echo json_encode($tpl['short_brand']); ?>,
-      item_category: <?php echo json_encode($machine['category']); ?>,
-      price: <?php echo json_encode($productPrice); ?>,
-      currency: 'INR'
+      item_category: <?php echo json_encode($machine['category']); ?>
     });
   }
 });

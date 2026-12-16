@@ -305,8 +305,6 @@ require_once __DIR__ . '/includes/header.php';
         class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-joule-blue cursor-pointer"
       >
         <option value="featured">Featured / Recommended</option>
-        <option value="priceLow">Price: Low to High</option>
-        <option value="priceHigh">Price: High to Low</option>
         <option value="yearNew">Mfg Year: Newest First</option>
       </select>
     </div>
@@ -322,7 +320,6 @@ require_once __DIR__ . '/includes/header.php';
           class="cat-machine-card bg-white rounded-2xl border-2 border-slate-200 overflow-hidden hover:border-joule-blue hover:shadow-xl transition-all duration-300 flex flex-col group relative"
           data-id="<?php echo $machine['id']; ?>"
           data-index="<?php echo $idx; ?>"
-          data-price="<?php echo floatval($machine['value_raw'] ?? 0); ?>"
           data-year="<?php echo intval($machine['year'] ?? 0); ?>"
         >
           
@@ -381,14 +378,16 @@ require_once __DIR__ . '/includes/header.php';
                 </a>
               </h3>
 
-              <!-- Price -->
-              <div class="flex flex-wrap items-baseline gap-2 mt-2">
-                <span class="text-xl sm:text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo $machine['price']; ?>" data-price-usd="<?php echo $machine['price_usd']; ?>">
-                  <?php echo formatMachinePrice($machine); ?>
-                </span>
-                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                  Negotiable (Ex-Works)
-                </span>
+              <!-- Price on Enquiry -->
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <button
+                  type="button"
+                  onclick="openInquiryModal('<?php echo $machine['id']; ?>')"
+                  class="inline-flex items-center gap-1.5 text-sm font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 cursor-pointer transition-colors"
+                >
+                  <i class="fa-solid fa-tags text-xs"></i>
+                  <span>Enquire for Price</span>
+                </button>
               </div>
 
               <!-- Specs Grid -->
@@ -641,11 +640,7 @@ function sortCategoryMachines(criteria) {
   const cards = Array.from(grid.querySelectorAll('.cat-machine-card'));
   
   cards.sort((a, b) => {
-    if (criteria === 'priceLow') {
-      return parseFloat(a.dataset.price || 0) - parseFloat(b.dataset.price || 0);
-    } else if (criteria === 'priceHigh') {
-      return parseFloat(b.dataset.price || 0) - parseFloat(a.dataset.price || 0);
-    } else if (criteria === 'yearNew') {
+    if (criteria === 'yearNew') {
       return parseInt(b.dataset.year || 0, 10) - parseInt(a.dataset.year || 0, 10);
     }
     // Default / Featured: original DOM index

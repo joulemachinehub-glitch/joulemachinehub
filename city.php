@@ -456,8 +456,6 @@ require_once __DIR__ . '/includes/header.php';
         class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-joule-blue cursor-pointer"
       >
         <option value="<?php echo htmlspecialchars(getCityUrl($cityName)); ?>?sort=featured" <?php echo $sortBy === 'featured' ? 'selected' : ''; ?>>Featured / Recommended</option>
-        <option value="<?php echo htmlspecialchars(getCityUrl($cityName)); ?>?sort=priceLow" <?php echo $sortBy === 'priceLow' ? 'selected' : ''; ?>>Price: Low to High</option>
-        <option value="<?php echo htmlspecialchars(getCityUrl($cityName)); ?>?sort=priceHigh" <?php echo $sortBy === 'priceHigh' ? 'selected' : ''; ?>>Price: High to Low</option>
         <option value="<?php echo htmlspecialchars(getCityUrl($cityName)); ?>?sort=yearNew" <?php echo $sortBy === 'yearNew' ? 'selected' : ''; ?>>Mfg Year: Newest First</option>
       </select>
     </div>
@@ -524,14 +522,16 @@ require_once __DIR__ . '/includes/header.php';
               </a>
             </h3>
 
-            <!-- Price -->
-            <div class="flex flex-wrap items-baseline gap-2 mt-2">
-              <span class="text-xl sm:text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo $machine['price']; ?>" data-price-usd="<?php echo $machine['price_usd']; ?>">
-                <?php echo formatMachinePrice($machine); ?>
-              </span>
-              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                Negotiable
-              </span>
+            <!-- Price on Enquiry -->
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <button
+                type="button"
+                onclick="openInquiryModal('<?php echo $machine['id']; ?>')"
+                class="inline-flex items-center gap-1.5 text-sm font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 cursor-pointer transition-colors"
+              >
+                <i class="fa-solid fa-tags text-xs"></i>
+                <span>Enquire for Price</span>
+              </button>
             </div>
 
             <!-- Specs Grid -->

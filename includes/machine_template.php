@@ -615,17 +615,6 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
         $isNew = (stripos($mCond, 'new') !== false && stripos($mCond, 'like new') === false);
         $schemaCondition = $isNew ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition';
 
-        $offerCurrency = 'INR';
-        $offerPrice = (float)($machine['price'] ?? 0);
-        if (!empty($machine['currency_origin']) && $machine['currency_origin'] === 'USD' && !empty($machine['price_usd'])) {
-            $offerCurrency = 'USD';
-            $offerPrice = (float)$machine['price_usd'];
-        }
-        if ($offerPrice <= 0) {
-            $offerPrice = 10000;
-            $offerCurrency = 'USD';
-        }
-
         $machineUrl = $canonicalBase . '/' . ltrim(getMachineUrl($machine), '/');
         $sellerName = $tpl['seller_company'] ?? 'Verified Plant Owner';
         $countryCode = $machine['country_code'] ?? 'JP';
@@ -690,9 +679,6 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
             'offers' => [
                 '@type' => 'Offer',
                 'url' => $machineUrl,
-                'priceCurrency' => $offerCurrency,
-                'price' => $offerPrice,
-                'priceValidUntil' => date('Y-12-31', strtotime('+1 year')),
                 'itemCondition' => $schemaCondition,
                 'availability' => 'https://schema.org/InStock',
                 'hasMerchantReturnPolicy' => [
@@ -705,11 +691,6 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
                 ],
                 'shippingDetails' => [
                     '@type' => 'OfferShippingDetails',
-                    'shippingRate' => [
-                        '@type' => 'MonetaryAmount',
-                        'value' => '0',
-                        'currency' => $offerCurrency
-                    ],
                     'shippingDestination' => [
                         '@type' => 'DefinedRegion',
                         'addressCountry' => $countryCode

@@ -147,7 +147,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </div>
           <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-            <span class="font-black text-joule-blue min-w-0 break-words"><?php echo htmlspecialchars($sm['price_display']); ?></span>
+            <span class="font-black text-emerald-700 min-w-0 break-words">Enquire for Price</span>
             <span class="text-[10px] font-bold text-slate-500 truncate max-w-[45%] text-right"><?php echo htmlspecialchars($sm['city']); ?></span>
           </div>
         </a>

@@ -637,7 +637,7 @@ require_once __DIR__ . '/includes/header.php';
                 <span class="bg-rose-100 text-rose-800 text-[10px] font-black px-2 py-0.5 rounded-full"><?php echo $unreadNotifsCount; ?> Unread</span>
               <?php endif; ?>
             </h2>
-            <p class="text-[11px] text-slate-500">Real-time alerts when users register new accounts or add/update machine listings.</p>
+            <p class="text-[11px] text-slate-500">Real-time alerts when users register accounts, sign in, update profiles, or add/edit/delete machine listings.</p>
           </div>
           <?php if ($unreadNotifsCount > 0): ?>
             <button type="button" onclick="markAllAdminNotificationsRead()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-300 cursor-pointer shrink-0">
@@ -648,15 +648,28 @@ require_once __DIR__ . '/includes/header.php';
 
         <?php if (empty($adminNotifications)): ?>
           <div class="text-center py-6 text-xs text-slate-500">
-            No notifications recorded yet. Alerts for new account signups and seller product submissions will appear here and be emailed to <strong><?php echo htmlspecialchars(implode(', ', JmhMailer::RECIPIENTS)); ?></strong>.
+            No notifications recorded yet. Alerts for new account signups, dashboard activity, and seller product submissions will appear here and be emailed to <strong><?php echo htmlspecialchars(implode(', ', JmhMailer::RECIPIENTS)); ?></strong>.
           </div>
         <?php else: ?>
-          <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
-            <?php foreach (array_slice($adminNotifications, 0, 20) as $n): ?>
+          <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <?php foreach (array_slice($adminNotifications, 0, 35) as $n): ?>
               <?php
                 $isUnread = empty($n['is_read']);
-                $nType = $n['type'] ?? 'info';
-                $nIcon = ($nType === 'new_account') ? 'fa-user-plus text-purple-600 bg-purple-100' : 'fa-box-open text-amber-700 bg-amber-100';
+                $nType = strtolower((string)($n['type'] ?? 'info'));
+                if ($nType === 'new_account') {
+                    $nIcon = 'fa-user-plus text-purple-600 bg-purple-100';
+                } elseif (str_starts_with($nType, 'product_')) {
+                    $nIcon = 'fa-box-open text-amber-700 bg-amber-100';
+                } elseif (str_contains($nType, 'login') || $nType === 'auth') {
+                    $nIcon = 'fa-right-to-bracket text-blue-700 bg-blue-100';
+                } elseif (str_contains($nType, 'membership') || str_contains($nType, 'plan')) {
+                    $nIcon = 'fa-crown text-emerald-700 bg-emerald-100';
+                } elseif (str_contains($nType, 'lead')) {
+                    $nIcon = 'fa-envelope-open-text text-cyan-700 bg-cyan-100';
+                } else {
+                    $nIcon = 'fa-bolt text-indigo-700 bg-indigo-100';
+                }
+                $nActionUrl = trim((string)($n['action_url'] ?? ''));
               ?>
               <div class="p-3 rounded-xl border <?php echo $isUnread ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200'; ?> flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div class="flex items-start gap-3">
@@ -664,7 +677,7 @@ require_once __DIR__ . '/includes/header.php';
                     <i class="fa-solid <?php echo explode(' ', $nIcon)[0]; ?>"></i>
                   </div>
                   <div>
-                    <div class="font-black text-slate-900 flex items-center gap-2">
+                    <div class="font-black text-slate-900 flex items-center flex-wrap gap-2">
                       <span><?php echo htmlspecialchars($n['title'] ?? 'System Notification'); ?></span>
                       <?php if ($isUnread): ?>
                         <span class="bg-rose-600 text-white text-[9px] uppercase font-black px-1.5 py-0.5 rounded">NEW</span>
@@ -673,8 +686,13 @@ require_once __DIR__ . '/includes/header.php';
                     <p class="text-[11px] text-slate-600 mt-0.5"><?php echo htmlspecialchars($n['message'] ?? ''); ?></p>
                   </div>
                 </div>
-                <div class="text-[10px] text-slate-400 whitespace-nowrap shrink-0">
-                  <?php echo htmlspecialchars($n['created_at'] ?? ''); ?>
+                <div class="flex items-center gap-2 whitespace-nowrap shrink-0 self-end sm:self-center">
+                  <span class="text-[10px] text-slate-400"><?php echo htmlspecialchars($n['created_at'] ?? ''); ?></span>
+                  <?php if ($nActionUrl !== ''): ?>
+                    <a href="<?php echo htmlspecialchars($nActionUrl); ?>" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold text-[10px]">
+                      Open
+                    </a>
+                  <?php endif; ?>
                 </div>
               </div>
             <?php endforeach; ?>
@@ -789,7 +807,8 @@ require_once __DIR__ . '/includes/header.php';
                         <?php echo htmlspecialchars($hSt); ?>
                       </span>
                     </td>
-                    <td class="p-3 text-right space-x-2">
+                    <td class="p-3 text-right space-x-2 whitespace-nowrap">
+                      <button type="button" onclick='openApprovalEditModal(<?php echo json_encode($hist, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)' class="text-slate-700 hover:underline font-bold cursor-pointer">Edit</button>
                       <?php if ($isHActive && !empty($hist['slug'])): ?>
                         <a href="/product/<?php echo htmlspecialchars($hist['slug']); ?>" target="_blank" class="text-blue-600 hover:underline font-bold">View Live</a>
                         <button type="button" onclick="rejectListing('<?php echo htmlspecialchars($hRef, ENT_QUOTES); ?>', this)" class="text-rose-600 hover:underline font-bold cursor-pointer">Unpublish</button>
@@ -856,7 +875,7 @@ require_once __DIR__ . '/includes/header.php';
                   #<?php echo $idx + 1; ?>
                 </span>
                 <span class="absolute top-2 right-2 bg-joule-yellow text-slate-950 text-[10px] font-black px-2 py-0.5 rounded shadow">
-                  <?php echo formatMachinePrice($m); ?>
+                  <?php echo formatMachinePrice($m, null, true); ?>
                 </span>
               </div>
 
@@ -1505,12 +1524,12 @@ require_once __DIR__ . '/includes/header.php';
 <!-- EDIT PRODUCT MODAL                         -->
 <!-- ========================================== -->
 <div id="editProductModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-xs">
-  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-blue">
+  <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-2 border-joule-blue">
     
     <!-- Modal Header -->
     <div class="bg-joule-blue text-white p-4 sm:p-5 flex items-center justify-between gap-2 border-b-2 border-joule-yellow shrink-0">
       <div class="min-w-0">
-        <span class="text-[10px] uppercase font-black text-joule-yellow">Live Content Editor</span>
+        <span class="text-[10px] uppercase font-black text-joule-yellow">Full Admin Content Editor</span>
         <h3 class="text-base sm:text-lg font-black text-white truncate" id="editModalHeading">Edit Machine Details</h3>
       </div>
       <button onclick="closeEditModal()" class="w-8 h-8 shrink-0 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
@@ -1528,7 +1547,7 @@ require_once __DIR__ . '/includes/header.php';
         <input type="text" name="title" id="editTitle" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-blue-600">
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-slate-700 font-bold mb-1">Brand / Make *</label>
           <input type="text" name="brand" id="editBrand" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
@@ -1537,44 +1556,143 @@ require_once __DIR__ . '/includes/header.php';
           <label class="block text-slate-700 font-bold mb-1">Model Specification *</label>
           <input type="text" name="model" id="editModel" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
         </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-slate-700 font-bold mb-1">Category *</label>
           <input type="text" name="category" id="editCategory" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
         </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Equipment Classification</label>
+          <input type="text" name="equipment_type" id="editEquipmentType" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Manufacturer (OEM)</label>
+          <input type="text" name="manufacturer" id="editManufacturer" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Manufacturer Country</label>
+          <input type="text" name="manufacturer_country" id="editManufacturerCountry" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Available Quantity</label>
+          <input type="text" name="quantity" id="editQuantity" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
         <div>
           <label class="block text-slate-700 font-bold mb-1">Year of Mfg *</label>
           <input type="number" name="year" id="editYear" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
         </div>
         <div>
+          <label class="block text-slate-700 font-bold mb-1">Date / Month of Mfg</label>
+          <input type="text" name="date_of_mfg" id="editDateOfMfg" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
           <label class="block text-slate-700 font-bold mb-1">Condition</label>
           <input type="text" name="condition" id="editCondition" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
         </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Operating Hours</label>
+          <input type="text" name="hours_run" id="editHoursRun" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Power Test Status</label>
+          <input type="text" name="power_test" id="editPowerTest" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/60 border border-amber-200 p-3 rounded-xl">
+      <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 bg-amber-50/60 border border-amber-200 p-3 rounded-xl">
         <div>
           <label class="block text-slate-800 font-black mb-1">Price in INR (₹) *</label>
           <input type="number" name="price" id="editPrice" required placeholder="e.g. 510000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-black text-slate-900 bg-white">
-          <span class="text-[10px] text-slate-500">Auto-formatted as Lakhs / Crore on frontend</span>
         </div>
         <div>
           <label class="block text-slate-800 font-black mb-1">Price in USD ($)</label>
           <input type="number" name="price_usd" id="editPriceUsd" placeholder="e.g. 6000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-black text-slate-900 bg-white">
-          <span class="text-[10px] text-slate-500">Shown to international visitors</span>
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Currency</label>
+          <input type="text" name="currency_origin" id="editCurrencyOrigin" placeholder="INR / USD / EUR" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Raw Price Text</label>
+          <input type="text" name="value_raw" id="editValueRaw" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Price Type</label>
+          <input type="text" name="price_type" id="editPriceType" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Shipping Terms</label>
+          <input type="text" name="shipping_terms" id="editShippingTerms" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div>
           <label class="block text-slate-700 font-bold mb-1">City Location *</label>
           <input type="text" name="city" id="editCity" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
         </div>
         <div>
+          <label class="block text-slate-700 font-bold mb-1">State / Province</label>
+          <input type="text" name="state" id="editState" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
           <label class="block text-slate-700 font-bold mb-1">Country *</label>
           <input type="text" name="country" id="editCountry" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Plant Facility Address</label>
+          <input type="text" name="plant_address" id="editPlantAddress" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+        <div class="font-black text-slate-800 uppercase text-[11px] tracking-wider">Engineering Specifications</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Capacity / Tonnage</label>
+            <input type="text" name="capacity" id="editCapacity" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Production Capacity</label>
+            <input type="text" name="production_capacity" id="editProductionCapacity" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Motor Power (kW / HP)</label>
+            <input type="text" name="motor_power" id="editMotorPower" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Voltage / Frequency</label>
+            <input type="text" name="voltage" id="editVoltage" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Operating Speed (RPM/SPM)</label>
+            <input type="text" name="speed_spm" id="editSpeedSpm" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Slide Stroke / Length</label>
+            <input type="text" name="stroke_length" id="editStrokeLength" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Die Height / Daylight</label>
+            <input type="text" name="die_height" id="editDieHeight" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Machine Weight</label>
+            <input type="text" name="machine_weight" id="editMachineWeight" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Dimensions (L x W x H)</label>
+            <input type="text" name="dimensions" id="editDimensions" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Additional Custom Specs (Key: Value — one per line)</label>
+          <textarea name="extra_specs_text" id="editExtraSpecsText" rows="3" placeholder="Table Size: 1200 x 500 mm&#10;Control System: Fanuc 31i" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono bg-white"></textarea>
         </div>
       </div>
 
@@ -1586,6 +1704,47 @@ require_once __DIR__ . '/includes/header.php';
       <div>
         <label class="block text-slate-700 font-bold mb-1">Detailed Technical Overview</label>
         <textarea name="detailed_desc" id="editDetailedDesc" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Key Feature Highlights (One per line)</label>
+          <textarea name="features_text" id="editFeaturesText" rows="4" placeholder="CNC Controller Included&#10;Verified Under Power" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Machine Photo URLs / Paths (One per line)</label>
+          <textarea name="images_text" id="editImagesText" rows="4" placeholder="/assets/images/uploads/mach_1.jpg" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono"></textarea>
+        </div>
+      </div>
+
+      <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-3 space-y-2">
+        <div class="font-black text-slate-800 uppercase text-[11px] tracking-wider">Seller / Media Details (Admin Override)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Seller Company</label>
+            <input type="text" name="seller_company" id="editSellerCompany" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Seller Location</label>
+            <input type="text" name="seller_location" id="editSellerLocation" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Contact Person</label>
+            <input type="text" name="contact_person" id="editContactPerson" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Seller Phone</label>
+            <input type="text" name="seller_phone" id="editSellerPhone" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Seller Email</label>
+            <input type="email" name="seller_email" id="editSellerEmail" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+          <div>
+            <label class="block text-slate-700 font-bold mb-1">Working Video URL</label>
+            <input type="url" name="video_url" id="editVideoUrl" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+        </div>
       </div>
 
       <!-- Footer Buttons -->
@@ -1950,19 +2109,72 @@ function filterAdminMachines() {
 }
 
 function populateProductEditFields(machine) {
-  document.getElementById('editMachineId').value = machine.id || '';
-  document.getElementById('editTitle').value = machine.title || '';
-  document.getElementById('editBrand').value = machine.brand || '';
-  document.getElementById('editModel').value = machine.model || '';
-  document.getElementById('editCategory').value = machine.category || '';
-  document.getElementById('editYear').value = machine.year || '';
-  document.getElementById('editCondition').value = machine.condition || machine.condition_state || '';
-  document.getElementById('editPrice').value = machine.price || '';
-  document.getElementById('editPriceUsd').value = machine.price_usd || '';
-  document.getElementById('editCity').value = machine.city || '';
-  document.getElementById('editCountry').value = machine.country || '';
-  document.getElementById('editShortDesc').value = machine.short_desc || '';
-  document.getElementById('editDetailedDesc').value = machine.detailed_desc || '';
+  const specs = (machine && typeof machine.specs === 'object' && machine.specs) ? machine.specs : {};
+  const seller = (machine && typeof machine.seller === 'object' && machine.seller) ? machine.seller : {};
+  const val = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = (v === undefined || v === null) ? '' : v;
+  };
+
+  val('editMachineId', machine.id || '');
+  val('editTitle', machine.title || '');
+  val('editBrand', machine.brand || '');
+  val('editModel', machine.model || '');
+  val('editCategory', machine.category || '');
+  val('editEquipmentType', machine.equipment_type || specs['Equipment Type'] || '');
+  val('editManufacturer', machine.manufacturer || specs['Manufacturer'] || machine.brand || '');
+  val('editManufacturerCountry', machine.manufacturer_country || specs['Manufacturer Country'] || '');
+  val('editQuantity', machine.quantity || specs['Available Quantity'] || '');
+  val('editYear', machine.year || '');
+  val('editDateOfMfg', machine.date_of_mfg || specs['Date of Manufacture'] || '');
+  val('editCondition', machine.condition || machine.condition_state || '');
+  val('editHoursRun', machine.hours_run || specs['Running Hours'] || '');
+  val('editPowerTest', machine.power_test || specs['Power Test'] || '');
+  val('editPrice', machine.price || '');
+  val('editPriceUsd', machine.price_usd || '');
+  val('editCurrencyOrigin', machine.currency_origin || 'INR');
+  val('editValueRaw', machine.value_raw || '');
+  val('editPriceType', machine.price_type || specs['Price Type'] || '');
+  val('editShippingTerms', machine.shipping_terms || specs['Shipping Terms'] || '');
+  val('editCity', machine.city || '');
+  val('editState', machine.state || '');
+  val('editCountry', machine.country || '');
+  val('editPlantAddress', machine.plant_address || specs['Plant Address'] || '');
+  val('editCapacity', machine.capacity || specs['Capacity'] || '');
+  val('editProductionCapacity', machine.production_capacity || specs['Production Capacity'] || '');
+  val('editMotorPower', machine.motor_power || specs['Main Motor Power'] || specs['Motor Power'] || '');
+  val('editVoltage', machine.voltage || specs['Voltage / Frequency'] || '');
+  val('editSpeedSpm', machine.speed_spm || specs['Operating Speed'] || '');
+  val('editStrokeLength', machine.stroke_length || specs['Slide Stroke'] || '');
+  val('editDieHeight', machine.die_height || specs['Die Height'] || '');
+  val('editMachineWeight', machine.machine_weight || specs['Machine Weight'] || '');
+  val('editDimensions', machine.dimensions || specs['Dimensions'] || '');
+
+  const coreSpecKeys = new Set([
+    'Manufacturer', 'Manufacturer Country', 'Model', 'Equipment Type',
+    'Year of Manufacture', 'Date of Manufacture', 'Capacity', 'Production Capacity',
+    'Slide Stroke', 'Operating Speed', 'Die Height', 'Main Motor Power',
+    'Motor Power', 'Voltage / Frequency', 'Machine Weight', 'Dimensions',
+    'Running Hours', 'Power Test', 'Available Quantity', 'Price Type',
+    'Shipping Terms', 'Plant Address'
+  ]);
+  const extraSpecLines = [];
+  Object.entries(specs).forEach(([k, v]) => {
+    if (!coreSpecKeys.has(k) && v !== undefined && v !== null && String(v).trim() !== '') {
+      extraSpecLines.push(k + ': ' + String(v).trim());
+    }
+  });
+  val('editExtraSpecsText', extraSpecLines.join('\n'));
+  val('editShortDesc', machine.short_desc || '');
+  val('editDetailedDesc', machine.detailed_desc || '');
+  val('editFeaturesText', Array.isArray(machine.features) ? machine.features.join('\n') : '');
+  val('editImagesText', Array.isArray(machine.images) ? machine.images.join('\n') : '');
+  val('editSellerCompany', machine.seller_company || seller.name || '');
+  val('editSellerLocation', machine.seller_location || seller.location || '');
+  val('editContactPerson', machine.contact_person || seller.contact || seller.contact_person || '');
+  val('editSellerPhone', machine.seller_phone || seller.phone || '');
+  val('editSellerEmail', machine.seller_email || seller.email || '');
+  val('editVideoUrl', machine.video_url || '');
 }
 
 function openEditModal(machine) {

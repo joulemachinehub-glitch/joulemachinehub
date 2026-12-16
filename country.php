@@ -498,14 +498,16 @@ require_once __DIR__ . '/includes/header.php';
                   </a>
                 </h3>
 
-                <!-- Price -->
-                <div class="flex flex-wrap items-baseline gap-2 mt-2">
-                  <span class="text-xl sm:text-2xl font-black text-slate-950 machine-price-display" data-price-inr="<?php echo $machine['price']; ?>" data-price-default="<?php echo htmlspecialchars(formatMachinePrice($machine)); ?>">
-                    <?php echo htmlspecialchars(formatMachinePrice($machine)); ?>
-                  </span>
-                  <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    Negotiable
-                  </span>
+                <!-- Price on Enquiry -->
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <button
+                    type="button"
+                    onclick="openInquiryModal('<?php echo $machine['id']; ?>')"
+                    class="inline-flex items-center gap-1.5 text-sm font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 cursor-pointer transition-colors"
+                  >
+                    <i class="fa-solid fa-tags text-xs"></i>
+                    <span>Enquire for Price</span>
+                  </button>
                 </div>
 
                 <!-- Specs -->

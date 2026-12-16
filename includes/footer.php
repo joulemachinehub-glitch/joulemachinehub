@@ -548,6 +548,11 @@
       $mSafeJson = htmlspecialchars(json_encode($mForBar), ENT_QUOTES, 'UTF-8');
     ?>
       <!-- Product Page Specific Mobile Bar: Direct Inquiry Form & Best Price -->
+      <?php
+        $mForBar['price_display'] = 'Price on Enquiry';
+        unset($mForBar['price'], $mForBar['price_usd'], $mForBar['price_inr'], $mForBar['value_raw']);
+        $mSafeJson = htmlspecialchars(json_encode($mForBar), ENT_QUOTES, 'UTF-8');
+      ?>
       <button type="button" onclick="openInquiryModal(<?php echo $mSafeJson; ?>)" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
         <i class="fa-solid fa-file-signature text-xs shrink-0"></i>
         <span>Enquire Now</span>
@@ -604,8 +609,7 @@
             $minMachines[$mId] = [
               'id' => $mId,
               'title' => $m['title'] ?? '',
-              'price_display' => $m['price_display'] ?? '',
-              'price' => $m['price'] ?? 0,
+              'price_display' => 'Price on Enquiry',
               'images' => [ !empty($m['images'][0]) ? '/' . ltrim($m['images'][0], '/') : '/assets/images/haas-vmc-1.jpg' ],
               'seller' => [ 'name' => $m['seller']['name'] ?? 'Technical Procurement Desk' ],
               'year' => $m['year'] ?? '',

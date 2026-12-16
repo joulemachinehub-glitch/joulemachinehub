@@ -353,38 +353,6 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             </div>
           <?php endif; ?>
 
-          <!-- Currency Switcher Dropdown (INR / USD / EUR) -->
-          <div class="relative inline-block text-left" id="currencySwitcherWrap">
-            <button 
-              type="button" 
-              onclick="toggleCurrencyDropdown(event)" 
-              class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs xl:text-sm px-2 sm:px-2.5 py-2 lg:py-2 xl:py-2.5 rounded-xl flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-              title="Change Display Currency"
-              aria-label="Currency Selector"
-            >
-              <span id="currentCurrencyFlag"><?php echo $currActiveFlag; ?></span>
-              <span id="currentCurrencyCode" class="text-slate-900 font-black text-[11px] sm:text-xs xl:text-sm"><?php echo $activeCurr; ?><span class="hidden sm:inline lg:hidden xl:inline"> (<?php echo $currActiveSymbol; ?>)</span></span>
-              <i class="fa-solid fa-chevron-down text-[9px] sm:text-[10px] text-slate-500"></i>
-            </button>
-            <div id="currencyDropdownMenu" class="hidden absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-2xl border-2 border-slate-200 py-1 z-50 text-xs animate-in fade-in duration-150">
-              <div class="px-3 py-1 text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
-                Select Currency
-              </div>
-              <button type="button" onclick="setCurrency('INR')" class="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-center justify-between text-slate-800 font-bold cursor-pointer transition-colors">
-                <span class="flex items-center gap-2"><span>🇮🇳</span> <span>INR (₹)</span></span>
-                <span class="text-[10px] font-mono text-slate-400">Lakhs</span>
-              </button>
-              <button type="button" onclick="setCurrency('USD')" class="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-center justify-between text-slate-800 font-bold cursor-pointer transition-colors">
-                <span class="flex items-center gap-2"><span>🇺🇸</span> <span>USD ($)</span></span>
-                <span class="text-[10px] font-mono text-slate-400">$ USD</span>
-              </button>
-              <button type="button" onclick="setCurrency('EUR')" class="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-center justify-between text-slate-800 font-bold cursor-pointer transition-colors">
-                <span class="flex items-center gap-2"><span>🇪🇺</span> <span>EUR (€)</span></span>
-                <span class="text-[10px] font-mono text-slate-400">€ Euro</span>
-              </button>
-            </div>
-          </div>
-
           <!-- Sell Machine Free Button -->
           <button 
             type="button" 
@@ -473,25 +441,6 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
           <span>Sitemap Directory</span>
         </a>
       </nav>
-
-      <!-- Mobile Currency Selector -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-        <div class="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
-          <span>Display Currency</span>
-          <span class="text-joule-blue text-[11px] font-black" id="mobileActiveCurrencyLabel">INR (₹)</span>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
-          <button type="button" onclick="setCurrency('INR')" class="py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-joule-blue hover:text-white transition-colors text-center cursor-pointer">
-            🇮🇳 INR
-          </button>
-          <button type="button" onclick="setCurrency('USD')" class="py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-joule-blue hover:text-white transition-colors text-center cursor-pointer">
-            🇺🇸 USD
-          </button>
-          <button type="button" onclick="setCurrency('EUR')" class="py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-800 hover:bg-joule-blue hover:text-white transition-colors text-center cursor-pointer">
-            🇪🇺 EUR
-          </button>
-        </div>
-      </div>
 
       <!-- Browse Machinery Button in Drawer -->
       <a href="/#catalog" onclick="toggleMobileMenu()" class="block w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm text-center border border-emerald-600 shadow-sm cursor-pointer">

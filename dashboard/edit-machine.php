@@ -3,12 +3,19 @@ $pageTitle = "Edit Machine Listing";
 require_once __DIR__ . '/header.php';
 
 $ref = trim($_GET['ref'] ?? '');
-$jsonFile = __DIR__ . '/../data/seller_products.json';
-$existing = file_exists($jsonFile) ? (json_decode(file_get_contents($jsonFile), true) ?: []) : [];
-
+$allProducts = getSellerProductsList(null);
 $machine = null;
-foreach ($existing as $p) {
-    if (($p['product_ref'] ?? '') === $ref && (($p['user_id'] ?? '') === $userId || empty($p['user_id']))) {
+$userEmailLower = strtolower(trim((string)($currentUser['email'] ?? '')));
+
+foreach ($allProducts as $p) {
+    if ((string)($p['product_ref'] ?? '') !== $ref) {
+        continue;
+    }
+    $ownerMatches = ((string)($p['user_id'] ?? '') === $userId)
+        || (empty($p['user_id']))
+        || ($userEmailLower !== '' && strtolower(trim((string)($p['seller_email'] ?? ''))) === $userEmailLower)
+        || (function_exists('isAdmin') && isAdmin());
+    if ($ownerMatches) {
         $machine = $p;
         break;
     }
@@ -22,80 +29,86 @@ if (!$machine) {
 $error = '';
 $success = '';
 
+// Hydrate initial form values from existing product record (including specs & features arrays)
+$buildEditFormValues = static function (array $m, array $user): array {
+    $feats = is_array($m['features'] ?? null) ? array_values($m['features']) : [];
+    $specs = is_array($m['specs'] ?? null) ? $m['specs'] : [];
+    $numericPrice = preg_replace('/[^0-9.]/', '', (string)($m['value_raw'] ?? ($m['price'] ?? '')));
+    if ($numericPrice === '' && !empty($m['price'])) {
+        $numericPrice = (string)$m['price'];
+    }
+    return [
+        'title'                => (string)($m['title'] ?? ''),
+        'category'             => (string)($m['category'] ?? ''),
+        'equipment_type'       => (string)($m['equipment_type'] ?? ($specs['Equipment Type'] ?? ($m['category'] ?? ''))),
+        'brand'                => (string)($m['brand'] ?? ''),
+        'manufacturer'         => (string)($m['manufacturer'] ?? ($specs['Manufacturer'] ?? ($m['brand'] ?? ''))),
+        'manufacturer_country' => (string)($m['manufacturer_country'] ?? ($specs['Manufacturer Country'] ?? '')),
+        'model'                => (string)($m['model'] ?? ''),
+        'condition_state'      => (string)($m['condition_state'] ?? ($m['condition'] ?? 'Used')),
+        'year'                 => (string)($m['year'] ?? ''),
+        'date_of_mfg'          => (string)($m['date_of_mfg'] ?? ($specs['Date of Manufacture'] ?? ($m['year'] ?? ''))),
+        'quantity'             => (string)($m['quantity'] ?? ($specs['Available Quantity'] ?? '1')),
+        'hours_run'            => (string)($m['hours_run'] ?? ($specs['Running Hours'] ?? '')),
+        'power_test'           => (string)($m['power_test'] ?? ($specs['Power Test'] ?? 'Yes - Running Under Power')),
+        'capacity'             => (string)($m['capacity'] ?? ($specs['Capacity'] ?? '')),
+        'production_capacity'  => (string)($m['production_capacity'] ?? ($specs['Production Capacity'] ?? '')),
+        'motor_power'          => (string)($m['motor_power'] ?? ($specs['Main Motor Power'] ?? '')),
+        'voltage'              => (string)($m['voltage'] ?? ($specs['Voltage / Frequency'] ?? '')),
+        'speed_spm'            => (string)($m['speed_spm'] ?? ($specs['Operating Speed'] ?? '')),
+        'stroke_length'        => (string)($m['stroke_length'] ?? ($specs['Slide Stroke'] ?? '')),
+        'die_height'           => (string)($m['die_height'] ?? ($specs['Die Height'] ?? '')),
+        'machine_weight'       => (string)($m['machine_weight'] ?? ($specs['Machine Weight'] ?? '')),
+        'dimensions'           => (string)($m['dimensions'] ?? ($specs['Dimensions'] ?? '')),
+        'short_desc'           => (string)($m['short_desc'] ?? ''),
+        'detailed_desc'        => (string)($m['detailed_desc'] ?? ''),
+        'feature_1'            => (string)($feats[0] ?? ''),
+        'feature_2'            => (string)($feats[1] ?? ''),
+        'feature_3'            => (string)($feats[2] ?? ''),
+        'feature_4'            => (string)($feats[3] ?? ''),
+        'price'                => $numericPrice,
+        'currency_origin'      => (string)($m['currency_origin'] ?? 'INR'),
+        'price_usd'            => (string)($m['price_usd'] ?? ''),
+        'price_type'           => (string)($m['price_type'] ?? ($specs['Price Type'] ?? 'Negotiable')),
+        'shipping_terms'       => (string)($m['shipping_terms'] ?? ($specs['Shipping Terms'] ?? 'Ex-Works (Plant Floor)')),
+        'country'              => (string)($m['country'] ?? 'India'),
+        'state'                => (string)($m['state'] ?? ''),
+        'city'                 => (string)($m['city'] ?? ''),
+        'plant_address'        => (string)($m['plant_address'] ?? ($specs['Plant Address'] ?? '')),
+        'images'               => is_array($m['images'] ?? null) ? $m['images'] : [],
+        'video_url'            => (string)($m['video_url'] ?? ''),
+        'technical_pdf'        => (string)($m['technical_pdf'] ?? ''),
+        'contact_person'       => (string)($m['contact_person'] ?? ($user['name'] ?? '')),
+        'seller_company'       => (string)($m['seller_company'] ?? ($user['company'] ?? '')),
+        'seller_location'      => (string)($m['seller_location'] ?? ''),
+        'seller_email'         => (string)($m['seller_email'] ?? ($user['email'] ?? '')),
+        'seller_phone'         => (string)($m['seller_phone'] ?? ($user['phone'] ?? ''))
+    ];
+};
+
+$formValues = $buildEditFormValues($machine, $currentUser);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = trim($_POST['title'] ?? '');
-    $price = trim($_POST['price'] ?? '');
-    $currency = trim($_POST['currency'] ?? 'INR');
-    $category = trim($_POST['category'] ?? '');
-    $brand = trim($_POST['brand'] ?? '');
-    $model = trim($_POST['model'] ?? '');
-    $manufacturer = trim($_POST['manufacturer'] ?? ($brand ?: ''));
-    $manufacturerCountry = trim($_POST['manufacturer_country'] ?? '');
-    $sellerCompany = trim($_POST['seller_company'] ?? '');
-    $sellerLocation = trim($_POST['seller_location'] ?? '');
-    $machineLocation = trim($_POST['machine_location'] ?? '');
-    $condition = trim($_POST['condition'] ?? 'Used');
-    $desc = trim($_POST['detailed_desc'] ?? '');
+    $updateData = $_POST;
+    $updateData['_photo_limit'] = intval($userSub['photo_limit'] ?? 20);
+    $rawPrice = floatval(preg_replace('/[^0-9.]/', '', (string)($_POST['price'] ?? '')));
+    $curr = strtoupper(trim((string)($_POST['currency_origin'] ?? 'INR')));
+    $updateData['currency_origin'] = $curr;
+    $updateData['value_raw'] = ($rawPrice > 0) ? ($curr . ' ' . number_format($rawPrice)) : '';
+    if ($rawPrice > 0 && (empty($updateData['price_usd']) || floatval($updateData['price_usd']) <= 0)) {
+        $updateData['price_usd'] = ($curr === 'USD')
+            ? round($rawPrice, 2)
+            : (($curr === 'EUR') ? round($rawPrice * 1.08, 2) : round($rawPrice / 85, 2));
+    }
 
-    if (empty($title) || empty($price)) {
-        $error = 'Please fill in all mandatory fields.';
+    $res = updateSellerMachineListing($ref, $updateData, $_FILES, $currentUser);
+    if (!empty($res['success'])) {
+        $success = $res['message'];
+        $machine = $res['product'];
+        $formValues = $buildEditFormValues($machine, $currentUser);
     } else {
-        $updatedProduct = null;
-        foreach ($existing as &$p) {
-            if (($p['product_ref'] ?? '') === $ref) {
-                $p['title'] = $title;
-                $p['value_raw'] = $currency . ' ' . $price;
-                $p['currency_origin'] = $currency;
-                $p['category'] = $category;
-                $p['brand'] = $brand;
-                $p['model'] = $model;
-                if (!empty($manufacturer)) $p['manufacturer'] = $manufacturer;
-                if (!empty($manufacturerCountry)) $p['manufacturer_country'] = $manufacturerCountry;
-                if (!empty($sellerCompany)) $p['seller_company'] = $sellerCompany;
-                if (!empty($sellerLocation)) $p['seller_location'] = $sellerLocation;
-                if (!empty($machineLocation)) $p['machine_location'] = $machineLocation;
-                $p['condition_state'] = $condition;
-                $p['condition'] = $condition;
-                $p['detailed_desc'] = $desc;
-                $p['status'] = isAdmin() ? 'active' : 'pending_approval'; // Pause public visibility until Admin re-approves
-                unset($p['rejection_reason']);
-                $p['updated_at'] = date('Y-m-d H:i:s');
-                $updatedProduct = $p;
-                break;
-            }
-        }
-        unset($p);
-        file_put_contents($jsonFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-
-        if ($updatedProduct) {
-            $newStatus = $updatedProduct['status'];
-            $pdo = getDbConnection();
-            if ($pdo) {
-                try {
-                    $st1 = $pdo->prepare("UPDATE `seller_products` SET `title` = ?, `category` = ?, `brand` = ?, `model` = ?, `condition_state` = ?, `detailed_desc` = ?, `status` = ?, `rejection_reason` = NULL WHERE `product_ref` = ?");
-                    $st1->execute([$title, $category, $brand, $model, $condition, $desc, $newStatus, $ref]);
-
-                    $mId = (string)($updatedProduct['id'] ?? $ref);
-                    $st2 = $pdo->prepare("UPDATE `machines` SET `status` = ? WHERE `id` = ?");
-                    $st2->execute([$newStatus, $mId]);
-                } catch (Throwable $e) {
-                    error_log("Edit machine DB sync failed: " . $e->getMessage());
-                }
-            }
-
-            if ($newStatus === 'pending_approval') {
-                notifyAdminProductPendingApproval($updatedProduct, 'product_updated');
-                regenerateStaticSitemap();
-                $success = "Machinery listing updated and submitted for Admin re-approval! Notification sent to Admin.";
-            } else {
-                regenerateStaticSitemap();
-                $success = "Machinery listing updated live!";
-            }
-            if (function_exists('logUserActivity')) {
-                logUserActivity('product', 'machine_edited', "Edited machine listing: {$title}", "Ref: #{$ref} | Status: {$newStatus}", $currentUser, $ref);
-            }
-            $machine = $updatedProduct;
-        }
+        $error = $res['message'] ?? 'Unable to update machine listing.';
+        $formValues = array_merge($formValues, $_POST, ['images' => $machine['images'] ?? []]);
     }
 }
 ?>
@@ -110,6 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <span class="text-slate-800 font-bold">Edit #<?php echo htmlspecialchars($ref); ?></span>
     </div>
     <h1 class="text-2xl font-black text-slate-900 tracking-tight">Edit Machine Details</h1>
+    <p class="text-xs text-slate-500 mt-0.5">All website product fields must be complete. Saving updates sends this listing for Admin re-approval before appearing live.</p>
   </div>
 </div>
 
@@ -127,67 +141,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 <?php endif; ?>
 
-<form action="edit-machine.php?ref=<?php echo urlencode($ref); ?>" method="POST" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-xs">
-  
-  <div>
-    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Machine Title</label>
-    <input type="text" name="title" value="<?php echo htmlspecialchars($machine['title'] ?? ''); ?>" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold">
-  </div>
+<form action="edit-machine.php?ref=<?php echo urlencode($ref); ?>" method="POST" enctype="multipart/form-data" class="space-y-6">
+  <?php
+  $isEditMode = true;
+  require __DIR__ . '/partials/machine_form_sections.php';
+  ?>
 
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div>
-      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Category</label>
-      <input type="text" name="category" value="<?php echo htmlspecialchars($machine['category'] ?? ''); ?>" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold">
+  <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+    <div class="text-xs text-slate-500 flex items-center gap-1.5">
+      <i class="fa-solid fa-shield-halved text-amber-600"></i>
+      <span>Admin is notified on every edit and reviews changes before publishing live.</span>
     </div>
-    <div>
-      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Brand</label>
-      <input type="text" name="brand" value="<?php echo htmlspecialchars($machine['brand'] ?? ''); ?>" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold">
-    </div>
-    <div>
-      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Model</label>
-      <input type="text" name="model" value="<?php echo htmlspecialchars($machine['model'] ?? ''); ?>" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold">
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div>
-      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Price</label>
-      <input type="text" name="price" value="<?php echo htmlspecialchars(preg_replace('/[^0-9.]/', '', $machine['value_raw'] ?? '')); ?>" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold">
-    </div>
-    <div>
-      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Currency</label>
-      <select name="currency" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold bg-white">
-        <option value="INR" <?php echo ($machine['currency_origin'] ?? '') === 'INR' ? 'selected' : ''; ?>>INR (₹)</option>
-        <option value="USD" <?php echo ($machine['currency_origin'] ?? '') === 'USD' ? 'selected' : ''; ?>>USD ($)</option>
-        <option value="EUR" <?php echo ($machine['currency_origin'] ?? '') === 'EUR' ? 'selected' : ''; ?>>EUR (€)</option>
-      </select>
-    </div>
-    <div>
-      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Condition</label>
-      <select name="condition" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold bg-white">
-        <option value="Used" <?php echo ($machine['condition_state'] ?? '') === 'Used' ? 'selected' : ''; ?>>Used</option>
-        <option value="New" <?php echo ($machine['condition_state'] ?? '') === 'New' ? 'selected' : ''; ?>>New</option>
-        <option value="Refurbished" <?php echo ($machine['condition_state'] ?? '') === 'Refurbished' ? 'selected' : ''; ?>>Refurbished</option>
-      </select>
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center justify-center gap-2">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span>Save All Changes &amp; Submit for Approval</span>
+      </button>
+      <a href="my-machines.php" class="w-full sm:w-auto text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 px-5 rounded-xl transition-colors">
+        Cancel
+      </a>
     </div>
   </div>
-
-  <div>
-    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Description</label>
-    <textarea name="detailed_desc" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold"><?php echo htmlspecialchars($machine['detailed_desc'] ?? ''); ?></textarea>
-  </div>
-
-  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-3">
-    <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all cursor-pointer">
-      Save Changes &amp; Resubmit
-    </button>
-    <a href="my-machines.php" class="w-full sm:w-auto text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 px-5 rounded-xl transition-colors">
-      Cancel
-    </a>
-  </div>
-
 </form>
 
-<?php
-require_once __DIR__ . '/footer.php';
-?>
+<?php require_once __DIR__ . '/footer.php'; ?>

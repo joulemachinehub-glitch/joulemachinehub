@@ -109,6 +109,316 @@ function regenerateStaticSitemap(): bool {
 }
 
 /**
+ * Central definition of all 100% mandatory machinery listing fields required on the website.
+ */
+function getSellerMandatoryProductFields(): array {
+    return [
+        // Section 1: Basic Machine Details
+        'title'                => 'Machine Title / Official Name',
+        'category'             => 'Machinery Category',
+        'equipment_type'       => 'Equipment Type / Subcategory',
+        'brand'                => 'Brand / Make',
+        'manufacturer'         => 'Manufacturer (OEM)',
+        'manufacturer_country' => 'Manufacturer Country of Origin',
+        'model'                => 'Model Number / Series',
+        'year'                 => 'Year of Manufacture',
+        'date_of_mfg'          => 'Date / Month of Manufacture',
+        'quantity'             => 'Available Quantity',
+        // Section 2: Pricing & Commercial Terms
+        'currency_origin'      => 'Transaction Currency',
+        'value_raw'            => 'Asking Price',
+        'price_usd'            => 'Estimated USD Value',
+        'price_type'           => 'Price Type',
+        'shipping_terms'       => 'Shipping Terms',
+        // Section 3: Plant Location
+        'country'              => 'Plant Country Location',
+        'state'                => 'State / Province',
+        'city'                 => 'City / Industrial Facility Location',
+        'plant_address'        => 'Plant Facility / Warehouse Address',
+        // Section 4: Operational Condition
+        'condition_state'      => 'Machine Condition',
+        'hours_run'            => 'Operating Hours / Run Time',
+        'power_test'           => 'Power-On Inspection Readiness',
+        // Section 5: Engineering Specifications
+        'capacity'             => 'Machine Capacity / Tonnage',
+        'production_capacity'  => 'Production Output / Capacity',
+        'motor_power'          => 'Main Motor Power Rating (kW / HP)',
+        'voltage'              => 'Voltage / Frequency',
+        'speed_spm'            => 'Operating Speed (RPM / SPM)',
+        'stroke_length'        => 'Slide Stroke / Stroke Length',
+        'die_height'           => 'Die Height / Daylight Opening',
+        'machine_weight'       => 'Total Machine Weight (kg / tons)',
+        'dimensions'           => 'Machine Dimensions (L x W x H)',
+        // Section 6: Descriptions & Key Features
+        'short_desc'           => 'Short Technical Summary',
+        'detailed_desc'        => 'Comprehensive Technical Description',
+        'feature_1'            => 'Key Feature Highlight #1',
+        'feature_2'            => 'Key Feature Highlight #2',
+        'feature_3'            => 'Key Feature Highlight #3',
+        'feature_4'            => 'Key Feature Highlight #4',
+        // Section 7: Seller Contact & Plant Authorization
+        'seller_company'       => 'Seller Company Name',
+        'seller_location'      => 'Seller Company Location',
+        'contact_person'       => 'Contact Person Name',
+        'seller_phone'         => 'Plant Contact Phone',
+        'seller_email'         => 'Business Notification Email',
+    ];
+}
+
+/**
+ * Validate mandatory fields and numeric bounds for seller machinery submissions/updates.
+ */
+function validateSellerProductFields(array $data): ?string {
+    $mandatoryFields = getSellerMandatoryProductFields();
+    $missingFields = [];
+    foreach ($mandatoryFields as $key => $label) {
+        if (!isset($data[$key]) || trim((string)$data[$key]) === '') {
+            $missingFields[] = $label;
+        }
+    }
+    if (!empty($missingFields)) {
+        return 'All website details are mandatory. Missing: ' . implode(', ', array_slice($missingFields, 0, 5)) . (count($missingFields) > 5 ? ' and ' . (count($missingFields) - 5) . ' more fields.' : '');
+    }
+
+    $numericPrice = floatval(preg_replace('/[^0-9.]/', '', (string)($data['price'] ?? $data['value_raw'] ?? '')));
+    if ($numericPrice <= 0) {
+        return 'Please enter a valid numeric Asking Price greater than 0.';
+    }
+
+    $yearVal = intval($data['year'] ?? 0);
+    if ($yearVal < 1950 || $yearVal > (intval(date('Y')) + 2)) {
+        return 'Please enter a valid Manufacturing Year between 1950 and ' . (intval(date('Y')) + 2) . '.';
+    }
+
+    if (intval($data['quantity'] ?? 0) < 1) {
+        return 'Available Quantity must be at least 1.';
+    }
+
+    $email = trim((string)($data['seller_email'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return 'Please enter a valid Business Notification Email address.';
+    }
+
+    return null;
+}
+
+/**
+ * Compute consistent USD/INR values and display string from submitted price + currency.
+ */
+function normalizeSellerPricing(array $data): array {
+    $curr = strtoupper(trim((string)($data['currency_origin'] ?? 'INR')));
+    if (!in_array($curr, ['INR', 'USD', 'EUR'], true)) {
+        $curr = 'INR';
+    }
+    $rawVal = floatval(preg_replace('/[^0-9.]/', '', (string)($data['price'] ?? $data['value_raw'] ?? '')));
+    $priceUsd = floatval(preg_replace('/[^0-9.]/', '', (string)($data['price_usd'] ?? '')));
+
+    if ($rawVal > 0) {
+        if ($curr === 'USD') {
+            $priceUsd = round($rawVal, 2);
+        } elseif ($curr === 'EUR') {
+            $priceUsd = ($priceUsd > 0) ? round($priceUsd, 2) : round($rawVal * 1.08, 2);
+        } else {
+            $priceUsd = ($priceUsd > 0) ? round($priceUsd, 2) : round($rawVal / 85, 2);
+        }
+    }
+    if ($curr === 'INR' && $rawVal > 0) {
+        $priceInr = round($rawVal);
+    } else {
+        $priceInr = round($priceUsd * 85);
+    }
+
+    $valueRaw = trim((string)($data['value_raw'] ?? ''));
+    if ($valueRaw === '' && $rawVal > 0) {
+        $valueRaw = $curr . ' ' . number_format($rawVal);
+    }
+
+    $priceDisplay = ($priceUsd > 0)
+        ? ('$' . number_format($priceUsd) . ' USD (₹' . number_format($priceInr / 100000, 2) . ' Lakhs)')
+        : 'On Request';
+
+    return [
+        'currency_origin' => $curr,
+        'value_raw'       => $valueRaw,
+        'price_usd'       => $priceUsd,
+        'price'           => $priceInr,
+        'price_display'   => $priceDisplay
+    ];
+}
+
+/**
+ * Build complete technical specifications array shown on website product pages.
+ */
+function buildSellerProductSpecs(array $data, array $existingSpecs = []): array {
+    $manufacturer = trim((string)($data['manufacturer'] ?? ($data['brand'] ?? '')));
+    $coreSpecs = [
+        'Manufacturer'         => $manufacturer,
+        'Manufacturer Country' => trim((string)($data['manufacturer_country'] ?? '')),
+        'Model'                => trim((string)($data['model'] ?? '')),
+        'Equipment Type'       => trim((string)($data['equipment_type'] ?? ($data['category'] ?? ''))),
+        'Year of Manufacture'  => trim((string)($data['year'] ?? '')),
+        'Date of Manufacture'  => trim((string)($data['date_of_mfg'] ?? '')),
+        'Capacity'             => trim((string)($data['capacity'] ?? '')),
+        'Production Capacity'  => trim((string)($data['production_capacity'] ?? '')),
+        'Slide Stroke'         => trim((string)($data['stroke_length'] ?? '')),
+        'Operating Speed'      => trim((string)($data['speed_spm'] ?? '')),
+        'Die Height'           => trim((string)($data['die_height'] ?? '')),
+        'Main Motor Power'     => trim((string)($data['motor_power'] ?? '')),
+        'Voltage / Frequency'  => trim((string)($data['voltage'] ?? '')),
+        'Machine Weight'       => trim((string)($data['machine_weight'] ?? '')),
+        'Dimensions'           => trim((string)($data['dimensions'] ?? '')),
+        'Running Hours'        => trim((string)($data['hours_run'] ?? '')),
+        'Power Test'           => trim((string)($data['power_test'] ?? '')),
+        'Available Quantity'   => trim((string)($data['quantity'] ?? '')),
+        'Price Type'           => trim((string)($data['price_type'] ?? '')),
+        'Shipping Terms'       => trim((string)($data['shipping_terms'] ?? '')),
+        'Plant Address'        => trim((string)($data['plant_address'] ?? '')),
+    ];
+
+    $merged = $existingSpecs;
+    foreach ($coreSpecs as $k => $v) {
+        if ($v !== '') {
+            $merged[$k] = $v;
+        }
+    }
+    return array_filter($merged, static fn($v) => trim((string)$v) !== '');
+}
+
+/**
+ * Validate and store uploaded machine images (`machine_images[]`).
+ */
+function processSellerImageUploads(array $files, int $maxImagesAllowed = 20): array {
+    $uploadedImageUrls = [];
+    $uploadDir = __DIR__ . '/../assets/images/uploads/';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0777, true);
+    }
+
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'jfif'];
+    if (isset($files['machine_images']) && !empty($files['machine_images']['name'][0])) {
+        $fileCount = count($files['machine_images']['name']);
+        if ($fileCount > $maxImagesAllowed) {
+            return [
+                'urls'  => [],
+                'error' => "Maximum {$maxImagesAllowed} images allowed on your plan. You selected {$fileCount} images."
+            ];
+        }
+
+        for ($i = 0; $i < $fileCount; $i++) {
+            $error = $files['machine_images']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+            $tmpName = $files['machine_images']['tmp_name'][$i] ?? '';
+            $origName = $files['machine_images']['name'][$i] ?? '';
+            $fileSize = intval($files['machine_images']['size'][$i] ?? 0);
+
+            if ($error === UPLOAD_ERR_OK && is_uploaded_file($tmpName)) {
+                $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+                if (!in_array($ext, $allowedExtensions, true) || $fileSize > 10 * 1024 * 1024) {
+                    continue;
+                }
+                $newFileName = 'mach_' . time() . '_' . substr(md5(uniqid((string)mt_rand(), true)), 0, 8) . '_' . ($i + 1) . '.' . $ext;
+                $destination = $uploadDir . $newFileName;
+                if (@move_uploaded_file($tmpName, $destination)) {
+                    $uploadedImageUrls[] = '/assets/images/uploads/' . $newFileName;
+                }
+            }
+        }
+    }
+
+    return ['urls' => $uploadedImageUrls, 'error' => ''];
+}
+
+/**
+ * Optionally process technical brochure upload (`technical_pdf`).
+ */
+function processSellerPdfUpload(array $files): string {
+    if (
+        !isset($files['technical_pdf']) ||
+        ($files['technical_pdf']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK ||
+        empty($files['technical_pdf']['tmp_name']) ||
+        !is_uploaded_file($files['technical_pdf']['tmp_name'])
+    ) {
+        return '';
+    }
+    $ext = strtolower(pathinfo((string)($files['technical_pdf']['name'] ?? ''), PATHINFO_EXTENSION));
+    if (!in_array($ext, ['pdf', 'doc', 'docx'], true) || intval($files['technical_pdf']['size'] ?? 0) > 20 * 1024 * 1024) {
+        return '';
+    }
+    $uploadDir = __DIR__ . '/../assets/images/uploads/';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0777, true);
+    }
+    $destName = 'brochure_' . time() . '_' . substr(md5(uniqid((string)mt_rand(), true)), 0, 6) . '.' . $ext;
+    if (@move_uploaded_file($files['technical_pdf']['tmp_name'], $uploadDir . $destName)) {
+        return '/assets/images/uploads/' . $destName;
+    }
+    return '';
+}
+
+/**
+ * Persist all updated columns of a product back into MySQL `seller_products`.
+ */
+function syncSellerProductRowInDb(PDO $pdo, array $product, string $status): bool {
+    $ref = (string)($product['product_ref'] ?? '');
+    if ($ref === '') {
+        return false;
+    }
+    try {
+        $stmt = $pdo->prepare("
+            UPDATE `seller_products` SET
+                `title` = ?, `brand` = ?, `model` = ?, `category` = ?, `equipment_type` = ?,
+                `year` = ?, `date_of_mfg` = ?, `currency_origin` = ?, `value_raw` = ?, `price_inr` = ?, `price_usd` = ?,
+                `country` = ?, `city` = ?, `plant_address` = ?, `condition_state` = ?, `hours_run` = ?, `power_test` = ?,
+                `capacity` = ?, `stroke_length` = ?, `speed_spm` = ?, `die_height` = ?, `motor_power` = ?,
+                `machine_weight` = ?, `dimensions` = ?, `short_desc` = ?, `detailed_desc` = ?,
+                `features_json` = ?, `images_json` = ?,
+                `seller_company` = ?, `contact_person` = ?, `seller_phone` = ?, `seller_email` = ?,
+                `status` = ?, `rejection_reason` = ?
+            WHERE `product_ref` = ?
+        ");
+        return $stmt->execute([
+            (string)($product['title'] ?? ''),
+            (string)($product['brand'] ?? ''),
+            (string)($product['model'] ?? ''),
+            (string)($product['category'] ?? ''),
+            (string)($product['equipment_type'] ?? ''),
+            (string)($product['year'] ?? ''),
+            (string)($product['date_of_mfg'] ?? ''),
+            (string)($product['currency_origin'] ?? 'INR'),
+            (string)($product['value_raw'] ?? ''),
+            floatval($product['price'] ?? 0),
+            floatval($product['price_usd'] ?? 0),
+            (string)($product['country'] ?? ''),
+            (string)($product['city'] ?? ''),
+            (string)($product['plant_address'] ?? ''),
+            (string)($product['condition_state'] ?? ($product['condition'] ?? 'Used')),
+            (string)($product['hours_run'] ?? ''),
+            (string)($product['power_test'] ?? ''),
+            (string)($product['capacity'] ?? ''),
+            (string)($product['stroke_length'] ?? ''),
+            (string)($product['speed_spm'] ?? ''),
+            (string)($product['die_height'] ?? ''),
+            (string)($product['motor_power'] ?? ''),
+            (string)($product['machine_weight'] ?? ''),
+            (string)($product['dimensions'] ?? ''),
+            (string)($product['short_desc'] ?? ''),
+            (string)($product['detailed_desc'] ?? ''),
+            json_encode(array_values($product['features'] ?? []), JSON_UNESCAPED_UNICODE),
+            json_encode(array_values($product['images'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            (string)($product['seller_company'] ?? ''),
+            (string)($product['contact_person'] ?? ''),
+            (string)($product['seller_phone'] ?? ''),
+            (string)($product['seller_email'] ?? ''),
+            $status,
+            $status === 'rejected' ? ($product['rejection_reason'] ?? null) : null,
+            $ref
+        ]);
+    } catch (Throwable $e) {
+        error_log("syncSellerProductRowInDb failed: " . $e->getMessage());
+        return false;
+    }
+}
+
+/**
  * Validates and saves a seller machinery upload.
  * All sections must be 100% completed.
  *
@@ -118,161 +428,61 @@ function regenerateStaticSitemap(): bool {
  * @return array ['success' => bool, 'message' => string, 'ref' => string, 'product' => array]
  */
 function handleSellerMachineUpload($data, $files, $user) {
-    // 1. Mandatory Fields Definition across all 8 sections
-    $mandatoryFields = [
-        // Section 1: Basic Machine Details
-        'title'           => 'Machine Title / Official Name',
-        'brand'           => 'Manufacturer / Brand',
-        'model'           => 'Model Type / Series',
-        'category'        => 'Machinery Category',
-        'equipment_type'  => 'Equipment Classification',
-        'year'            => 'Year of Manufacture',
-        'date_of_mfg'     => 'Date / Month of Manufacture',
-
-        // Section 2: Pricing & Valuation
-        'currency_origin' => 'Transaction Currency',
-        'value_raw'       => 'Machine Value / Asking Price',
-        'price_usd'       => 'Estimated USD Value',
-
-        // Section 3: Plant Location
-        'country'         => 'Plant Country Location',
-        'city'            => 'City / Industrial Area',
-        'plant_address'   => 'Plant Facility / Warehouse Address',
-
-        // Section 4: Operational Condition
-        'condition_state' => 'Operational Condition',
-        'hours_run'       => 'Running Hours / Meter Reading',
-        'power_test'      => 'Power-On Inspection Readiness',
-
-        // Section 5: Engineering Specs
-        'capacity'        => 'Capacity / Tonnage Rating',
-        'stroke_length'   => 'Slide Stroke / Stroke Length',
-        'speed_spm'       => 'Operating Speed (SPM / RPM)',
-        'die_height'      => 'Die Height / Daylight Opening',
-        'motor_power'     => 'Main Motor Power Rating',
-        'machine_weight'  => 'Total Machine Weight',
-        'dimensions'      => 'Footprint Dimensions (L x W x H)',
-
-        // Section 6: Descriptions & Key Features
-        'short_desc'      => 'Short Technical Summary',
-        'detailed_desc'   => 'Comprehensive Engineering Description',
-        'feature_1'       => 'Key Feature Highlight #1',
-        'feature_2'       => 'Key Feature Highlight #2',
-        'feature_3'       => 'Key Feature Highlight #3',
-        'feature_4'       => 'Key Feature Highlight #4',
-
-        // Section 7: Seller Contact & Plant Authorization
-        'seller_company'  => 'Seller Company Name',
-        'contact_person'  => 'Contact Person Name',
-        'seller_phone'    => 'Plant Contact Phone',
-        'seller_email'    => 'Business Notification Email'
-    ];
-
-    // Check that every single field is non-empty (100% Mandatory fill)
-    $missingFields = [];
-    foreach ($mandatoryFields as $key => $label) {
-        if (!isset($data[$key]) || trim($data[$key]) === '') {
-            $missingFields[] = $label;
-        }
+    // 1. Validate 100% Mandatory Fields
+    $valError = validateSellerProductFields($data);
+    if ($valError !== null) {
+        return ['success' => false, 'message' => $valError];
     }
 
-    if (!empty($missingFields)) {
-        return [
-            'success' => false,
-            'message' => '100% Fill Required: Please complete the following missing fields: ' . implode(', ', array_slice($missingFields, 0, 5)) . (count($missingFields) > 5 ? ' and ' . (count($missingFields) - 5) . ' more...' : '')
-        ];
+    // 2. Validate Image Uploads (Up to 20 images / plan limit)
+    $maxImagesAllowed = max(1, min(20, intval($data['_photo_limit'] ?? 20)));
+    $imgResult = processSellerImageUploads($files, $maxImagesAllowed);
+    if ($imgResult['error'] !== '') {
+        return ['success' => false, 'message' => $imgResult['error']];
     }
+    $uploadedImageUrls = $imgResult['urls'];
 
-    // 2. Validate Image Uploads (Up to 20 images)
-    $uploadedImageUrls = [];
-    $uploadDir = __DIR__ . '/../assets/images/uploads/';
-    if (!is_dir($uploadDir)) {
-        @mkdir($uploadDir, 0777, true);
-    }
-
-    $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'jfif'];
-    $maxImagesAllowed = 20;
-
-    if (isset($files['machine_images']) && !empty($files['machine_images']['name'][0])) {
-        $fileCount = count($files['machine_images']['name']);
-        
-        if ($fileCount > $maxImagesAllowed) {
-            return [
-                'success' => false,
-                'message' => "Maximum {$maxImagesAllowed} images allowed. You submitted {$fileCount} images."
-            ];
-        }
-
-        for ($i = 0; $i < $fileCount; $i++) {
-            $error = $files['machine_images']['error'][$i];
-            $tmpName = $files['machine_images']['tmp_name'][$i];
-            $origName = $files['machine_images']['name'][$i];
-            $fileSize = $files['machine_images']['size'][$i];
-
-            if ($error === UPLOAD_ERR_OK && is_uploaded_file($tmpName)) {
-                $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
-                if (!in_array($ext, $allowedExtensions)) {
-                    continue; // Skip invalid extensions
-                }
-
-                // Check file size (max 10MB per image)
-                if ($fileSize > 10 * 1024 * 1024) {
-                    continue;
-                }
-
-                $newFileName = 'mach_' . time() . '_' . substr(md5(uniqid(rand(), true)), 0, 8) . '_' . ($i + 1) . '.' . $ext;
-                $destination = $uploadDir . $newFileName;
-
-                if (move_uploaded_file($tmpName, $destination)) {
-                    $uploadedImageUrls[] = 'assets/images/uploads/' . $newFileName;
-                }
-            }
-        }
-    }
-
-    // If no images were successfully uploaded via file input, require at least one photo or check existing
+    // Require at least one genuine uploaded photo
     if (empty($uploadedImageUrls)) {
         if (!empty($data['fallback_image_url'])) {
-            $uploadedImageUrls[] = trim($data['fallback_image_url']);
+            $uploadedImageUrls[] = '/' . ltrim(trim((string)$data['fallback_image_url']), '/');
         } else {
             return [
                 'success' => false,
-                'message' => 'Mandatory: Please upload at least 1 machine photograph (up to 20 photos supported).'
+                'message' => 'Mandatory: Please upload at least 1 machine photograph (JPG, PNG, or WEBP).'
             ];
         }
     }
 
+    $pdfUrl = processSellerPdfUpload($files);
+
     // 3. Assemble Features JSON
     $features = [
-        trim($data['feature_1']),
-        trim($data['feature_2']),
-        trim($data['feature_3']),
-        trim($data['feature_4'])
+        trim((string)$data['feature_1']),
+        trim((string)$data['feature_2']),
+        trim((string)$data['feature_3']),
+        trim((string)$data['feature_4'])
     ];
     if (!empty($data['extra_features'])) {
-        $extra = array_filter(array_map('trim', explode("\n", $data['extra_features'])));
+        $extra = array_filter(array_map('trim', explode("\n", (string)$data['extra_features'])));
         $features = array_merge($features, $extra);
     }
     $features = array_values(array_unique(array_filter($features)));
 
-    // 4. Generate Product Reference & Sequential/Unique ID
+    // 4. Generate Product Reference, Pricing & Identifiers
     $productRef = 'JMH-SEL-' . strtoupper(substr(uniqid(), -6));
     $userId = !empty($user['user_id']) ? $user['user_id'] : (!empty($user['id']) ? $user['id'] : 'usr-seller-01');
 
-    $priceUsd = floatval(preg_replace('/[^0-9.]/', '', $data['price_usd'] ?? ''));
-    $rawVal = floatval(preg_replace('/[^0-9.]/', '', $data['value_raw'] ?? ''));
-    if ($priceUsd <= 0 && $rawVal > 0) {
-        $priceUsd = (($data['currency_origin'] ?? 'INR') === 'USD') ? $rawVal : round($rawVal / 85, 2);
-    }
-    if ($priceUsd <= 0) {
-        $priceUsd = 10000;
-    }
-    $priceInr = round($priceUsd * 85);
-    $priceDisplay = '$' . number_format($priceUsd) . ' USD (₹' . number_format($priceInr / 100000, 2) . ' Lakhs)';
+    $pricing = normalizeSellerPricing($data);
+    $priceUsd = $pricing['price_usd'];
+    $priceInr = $pricing['price'];
+    $priceDisplay = $pricing['price_display'];
 
-    $brand = trim($data['brand']);
-    $model = trim($data['model']);
-    $rawTitle = trim($data['title']);
+    $brand = trim((string)$data['brand']);
+    $manufacturer = trim((string)($data['manufacturer'] ?? $brand));
+    $manufacturerCountry = trim((string)($data['manufacturer_country'] ?? ''));
+    $model = trim((string)$data['model']);
+    $rawTitle = trim((string)$data['title']);
     if (stripos($rawTitle, 'Used ') !== 0) {
         $cleanTitle = 'Used ' . ltrim(preg_replace('/^(\s*[\/\-]\s*|\s*(Second Hand|Used|Old|Imported)\s*)+/i', '', $rawTitle));
     } else {
@@ -286,7 +496,7 @@ function handleSellerMachineUpload($data, $files, $user) {
 
     // Enforce admin approval gate: only admins publish immediately; sellers enter 'pending_approval' (unless saved as draft)
     $isAdminUploader = function_exists('isAdmin') && isAdmin();
-    $requestedStatus = strtolower(trim($data['status'] ?? 'pending_approval'));
+    $requestedStatus = strtolower(trim((string)($data['status'] ?? 'pending_approval')));
     if ($requestedStatus === 'draft') {
         $finalStatus = 'draft';
     } elseif ($isAdminUploader) {
@@ -296,31 +506,17 @@ function handleSellerMachineUpload($data, $files, $user) {
     }
 
     $geoMeta = buildCountryFlagMeta((string)($data['country'] ?? ''));
-
-    // Build Specifications Dictionary
-    $specs = array_filter([
-        'Manufacturer'        => $brand,
-        'Model'               => $model,
-        'Equipment Type'      => trim($data['equipment_type'] ?? $data['category']),
-        'Year of Manufacture' => trim($data['year']),
-        'Capacity'            => trim($data['capacity'] ?? ''),
-        'Slide Stroke'        => trim($data['stroke_length'] ?? ''),
-        'Operating Speed'     => trim($data['speed_spm'] ?? ''),
-        'Die Height'          => trim($data['die_height'] ?? ''),
-        'Main Motor Power'    => trim($data['motor_power'] ?? ''),
-        'Machine Weight'      => trim($data['machine_weight'] ?? ''),
-        'Dimensions'          => trim($data['dimensions'] ?? ''),
-        'Running Hours'       => trim($data['hours_run'] ?? ''),
-        'Power Test'          => trim($data['power_test'] ?? 'Ready for Plant Floor Inspection')
-    ]);
+    $specs = buildSellerProductSpecs($data);
 
     // Build Seller Entity
-    $sellerCompany = trim($data['seller_company'] ?: ($user['company'] ?? ($user['name'] ?? 'Verified Seller')));
-    $contactPerson = trim($data['contact_person'] ?: ($user['name'] ?? 'Technical Sales Desk'));
-    $sellerPhone = trim($data['seller_phone'] ?: ($user['phone'] ?? ''));
-    $sellerEmail = trim($data['seller_email'] ?: ($user['email'] ?? ''));
+    $sellerCompany = trim((string)$data['seller_company']);
+    $sellerLocation = trim((string)$data['seller_location']);
+    $contactPerson = trim((string)$data['contact_person']);
+    $sellerPhone = trim((string)$data['seller_phone']);
+    $sellerEmail = trim((string)$data['seller_email']);
     $sellerEntity = [
         'name'         => $sellerCompany,
+        'location'     => $sellerLocation,
         'contact'      => $contactPerson,
         'phone'        => $sellerPhone,
         'email'        => $sellerEmail,
@@ -329,58 +525,69 @@ function handleSellerMachineUpload($data, $files, $user) {
         'deals_closed' => 18
     ];
 
-    // Ensure leading slash on image URLs
-    $formattedImages = array_map(function($img) {
-        return '/' . ltrim($img, '/');
-    }, $uploadedImageUrls);
+    $formattedImages = array_map(static fn($img) => '/' . ltrim((string)$img, '/'), $uploadedImageUrls);
+    $city = trim((string)$data['city']);
+    $state = trim((string)($data['state'] ?? ''));
+    $country = trim((string)$data['country']);
 
     // Prepare Product Record
     $productRecord = [
-        'id'              => $id,
-        'product_ref'     => $productRef,
-        'slug'            => $slug,
-        'user_id'         => $userId,
-        'title'           => $cleanTitle,
-        'brand'           => $brand,
-        'model'           => $model,
-        'category'        => trim($data['category']),
-        'equipment_type'  => trim($data['equipment_type']),
-        'year'            => trim($data['year']),
-        'date_of_mfg'     => trim($data['date_of_mfg']),
-        'currency_origin' => trim($data['currency_origin'] ?? 'USD'),
-        'value_raw'       => trim($data['value_raw']),
-        'price'           => $priceInr,
-        'price_usd'       => $priceUsd,
-        'price_display'   => $priceDisplay,
-        'country'         => trim($data['country']),
-        'city'            => trim($data['city']),
-        'country_code'    => $geoMeta['code'],
-        'flag'            => $geoMeta['flag'],
-        'location'        => 'Direct Plant Floor • ' . trim($data['city'] . ', ' . $data['country']),
-        'plant_address'   => trim($data['plant_address']),
-        'condition'       => trim($data['condition_state'] ?? 'Used'),
-        'condition_state' => trim($data['condition_state'] ?? 'Used'),
-        'hours_run'       => trim($data['hours_run'] ?? 'Plant Maintained'),
-        'power_test'      => trim($data['power_test'] ?? 'Available for Factory Floor Inspection'),
-        'capacity'        => trim($data['capacity'] ?? ''),
-        'stroke_length'   => trim($data['stroke_length'] ?? ''),
-        'speed_spm'       => trim($data['speed_spm'] ?? ''),
-        'die_height'      => trim($data['die_height'] ?? ''),
-        'motor_power'     => trim($data['motor_power'] ?? ''),
-        'machine_weight'  => trim($data['machine_weight'] ?? ''),
-        'dimensions'      => trim($data['dimensions'] ?? ''),
-        'short_desc'      => trim($data['short_desc']),
-        'detailed_desc'   => trim($data['detailed_desc']),
-        'features'        => $features,
-        'specs'           => $specs,
-        'seller'          => $sellerEntity,
-        'images'          => $formattedImages,
-        'seller_company'  => $sellerCompany,
-        'contact_person'  => $contactPerson,
-        'seller_phone'    => $sellerPhone,
-        'seller_email'    => $sellerEmail,
-        'status'          => $finalStatus,
-        'created_at'      => date('Y-m-d H:i:s')
+        'id'                   => $id,
+        'product_ref'          => $productRef,
+        'slug'                 => $slug,
+        'user_id'              => $userId,
+        'title'                => $cleanTitle,
+        'brand'                => $brand,
+        'manufacturer'         => $manufacturer,
+        'manufacturer_country' => $manufacturerCountry,
+        'model'                => $model,
+        'category'             => trim((string)$data['category']),
+        'equipment_type'       => trim((string)$data['equipment_type']),
+        'year'                 => trim((string)$data['year']),
+        'date_of_mfg'          => trim((string)$data['date_of_mfg']),
+        'quantity'             => trim((string)$data['quantity']),
+        'currency_origin'      => $pricing['currency_origin'],
+        'value_raw'            => $pricing['value_raw'],
+        'price'                => $priceInr,
+        'price_usd'            => $priceUsd,
+        'price_display'        => $priceDisplay,
+        'price_type'           => trim((string)$data['price_type']),
+        'shipping_terms'       => trim((string)$data['shipping_terms']),
+        'country'              => $country,
+        'state'                => $state,
+        'city'                 => $city,
+        'country_code'         => $geoMeta['code'],
+        'flag'                 => $geoMeta['flag'],
+        'location'             => 'Direct Plant Floor • ' . trim($city . ', ' . $country),
+        'plant_address'        => trim((string)$data['plant_address']),
+        'condition'            => trim((string)$data['condition_state']),
+        'condition_state'      => trim((string)$data['condition_state']),
+        'hours_run'            => trim((string)$data['hours_run']),
+        'power_test'           => trim((string)$data['power_test']),
+        'capacity'             => trim((string)$data['capacity']),
+        'production_capacity'  => trim((string)$data['production_capacity']),
+        'stroke_length'        => trim((string)$data['stroke_length']),
+        'speed_spm'            => trim((string)$data['speed_spm']),
+        'die_height'           => trim((string)$data['die_height']),
+        'motor_power'          => trim((string)$data['motor_power']),
+        'voltage'              => trim((string)$data['voltage']),
+        'machine_weight'       => trim((string)$data['machine_weight']),
+        'dimensions'           => trim((string)$data['dimensions']),
+        'short_desc'           => trim((string)$data['short_desc']),
+        'detailed_desc'        => trim((string)$data['detailed_desc']),
+        'features'             => $features,
+        'specs'                => $specs,
+        'seller'               => $sellerEntity,
+        'images'               => $formattedImages,
+        'video_url'            => trim((string)($data['video_url'] ?? '')),
+        'technical_pdf'        => $pdfUrl,
+        'seller_company'       => $sellerCompany,
+        'seller_location'      => $sellerLocation,
+        'contact_person'       => $contactPerson,
+        'seller_phone'         => $sellerPhone,
+        'seller_email'         => $sellerEmail,
+        'status'               => $finalStatus,
+        'created_at'           => date('Y-m-d H:i:s')
     ];
 
     // 5. Save to MySQL Database (`seller_products` table)
@@ -551,6 +758,367 @@ function getSellerProductsList($userId = null) {
 }
 
 /**
+ * Update an existing seller machinery listing from the Seller Dashboard.
+ * Enforces all mandatory website fields and resets non-admin listings to 'pending_approval'.
+ */
+function updateSellerMachineListing(string $ref, array $data, array $files, array $user): array {
+    $ref = trim($ref);
+    if ($ref === '') {
+        return ['success' => false, 'message' => 'Missing product reference.'];
+    }
+
+    $valError = validateSellerProductFields($data);
+    if ($valError !== null) {
+        return ['success' => false, 'message' => $valError];
+    }
+
+    $jsonFile = __DIR__ . '/../data/seller_products.json';
+    $existingList = file_exists($jsonFile) ? (json_decode(@file_get_contents($jsonFile), true) ?: []) : [];
+    $foundIndex = null;
+    $currentProduct = null;
+    foreach ($existingList as $idx => $item) {
+        if ((string)($item['product_ref'] ?? '') === $ref) {
+            $foundIndex = $idx;
+            $currentProduct = $item;
+            break;
+        }
+    }
+
+    if (!$currentProduct) {
+        $all = getSellerProductsList(null);
+        foreach ($all as $item) {
+            if ((string)($item['product_ref'] ?? '') === $ref) {
+                $currentProduct = $item;
+                break;
+            }
+        }
+    }
+    if (!$currentProduct) {
+        return ['success' => false, 'message' => "Listing #{$ref} was not found."];
+    }
+
+    $isAdminActor = function_exists('isAdmin') && isAdmin();
+    $userId = (string)($user['user_id'] ?? $user['id'] ?? '');
+    $userEmail = strtolower(trim((string)($user['email'] ?? '')));
+    if (
+        !$isAdminActor &&
+        (string)($currentProduct['user_id'] ?? '') !== $userId &&
+        strtolower(trim((string)($currentProduct['seller_email'] ?? ''))) !== $userEmail
+    ) {
+        return ['success' => false, 'message' => 'You do not have permission to edit this listing.'];
+    }
+
+    $currentImages = is_array($currentProduct['images'] ?? null) ? $currentProduct['images'] : [];
+    $removeList = is_array($data['remove_images'] ?? null) ? array_map('strval', $data['remove_images']) : [];
+    $keptImages = [];
+    foreach ($currentImages as $img) {
+        if (!in_array((string)$img, $removeList, true)) {
+            $keptImages[] = '/' . ltrim((string)$img, '/');
+        }
+    }
+
+    $maxImagesAllowed = max(1, min(20, intval($data['_photo_limit'] ?? 20)));
+    $imgUpload = processSellerImageUploads($files, $maxImagesAllowed);
+    if ($imgUpload['error'] !== '') {
+        return ['success' => false, 'message' => $imgUpload['error']];
+    }
+    $finalImages = array_values(array_unique(array_merge($keptImages, $imgUpload['urls'])));
+    if (count($finalImages) > $maxImagesAllowed) {
+        return ['success' => false, 'message' => "Total photos cannot exceed {$maxImagesAllowed} images for your plan."];
+    }
+    if (empty($finalImages)) {
+        return ['success' => false, 'message' => 'Mandatory: At least 1 machine photograph is required.'];
+    }
+
+    $pdfUrl = processSellerPdfUpload($files);
+    if ($pdfUrl === '') {
+        $pdfUrl = (string)($currentProduct['technical_pdf'] ?? '');
+    }
+
+    $pricing = normalizeSellerPricing($data);
+    $brand = trim((string)$data['brand']);
+    $manufacturer = trim((string)$data['manufacturer']);
+    $manufacturerCountry = trim((string)$data['manufacturer_country']);
+    $model = trim((string)$data['model']);
+    $city = trim((string)$data['city']);
+    $state = trim((string)$data['state']);
+    $country = trim((string)$data['country']);
+    $geo = buildCountryFlagMeta($country);
+
+    $features = array_values(array_unique(array_filter([
+        trim((string)$data['feature_1']),
+        trim((string)$data['feature_2']),
+        trim((string)$data['feature_3']),
+        trim((string)$data['feature_4'])
+    ])));
+    $specs = buildSellerProductSpecs($data, is_array($currentProduct['specs'] ?? null) ? $currentProduct['specs'] : []);
+
+    $sellerCompany = trim((string)$data['seller_company']);
+    $sellerLocation = trim((string)$data['seller_location']);
+    $contactPerson = trim((string)$data['contact_person']);
+    $sellerPhone = trim((string)$data['seller_phone']);
+    $sellerEmail = trim((string)$data['seller_email']);
+
+    $newStatus = $isAdminActor ? 'active' : 'pending_approval';
+    $updated = array_merge($currentProduct, [
+        'title'                => trim((string)$data['title']),
+        'brand'                => $brand,
+        'manufacturer'         => $manufacturer,
+        'manufacturer_country' => $manufacturerCountry,
+        'model'                => $model,
+        'category'             => trim((string)$data['category']),
+        'equipment_type'       => trim((string)$data['equipment_type']),
+        'year'                 => trim((string)$data['year']),
+        'date_of_mfg'          => trim((string)$data['date_of_mfg']),
+        'quantity'             => trim((string)$data['quantity']),
+        'currency_origin'      => $pricing['currency_origin'],
+        'value_raw'            => $pricing['value_raw'],
+        'price'                => $pricing['price'],
+        'price_usd'            => $pricing['price_usd'],
+        'price_display'        => $pricing['price_display'],
+        'price_type'           => trim((string)$data['price_type']),
+        'shipping_terms'       => trim((string)$data['shipping_terms']),
+        'country'              => $country,
+        'state'                => $state,
+        'city'                 => $city,
+        'country_code'         => $geo['code'],
+        'flag'                 => $geo['flag'],
+        'location'             => 'Direct Plant Floor • ' . trim($city . ', ' . $country),
+        'plant_address'        => trim((string)$data['plant_address']),
+        'condition'            => trim((string)$data['condition_state']),
+        'condition_state'      => trim((string)$data['condition_state']),
+        'hours_run'            => trim((string)$data['hours_run']),
+        'power_test'           => trim((string)$data['power_test']),
+        'capacity'             => trim((string)$data['capacity']),
+        'production_capacity'  => trim((string)$data['production_capacity']),
+        'stroke_length'        => trim((string)$data['stroke_length']),
+        'speed_spm'            => trim((string)$data['speed_spm']),
+        'die_height'           => trim((string)$data['die_height']),
+        'motor_power'          => trim((string)$data['motor_power']),
+        'voltage'              => trim((string)$data['voltage']),
+        'machine_weight'       => trim((string)$data['machine_weight']),
+        'dimensions'           => trim((string)$data['dimensions']),
+        'short_desc'           => trim((string)$data['short_desc']),
+        'detailed_desc'        => trim((string)$data['detailed_desc']),
+        'features'             => $features,
+        'specs'                => $specs,
+        'images'               => $finalImages,
+        'video_url'            => trim((string)($data['video_url'] ?? '')),
+        'technical_pdf'        => $pdfUrl,
+        'seller_company'       => $sellerCompany,
+        'seller_location'      => $sellerLocation,
+        'contact_person'       => $contactPerson,
+        'seller_phone'         => $sellerPhone,
+        'seller_email'         => $sellerEmail,
+        'seller'               => [
+            'name'           => $sellerCompany,
+            'location'       => $sellerLocation,
+            'contact'        => $contactPerson,
+            'contact_person' => $contactPerson,
+            'phone'          => $sellerPhone,
+            'email'          => $sellerEmail,
+            'verified'       => true,
+            'rating'         => 5.0
+        ],
+        'status'               => $newStatus,
+        'updated_at'           => date('Y-m-d H:i:s T')
+    ]);
+    unset($updated['rejection_reason']);
+
+    if ($foundIndex !== null) {
+        $existingList[$foundIndex] = $updated;
+    } else {
+        array_unshift($existingList, $updated);
+    }
+    @file_put_contents($jsonFile, json_encode($existingList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+    $pdo = getDbConnection();
+    if ($pdo) {
+        syncSellerProductRowInDb($pdo, $updated, $newStatus);
+        try {
+            $mId = (string)($updated['id'] ?? $ref);
+            $st2 = $pdo->prepare("UPDATE `machines` SET `status` = ? WHERE `id` = ?");
+            $st2->execute([$newStatus, $mId]);
+        } catch (Throwable $e) {
+            error_log("Edit machine machines table sync failed: " . $e->getMessage());
+        }
+    }
+
+    if ($newStatus === 'pending_approval') {
+        notifyAdminProductPendingApproval($updated, 'product_updated');
+    } else {
+        $customFile = __DIR__ . '/../data/machines_custom.json';
+        $custom = file_exists($customFile) ? (json_decode(@file_get_contents($customFile), true) ?: []) : [];
+        $custom[(string)($updated['id'] ?? $ref)] = $updated;
+        @file_put_contents($customFile, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    regenerateStaticSitemap();
+    if (function_exists('logUserActivity')) {
+        logUserActivity('product', 'machine_edited', "Edited machine listing: {$updated['title']}", "Ref: #{$ref} | Status: {$newStatus}", $user, $ref);
+    }
+
+    return [
+        'success' => true,
+        'status'  => $newStatus,
+        'product' => $updated,
+        'message' => ($newStatus === 'pending_approval')
+            ? 'Machinery listing updated and submitted for Admin approval! Notification sent to Admin.'
+            : 'Machinery listing updated live!'
+    ];
+}
+
+/**
+ * Apply full Admin edits (any product property, specs, features, seller fields, or images) to a product record.
+ */
+function applyAdminEditsToProductArray(array $product, array $edits): array {
+    $scalarFields = [
+        'title', 'brand', 'manufacturer', 'manufacturer_country', 'model',
+        'category', 'equipment_type', 'year', 'date_of_mfg', 'quantity',
+        'currency_origin', 'value_raw', 'price_type', 'shipping_terms',
+        'country', 'state', 'city', 'plant_address',
+        'hours_run', 'power_test',
+        'capacity', 'production_capacity', 'stroke_length', 'speed_spm',
+        'die_height', 'motor_power', 'voltage', 'machine_weight', 'dimensions',
+        'short_desc', 'detailed_desc', 'video_url',
+        'seller_company', 'seller_location', 'contact_person', 'seller_phone', 'seller_email'
+    ];
+    foreach ($scalarFields as $field) {
+        if (array_key_exists($field, $edits)) {
+            $val = trim((string)$edits[$field]);
+            if ($val !== '' || in_array($field, ['video_url', 'state', 'plant_address', 'short_desc'], true)) {
+                $product[$field] = $val;
+            }
+        }
+    }
+
+    if (array_key_exists('condition', $edits) && trim((string)$edits['condition']) !== '') {
+        $product['condition'] = trim((string)$edits['condition']);
+        $product['condition_state'] = $product['condition'];
+    } elseif (array_key_exists('condition_state', $edits) && trim((string)$edits['condition_state']) !== '') {
+        $product['condition'] = trim((string)$edits['condition_state']);
+        $product['condition_state'] = $product['condition'];
+    }
+
+    $priceChanged = false;
+    if (isset($edits['price']) && is_numeric($edits['price']) && floatval($edits['price']) > 0) {
+        $product['price'] = floatval($edits['price']);
+        $priceChanged = true;
+    }
+    if (isset($edits['price_usd']) && is_numeric($edits['price_usd']) && floatval($edits['price_usd']) > 0) {
+        $product['price_usd'] = floatval($edits['price_usd']);
+        $priceChanged = true;
+    }
+    if ($priceChanged) {
+        $pInr = floatval($product['price'] ?? 0);
+        $pUsd = floatval($product['price_usd'] ?? 0);
+        if ($pInr <= 0 && $pUsd > 0) {
+            $pInr = round($pUsd * 85);
+        } elseif ($pUsd <= 0 && $pInr > 0) {
+            $pUsd = round($pInr / 85, 2);
+        }
+        $product['price'] = $pInr;
+        $product['price_usd'] = $pUsd;
+        $product['price_display'] = '$' . number_format($pUsd) . ' USD (₹' . number_format($pInr / 100000, 2) . ' Lakhs)';
+        if (empty($edits['value_raw'])) {
+            $curr = strtoupper((string)($product['currency_origin'] ?? 'INR'));
+            $product['value_raw'] = ($curr === 'USD')
+                ? ('USD ' . number_format($pUsd))
+                : ('INR ' . number_format($pInr));
+        }
+    }
+
+    if (isset($edits['features']) && is_array($edits['features'])) {
+        $product['features'] = array_values(array_filter(array_map('trim', $edits['features'])));
+    } elseif (isset($edits['features_text'])) {
+        $lines = preg_split('/\r\n|\r|\n/', (string)$edits['features_text']);
+        $product['features'] = array_values(array_filter(array_map('trim', $lines)));
+    } elseif (isset($edits['feature_1']) || isset($edits['feature_2']) || isset($edits['feature_3']) || isset($edits['feature_4'])) {
+        $product['features'] = array_values(array_filter([
+            trim((string)($edits['feature_1'] ?? '')),
+            trim((string)($edits['feature_2'] ?? '')),
+            trim((string)($edits['feature_3'] ?? '')),
+            trim((string)($edits['feature_4'] ?? ''))
+        ]));
+    }
+
+    $specs = is_array($product['specs'] ?? null) ? $product['specs'] : [];
+    if (isset($edits['specs']) && is_array($edits['specs'])) {
+        foreach ($edits['specs'] as $sk => $sv) {
+            $skClean = trim((string)$sk);
+            $svClean = trim((string)$sv);
+            if ($skClean !== '') {
+                if ($svClean === '') {
+                    unset($specs[$skClean]);
+                } else {
+                    $specs[$skClean] = $svClean;
+                }
+            }
+        }
+    } elseif (isset($edits['specs_text']) && trim((string)$edits['specs_text']) !== '') {
+        $parsedSpecs = [];
+        foreach (preg_split('/\r\n|\r|\n/', (string)$edits['specs_text']) as $line) {
+            if (str_contains($line, ':')) {
+                [$k, $v] = array_map('trim', explode(':', $line, 2));
+                if ($k !== '' && $v !== '') {
+                    $parsedSpecs[$k] = $v;
+                }
+            }
+        }
+        if (!empty($parsedSpecs)) {
+            $specs = $parsedSpecs;
+        }
+    }
+    if (isset($edits['extra_specs_text'])) {
+        // When Admin submits Additional Custom Specs box, replace custom rows cleanly while keeping core specs
+        $specs = [];
+        foreach (preg_split('/\r\n|\r|\n/', (string)$edits['extra_specs_text']) as $line) {
+            if (str_contains($line, ':')) {
+                [$k, $v] = array_map('trim', explode(':', $line, 2));
+                if ($k !== '' && $v !== '') {
+                    $specs[$k] = $v;
+                }
+            }
+        }
+    }
+    $product['specs'] = buildSellerProductSpecs($product, $specs);
+
+    if (isset($edits['images']) && is_array($edits['images'])) {
+        $imgs = array_values(array_filter(array_map(static fn($u) => '/' . ltrim(trim((string)$u), '/'), $edits['images'])));
+        if (!empty($imgs)) {
+            $product['images'] = $imgs;
+        }
+    } elseif (isset($edits['images_text']) && trim((string)$edits['images_text']) !== '') {
+        $lines = preg_split('/\r\n|\r|\n/', (string)$edits['images_text']);
+        $imgs = array_values(array_filter(array_map(static fn($u) => trim((string)$u) !== '' ? '/' . ltrim(trim((string)$u), '/') : '', $lines)));
+        if (!empty($imgs)) {
+            $product['images'] = $imgs;
+        }
+    }
+
+    $geo = buildCountryFlagMeta((string)($product['country'] ?? 'India'));
+    $product['country_code'] = $geo['code'];
+    $product['flag'] = $geo['flag'];
+    $city = trim((string)($product['city'] ?? ''));
+    $country = trim((string)($product['country'] ?? ''));
+    if ($city !== '' || $country !== '') {
+        $product['location'] = 'Direct Plant Floor • ' . trim($city . ($city !== '' && $country !== '' ? ', ' : '') . $country);
+    }
+
+    $existingSeller = is_array($product['seller'] ?? null) ? $product['seller'] : [];
+    $product['seller'] = array_merge($existingSeller, array_filter([
+        'name'           => $product['seller_company'] ?? ($existingSeller['name'] ?? ''),
+        'location'       => $product['seller_location'] ?? ($existingSeller['location'] ?? ''),
+        'contact'        => $product['contact_person'] ?? ($existingSeller['contact'] ?? ''),
+        'contact_person' => $product['contact_person'] ?? ($existingSeller['contact_person'] ?? ''),
+        'phone'          => $product['seller_phone'] ?? ($existingSeller['phone'] ?? ''),
+        'email'          => $product['seller_email'] ?? ($existingSeller['email'] ?? '')
+    ], static fn($v) => trim((string)$v) !== ''));
+
+    return $product;
+}
+
+/**
  * Approve a pending seller product and publish it into the live catalog (`machines` table + JSON + sitemap).
  */
 function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachinehub@gmail.com', ?array $edits = null): array {
@@ -594,20 +1162,7 @@ function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachin
 
     // Apply optional Admin edits prior to publishing
     if (is_array($edits)) {
-        foreach (['title', 'brand', 'model', 'category', 'condition', 'city', 'country', 'short_desc', 'detailed_desc', 'year'] as $field) {
-            if (isset($edits[$field]) && trim((string)$edits[$field]) !== '') {
-                $product[$field] = trim((string)$edits[$field]);
-                if ($field === 'condition') {
-                    $product['condition_state'] = $product[$field];
-                }
-            }
-        }
-        if (isset($edits['price']) && is_numeric($edits['price'])) {
-            $product['price'] = floatval($edits['price']);
-        }
-        if (isset($edits['price_usd']) && is_numeric($edits['price_usd'])) {
-            $product['price_usd'] = floatval($edits['price_usd']);
-        }
+        $product = applyAdminEditsToProductArray($product, $edits);
     }
 
     // Ensure identifiers, normalized pricing, geo flags, and unique SEO slug
@@ -636,29 +1191,22 @@ function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachin
     }
     $product['price'] = $priceInr;
     $product['price_usd'] = $priceUsd;
-    if (empty($product['price_display']) && $priceUsd > 0) {
+    if ($priceUsd > 0) {
         $product['price_display'] = '$' . number_format($priceUsd) . ' USD (₹' . number_format($priceInr / 100000, 2) . ' Lakhs)';
     }
 
     $geo = buildCountryFlagMeta((string)($product['country'] ?? 'India'));
-    $product['country_code'] = $product['country_code'] ?? $geo['code'];
-    $product['flag'] = $product['flag'] ?? $geo['flag'];
+    $product['country_code'] = $geo['code'];
+    $product['flag'] = $geo['flag'];
 
     if (empty($product['images']) || !is_array($product['images'])) {
         $product['images'] = ['/assets/images/logo.png'];
     }
-    if (empty($product['specs']) || !is_array($product['specs'])) {
-        $product['specs'] = array_filter([
-            'Manufacturer' => $brand,
-            'Model' => $model,
-            'Year' => (string)($product['year'] ?? ''),
-            'Capacity' => $product['capacity'] ?? '',
-            'Motor Power' => $product['motor_power'] ?? ''
-        ]);
-    }
+    $product['specs'] = buildSellerProductSpecs($product, is_array($product['specs'] ?? null) ? $product['specs'] : []);
     if (empty($product['seller']) || !is_array($product['seller'])) {
         $product['seller'] = [
             'name'           => $product['seller_company'] ?? 'Verified Seller',
+            'location'       => $product['seller_location'] ?? '',
             'contact_person' => $product['contact_person'] ?? 'Sales Desk',
             'phone'          => $product['seller_phone'] ?? '',
             'email'          => $product['seller_email'] ?? '',
@@ -683,12 +1231,7 @@ function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachin
     // Sync MySQL (`seller_products` + `machines` live catalog table)
     if ($pdo) {
         try {
-            $stmtUp = $pdo->prepare("
-                UPDATE `seller_products`
-                SET `status` = 'active', `rejection_reason` = NULL, `title` = ?, `price_usd` = ?
-                WHERE `product_ref` = ?
-            ");
-            $stmtUp->execute([$title, $priceUsd, $ref]);
+            syncSellerProductRowInDb($pdo, $product, 'active');
 
             $stmtM = $pdo->prepare("
                 INSERT INTO `machines` (
@@ -709,11 +1252,24 @@ function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachin
                     `brand` = VALUES(`brand`),
                     `model` = VALUES(`model`),
                     `category` = VALUES(`category`),
+                    `equipment_type` = VALUES(`equipment_type`),
+                    `year` = VALUES(`year`),
                     `price_inr` = VALUES(`price_inr`),
                     `price_usd` = VALUES(`price_usd`),
+                    `currency_origin` = VALUES(`currency_origin`),
+                    `value_raw` = VALUES(`value_raw`),
+                    `condition_state` = VALUES(`condition_state`),
+                    `hours_run` = VALUES(`hours_run`),
+                    `city` = VALUES(`city`),
+                    `country` = VALUES(`country`),
+                    `country_code` = VALUES(`country_code`),
+                    `flag` = VALUES(`flag`),
+                    `images_json` = VALUES(`images_json`),
+                    `specs_json` = VALUES(`specs_json`),
+                    `features_json` = VALUES(`features_json`),
                     `short_desc` = VALUES(`short_desc`),
                     `detailed_desc` = VALUES(`detailed_desc`),
-                    `images_json` = VALUES(`images_json`),
+                    `seller_json` = VALUES(`seller_json`),
                     `status` = 'active'
             ");
             $stmtM->execute([
