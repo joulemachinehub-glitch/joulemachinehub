@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $uploadData = $_POST;
         $uploadData['status'] = $submissionStatus;
-        $uploadData['_photo_limit'] = intval($userSub['photo_limit'] ?? 20);
+        $uploadData['_photo_limit'] = min(5, intval($userSub['photo_limit'] ?? 5));
 
         $rawPrice = floatval(preg_replace('/[^0-9.]/', '', (string)($_POST['price'] ?? '')));
         $curr = strtoupper(trim((string)($_POST['currency_origin'] ?? 'INR')));
@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
       <div class="text-xs leading-relaxed">
         <strong class="text-emerald-900">Christmas &amp; New Year Offer Active — 3 Months Free Product Upload (No Payment Required):</strong>
-        Upload up to <strong><?php echo intval($userStats['listing_limit']); ?> machines</strong> with up to <strong><?php echo intval($userSub['photo_limit'] ?? 20); ?> HD photos &amp; video</strong> free until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Submissions notify Admin (<strong>joulemachinehub@gmail.com</strong>) for approval before going live.
+        Upload up to <strong><?php echo intval($userStats['listing_limit']); ?> machines</strong> with up to <strong>5 photos &amp; brochure PDF</strong> free until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Submissions notify Admin (<strong>joulemachinehub@gmail.com</strong>) for approval before going live.
       </div>
     </div>
     <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full shrink-0 self-start sm:self-center">₹0 / $0 Free</span>

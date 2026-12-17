@@ -25,13 +25,13 @@ function getHolidayFreeUploadOfferInfo(): array {
         'active'        => isHolidayFreeUploadOfferActive(),
         'badge'         => 'Christmas & New Year Offer',
         'title'         => '3 Months Free Product Upload',
-        'subtitle'      => 'Upload up to 500 machinery listings with 20 HD photos, video & technical PDF FREE for 3 months — No payment required.',
+        'subtitle'      => 'Upload up to 500 machinery listings with up to 5 photos & brochure PDF FREE for 3 months — No payment required.',
         'start_date'    => '2026-12-15',
         'end_date'      => '2027-03-31',
         'valid_label'   => 'Valid until Mar 31, 2027',
         'listing_limit' => 500,
-        'photo_limit'   => 20,
-        'has_video'     => true,
+        'photo_limit'   => 5,
+        'has_video'     => false,
         'price_label'   => 'FREE (No Payment)'
     ];
 }
@@ -49,13 +49,13 @@ function getMembershipPlans() {
             'badge'          => $holidayActive ? '3 Months Free' : 'Current Plan',
             'badge_color'    => $holidayActive ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-700 border-slate-300',
             'listing_limit'  => $holidayActive ? 500 : 2,
-            'photo_limit'    => $holidayActive ? 20 : 5,
-            'has_video'      => $holidayActive ? true : false,
+            'photo_limit'    => 5,
+            'has_video'      => false,
             'featured_limit' => 0,
             'analytics_tier' => $holidayActive ? 'Full Access' : 'Basic',
             'features'       => $holidayActive ? [
                 'Up to 500 machine listings FREE',
-                '20 HD photos + Video + Spec PDF per machine',
+                'Up to 5 photos + Spec PDF per machine',
                 'No payment or card required (3 months)',
                 'Direct buyer RFQ notifications',
                 'Admin review & live site publishing'
@@ -79,14 +79,14 @@ function getMembershipPlans() {
             'badge'          => 'Most Popular',
             'badge_color'    => 'bg-blue-100 text-blue-800 border-blue-300',
             'listing_limit'  => 10,
-            'photo_limit'    => 10,
-            'has_video'      => true,
+            'photo_limit'    => 5,
+            'has_video'      => false,
             'featured_limit' => 2,
             'analytics_tier' => 'Standard',
             'features'       => [
                 '10 machine listings',
-                '10 photos per machine',
-                'Machine working videos',
+                'Up to 5 photos per machine',
+                'Technical brochure PDF upload',
                 '2 featured listings included',
                 'Standard lead analytics',
                 'Priority verified seller badge'
@@ -104,14 +104,14 @@ function getMembershipPlans() {
             'badge'          => 'Best Value',
             'badge_color'    => 'bg-amber-100 text-amber-800 border-amber-300',
             'listing_limit'  => 50,
-            'photo_limit'    => 15,
-            'has_video'      => true,
+            'photo_limit'    => 5,
+            'has_video'      => false,
             'featured_limit' => 10,
             'analytics_tier' => 'Advanced',
             'features'       => [
                 '50 machine listings',
-                '15 photos per machine',
-                'Video & brochure PDF uploads',
+                'Up to 5 photos per machine',
+                'Technical brochure PDF uploads',
                 '10 featured listings included',
                 'Advanced buyer lead analytics',
                 'Top search rank placement',
@@ -130,14 +130,14 @@ function getMembershipPlans() {
             'badge'          => 'Custom',
             'badge_color'    => 'bg-purple-100 text-purple-800 border-purple-300',
             'listing_limit'  => 500,
-            'photo_limit'    => 20,
-            'has_video'      => true,
+            'photo_limit'    => 5,
+            'has_video'      => false,
             'featured_limit' => 50,
             'analytics_tier' => 'Enterprise',
             'features'       => [
                 'Unlimited machine inventory',
-                'Up to 20 photos per unit',
-                'Full video & CAD doc hosting',
+                'Up to 5 photos per unit',
+                'Brochure & CAD doc hosting',
                 'Homepage brand showcase banner',
                 'Direct CRM & webhook API feeds',
                 'Instant phone lead SMS alerts'
@@ -231,8 +231,8 @@ function getUserSubscription($userId) {
             'plan_name'          => $grantValid ? $planMeta['name'] : 'Free Membership',
             'plan_details'       => $planMeta,
             'listing_limit'      => $grantValid ? max(intval($planMeta['listing_limit']), $holiday['listing_limit']) : 2,
-            'photo_limit'        => $grantValid ? max(intval($planMeta['photo_limit']), $holiday['photo_limit']) : 5,
-            'has_video'          => $grantValid,
+            'photo_limit'        => 5,
+            'has_video'          => false,
             'end_date'           => $userSub['end_date'],
             'offer_activated_at' => $userSub['offer_activated_at'] ?? ($userSub['start_date'] ?? date('Y-m-d H:i:s')),
             'is_active'          => $grantValid,
@@ -246,8 +246,8 @@ function getUserSubscription($userId) {
             'plan_name'       => $planMeta['name'],
             'plan_details'    => $planMeta,
             'listing_limit'   => max(intval($planMeta['listing_limit']), $holiday['listing_limit']),
-            'photo_limit'     => max(intval($planMeta['photo_limit']), $holiday['photo_limit']),
-            'has_video'       => true,
+            'photo_limit'     => 5,
+            'has_video'       => false,
             'end_date'        => $holiday['end_date'] . ' 23:59:59',
             'is_active'       => true,
             'is_holiday_offer'=> true
@@ -257,8 +257,8 @@ function getUserSubscription($userId) {
     return array_merge($userSub, [
         'plan_details'     => $planMeta,
         'listing_limit'    => $holidayActive ? max(intval($planMeta['listing_limit']), 500) : $planMeta['listing_limit'],
-        'photo_limit'      => $holidayActive ? max(intval($planMeta['photo_limit']), 20) : $planMeta['photo_limit'],
-        'has_video'        => $holidayActive ? true : $planMeta['has_video'],
+        'photo_limit'      => 5,
+        'has_video'        => false,
         'is_active'        => ($userSub['status'] === 'active' && strtotime($userSub['end_date']) > time()),
         'is_holiday_offer' => $holidayActive
     ]);
@@ -290,22 +290,24 @@ function activateHolidayFreeOfferSubscription(string $userId, ?string $activated
     ];
 
     $subFile = __DIR__ . '/../data/subscriptions.json';
-    $subs = file_exists($subFile) ? (json_decode(@file_get_contents($subFile), true) ?: []) : [];
-    $updated = false;
-    foreach ($subs as &$s) {
-        if ((string)($s['user_id'] ?? '') === $userId) {
-            if (($s['gateway'] ?? '') === 'holiday_3m_free_offer' || ($s['plan_key'] ?? 'free') === 'free') {
-                $s = $record;
+    jmhMutateJsonFile($subFile, static function ($subs) use ($userId, $record) {
+        if (!is_array($subs)) $subs = [];
+        $updated = false;
+        foreach ($subs as &$s) {
+            if ((string)($s['user_id'] ?? '') === $userId) {
+                if (($s['gateway'] ?? '') === 'holiday_3m_free_offer' || ($s['plan_key'] ?? 'free') === 'free') {
+                    $s = $record;
+                }
+                $updated = true;
+                break;
             }
-            $updated = true;
-            break;
         }
-    }
-    unset($s);
-    if (!$updated) {
-        $subs[] = $record;
-    }
-    @file_put_contents($subFile, json_encode($subs, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        unset($s);
+        if (!$updated) {
+            $subs[] = $record;
+        }
+        return $subs;
+    }, []);
 
     $pdo = getDbConnection();
     if ($pdo) {
@@ -362,21 +364,24 @@ function activateUserSubscription($userId, $planKey, $amount, $currency = 'INR',
         'updated_at' => date('Y-m-d H:i:s')
     ];
 
-    // Save to subscriptions.json
+    // Save atomically to subscriptions.json
     $subFile = __DIR__ . '/../data/subscriptions.json';
-    $subs = file_exists($subFile) ? (json_decode(file_get_contents($subFile), true) ?: []) : [];
-    $updated = false;
-    foreach ($subs as &$s) {
-        if (($s['user_id'] ?? '') === $userId) {
-            $s = $subRecord;
-            $updated = true;
-            break;
+    jmhMutateJsonFile($subFile, static function ($subs) use ($userId, $subRecord) {
+        if (!is_array($subs)) $subs = [];
+        $updated = false;
+        foreach ($subs as &$s) {
+            if (($s['user_id'] ?? '') === $userId) {
+                $s = $subRecord;
+                $updated = true;
+                break;
+            }
         }
-    }
-    if (!$updated) {
-        $subs[] = $subRecord;
-    }
-    file_put_contents($subFile, json_encode($subs, JSON_PRETTY_PRINT));
+        unset($s);
+        if (!$updated) {
+            $subs[] = $subRecord;
+        }
+        return $subs;
+    }, []);
 
     // Update user record in session & users.json
     if (isset($_SESSION['user'])) {
@@ -425,9 +430,11 @@ function createPaymentRecord($userId, $type, $title, $amount, $currency = 'INR',
     ];
 
     $payFile = __DIR__ . '/../data/payments.json';
-    $payments = file_exists($payFile) ? (json_decode(file_get_contents($payFile), true) ?: []) : [];
-    array_unshift($payments, $record);
-    file_put_contents($payFile, json_encode($payments, JSON_PRETTY_PRINT));
+    jmhMutateJsonFile($payFile, static function ($payments) use ($record) {
+        if (!is_array($payments)) $payments = [];
+        array_unshift($payments, $record);
+        return $payments;
+    }, []);
 
     if (function_exists('logUserActivity') && $type !== 'membership') {
         logUserActivity('billing', 'payment_completed', "Completed payment: {$title}", "Invoice: {$invoiceId} | {$currency} {$amount} via {$gateway}", $_SESSION['user'] ?? ['id' => $userId], $invoiceId);

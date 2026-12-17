@@ -35,15 +35,16 @@ if ($action === 'approve') {
     $edits = isset($input['edits']) && is_array($input['edits']) ? $input['edits'] : null;
     $res = approveSellerProduct($ref, $adminEmail, $edits);
     if (!empty($res['success'])) {
-        // Clear any older override entry so the freshly approved data (including admin edits) is canonical
         $approvedId = (string)($res['product']['id'] ?? '');
         $customFile = __DIR__ . '/../data/machines_custom.json';
         if ($approvedId !== '' && file_exists($customFile)) {
-            $overrides = json_decode(@file_get_contents($customFile), true) ?: [];
-            if (isset($overrides[$approvedId])) {
+            jmhMutateJsonFile($customFile, static function ($overrides) use ($approvedId) {
+                if (!is_array($overrides) || !isset($overrides[$approvedId])) {
+                    return ['__jmh_abort' => true, 'result' => true];
+                }
                 unset($overrides[$approvedId]);
-                @file_put_contents($customFile, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-            }
+                return $overrides;
+            }, []);
         }
         if (!headers_sent()) {
             header('X-LiteSpeed-Purge: *');
@@ -61,11 +62,13 @@ if ($action === 'reject') {
         $rejectedId = (string)($res['product']['id'] ?? $ref);
         $customFile = __DIR__ . '/../data/machines_custom.json';
         if ($rejectedId !== '' && file_exists($customFile)) {
-            $overrides = json_decode(@file_get_contents($customFile), true) ?: [];
-            if (isset($overrides[$rejectedId])) {
+            jmhMutateJsonFile($customFile, static function ($overrides) use ($rejectedId) {
+                if (!is_array($overrides) || !isset($overrides[$rejectedId])) {
+                    return ['__jmh_abort' => true, 'result' => true];
+                }
                 unset($overrides[$rejectedId]);
-                @file_put_contents($customFile, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-            }
+                return $overrides;
+            }, []);
         }
         if (!headers_sent()) {
             header('X-LiteSpeed-Purge: *');

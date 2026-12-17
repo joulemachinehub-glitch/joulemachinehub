@@ -1,6 +1,7 @@
 <?php
 // Joule Machine Hub - Production Database Connection Handler
 // Configured for Hostinger MySQL Database: u948237985_joulehub
+require_once __DIR__ . '/json_lock.php';
 
 if (!defined('DB_HOST')) define('DB_HOST', 'localhost');
 if (!defined('DB_NAME')) define('DB_NAME', 'u948237985_joulehub');

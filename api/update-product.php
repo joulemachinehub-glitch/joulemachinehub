@@ -30,7 +30,7 @@ if ($machineId === '') {
 }
 
 $overridesFile = __DIR__ . '/../data/machines_custom.json';
-$overrides = file_exists($overridesFile) ? (json_decode(@file_get_contents($overridesFile), true) ?: []) : [];
+$overridesSnapshot = jmhReadJsonFile($overridesFile, []);
 
 // Load base catalog record so partial or full edits merge accurately over existing product data
 $baseProduct = [];
@@ -40,8 +40,8 @@ if (function_exists('findMachineBySlugOrId')) {
         $baseProduct = $found;
     }
 }
-if (!empty($overrides[$machineId]) && is_array($overrides[$machineId])) {
-    $baseProduct = array_merge($baseProduct, $overrides[$machineId]);
+if (!empty($overridesSnapshot[$machineId]) && is_array($overridesSnapshot[$machineId])) {
+    $baseProduct = array_merge($baseProduct, $overridesSnapshot[$machineId]);
 }
 $baseProduct['id'] = $machineId;
 
@@ -50,26 +50,29 @@ $updatedProduct = applyAdminEditsToProductArray($baseProduct, $input);
 $updatedProduct['updated_at'] = date('Y-m-d H:i:s T');
 $updatedProduct['updated_by'] = $_SESSION['user']['email'] ?? 'joulemachinehub@gmail.com';
 
-$overrides[$machineId] = $updatedProduct;
-$saved = @file_put_contents($overridesFile, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+$saved = jmhMutateJsonFile($overridesFile, static function ($overrides) use ($machineId, $updatedProduct) {
+    if (!is_array($overrides)) $overrides = [];
+    $overrides[$machineId] = $updatedProduct;
+    return $overrides;
+}, []);
 
 // If this ID matches a seller-uploaded product, also keep `data/seller_products.json` and `seller_products` synced
 $sellerJsonFile = __DIR__ . '/../data/seller_products.json';
 $sellerUpdated = false;
 $matchedRef = (string)($updatedProduct['product_ref'] ?? '');
 if (file_exists($sellerJsonFile)) {
-    $sellerList = json_decode(@file_get_contents($sellerJsonFile), true) ?: [];
-    foreach ($sellerList as $sIdx => $sp) {
-        if ((string)($sp['id'] ?? '') === $machineId || ($matchedRef !== '' && (string)($sp['product_ref'] ?? '') === $matchedRef)) {
-            $sellerList[$sIdx] = array_merge($sp, $updatedProduct);
-            $matchedRef = (string)($sellerList[$sIdx]['product_ref'] ?? $matchedRef);
-            $sellerUpdated = true;
-            break;
+    jmhMutateJsonFile($sellerJsonFile, static function ($sellerList) use ($machineId, $updatedProduct, &$matchedRef, &$sellerUpdated) {
+        if (!is_array($sellerList)) return [];
+        foreach ($sellerList as $sIdx => $sp) {
+            if ((string)($sp['id'] ?? '') === $machineId || ($matchedRef !== '' && (string)($sp['product_ref'] ?? '') === $matchedRef)) {
+                $sellerList[$sIdx] = array_merge($sp, $updatedProduct);
+                $matchedRef = (string)($sellerList[$sIdx]['product_ref'] ?? $matchedRef);
+                $sellerUpdated = true;
+                break;
+            }
         }
-    }
-    if ($sellerUpdated) {
-        @file_put_contents($sellerJsonFile, json_encode($sellerList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    }
+        return $sellerUpdated ? $sellerList : ['__jmh_abort' => true, 'result' => false];
+    }, []);
 }
 
 // Sync full row into MySQL (`machines` + `seller_products`)

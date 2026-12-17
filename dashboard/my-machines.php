@@ -11,22 +11,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $act = $_POST['action'];
 
     $jsonFile = __DIR__ . '/../data/seller_products.json';
-    $existing = file_exists($jsonFile) ? (json_decode(file_get_contents($jsonFile), true) ?: []) : [];
 
     if ($act === 'delete') {
-        $filtered = [];
-        $deleted = false;
         $deletedMachineId = '';
-        foreach ($existing as $p) {
-            if (($p['product_ref'] ?? '') === $ref && (($p['user_id'] ?? '') === $userId || empty($p['user_id']))) {
-                $deleted = true;
-                $deletedMachineId = (string)($p['id'] ?? '');
-            } else {
-                $filtered[] = $p;
+        $deleted = jmhMutateJsonFile($jsonFile, static function ($existing) use ($ref, $userId, &$deletedMachineId) {
+            if (!is_array($existing)) $existing = [];
+            $filtered = [];
+            $found = false;
+            foreach ($existing as $p) {
+                if (($p['product_ref'] ?? '') === $ref && (($p['user_id'] ?? '') === $userId || empty($p['user_id']))) {
+                    $found = true;
+                    $deletedMachineId = (string)($p['id'] ?? '');
+                } else {
+                    $filtered[] = $p;
+                }
             }
-        }
+            return $found ? $filtered : ['__jmh_abort' => true, 'result' => false];
+        }, []);
         if ($deleted) {
-            file_put_contents($jsonFile, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
             $pdo = getDbConnection();
             if ($pdo) {
                 try {
@@ -45,50 +47,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $message = "Machine listing #{$ref} deleted successfully.";
         }
     } elseif ($act === 'toggle_sold') {
-        foreach ($existing as &$p) {
-            if (($p['product_ref'] ?? '') === $ref && (($p['user_id'] ?? '') === $userId || empty($p['user_id']))) {
-                $currentStatus = strtolower($p['status'] ?? 'active');
-                $p['status'] = ($currentStatus === 'sold') ? 'active' : 'sold';
-                $pdo = getDbConnection();
-                if ($pdo) {
-                    try {
-                        $pdo->prepare("UPDATE `seller_products` SET `status` = ? WHERE `product_ref` = ?")->execute([$p['status'], $ref]);
-                        if (!empty($p['id'])) {
-                            $pdo->prepare("UPDATE `machines` SET `status` = ? WHERE `id` = ?")->execute([$p['status'], (string)$p['id']]);
-                        }
-                    } catch (Throwable $e) {}
+        $toggledProduct = null;
+        jmhMutateJsonFile($jsonFile, static function ($existing) use ($ref, $userId, &$toggledProduct) {
+            if (!is_array($existing)) $existing = [];
+            $found = false;
+            foreach ($existing as &$p) {
+                if (($p['product_ref'] ?? '') === $ref && (($p['user_id'] ?? '') === $userId || empty($p['user_id']))) {
+                    $currentStatus = strtolower($p['status'] ?? 'active');
+                    $p['status'] = ($currentStatus === 'sold') ? 'active' : 'sold';
+                    $toggledProduct = $p;
+                    $found = true;
+                    break;
                 }
-                $message = ($p['status'] === 'sold') ? "Machine marked as SOLD." : "Machine marked as ACTIVE.";
-                if (function_exists('logUserActivity')) {
-                    logUserActivity('product', ($p['status'] === 'sold') ? 'machine_marked_sold' : 'machine_marked_active', "Marked listing #{$ref} as " . strtoupper($p['status']), "Title: " . ($p['title'] ?? ''), $currentUser, $ref);
-                }
-                break;
             }
+            unset($p);
+            return $found ? $existing : ['__jmh_abort' => true, 'result' => false];
+        }, []);
+        if ($toggledProduct) {
+            $pdo = getDbConnection();
+            if ($pdo) {
+                try {
+                    $pdo->prepare("UPDATE `seller_products` SET `status` = ? WHERE `product_ref` = ?")->execute([$toggledProduct['status'], $ref]);
+                    if (!empty($toggledProduct['id'])) {
+                        $pdo->prepare("UPDATE `machines` SET `status` = ? WHERE `id` = ?")->execute([$toggledProduct['status'], (string)$toggledProduct['id']]);
+                    }
+                } catch (Throwable $e) {}
+            }
+            $message = ($toggledProduct['status'] === 'sold') ? "Machine marked as SOLD." : "Machine marked as ACTIVE.";
+            if (function_exists('logUserActivity')) {
+                logUserActivity('product', ($toggledProduct['status'] === 'sold') ? 'machine_marked_sold' : 'machine_marked_active', "Marked listing #{$ref} as " . strtoupper($toggledProduct['status']), "Title: " . ($toggledProduct['title'] ?? ''), $currentUser, $ref);
+            }
+            regenerateStaticSitemap();
         }
-        unset($p);
-        file_put_contents($jsonFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-        regenerateStaticSitemap();
     } elseif ($act === 'resubmit') {
-        foreach ($existing as &$p) {
-            if (($p['product_ref'] ?? '') === $ref) {
-                $p['status'] = 'pending_approval';
-                unset($p['rejection_reason']);
-                $pdo = getDbConnection();
-                if ($pdo) {
-                    try {
-                        $pdo->prepare("UPDATE `seller_products` SET `status` = 'pending_approval', `rejection_reason` = NULL WHERE `product_ref` = ?")->execute([$ref]);
-                    } catch (Throwable $e) {}
+        $resubProduct = null;
+        jmhMutateJsonFile($jsonFile, static function ($existing) use ($ref, &$resubProduct) {
+            if (!is_array($existing)) $existing = [];
+            $found = false;
+            foreach ($existing as &$p) {
+                if (($p['product_ref'] ?? '') === $ref) {
+                    $p['status'] = 'pending_approval';
+                    unset($p['rejection_reason']);
+                    $resubProduct = $p;
+                    $found = true;
+                    break;
                 }
-                notifyAdminProductPendingApproval($p, 'product_resubmitted');
-                if (function_exists('logUserActivity')) {
-                    logUserActivity('product', 'machine_resubmitted', "Resubmitted listing #{$ref} for approval", "Title: " . ($p['title'] ?? ''), $currentUser, $ref);
-                }
-                $message = "Machine #{$ref} submitted for admin approval! Admin notification sent.";
-                break;
             }
+            unset($p);
+            return $found ? $existing : ['__jmh_abort' => true, 'result' => false];
+        }, []);
+        if ($resubProduct) {
+            $pdo = getDbConnection();
+            if ($pdo) {
+                try {
+                    $pdo->prepare("UPDATE `seller_products` SET `status` = 'pending_approval', `rejection_reason` = NULL WHERE `product_ref` = ?")->execute([$ref]);
+                } catch (Throwable $e) {}
+            }
+            notifyAdminProductPendingApproval($resubProduct, 'product_resubmitted');
+            if (function_exists('logUserActivity')) {
+                logUserActivity('product', 'machine_resubmitted', "Resubmitted listing #{$ref} for approval", "Title: " . ($resubProduct['title'] ?? ''), $currentUser, $ref);
+            }
+            $message = "Machine #{$ref} submitted for admin approval! Admin notification sent.";
         }
-        unset($p);
-        file_put_contents($jsonFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 }
 

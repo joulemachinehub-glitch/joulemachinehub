@@ -24,7 +24,7 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
       </div>
       <h2 class="text-base sm:text-lg font-black text-white">3 Months Free Product Upload — Zero Payment Required!</h2>
       <p class="text-xs text-emerald-100 leading-relaxed max-w-2xl">
-        All verified sellers automatically receive up to <strong>500 machine listings</strong>, <strong>20 HD photos</strong>, video &amp; spec PDF uploads completely FREE through <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Start uploading your machinery right away without any checkout or subscription fee.
+        All verified sellers automatically receive up to <strong>500 machine listings</strong> with up to <strong>5 photos &amp; brochure PDF</strong> per product completely FREE through <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Start uploading your machinery right away without any checkout or subscription fee.
       </p>
     </div>
   </div>

@@ -19,7 +19,7 @@ if ($type === 'plan') {
     if ($holidayFreePlanWaiver) {
         $itemTitle = 'Christmas & New Year 3-Month Free Upload Pass';
         $amount = 0;
-        $description = 'Up to 500 Machine Listings & 20 Photos FREE until March 31, 2027 (No Payment Required)';
+        $description = 'Up to 500 Machine Listings & 5 Photos Per Product FREE until March 31, 2027 (No Payment Required)';
     } elseif (isset($plans[$key])) {
         $p = $plans[$key];
         $itemTitle = $p['name'];

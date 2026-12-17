@@ -1740,9 +1740,9 @@ require_once __DIR__ . '/includes/header.php';
             <label class="block text-slate-700 font-bold mb-1">Seller Email</label>
             <input type="email" name="seller_email" id="editSellerEmail" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
           </div>
-          <div>
-            <label class="block text-slate-700 font-bold mb-1">Working Video URL</label>
-            <input type="url" name="video_url" id="editVideoUrl" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          <div class="hidden">
+            <label class="block text-slate-700 font-bold mb-1">Working Video URL (Disabled)</label>
+            <input type="url" name="video_url" id="editVideoUrl" value="" disabled class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-slate-100">
           </div>
         </div>
       </div>

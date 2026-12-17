@@ -121,24 +121,14 @@ function logUserActivity(
     }
 
     $file = getUserActivitiesFile();
-    $dir = dirname($file);
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0777, true);
-    }
-
-    $existing = [];
-    if (file_exists($file)) {
-        $decoded = json_decode(@file_get_contents($file), true);
-        if (is_array($decoded)) {
-            $existing = $decoded;
+    jmhMutateJsonFile($file, static function ($existing) use ($record) {
+        if (!is_array($existing)) $existing = [];
+        array_unshift($existing, $record);
+        if (count($existing) > 1000) {
+            $existing = array_slice($existing, 0, 1000);
         }
-    }
-
-    array_unshift($existing, $record);
-    if (count($existing) > 1000) {
-        $existing = array_slice($existing, 0, 1000);
-    }
-    @file_put_contents($file, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        return $existing;
+    }, []);
 
     // Mirror meaningful non-admin user actions into Admin Dashboard Notifications Feed
     $skipNotificationActions = [

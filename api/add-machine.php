@@ -352,25 +352,18 @@ if ($pdo) {
 }
 
 // ========================================================
-// 2. DUAL PERSISTENCE IN LOCAL JSON (Zero Data Loss)
+// 2. DUAL PERSISTENCE IN LOCAL JSON (Concurrency-Safe)
 // ========================================================
-// Save to data/seller_products.json
 $sellerProductsFile = __DIR__ . '/../data/seller_products.json';
-$existingSellerProds = [];
-if (file_exists($sellerProductsFile)) {
-    $existingSellerProds = json_decode(@file_get_contents($sellerProductsFile), true) ?: [];
-}
-array_unshift($existingSellerProds, $newMachine);
-@file_put_contents($sellerProductsFile, json_encode($existingSellerProds, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+jmhMutateJsonFile($sellerProductsFile, static function ($existingSellerProds) use ($newMachine) {
+    if (!is_array($existingSellerProds)) $existingSellerProds = [];
+    array_unshift($existingSellerProds, $newMachine);
+    return $existingSellerProds;
+}, []);
 
 if ($listingStatus === 'active') {
-    // Also record in data/machines_custom.json for immediate live overrides when published by Admin
     $customFile = __DIR__ . '/../data/machines_custom.json';
-    $existingOverrides = [];
-    if (file_exists($customFile)) {
-        $existingOverrides = json_decode(@file_get_contents($customFile), true) ?: [];
-    }
-    $existingOverrides[$machineId] = [
+    $overrideData = [
         'title' => $title,
         'brand' => $brand,
         'model' => $model,
@@ -385,7 +378,11 @@ if ($listingStatus === 'active') {
         'detailed_desc' => $detailedDesc,
         'updated_at' => date('Y-m-d H:i:s T')
     ];
-    @file_put_contents($customFile, json_encode($existingOverrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    jmhMutateJsonFile($customFile, static function ($existingOverrides) use ($machineId, $overrideData) {
+        if (!is_array($existingOverrides)) $existingOverrides = [];
+        $existingOverrides[$machineId] = $overrideData;
+        return $existingOverrides;
+    }, []);
 
     if (isset($GLOBALS['machines']) && is_array($GLOBALS['machines'])) {
         $GLOBALS['machines'][] = $newMachine;

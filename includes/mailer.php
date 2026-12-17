@@ -741,22 +741,29 @@ class JmhMailer {
      * Log dispatch results to data/mail_log.json
      */
     private static function logDelivery(string $subject, array $results): void {
-        $logFile = __DIR__ . '/../data/mail_log.json';
-        $logs = [];
-        if (file_exists($logFile)) {
-            $logs = json_decode(@file_get_contents($logFile), true) ?: [];
+        if (!function_exists('jmhMutateJsonFile') && file_exists(__DIR__ . '/json_lock.php')) {
+            require_once __DIR__ . '/json_lock.php';
         }
-
-        array_unshift($logs, [
+        $logFile = __DIR__ . '/../data/mail_log.json';
+        $entry = [
             'subject' => $subject,
             'timestamp' => date('Y-m-d H:i:s T'),
             'results' => $results
-        ]);
-
-        if (count($logs) > 100) {
-            $logs = array_slice($logs, 0, 100);
+        ];
+        if (function_exists('jmhMutateJsonFile')) {
+            jmhMutateJsonFile($logFile, static function ($logs) use ($entry) {
+                if (!is_array($logs)) $logs = [];
+                array_unshift($logs, $entry);
+                if (count($logs) > 100) {
+                    $logs = array_slice($logs, 0, 100);
+                }
+                return $logs;
+            }, []);
+            return;
         }
-
-        @file_put_contents($logFile, json_encode($logs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $logs = file_exists($logFile) ? (json_decode(@file_get_contents($logFile), true) ?: []) : [];
+        array_unshift($logs, $entry);
+        if (count($logs) > 100) $logs = array_slice($logs, 0, 100);
+        @file_put_contents($logFile, json_encode($logs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
     }
 }

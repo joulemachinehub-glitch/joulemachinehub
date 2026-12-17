@@ -1,5 +1,7 @@
 *.zip
 *.tar.gz
 *.log
+*.lock
+*.tmp.*
 .DS_Store
 Thumbs.db

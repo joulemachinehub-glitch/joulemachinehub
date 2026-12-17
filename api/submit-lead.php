@@ -314,26 +314,20 @@ if (!is_dir($leadsDir)) {
     @mkdir($leadsDir, 0755, true);
 }
 
-$existingLeads = [];
-if (file_exists($leadsFile)) {
-    $raw = @file_get_contents($leadsFile);
-    if (!empty($raw)) {
-        $existingLeads = json_decode($raw, true) ?? [];
+jmhMutateJsonFile($leadsFile, static function ($existingLeads) use ($leadRef, $formType, $dbSaved, $timestamp, $leadData) {
+    if (!is_array($existingLeads)) $existingLeads = [];
+    array_unshift($existingLeads, [
+        'id' => $leadRef,
+        'type' => $formType,
+        'db_saved' => $dbSaved,
+        'timestamp' => $timestamp,
+        'data' => $leadData
+    ]);
+    if (count($existingLeads) > 500) {
+        $existingLeads = array_slice($existingLeads, 0, 500);
     }
-}
-
-array_unshift($existingLeads, [
-    'id' => $leadRef,
-    'type' => $formType,
-    'db_saved' => $dbSaved,
-    'timestamp' => $timestamp,
-    'data' => $leadData
-]);
-
-if (count($existingLeads) > 500) {
-    $existingLeads = array_slice($existingLeads, 0, 500);
-}
-@file_put_contents($leadsFile, json_encode($existingLeads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    return $existingLeads;
+}, []);
 
 // 3. CONSTRUCT PROFESSIONAL HTML EMAIL NOTIFICATION
 $cleanPhone = preg_replace('/[^0-9]/', '', $dbPhone ?? '');
@@ -465,9 +459,11 @@ if ($formType === 'post_machine') {
     ];
 
     $spFile = __DIR__ . '/../data/seller_products.json';
-    $spList = file_exists($spFile) ? (json_decode(@file_get_contents($spFile), true) ?: []) : [];
-    array_unshift($spList, $quickRecord);
-    @file_put_contents($spFile, json_encode($spList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    jmhMutateJsonFile($spFile, static function ($spList) use ($quickRecord) {
+        if (!is_array($spList)) $spList = [];
+        array_unshift($spList, $quickRecord);
+        return $spList;
+    }, []);
 
     if ($pdo) {
         try {

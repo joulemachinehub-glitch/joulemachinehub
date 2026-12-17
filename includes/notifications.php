@@ -27,7 +27,7 @@ function addAdminNotification(
     array $meta = [],
     string $actionUrl = '/admin?tab=approvals'
 ): array {
-    $notifId = 'notif-' . date('YmdHis') . '-' . substr(md5(uniqid((string)mt_rand(), true)), 0, 6);
+    $notifId = jmhUniqueId('notif');
     $record = [
         'notif_id'   => $notifId,
         'type'       => $type,
@@ -63,24 +63,14 @@ function addAdminNotification(
     }
 
     $file = getAdminNotificationsFile();
-    $dir = dirname($file);
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0777, true);
-    }
-
-    $existing = [];
-    if (file_exists($file)) {
-        $existing = json_decode(@file_get_contents($file), true);
-        if (!is_array($existing)) {
-            $existing = [];
+    jmhMutateJsonFile($file, static function ($existing) use ($record) {
+        if (!is_array($existing)) $existing = [];
+        array_unshift($existing, $record);
+        if (count($existing) > 200) {
+            $existing = array_slice($existing, 0, 200);
         }
-    }
-
-    array_unshift($existing, $record);
-    if (count($existing) > 200) {
-        $existing = array_slice($existing, 0, 200);
-    }
-    @file_put_contents($file, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        return $existing;
+    }, []);
 
     return $record;
 }
@@ -93,7 +83,7 @@ function getAdminNotifications(bool $unreadOnly = false): array {
 
     $file = getAdminNotificationsFile();
     if (file_exists($file)) {
-        $decoded = json_decode(@file_get_contents($file), true);
+        $decoded = jmhReadJsonFile($file, []);
         if (is_array($decoded)) {
             foreach ($decoded as $item) {
                 $nid = $item['notif_id'] ?? '';
@@ -165,8 +155,8 @@ function markAdminNotificationsRead(?string $notifId = null, ?string $refId = nu
 
     $file = getAdminNotificationsFile();
     if (file_exists($file)) {
-        $existing = json_decode(@file_get_contents($file), true);
-        if (is_array($existing)) {
+        jmhMutateJsonFile($file, static function ($existing) use ($notifId, $refId) {
+            if (!is_array($existing)) return [];
             foreach ($existing as &$item) {
                 $matchId = ($notifId !== null && $notifId !== '' && ($item['notif_id'] ?? '') === $notifId);
                 $matchRef = ($refId !== null && $refId !== '' && ($item['ref_id'] ?? '') === $refId);
@@ -175,8 +165,8 @@ function markAdminNotificationsRead(?string $notifId = null, ?string $refId = nu
                 }
             }
             unset($item);
-            @file_put_contents($file, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        }
+            return $existing;
+        }, []);
     }
 }
 

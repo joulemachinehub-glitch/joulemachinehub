@@ -64,7 +64,7 @@ $selectedPriceType = (string)($formValues['price_type'] ?? 'Negotiable');
 $selectedShipping = (string)($formValues['shipping_terms'] ?? 'Ex-Works (Plant Floor)');
 $selectedPowerTest = (string)($formValues['power_test'] ?? 'Yes - Running Under Power');
 $existingImages = (!empty($formValues['images']) && is_array($formValues['images'])) ? $formValues['images'] : [];
-$photoLimit = max(1, intval($userSub['photo_limit'] ?? 20));
+$photoLimit = max(1, min(5, intval($userSub['photo_limit'] ?? 5)));
 $requireNewPhotoInput = (!$isEditMode || empty($existingImages));
 ?>
 
@@ -531,12 +531,12 @@ $requireNewPhotoInput = (!$isEditMode || empty($existingImages));
     <div class="flex items-center gap-3 min-w-0 flex-1">
       <span class="w-7 h-7 shrink-0 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">4</span>
       <div class="min-w-0">
-        <h3 class="font-bold text-sm text-slate-900">Machine Photos &amp; Media</h3>
-        <p class="text-[11px] text-slate-500">Minimum 1 real machine photo required (up to <?php echo $photoLimit; ?> photos)</p>
+        <h3 class="font-bold text-sm text-slate-900">Machine Photos &amp; Brochure</h3>
+        <p class="text-[11px] text-slate-500">Minimum 1, maximum <?php echo $photoLimit; ?> real machine photos (JPG, PNG, WEBP &bull; Video upload disabled)</p>
       </div>
     </div>
     <span class="text-[11px] text-slate-500 font-semibold uppercase tracking-wider shrink-0">
-      <?php echo $photoLimit; ?> Max (<?php echo htmlspecialchars($userSub['plan_name'] ?? 'Plan'); ?>)
+      Max <?php echo $photoLimit; ?> Photos
     </span>
   </div>
 
@@ -570,35 +570,29 @@ $requireNewPhotoInput = (!$isEditMode || empty($existingImages));
         <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-2 text-lg">
           <i class="fa-solid fa-cloud-arrow-up"></i>
         </div>
-        <div class="text-xs font-bold text-slate-800 mb-1">Choose high-resolution photos of your machine (JPG, PNG, WEBP)</div>
+        <div class="text-xs font-bold text-slate-800 mb-1">Choose up to <?php echo $photoLimit; ?> high-resolution photos of your machine (JPG, PNG, WEBP)</div>
         <input
           type="file"
           name="machine_images[]"
           id="machineImagesFileInput"
           multiple
           accept="image/*"
+          data-max-photos="<?php echo $photoLimit; ?>"
           <?php echo $requireNewPhotoInput ? 'required' : ''; ?>
           class="w-full max-w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
         >
+        <p class="text-[11px] text-slate-500 mt-1.5">Allowed: <strong>1 to <?php echo $photoLimit; ?> photos</strong> per product (video option disabled).</p>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-      <div>
-        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-          Machine Working Video URL (Optional)
-        </label>
-        <input type="url" name="video_url" value="<?php echo $fv('video_url'); ?>" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue">
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-          Technical Brochure or Inspection PDF (Optional)
-        </label>
-        <input type="file" name="technical_pdf" accept=".pdf,.doc,.docx" class="w-full max-w-full min-w-0 text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800">
-        <?php if (!empty($formValues['technical_pdf'])): ?>
-          <p class="text-[10px] text-emerald-700 mt-1 font-semibold">Current brochure attached: <?php echo htmlspecialchars(basename((string)$formValues['technical_pdf'])); ?></p>
-        <?php endif; ?>
-      </div>
+    <div>
+      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+        Technical Brochure or Inspection PDF (Optional)
+      </label>
+      <input type="file" name="technical_pdf" accept=".pdf,.doc,.docx" class="w-full max-w-full min-w-0 text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800">
+      <?php if (!empty($formValues['technical_pdf'])): ?>
+        <p class="text-[10px] text-emerald-700 mt-1 font-semibold">Current brochure attached: <?php echo htmlspecialchars(basename((string)$formValues['technical_pdf'])); ?></p>
+      <?php endif; ?>
     </div>
   </div>
 </div>
@@ -677,18 +671,39 @@ function updateSellerUsdValue() {
 
 document.addEventListener('DOMContentLoaded', function() {
   const form = document.querySelector('form[enctype="multipart/form-data"]');
+  const fileInput = document.getElementById('machineImagesFileInput');
+  const maxPhotos = fileInput ? (parseInt(fileInput.getAttribute('data-max-photos') || '5', 10) || 5) : 5;
+
+  function countRemainingExisting() {
+    const removeBoxes = document.querySelectorAll('.existing-img-remove');
+    let remaining = 0;
+    removeBoxes.forEach(cb => { if (!cb.checked) remaining++; });
+    return { hasExisting: removeBoxes.length > 0, remaining: remaining };
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', function() {
+      const newCount = fileInput.files ? fileInput.files.length : 0;
+      const ex = countRemainingExisting();
+      if (newCount + ex.remaining > maxPhotos) {
+        alert('Maximum ' + maxPhotos + ' images allowed per product (video option disabled). Please select up to ' + Math.max(0, maxPhotos - ex.remaining) + ' photo(s).');
+        fileInput.value = '';
+      }
+    });
+  }
+
   if (!form) return;
   form.addEventListener('submit', function(e) {
-    const fileInput = document.getElementById('machineImagesFileInput');
-    const removeBoxes = document.querySelectorAll('.existing-img-remove');
-    if (removeBoxes.length > 0) {
-      let remaining = 0;
-      removeBoxes.forEach(cb => { if (!cb.checked) remaining++; });
-      const newCount = (fileInput && fileInput.files) ? fileInput.files.length : 0;
-      if (remaining + newCount < 1) {
-        e.preventDefault();
-        alert('Mandatory: Please keep at least 1 existing machine photo or upload a new photo.');
-      }
+    const newCount = (fileInput && fileInput.files) ? fileInput.files.length : 0;
+    const ex = countRemainingExisting();
+    if (ex.hasExisting && (ex.remaining + newCount < 1)) {
+      e.preventDefault();
+      alert('Mandatory: Please keep at least 1 existing machine photo or upload a new photo.');
+      return;
+    }
+    if (ex.remaining + newCount > maxPhotos) {
+      e.preventDefault();
+      alert('Maximum ' + maxPhotos + ' machine photos allowed per product (video option disabled).');
     }
   });
 });

@@ -97,7 +97,7 @@ function regenerateStaticSitemap(): bool {
         include $sitemapScript;
         $xmlContent = ob_get_clean();
         if (!empty($xmlContent) && str_starts_with($xmlContent, '<?xml')) {
-            return (bool)@file_put_contents(__DIR__ . '/../sitemap.xml', $xmlContent);
+            return jmhAtomicWriteFile(__DIR__ . '/../sitemap.xml', $xmlContent);
         }
     } catch (Throwable $e) {
         if (ob_get_level() > 0) {
@@ -287,7 +287,8 @@ function buildSellerProductSpecs(array $data, array $existingSpecs = []): array 
 /**
  * Validate and store uploaded machine images (`machine_images[]`).
  */
-function processSellerImageUploads(array $files, int $maxImagesAllowed = 20): array {
+function processSellerImageUploads(array $files, int $maxImagesAllowed = 5): array {
+    $maxImagesAllowed = max(1, min(5, $maxImagesAllowed));
     $uploadedImageUrls = [];
     $uploadDir = __DIR__ . '/../assets/images/uploads/';
     if (!is_dir($uploadDir)) {
@@ -300,7 +301,7 @@ function processSellerImageUploads(array $files, int $maxImagesAllowed = 20): ar
         if ($fileCount > $maxImagesAllowed) {
             return [
                 'urls'  => [],
-                'error' => "Maximum {$maxImagesAllowed} images allowed on your plan. You selected {$fileCount} images."
+                'error' => "Maximum {$maxImagesAllowed} images allowed per product (video option disabled). You selected {$fileCount} images."
             ];
         }
 
@@ -315,7 +316,7 @@ function processSellerImageUploads(array $files, int $maxImagesAllowed = 20): ar
                 if (!in_array($ext, $allowedExtensions, true) || $fileSize > 10 * 1024 * 1024) {
                     continue;
                 }
-                $newFileName = 'mach_' . time() . '_' . substr(md5(uniqid((string)mt_rand(), true)), 0, 8) . '_' . ($i + 1) . '.' . $ext;
+                $newFileName = 'mach_' . time() . '_' . bin2hex(random_bytes(5)) . '_' . ($i + 1) . '.' . $ext;
                 $destination = $uploadDir . $newFileName;
                 if (@move_uploaded_file($tmpName, $destination)) {
                     $uploadedImageUrls[] = '/assets/images/uploads/' . $newFileName;
@@ -434,8 +435,8 @@ function handleSellerMachineUpload($data, $files, $user) {
         return ['success' => false, 'message' => $valError];
     }
 
-    // 2. Validate Image Uploads (Up to 20 images / plan limit)
-    $maxImagesAllowed = max(1, min(20, intval($data['_photo_limit'] ?? 20)));
+    // 2. Validate Image Uploads (Strict 5-image maximum per product; video disabled)
+    $maxImagesAllowed = max(1, min(5, intval($data['_photo_limit'] ?? 5)));
     $imgResult = processSellerImageUploads($files, $maxImagesAllowed);
     if ($imgResult['error'] !== '') {
         return ['success' => false, 'message' => $imgResult['error']];
@@ -469,8 +470,8 @@ function handleSellerMachineUpload($data, $files, $user) {
     }
     $features = array_values(array_unique(array_filter($features)));
 
-    // 4. Generate Product Reference, Pricing & Identifiers
-    $productRef = 'JMH-SEL-' . strtoupper(substr(uniqid(), -6));
+    // 4. Generate Collision-Proof Product Reference, Pricing & Identifiers
+    $productRef = 'JMH-SEL-' . strtoupper(bin2hex(random_bytes(4)));
     $userId = !empty($user['user_id']) ? $user['user_id'] : (!empty($user['id']) ? $user['id'] : 'usr-seller-01');
 
     $pricing = normalizeSellerPricing($data);
@@ -490,7 +491,7 @@ function handleSellerMachineUpload($data, $files, $user) {
     }
 
     // Generate unique ID and unique SEO slug
-    $id = 'sp-' . time() . '-' . rand(100, 999);
+    $id = jmhUniqueId('sp');
     $slugBase = 'used-' . strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $brand . '-' . $model . '-' . substr($cleanTitle, 0, 35)));
     $slug = ensureUniqueMachineSlug($slugBase, $productRef);
 
@@ -579,7 +580,7 @@ function handleSellerMachineUpload($data, $files, $user) {
         'specs'                => $specs,
         'seller'               => $sellerEntity,
         'images'               => $formattedImages,
-        'video_url'            => trim((string)($data['video_url'] ?? '')),
+        'video_url'            => '',
         'technical_pdf'        => $pdfUrl,
         'seller_company'       => $sellerCompany,
         'seller_location'      => $sellerLocation,
@@ -653,20 +654,13 @@ function handleSellerMachineUpload($data, $files, $user) {
         }
     }
 
-    // 6. Save / Append to `data/seller_products.json`
+    // 6. Atomically Append to `data/seller_products.json` (Concurrency-Safe)
     $jsonFile = __DIR__ . '/../data/seller_products.json';
-    $existing = [];
-    if (file_exists($jsonFile)) {
-        $raw = file_get_contents($jsonFile);
-        $decoded = json_decode($raw, true);
-        if (is_array($decoded)) {
-            $existing = $decoded;
-        }
-    }
-
-    // Prepend new listing so it appears first
-    array_unshift($existing, $productRecord);
-    file_put_contents($jsonFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    jmhMutateJsonFile($jsonFile, static function ($existing) use ($productRecord) {
+        if (!is_array($existing)) $existing = [];
+        array_unshift($existing, $productRecord);
+        return $existing;
+    }, []);
 
     // 7. Trigger Admin Notification & Record User Activity
     if (function_exists('logUserActivity')) {
@@ -817,14 +811,14 @@ function updateSellerMachineListing(string $ref, array $data, array $files, arra
         }
     }
 
-    $maxImagesAllowed = max(1, min(20, intval($data['_photo_limit'] ?? 20)));
+    $maxImagesAllowed = max(1, min(5, intval($data['_photo_limit'] ?? 5)));
     $imgUpload = processSellerImageUploads($files, $maxImagesAllowed);
     if ($imgUpload['error'] !== '') {
         return ['success' => false, 'message' => $imgUpload['error']];
     }
     $finalImages = array_values(array_unique(array_merge($keptImages, $imgUpload['urls'])));
     if (count($finalImages) > $maxImagesAllowed) {
-        return ['success' => false, 'message' => "Total photos cannot exceed {$maxImagesAllowed} images for your plan."];
+        return ['success' => false, 'message' => "Maximum {$maxImagesAllowed} photos allowed per product (video option disabled). Please remove older photos or keep at most {$maxImagesAllowed}."];
     }
     if (empty($finalImages)) {
         return ['success' => false, 'message' => 'Mandatory: At least 1 machine photograph is required.'];
@@ -903,7 +897,7 @@ function updateSellerMachineListing(string $ref, array $data, array $files, arra
         'features'             => $features,
         'specs'                => $specs,
         'images'               => $finalImages,
-        'video_url'            => trim((string)($data['video_url'] ?? '')),
+        'video_url'            => '',
         'technical_pdf'        => $pdfUrl,
         'seller_company'       => $sellerCompany,
         'seller_location'      => $sellerLocation,
@@ -925,12 +919,17 @@ function updateSellerMachineListing(string $ref, array $data, array $files, arra
     ]);
     unset($updated['rejection_reason']);
 
-    if ($foundIndex !== null) {
-        $existingList[$foundIndex] = $updated;
-    } else {
-        array_unshift($existingList, $updated);
-    }
-    @file_put_contents($jsonFile, json_encode($existingList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    jmhMutateJsonFile($jsonFile, static function ($list) use ($ref, $updated) {
+        if (!is_array($list)) $list = [];
+        foreach ($list as $idx => $item) {
+            if ((string)($item['product_ref'] ?? '') === $ref || (string)($item['id'] ?? '') === $ref) {
+                $list[$idx] = $updated;
+                return $list;
+            }
+        }
+        array_unshift($list, $updated);
+        return $list;
+    }, []);
 
     $pdo = getDbConnection();
     if ($pdo) {
@@ -948,18 +947,21 @@ function updateSellerMachineListing(string $ref, array $data, array $files, arra
         $customFile = __DIR__ . '/../data/machines_custom.json';
         $mCustomId = (string)($updated['id'] ?? $ref);
         if ($mCustomId !== '' && file_exists($customFile)) {
-            $custom = json_decode(@file_get_contents($customFile), true) ?: [];
-            if (isset($custom[$mCustomId])) {
+            jmhMutateJsonFile($customFile, static function ($custom) use ($mCustomId) {
+                if (!is_array($custom)) $custom = [];
                 unset($custom[$mCustomId]);
-                @file_put_contents($customFile, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-            }
+                return $custom;
+            }, []);
         }
         notifyAdminProductPendingApproval($updated, 'product_updated');
     } else {
         $customFile = __DIR__ . '/../data/machines_custom.json';
-        $custom = file_exists($customFile) ? (json_decode(@file_get_contents($customFile), true) ?: []) : [];
-        $custom[(string)($updated['id'] ?? $ref)] = $updated;
-        @file_put_contents($customFile, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $mCustomId = (string)($updated['id'] ?? $ref);
+        jmhMutateJsonFile($customFile, static function ($custom) use ($mCustomId, $updated) {
+            if (!is_array($custom)) $custom = [];
+            $custom[$mCustomId] = $updated;
+            return $custom;
+        }, []);
     }
 
     regenerateStaticSitemap();
@@ -1229,13 +1231,20 @@ function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachin
     $product['approved_by'] = $approvedBy;
     unset($product['rejection_reason']);
 
-    // Save into `data/seller_products.json`
-    if ($foundIndex !== null) {
-        $jsonList[$foundIndex] = $product;
-    } else {
-        array_unshift($jsonList, $product);
-    }
-    @file_put_contents($jsonFile, json_encode($jsonList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    // Atomically save into `data/seller_products.json`
+    $targetRef = (string)($product['product_ref'] ?? $refOrId);
+    $targetId = (string)($product['id'] ?? $targetRef);
+    jmhMutateJsonFile($jsonFile, static function ($list) use ($targetRef, $targetId, $product) {
+        if (!is_array($list)) $list = [];
+        foreach ($list as $idx => $item) {
+            if ((string)($item['product_ref'] ?? '') === $targetRef || (string)($item['id'] ?? '') === $targetId) {
+                $list[$idx] = $product;
+                return $list;
+            }
+        }
+        array_unshift($list, $product);
+        return $list;
+    }, []);
 
     // Sync MySQL (`seller_products` + `machines` live catalog table)
     if ($pdo) {
@@ -1381,26 +1390,25 @@ function rejectSellerProduct(string $refOrId, string $reason = '', string $rejec
     $cleanReason = trim($reason) !== '' ? trim($reason) : 'Please verify machine specifications, pricing, and clear photos, then resubmit.';
 
     $jsonFile = __DIR__ . '/../data/seller_products.json';
-    $jsonList = file_exists($jsonFile) ? (json_decode(@file_get_contents($jsonFile), true) ?: []) : [];
     $product = null;
-    $updated = false;
-
-    foreach ($jsonList as &$item) {
-        if ((string)($item['product_ref'] ?? '') === $refOrId || (string)($item['id'] ?? '') === $refOrId) {
-            $item['status'] = 'rejected';
-            $item['rejection_reason'] = $cleanReason;
-            $item['rejected_at'] = date('Y-m-d H:i:s T');
-            $item['rejected_by'] = $rejectedBy;
-            $product = $item;
-            $updated = true;
-            break;
+    $rejectedAt = date('Y-m-d H:i:s T');
+    jmhMutateJsonFile($jsonFile, static function ($list) use ($refOrId, $cleanReason, $rejectedBy, $rejectedAt, &$product) {
+        if (!is_array($list)) $list = [];
+        $found = false;
+        foreach ($list as &$item) {
+            if ((string)($item['product_ref'] ?? '') === $refOrId || (string)($item['id'] ?? '') === $refOrId) {
+                $item['status'] = 'rejected';
+                $item['rejection_reason'] = $cleanReason;
+                $item['rejected_at'] = $rejectedAt;
+                $item['rejected_by'] = $rejectedBy;
+                $product = $item;
+                $found = true;
+                break;
+            }
         }
-    }
-    unset($item);
-
-    if ($updated) {
-        @file_put_contents($jsonFile, json_encode($jsonList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    }
+        unset($item);
+        return $found ? $list : ['__jmh_abort' => true, 'result' => false];
+    }, []);
 
     $pdo = getDbConnection();
     if ($pdo) {

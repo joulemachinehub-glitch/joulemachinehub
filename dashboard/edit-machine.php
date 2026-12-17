@@ -90,7 +90,7 @@ $formValues = $buildEditFormValues($machine, $currentUser);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $updateData = $_POST;
-    $updateData['_photo_limit'] = intval($userSub['photo_limit'] ?? 20);
+    $updateData['_photo_limit'] = min(5, intval($userSub['photo_limit'] ?? 5));
     $rawPrice = floatval(preg_replace('/[^0-9.]/', '', (string)($_POST['price'] ?? '')));
     $curr = strtoupper(trim((string)($_POST['currency_origin'] ?? 'INR')));
     $updateData['currency_origin'] = $curr;

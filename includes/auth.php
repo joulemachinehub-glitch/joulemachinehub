@@ -54,14 +54,12 @@ if (!file_exists($usersFile)) {
 
 function getUsers() {
     global $usersFile;
-    if (!file_exists($usersFile)) return [];
-    $data = @file_get_contents($usersFile);
-    return json_decode($data, true) ?: [];
+    return jmhReadJsonFile($usersFile, []);
 }
 
 function saveUsers($users) {
     global $usersFile;
-    @file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT));
+    jmhAtomicWriteFile($usersFile, json_encode(array_values($users), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 }
 
 function getCurrentUser() {
@@ -453,7 +451,7 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
     if ($cleanEmail === JMH_ADMIN_EMAIL) {
         return ['success' => false, 'message' => 'This email address is reserved for system administration.'];
     }
-    $userId = 'usr-' . time() . '-' . rand(100, 999);
+    $userId = jmhUniqueId('usr');
     $joined = date('F Y');
     $userRole = in_array(strtolower($role), ['buyer', 'seller', 'oem', 'dealer']) ? strtolower($role) : 'seller';
     $passwordHash = password_hash($password, PASSWORD_BCRYPT);
@@ -495,37 +493,42 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
         }
     }
 
-    // 2. SAVE INTO JSON ARCHIVE FOR LOCAL / DUAL REDUNDANCY
-    $users = getUsers();
-    foreach ($users as $u) {
-        if (strtolower($u['email']) === $cleanEmail) {
-            return ['success' => false, 'message' => 'An account with this email address already exists. Please login instead.'];
-        }
-    }
-
+    // 2. SAVE ATOMICALLY INTO JSON ARCHIVE (Concurrency-Safe)
     $newUser = [
-        'id'            => $userId,
-        'user_id'       => $userId,
-        'name'          => trim($name),
-        'company'       => trim($company),
-        'email'         => $cleanEmail,
-        'phone'         => trim($phone),
-        'role'          => $userRole,
-        'country'       => trim($country),
-        'state'         => trim($state),
-        'city'          => trim($city ?: ($state ?: $country)),
-        'gst'           => trim($gst),
-        'password'      => $password,
-        'password_hash' => $passwordHash,
-        'joined'        => $joined,
+        'id'                 => $userId,
+        'user_id'            => $userId,
+        'name'               => trim($name),
+        'company'            => trim($company),
+        'email'              => $cleanEmail,
+        'phone'              => trim($phone),
+        'role'               => $userRole,
+        'country'            => trim($country),
+        'state'              => trim($state),
+        'city'               => trim($city ?: ($state ?: $country)),
+        'gst'                => trim($gst),
+        'password'           => $password,
+        'password_hash'      => $passwordHash,
+        'joined'             => $joined,
         'plan'               => 'free',
         'is_verified'        => true,
         'offer_acknowledged' => !empty($offerMeta['offer_acknowledged']),
         'offer_activated_at' => (string)($offerMeta['offer_activated_at'] ?? '')
     ];
 
-    $users[] = $newUser;
-    saveUsers($users);
+    global $usersFile;
+    $jsonRes = jmhMutateJsonFile($usersFile, static function ($users) use ($cleanEmail, $newUser) {
+        if (!is_array($users)) $users = [];
+        foreach ($users as $u) {
+            if (strtolower((string)($u['email'] ?? '')) === $cleanEmail) {
+                return ['__jmh_abort' => true, 'result' => ['duplicate' => true]];
+            }
+        }
+        $users[] = $newUser;
+        return $users;
+    }, []);
+    if (is_array($jsonRes) && !empty($jsonRes['duplicate'])) {
+        return ['success' => false, 'message' => 'An account with this email address already exists. Please login instead.'];
+    }
 
     if (!empty($offerMeta['offer_acknowledged']) && file_exists(__DIR__ . '/membership.php')) {
         require_once __DIR__ . '/membership.php';
@@ -680,10 +683,6 @@ function loadPendingOtps(): array {
 
 function savePendingOtps(array $otps): void {
     $file = getPendingOtpsFile();
-    $dir = dirname($file);
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0777, true);
-    }
     $cutoff = time() - 3600;
     $clean = [];
     foreach ($otps as $k => $v) {
@@ -691,7 +690,28 @@ function savePendingOtps(array $otps): void {
             $clean[strtolower((string)$k)] = $v;
         }
     }
-    @file_put_contents($file, json_encode((object)$clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    jmhAtomicWriteFile($file, json_encode((object)$clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+}
+
+function updatePendingOtpEntry(string $email, ?array $payload): void {
+    $file = getPendingOtpsFile();
+    $key = strtolower(trim($email));
+    jmhMutateJsonFile($file, static function ($otps) use ($key, $payload) {
+        if (!is_array($otps)) $otps = [];
+        $cutoff = time() - 3600;
+        $clean = [];
+        foreach ($otps as $k => $v) {
+            if (is_array($v) && !empty($v['email']) && intval($v['expires_at'] ?? 0) >= $cutoff) {
+                $clean[strtolower((string)$k)] = $v;
+            }
+        }
+        if ($payload === null) {
+            unset($clean[$key]);
+        } else {
+            $clean[$key] = $payload;
+        }
+        return (object)$clean;
+    }, []);
 }
 
 /**
@@ -767,10 +787,8 @@ function generateSellerRegistrationOtp(array $regData): array {
         ]);
     }
 
-    // Store in JSON for persistence across tab refreshes
-    $otps = loadPendingOtps();
-    $otps[$cleanEmail] = $otpPayload;
-    savePendingOtps($otps);
+    // Store atomically in JSON for persistence across tab refreshes & concurrent signups
+    updatePendingOtpEntry($cleanEmail, $otpPayload);
 
     // Send Email OTP only (no mobile SMS OTP)
     $mailRes = JmhMailer::sendOtpMail($cleanEmail, $recipientName, $emailOtp);
@@ -837,9 +855,7 @@ function resendSellerRegistrationOtp(): array {
     $_SESSION['pending_seller_otp'] = $pending;
     $_SESSION['pending_otp_email'] = $cleanEmail;
 
-    $otps = loadPendingOtps();
-    $otps[$cleanEmail] = $pending;
-    savePendingOtps($otps);
+    updatePendingOtpEntry($cleanEmail, $pending);
 
     $mailRes = JmhMailer::sendOtpMail($cleanEmail, $recipientName, $newEmailOtp);
     if (empty($mailRes['sent'])) {
@@ -889,9 +905,7 @@ function getPendingSellerRegistration(): ?array {
 function cancelPendingSellerRegistration(): void {
     $clean = $_SESSION['pending_seller_otp']['email'] ?? $_SESSION['pending_otp_email'] ?? '';
     if (!empty($clean)) {
-        $otps = loadPendingOtps();
-        unset($otps[strtolower($clean)]);
-        savePendingOtps($otps);
+        updatePendingOtpEntry($clean, null);
     }
     if (!headers_sent() && isset($_COOKIE['jmh_pending_email'])) {
         $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
@@ -952,9 +966,7 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp): array {
         $attempts++;
         $pending['attempts'] = $attempts;
         $_SESSION['pending_seller_otp'] = $pending;
-        $otps = loadPendingOtps();
-        $otps[strtolower($pending['email'])] = $pending;
-        savePendingOtps($otps);
+        updatePendingOtpEntry((string)$pending['email'], $pending);
 
         $left = max(0, 5 - $attempts);
         logUserActivity('registration', 'otp_failed', 'Entered invalid registration Email OTP', "Attempts remaining: {$left}", [
