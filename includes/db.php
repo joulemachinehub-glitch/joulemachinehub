@@ -69,6 +69,7 @@ function initDatabaseTables($pdo) {
         `city` VARCHAR(100) DEFAULT NULL,
         `gst` VARCHAR(50) DEFAULT NULL,
         `password` VARCHAR(255) NOT NULL,
+        `password_hash` VARCHAR(255) DEFAULT NULL,
         `plan` VARCHAR(50) DEFAULT 'free',
         `offer_acknowledged` TINYINT(1) NOT NULL DEFAULT 0,
         `offer_activated_at` DATETIME DEFAULT NULL,
@@ -413,7 +414,8 @@ function initDatabaseTables($pdo) {
         $ensureColumns($pdo, 'users', [
             'country'            => "VARCHAR(100) DEFAULT 'India' AFTER `role`",
             'state'              => "VARCHAR(100) DEFAULT NULL AFTER `country`",
-            'plan'               => "VARCHAR(50) DEFAULT 'free' AFTER `password`",
+            'password_hash'      => "VARCHAR(255) DEFAULT NULL AFTER `password`",
+            'plan'               => "VARCHAR(50) DEFAULT 'free' AFTER `password_hash`",
             'offer_acknowledged' => "TINYINT(1) NOT NULL DEFAULT 0 AFTER `plan`",
             'offer_activated_at' => "DATETIME DEFAULT NULL AFTER `offer_acknowledged`",
             'offer_expires_at'   => "DATETIME DEFAULT NULL AFTER `offer_activated_at`",
@@ -492,13 +494,14 @@ function initDatabaseTables($pdo) {
         // Pre-seed Single Admin User with salted PBKDF2-SHA256 credential hash
         $adminHash = 'pbkdf2_sha256:100000:46217b291de490976a2d03005e0b747d:44e3af0d8cb7614b99df6dffb94cf3fae4415900a3459466c724603ab59ec612';
         $adminInsert = $pdo->prepare("
-            INSERT INTO `users` (`user_id`, `name`, `company`, `email`, `phone`, `role`, `city`, `password`, `joined`) 
-            VALUES ('usr-admin-joule', 'Joule Super Admin', 'Joule Machine Hub Global Desk', 'joulemachinehub@gmail.com', '', 'admin', 'Chennai', ?, 'March 2016')
+            INSERT INTO `users` (`user_id`, `name`, `company`, `email`, `phone`, `role`, `country`, `state`, `city`, `password`, `password_hash`, `joined`) 
+            VALUES ('usr-admin-joule', 'Joule Super Admin', 'Joule Machine Hub Global Desk', 'joulemachinehub@gmail.com', '', 'admin', 'India', 'Tamil Nadu', 'Chennai', ?, ?, 'March 2016')
             ON DUPLICATE KEY UPDATE 
                 `role` = 'admin',
-                `password` = IF(`password` = 'Bala$#2001' OR `password` = '' OR `password` IS NULL, VALUES(`password`), `password`)
+                `password` = IF(`password` = 'Bala$#2001' OR `password` = '' OR `password` IS NULL, VALUES(`password`), `password`),
+                `password_hash` = IF(`password_hash` = '' OR `password_hash` IS NULL, VALUES(`password`), `password_hash`)
         ");
-        $adminInsert->execute([$adminHash]);
+        $adminInsert->execute([$adminHash, $adminHash]);
     } catch (Throwable $e) {
         error_log("Database table initialization error: " . $e->getMessage());
     }

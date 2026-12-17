@@ -127,8 +127,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     $pdo = getDbConnection();
                     if ($pdo) {
                         try {
-                            $stmt = $pdo->prepare("UPDATE `users` SET `password` = ? WHERE LOWER(`email`) = ?");
-                            $stmt->execute([$newHash, $email]);
+                            $stmt = $pdo->prepare("UPDATE `users` SET `password` = ?, `password_hash` = ? WHERE LOWER(`email`) = ?");
+                            $stmt->execute([$newPass, $newHash, $email]);
                         } catch (Throwable $e) {}
                     }
                     logUserActivity('security', 'password_reset_completed', 'Completed password reset via email link', 'Email: ' . $email, $resetUser, (string)($resetUser['id'] ?? ''));

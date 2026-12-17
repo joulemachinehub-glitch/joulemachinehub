@@ -119,9 +119,10 @@ function verifyAdminCredentials(string $email, string $password): bool {
     $pdo = getDbConnection();
     if ($pdo) {
         try {
-            $stmt = $pdo->prepare("SELECT `password` FROM `users` WHERE LOWER(`email`) = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT `password`, `password_hash` FROM `users` WHERE LOWER(`email`) = ? LIMIT 1");
             $stmt->execute([JMH_ADMIN_EMAIL]);
-            $dbPass = (string)($stmt->fetchColumn() ?: '');
+            $dbRow = $stmt->fetch(PDO::FETCH_ASSOC);
+            $dbPass = (string)(($dbRow['password_hash'] ?? '') ?: ($dbRow['password'] ?? ''));
             if ($dbPass !== '' && (str_starts_with($dbPass, 'pbkdf2_sha256:') || str_starts_with($dbPass, '$2') || str_starts_with($dbPass, '$argon'))) {
                 if ($dbPass !== JMH_ADMIN_PASSWORD_HASH || $jsonHash === '' || $jsonHash === JMH_ADMIN_PASSWORD_HASH) {
                     return verifyPasswordString($password, $dbPass, false);
@@ -188,11 +189,11 @@ function updateAdminPasswordHash(string $newPassword): array {
     if ($pdo) {
         try {
             $stmt = $pdo->prepare("
-                INSERT INTO `users` (`user_id`, `name`, `company`, `email`, `phone`, `role`, `city`, `password`, `is_verified`, `joined`)
-                VALUES ('usr-admin-joule', 'Joule Super Admin', 'Joule Machine Hub Global Desk', ?, '', 'admin', 'Chennai', ?, 1, 'March 2016')
-                ON DUPLICATE KEY UPDATE `role` = 'admin', `password` = VALUES(`password`), `is_verified` = 1
+                INSERT INTO `users` (`user_id`, `name`, `company`, `email`, `phone`, `role`, `country`, `state`, `city`, `password`, `password_hash`, `is_verified`, `joined`)
+                VALUES ('usr-admin-joule', 'Joule Super Admin', 'Joule Machine Hub Global Desk', ?, '', 'admin', 'India', 'Tamil Nadu', 'Chennai', ?, ?, 1, 'March 2016')
+                ON DUPLICATE KEY UPDATE `role` = 'admin', `password` = VALUES(`password`), `password_hash` = VALUES(`password_hash`), `is_verified` = 1
             ");
-            $stmt->execute([JMH_ADMIN_EMAIL, $newHash]);
+            $stmt->execute([JMH_ADMIN_EMAIL, $newHash, $newHash]);
         } catch (Throwable $e) {
             error_log("Admin DB password update failed: " . $e->getMessage());
         }
@@ -382,7 +383,9 @@ function loginUser($emailOrPhone, $password) {
             $dbUser = $stmt->fetch();
 
             if ($dbUser && strtolower($dbUser['email'] ?? '') !== JMH_ADMIN_EMAIL) {
-                if (verifyPasswordString($password, (string)($dbUser['password'] ?? ''), true)) {
+                $passVerified = verifyPasswordString($password, (string)($dbUser['password_hash'] ?? ''), false)
+                             || verifyPasswordString($password, (string)($dbUser['password'] ?? ''), true);
+                if ($passVerified) {
                     if (isset($dbUser['is_verified']) && !(int)$dbUser['is_verified']) {
                         return ['success' => false, 'requires_otp' => !empty(getPendingSellerRegistration()), 'message' => 'Please complete email OTP verification before logging in.'];
                     }
@@ -390,16 +393,24 @@ function loginUser($emailOrPhone, $password) {
                     if ($dbRole === 'admin') {
                         $dbRole = 'seller';
                     }
+                    $uidStr = !empty($dbUser['user_id']) ? (string)$dbUser['user_id'] : ('usr-' . $dbUser['id']);
                     $sessionUser = [
-                        'id' => !empty($dbUser['user_id']) ? $dbUser['user_id'] : 'usr-' . $dbUser['id'],
-                        'name' => $dbUser['name'],
-                        'company' => $dbUser['company'] ?? '',
-                        'email' => $dbUser['email'],
-                        'phone' => $dbUser['phone'] ?? '',
-                        'role' => $dbRole,
-                        'city' => $dbUser['city'] ?? '',
-                        'gst' => $dbUser['gst'] ?? '',
-                        'joined' => $dbUser['joined'] ?? date('F Y')
+                        'id'                 => $uidStr,
+                        'user_id'            => $uidStr,
+                        'name'               => $dbUser['name'],
+                        'company'            => $dbUser['company'] ?? '',
+                        'email'              => $dbUser['email'],
+                        'phone'              => $dbUser['phone'] ?? '',
+                        'role'               => $dbRole,
+                        'country'            => $dbUser['country'] ?? 'India',
+                        'state'              => $dbUser['state'] ?? '',
+                        'city'               => $dbUser['city'] ?? '',
+                        'gst'                => $dbUser['gst'] ?? '',
+                        'plan'               => $dbUser['plan'] ?? 'free',
+                        'offer_acknowledged' => !empty($dbUser['offer_acknowledged']),
+                        'offer_activated_at' => $dbUser['offer_activated_at'] ?? '',
+                        'offer_expires_at'   => $dbUser['offer_expires_at'] ?? '',
+                        'joined'             => $dbUser['joined'] ?? date('F Y')
                     ];
                     $_SESSION['user'] = $sessionUser;
                     logUserActivity('auth', 'login_success', 'User logged into dashboard', 'Role: ' . $dbRole . ' | Company: ' . ($sessionUser['company'] ?? ''), $sessionUser, (string)$sessionUser['id']);
@@ -472,16 +483,16 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
                 return ['success' => false, 'message' => 'An account with this email address already exists. Please login instead.'];
             }
 
-            // Insert new user into MySQL with separated city/state/country and offer tracking columns
+            // Insert complete user registration details into MySQL (keeping both login password & bcrypt hash cleanly synced)
             $insertStmt = $pdo->prepare("
                 INSERT INTO `users` (
                     `user_id`, `name`, `company`, `email`, `phone`, `role`,
-                    `country`, `state`, `city`, `gst`, `password`,
+                    `country`, `state`, `city`, `gst`, `password`, `password_hash`,
                     `plan`, `offer_acknowledged`, `offer_activated_at`, `offer_expires_at`,
                     `is_verified`, `email_verified_at`, `joined`
                 ) VALUES (
                     ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?,
                     'free', ?, ?, ?,
                     1, NOW(), ?
                 )
@@ -497,6 +508,7 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
                 trim($state),
                 $cleanCity,
                 trim($gst),
+                $password,
                 $passwordHash,
                 $offerAck,
                 $offerActivatedAt,
@@ -649,12 +661,13 @@ function changeUserPassword($userId, $oldPassword, $newPassword) {
             saveUsers($users);
             $_SESSION['user'] = $u;
 
-            // Update MySQL
+            // Update MySQL (`password` & `password_hash` synced cleanly for registered member accounts)
             $pdo = getDbConnection();
             if ($pdo) {
                 try {
-                    $stmt = $pdo->prepare("UPDATE `users` SET `password` = ? WHERE `user_id` = ? OR `id` = ?");
-                    $stmt->execute([$newHash, $userId, $userId]);
+                    $dbPassCol = $isAdminRecord ? $newHash : $newPassword;
+                    $stmt = $pdo->prepare("UPDATE `users` SET `password` = ?, `password_hash` = ? WHERE `user_id` = ? OR `id` = ?");
+                    $stmt->execute([$dbPassCol, $newHash, $userId, $userId]);
                 } catch (Throwable $e) {}
             }
 
