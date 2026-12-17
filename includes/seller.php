@@ -356,65 +356,379 @@ function processSellerPdfUpload(array $files): string {
 }
 
 /**
- * Persist all updated columns of a product back into MySQL `seller_products`.
+ * Build aligned, phpMyAdmin-friendly media & feature columns (up to 5 image URLs + numbered highlights) from a product array.
+ */
+function buildDbReadableProductFields(array $product): array {
+    $rawImgs = is_array($product['images'] ?? null) ? array_values(array_filter(array_map('strval', $product['images']))) : [];
+    $normImgs = [];
+    foreach ($rawImgs as $img) {
+        $normImgs[] = '/' . ltrim(trim($img), '/');
+        if (count($normImgs) >= 5) {
+            break;
+        }
+    }
+    $imgLines = [];
+    foreach ($normImgs as $idx => $url) {
+        $imgLines[] = ($idx + 1) . '. ' . $url;
+    }
+
+    $rawFeats = is_array($product['features'] ?? null) ? array_values(array_filter(array_map('trim', array_map('strval', $product['features'])))) : [];
+    $featLines = [];
+    foreach ($rawFeats as $idx => $f) {
+        $featLines[] = ($idx + 1) . '. ' . $f;
+    }
+
+    $specs = is_array($product['specs'] ?? null) ? $product['specs'] : [];
+    $seller = is_array($product['seller'] ?? null) ? $product['seller'] : [];
+
+    return [
+        'images_arr'           => $normImgs,
+        'image_count'          => count($normImgs),
+        'image_1'              => $normImgs[0] ?? null,
+        'image_2'              => $normImgs[1] ?? null,
+        'image_3'              => $normImgs[2] ?? null,
+        'image_4'              => $normImgs[3] ?? null,
+        'image_5'              => $normImgs[4] ?? null,
+        'images_text'          => implode("\n", $imgLines),
+        'images_json'          => json_encode($normImgs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        'features_text'        => implode("\n", $featLines),
+        'features_json'        => json_encode($rawFeats, JSON_UNESCAPED_UNICODE),
+        'specs_json'           => json_encode($specs, JSON_UNESCAPED_UNICODE),
+        'manufacturer'         => trim((string)($product['manufacturer'] ?? ($specs['Manufacturer'] ?? ($product['brand'] ?? '')))),
+        'manufacturer_country' => trim((string)($product['manufacturer_country'] ?? ($specs['Manufacturer Country'] ?? ''))),
+        'quantity'             => trim((string)($product['quantity'] ?? ($specs['Available Quantity'] ?? '1'))),
+        'production_capacity'  => trim((string)($product['production_capacity'] ?? ($specs['Production Capacity'] ?? ''))),
+        'voltage'              => trim((string)($product['voltage'] ?? ($specs['Voltage / Frequency'] ?? ''))),
+        'price_type'           => trim((string)($product['price_type'] ?? ($specs['Price Type'] ?? 'Negotiable'))),
+        'shipping_terms'       => trim((string)($product['shipping_terms'] ?? ($specs['Shipping Terms'] ?? 'Ex-Works'))),
+        'state'                => trim((string)($product['state'] ?? '')),
+        'plant_address'        => trim((string)($product['plant_address'] ?? ($specs['Plant Address'] ?? ''))),
+        'seller_company'       => trim((string)($product['seller_company'] ?? ($seller['name'] ?? ''))),
+        'seller_location'      => trim((string)($product['seller_location'] ?? ($seller['location'] ?? ''))),
+        'contact_person'       => trim((string)($product['contact_person'] ?? ($seller['contact_person'] ?? ($seller['contact'] ?? '')))),
+        'seller_phone'         => trim((string)($product['seller_phone'] ?? ($seller['phone'] ?? ''))),
+        'seller_email'         => trim((string)($product['seller_email'] ?? ($seller['email'] ?? ''))),
+        'technical_pdf'        => trim((string)($product['technical_pdf'] ?? ''))
+    ];
+}
+
+/**
+ * Upsert a seller product into MySQL `seller_products` with all aligned columns cleanly populated.
  */
 function syncSellerProductRowInDb(PDO $pdo, array $product, string $status): bool {
     $ref = (string)($product['product_ref'] ?? '');
     if ($ref === '') {
         return false;
     }
+    $db = buildDbReadableProductFields($product);
     try {
         $stmt = $pdo->prepare("
-            UPDATE `seller_products` SET
-                `title` = ?, `brand` = ?, `model` = ?, `category` = ?, `equipment_type` = ?,
-                `year` = ?, `date_of_mfg` = ?, `currency_origin` = ?, `value_raw` = ?, `price_inr` = ?, `price_usd` = ?,
-                `country` = ?, `city` = ?, `plant_address` = ?, `condition_state` = ?, `hours_run` = ?, `power_test` = ?,
-                `capacity` = ?, `stroke_length` = ?, `speed_spm` = ?, `die_height` = ?, `motor_power` = ?,
-                `machine_weight` = ?, `dimensions` = ?, `short_desc` = ?, `detailed_desc` = ?,
-                `features_json` = ?, `images_json` = ?,
-                `seller_company` = ?, `contact_person` = ?, `seller_phone` = ?, `seller_email` = ?,
-                `status` = ?, `rejection_reason` = ?
-            WHERE `product_ref` = ?
+            INSERT INTO `seller_products` (
+                `product_ref`, `slug`, `user_id`, `status`,
+                `title`, `brand`, `manufacturer`, `manufacturer_country`, `model`,
+                `category`, `equipment_type`, `year`, `date_of_mfg`, `quantity`,
+                `condition_state`, `hours_run`, `power_test`,
+                `capacity`, `production_capacity`, `stroke_length`, `speed_spm`, `die_height`,
+                `motor_power`, `voltage`, `machine_weight`, `dimensions`,
+                `currency_origin`, `value_raw`, `price_inr`, `price_usd`, `price_type`, `shipping_terms`,
+                `country`, `state`, `city`, `plant_address`,
+                `short_desc`, `detailed_desc`, `features_text`, `features_json`,
+                `image_count`, `image_1`, `image_2`, `image_3`, `image_4`, `image_5`,
+                `images_text`, `images_json`, `technical_pdf`,
+                `seller_company`, `seller_location`, `contact_person`, `seller_phone`, `seller_email`,
+                `rejection_reason`, `approved_at`, `approved_by`
+            ) VALUES (
+                ?, ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?,
+                ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?
+            )
+            ON DUPLICATE KEY UPDATE
+                `slug` = VALUES(`slug`),
+                `status` = VALUES(`status`),
+                `title` = VALUES(`title`),
+                `brand` = VALUES(`brand`),
+                `manufacturer` = VALUES(`manufacturer`),
+                `manufacturer_country` = VALUES(`manufacturer_country`),
+                `model` = VALUES(`model`),
+                `category` = VALUES(`category`),
+                `equipment_type` = VALUES(`equipment_type`),
+                `year` = VALUES(`year`),
+                `date_of_mfg` = VALUES(`date_of_mfg`),
+                `quantity` = VALUES(`quantity`),
+                `condition_state` = VALUES(`condition_state`),
+                `hours_run` = VALUES(`hours_run`),
+                `power_test` = VALUES(`power_test`),
+                `capacity` = VALUES(`capacity`),
+                `production_capacity` = VALUES(`production_capacity`),
+                `stroke_length` = VALUES(`stroke_length`),
+                `speed_spm` = VALUES(`speed_spm`),
+                `die_height` = VALUES(`die_height`),
+                `motor_power` = VALUES(`motor_power`),
+                `voltage` = VALUES(`voltage`),
+                `machine_weight` = VALUES(`machine_weight`),
+                `dimensions` = VALUES(`dimensions`),
+                `currency_origin` = VALUES(`currency_origin`),
+                `value_raw` = VALUES(`value_raw`),
+                `price_inr` = VALUES(`price_inr`),
+                `price_usd` = VALUES(`price_usd`),
+                `price_type` = VALUES(`price_type`),
+                `shipping_terms` = VALUES(`shipping_terms`),
+                `country` = VALUES(`country`),
+                `state` = VALUES(`state`),
+                `city` = VALUES(`city`),
+                `plant_address` = VALUES(`plant_address`),
+                `short_desc` = VALUES(`short_desc`),
+                `detailed_desc` = VALUES(`detailed_desc`),
+                `features_text` = VALUES(`features_text`),
+                `features_json` = VALUES(`features_json`),
+                `image_count` = VALUES(`image_count`),
+                `image_1` = VALUES(`image_1`),
+                `image_2` = VALUES(`image_2`),
+                `image_3` = VALUES(`image_3`),
+                `image_4` = VALUES(`image_4`),
+                `image_5` = VALUES(`image_5`),
+                `images_text` = VALUES(`images_text`),
+                `images_json` = VALUES(`images_json`),
+                `technical_pdf` = VALUES(`technical_pdf`),
+                `seller_company` = VALUES(`seller_company`),
+                `seller_location` = VALUES(`seller_location`),
+                `contact_person` = VALUES(`contact_person`),
+                `seller_phone` = VALUES(`seller_phone`),
+                `seller_email` = VALUES(`seller_email`),
+                `rejection_reason` = VALUES(`rejection_reason`),
+                `approved_at` = VALUES(`approved_at`),
+                `approved_by` = VALUES(`approved_by`)
         ");
         return $stmt->execute([
+            $ref,
+            (string)($product['slug'] ?? ''),
+            (string)($product['user_id'] ?? 'usr-seller-01'),
+            $status,
             (string)($product['title'] ?? ''),
             (string)($product['brand'] ?? ''),
+            $db['manufacturer'],
+            $db['manufacturer_country'],
             (string)($product['model'] ?? ''),
             (string)($product['category'] ?? ''),
-            (string)($product['equipment_type'] ?? ''),
+            (string)($product['equipment_type'] ?? ($product['category'] ?? '')),
             (string)($product['year'] ?? ''),
             (string)($product['date_of_mfg'] ?? ''),
-            (string)($product['currency_origin'] ?? 'INR'),
-            (string)($product['value_raw'] ?? ''),
-            floatval($product['price'] ?? 0),
-            floatval($product['price_usd'] ?? 0),
-            (string)($product['country'] ?? ''),
-            (string)($product['city'] ?? ''),
-            (string)($product['plant_address'] ?? ''),
+            $db['quantity'],
             (string)($product['condition_state'] ?? ($product['condition'] ?? 'Used')),
             (string)($product['hours_run'] ?? ''),
             (string)($product['power_test'] ?? ''),
             (string)($product['capacity'] ?? ''),
+            $db['production_capacity'],
             (string)($product['stroke_length'] ?? ''),
             (string)($product['speed_spm'] ?? ''),
             (string)($product['die_height'] ?? ''),
             (string)($product['motor_power'] ?? ''),
+            $db['voltage'],
             (string)($product['machine_weight'] ?? ''),
             (string)($product['dimensions'] ?? ''),
+            (string)($product['currency_origin'] ?? 'INR'),
+            (string)($product['value_raw'] ?? ''),
+            floatval($product['price'] ?? 0),
+            floatval($product['price_usd'] ?? 0),
+            $db['price_type'],
+            $db['shipping_terms'],
+            (string)($product['country'] ?? ''),
+            $db['state'],
+            (string)($product['city'] ?? ''),
+            $db['plant_address'],
             (string)($product['short_desc'] ?? ''),
             (string)($product['detailed_desc'] ?? ''),
-            json_encode(array_values($product['features'] ?? []), JSON_UNESCAPED_UNICODE),
-            json_encode(array_values($product['images'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            (string)($product['seller_company'] ?? ''),
-            (string)($product['contact_person'] ?? ''),
-            (string)($product['seller_phone'] ?? ''),
-            (string)($product['seller_email'] ?? ''),
-            $status,
+            $db['features_text'],
+            $db['features_json'],
+            $db['image_count'],
+            $db['image_1'],
+            $db['image_2'],
+            $db['image_3'],
+            $db['image_4'],
+            $db['image_5'],
+            $db['images_text'],
+            $db['images_json'],
+            $db['technical_pdf'],
+            $db['seller_company'],
+            $db['seller_location'],
+            $db['contact_person'],
+            $db['seller_phone'],
+            $db['seller_email'],
             $status === 'rejected' ? ($product['rejection_reason'] ?? null) : null,
-            $ref
+            $status === 'active' ? ($product['approved_at'] ?? date('Y-m-d H:i:s T')) : null,
+            $status === 'active' ? ($product['approved_by'] ?? 'joulemachinehub@gmail.com') : null
         ]);
     } catch (Throwable $e) {
         error_log("syncSellerProductRowInDb failed: " . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Upsert a published/updated machine into the central `machines` table with clean readable columns.
+ */
+function upsertLiveMachineRowInDb(PDO $pdo, array $product, string $status = 'active'): bool {
+    $machineId = (string)($product['id'] ?? ($product['product_ref'] ?? ''));
+    if ($machineId === '') {
+        return false;
+    }
+    $db = buildDbReadableProductFields($product);
+    $brand = trim((string)($product['brand'] ?? 'Industrial'));
+    $model = trim((string)($product['model'] ?? 'Equipment'));
+    $title = trim((string)($product['title'] ?? ($brand . ' ' . $model)));
+    $slug = (string)($product['slug'] ?? ('used-' . strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $brand . '-' . $model . '-' . $machineId))));
+    $priceInr = floatval($product['price'] ?? 0);
+    $priceUsd = floatval($product['price_usd'] ?? 0);
+    if ($priceUsd <= 0 && $priceInr > 0) {
+        $priceUsd = round($priceInr / 85, 2);
+    } elseif ($priceInr <= 0 && $priceUsd > 0) {
+        $priceInr = round($priceUsd * 85, 2);
+    }
+    $geo = buildCountryFlagMeta((string)($product['country'] ?? 'India'));
+    $sellerPayload = is_array($product['seller'] ?? null) ? $product['seller'] : [
+        'name'           => $db['seller_company'] ?: 'Verified Seller',
+        'location'       => $db['seller_location'],
+        'contact_person' => $db['contact_person'] ?: 'Sales Desk',
+        'phone'          => $db['seller_phone'],
+        'email'          => $db['seller_email'],
+        'verified'       => true,
+        'rating'         => 5.0
+    ];
+
+    try {
+        $stmt = $pdo->prepare("
+            INSERT INTO `machines` (
+                `id`, `product_ref`, `slug`, `title`, `brand`, `manufacturer`, `manufacturer_country`, `model`,
+                `category`, `equipment_type`, `year`, `quantity`,
+                `price_inr`, `price_usd`, `currency_origin`, `value_raw`, `price_type`, `shipping_terms`,
+                `condition_state`, `hours_run`, `production_capacity`, `voltage`,
+                `city`, `state`, `country`, `country_code`, `flag`, `plant_address`,
+                `image_count`, `image_1`, `image_2`, `image_3`, `image_4`, `image_5`,
+                `images_text`, `images_json`, `specs_json`, `features_text`, `features_json`,
+                `short_desc`, `detailed_desc`, `technical_pdf`,
+                `seller_company`, `contact_person`, `seller_phone`, `seller_email`, `seller_json`, `status`
+            ) VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?,
+                ?, ?, ?, ?, ?, ?
+            )
+            ON DUPLICATE KEY UPDATE
+                `product_ref` = VALUES(`product_ref`),
+                `title` = VALUES(`title`),
+                `brand` = VALUES(`brand`),
+                `manufacturer` = VALUES(`manufacturer`),
+                `manufacturer_country` = VALUES(`manufacturer_country`),
+                `model` = VALUES(`model`),
+                `category` = VALUES(`category`),
+                `equipment_type` = VALUES(`equipment_type`),
+                `year` = VALUES(`year`),
+                `quantity` = VALUES(`quantity`),
+                `price_inr` = VALUES(`price_inr`),
+                `price_usd` = VALUES(`price_usd`),
+                `currency_origin` = VALUES(`currency_origin`),
+                `value_raw` = VALUES(`value_raw`),
+                `price_type` = VALUES(`price_type`),
+                `shipping_terms` = VALUES(`shipping_terms`),
+                `condition_state` = VALUES(`condition_state`),
+                `hours_run` = VALUES(`hours_run`),
+                `production_capacity` = VALUES(`production_capacity`),
+                `voltage` = VALUES(`voltage`),
+                `city` = VALUES(`city`),
+                `state` = VALUES(`state`),
+                `country` = VALUES(`country`),
+                `country_code` = VALUES(`country_code`),
+                `flag` = VALUES(`flag`),
+                `plant_address` = VALUES(`plant_address`),
+                `image_count` = VALUES(`image_count`),
+                `image_1` = VALUES(`image_1`),
+                `image_2` = VALUES(`image_2`),
+                `image_3` = VALUES(`image_3`),
+                `image_4` = VALUES(`image_4`),
+                `image_5` = VALUES(`image_5`),
+                `images_text` = VALUES(`images_text`),
+                `images_json` = VALUES(`images_json`),
+                `specs_json` = VALUES(`specs_json`),
+                `features_text` = VALUES(`features_text`),
+                `features_json` = VALUES(`features_json`),
+                `short_desc` = VALUES(`short_desc`),
+                `detailed_desc` = VALUES(`detailed_desc`),
+                `technical_pdf` = VALUES(`technical_pdf`),
+                `seller_company` = VALUES(`seller_company`),
+                `contact_person` = VALUES(`contact_person`),
+                `seller_phone` = VALUES(`seller_phone`),
+                `seller_email` = VALUES(`seller_email`),
+                `seller_json` = VALUES(`seller_json`),
+                `status` = VALUES(`status`),
+                `updated_at` = NOW()
+        ");
+        return $stmt->execute([
+            $machineId,
+            (string)($product['product_ref'] ?? ''),
+            $slug,
+            $title,
+            $brand,
+            $db['manufacturer'],
+            $db['manufacturer_country'],
+            $model,
+            (string)($product['category'] ?? 'Industrial Machinery'),
+            (string)($product['equipment_type'] ?? ($product['category'] ?? 'Industrial Machine')),
+            intval($product['year'] ?? date('Y')),
+            $db['quantity'],
+            $priceInr,
+            $priceUsd,
+            (string)($product['currency_origin'] ?? 'USD'),
+            (string)($product['value_raw'] ?? ('$' . number_format($priceUsd) . ' USD')),
+            $db['price_type'],
+            $db['shipping_terms'],
+            (string)($product['condition_state'] ?? ($product['condition'] ?? 'Used')),
+            (string)($product['hours_run'] ?? 'Plant Maintained'),
+            $db['production_capacity'],
+            $db['voltage'],
+            (string)($product['city'] ?? 'Chennai'),
+            $db['state'],
+            (string)($product['country'] ?? 'India'),
+            (string)($product['country_code'] ?? $geo['code']),
+            (string)($product['flag'] ?? $geo['flag']),
+            $db['plant_address'],
+            $db['image_count'],
+            $db['image_1'],
+            $db['image_2'],
+            $db['image_3'],
+            $db['image_4'],
+            $db['image_5'],
+            $db['images_text'],
+            $db['images_json'],
+            $db['specs_json'],
+            $db['features_text'],
+            $db['features_json'],
+            (string)($product['short_desc'] ?? ''),
+            (string)($product['detailed_desc'] ?? ''),
+            $db['technical_pdf'],
+            $db['seller_company'],
+            $db['contact_person'],
+            $db['seller_phone'],
+            $db['seller_email'],
+            json_encode($sellerPayload, JSON_UNESCAPED_UNICODE),
+            $status
+        ]);
+    } catch (Throwable $e) {
+        error_log("upsertLiveMachineRowInDb failed: " . $e->getMessage());
         return false;
     }
 }
@@ -591,67 +905,11 @@ function handleSellerMachineUpload($data, $files, $user) {
         'created_at'           => date('Y-m-d H:i:s')
     ];
 
-    // 5. Save to MySQL Database (`seller_products` table)
+    // 5. Save to MySQL Database (`seller_products` table with full aligned columns)
     $dbSaved = false;
     $pdo = getDbConnection();
     if ($pdo) {
-        try {
-            $stmt = $pdo->prepare("
-                INSERT INTO `seller_products` (
-                    `product_ref`, `user_id`, `title`, `brand`, `model`, `category`, `equipment_type`, 
-                    `year`, `date_of_mfg`, `currency_origin`, `value_raw`, `price_usd`, `country`, 
-                    `city`, `plant_address`, `condition_state`, `hours_run`, `power_test`, 
-                    `capacity`, `stroke_length`, `speed_spm`, `die_height`, `motor_power`, 
-                    `machine_weight`, `dimensions`, `short_desc`, `detailed_desc`, `features_json`, 
-                    `images_json`, `seller_company`, `contact_person`, `seller_phone`, `seller_email`, `status`
-                ) VALUES (
-                    :ref, :uid, :title, :brand, :model, :cat, :eq_type,
-                    :year, :mfg, :curr, :val_raw, :usd, :country,
-                    :city, :addr, :cond, :hrs, :pwr,
-                    :cap, :stroke, :speed, :die, :motor,
-                    :weight, :dim, :sdesc, :ddesc, :feats,
-                    :imgs, :comp, :person, :phone, :email, :status
-                )
-            ");
-            $dbSaved = $stmt->execute([
-                ':ref'     => $productRecord['product_ref'],
-                ':uid'     => $productRecord['user_id'],
-                ':title'   => $productRecord['title'],
-                ':brand'   => $productRecord['brand'],
-                ':model'   => $productRecord['model'],
-                ':cat'     => $productRecord['category'],
-                ':eq_type' => $productRecord['equipment_type'],
-                ':year'    => $productRecord['year'],
-                ':mfg'     => $productRecord['date_of_mfg'],
-                ':curr'    => $productRecord['currency_origin'],
-                ':val_raw' => $productRecord['value_raw'],
-                ':usd'     => $productRecord['price_usd'],
-                ':country' => $productRecord['country'],
-                ':city'    => $productRecord['city'],
-                ':addr'    => $productRecord['plant_address'],
-                ':cond'    => $productRecord['condition_state'],
-                ':hrs'     => $productRecord['hours_run'],
-                ':pwr'     => $productRecord['power_test'],
-                ':cap'     => $productRecord['capacity'],
-                ':stroke'  => $productRecord['stroke_length'],
-                ':speed'   => $productRecord['speed_spm'],
-                ':die'     => $productRecord['die_height'],
-                ':motor'   => $productRecord['motor_power'],
-                ':weight'  => $productRecord['machine_weight'],
-                ':dim'     => $productRecord['dimensions'],
-                ':sdesc'   => $productRecord['short_desc'],
-                ':ddesc'   => $productRecord['detailed_desc'],
-                ':feats'   => json_encode($productRecord['features'], JSON_UNESCAPED_UNICODE),
-                ':imgs'    => json_encode($productRecord['images'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                ':comp'    => $productRecord['seller_company'],
-                ':person'  => $productRecord['contact_person'],
-                ':phone'   => $productRecord['seller_phone'],
-                ':email'   => $productRecord['seller_email'],
-                ':status'  => $finalStatus
-            ]);
-        } catch (Throwable $e) {
-            error_log("Database insert error in seller_products: " . $e->getMessage());
-        }
+        $dbSaved = syncSellerProductRowInDb($pdo, $productRecord, $finalStatus);
     }
 
     // 6. Atomically Append to `data/seller_products.json` (Concurrency-Safe)
@@ -1248,77 +1506,8 @@ function approveSellerProduct(string $refOrId, string $approvedBy = 'joulemachin
 
     // Sync MySQL (`seller_products` + `machines` live catalog table)
     if ($pdo) {
-        try {
-            syncSellerProductRowInDb($pdo, $product, 'active');
-
-            $stmtM = $pdo->prepare("
-                INSERT INTO `machines` (
-                    `id`, `slug`, `title`, `brand`, `model`, `category`, `equipment_type`,
-                    `year`, `price_inr`, `price_usd`, `currency_origin`, `value_raw`,
-                    `condition_state`, `hours_run`, `city`, `country`, `country_code`, `flag`,
-                    `images_json`, `specs_json`, `features_json`, `short_desc`, `detailed_desc`,
-                    `seller_json`, `status`
-                ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?,
-                    ?, 'active'
-                )
-                ON DUPLICATE KEY UPDATE
-                    `title` = VALUES(`title`),
-                    `brand` = VALUES(`brand`),
-                    `model` = VALUES(`model`),
-                    `category` = VALUES(`category`),
-                    `equipment_type` = VALUES(`equipment_type`),
-                    `year` = VALUES(`year`),
-                    `price_inr` = VALUES(`price_inr`),
-                    `price_usd` = VALUES(`price_usd`),
-                    `currency_origin` = VALUES(`currency_origin`),
-                    `value_raw` = VALUES(`value_raw`),
-                    `condition_state` = VALUES(`condition_state`),
-                    `hours_run` = VALUES(`hours_run`),
-                    `city` = VALUES(`city`),
-                    `country` = VALUES(`country`),
-                    `country_code` = VALUES(`country_code`),
-                    `flag` = VALUES(`flag`),
-                    `images_json` = VALUES(`images_json`),
-                    `specs_json` = VALUES(`specs_json`),
-                    `features_json` = VALUES(`features_json`),
-                    `short_desc` = VALUES(`short_desc`),
-                    `detailed_desc` = VALUES(`detailed_desc`),
-                    `seller_json` = VALUES(`seller_json`),
-                    `status` = 'active'
-            ");
-            $stmtM->execute([
-                $machineId,
-                $product['slug'],
-                $title,
-                $brand,
-                $model,
-                (string)($product['category'] ?? 'Industrial Machinery'),
-                (string)($product['equipment_type'] ?? ($product['category'] ?? 'Industrial Machine')),
-                intval($product['year'] ?? date('Y')),
-                $priceInr,
-                $priceUsd,
-                (string)($product['currency_origin'] ?? 'USD'),
-                (string)($product['value_raw'] ?? ('$' . number_format($priceUsd) . ' USD')),
-                (string)($product['condition_state'] ?? ($product['condition'] ?? 'Used')),
-                (string)($product['hours_run'] ?? 'Plant Maintained'),
-                (string)($product['city'] ?? 'Chennai'),
-                (string)($product['country'] ?? 'India'),
-                (string)$product['country_code'],
-                (string)$product['flag'],
-                json_encode($product['images'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-                json_encode($product['specs'], JSON_UNESCAPED_UNICODE),
-                json_encode($product['features'] ?? [], JSON_UNESCAPED_UNICODE),
-                (string)($product['short_desc'] ?? ''),
-                (string)($product['detailed_desc'] ?? ''),
-                json_encode($product['seller'], JSON_UNESCAPED_UNICODE)
-            ]);
-        } catch (Throwable $e) {
-            error_log("MySQL approve sync error: " . $e->getMessage());
-        }
+        syncSellerProductRowInDb($pdo, $product, 'active');
+        upsertLiveMachineRowInDb($pdo, $product, 'active');
     }
 
     // Update live `$GLOBALS['machines']` if already loaded in current request so sitemap rebuild includes it immediately

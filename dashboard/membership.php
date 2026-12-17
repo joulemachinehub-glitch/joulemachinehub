@@ -5,14 +5,14 @@ require_once __DIR__ . '/header.php';
 $plans = getMembershipPlans();
 $promos = getFeaturedPromotionPackages();
 $activePlanKey = $userSub['plan_key'] ?? 'free';
-$holidayActive = !empty($userSub['is_holiday_offer']) || (function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive());
+$holidayActive = !empty($hidePaymentsSection);
 $holidayInfo = function_exists('getHolidayFreeUploadOfferInfo') ? getHolidayFreeUploadOfferInfo() : [];
 $curr = $_GET['curr'] ?? 'INR';
 $currSym = ($curr === 'USD') ? '$' : '₹';
 ?>
 
 <?php if ($holidayActive): ?>
-<!-- CHRISTMAS & NEW YEAR 3 MONTHS FREE UPLOAD OFFER BANNER -->
+<!-- CHRISTMAS & NEW YEAR FREE UPLOAD OFFER BANNER (FREE TILL DEC 31 23:59, JAN 1 PAID PROCESS) -->
 <div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-joule-blue rounded-2xl p-5 sm:p-6 text-white shadow-lg border-2 border-emerald-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div class="flex items-start gap-3.5">
     <div class="w-11 h-11 rounded-2xl bg-emerald-400 text-slate-950 flex items-center justify-center font-black text-xl shrink-0 shadow-md">
@@ -20,11 +20,11 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
     </div>
     <div class="space-y-1">
       <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
-        <span>Christmas &amp; New Year Special Offer</span>
+        <span>Free Offer till Dec 31, 2026 (23:59) &bull; Paid Process from Jan 1, 2027</span>
       </div>
-      <h2 class="text-base sm:text-lg font-black text-white">3 Months Free Product Upload — Zero Payment Required!</h2>
+      <h2 class="text-base sm:text-lg font-black text-white">3 Months Free Product Upload &mdash; No Payment Needed!</h2>
       <p class="text-xs text-emerald-100 leading-relaxed max-w-2xl">
-        All verified sellers automatically receive up to <strong>500 machine listings</strong> with up to <strong>5 photos &amp; brochure PDF</strong> per product completely FREE through <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Start uploading your machinery right away without any checkout or subscription fee.
+        Registration and machinery upload are <strong>FREE till Dec 31, 2026 (23:59)</strong> (3 months free from activation through <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '+3 months')); ?></strong> &bull; up to 500 listings &amp; 5 photos per product). Starting <strong>Jan 1, 2027</strong>, new registrations will follow the paid process.
       </p>
     </div>
   </div>
@@ -83,6 +83,7 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
     </div>
   </div>
 
+  <?php if (empty($hidePaymentsSection)): ?>
   <div class="flex items-center gap-3 shrink-0">
     <a 
       href="payments.php" 
@@ -91,6 +92,7 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
       View Payment History
     </a>
   </div>
+  <?php endif; ?>
 </div>
 
 <!-- MEMBERSHIP PRICING CARDS (Section 3 & 4 Specification) -->
@@ -196,6 +198,7 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
   </div>
 </div>
 
+<?php if (empty($hidePaymentsSection)): ?>
 <!-- SECTION 7: FEATURED MACHINE PROMOTION PACKAGES -->
 <div class="pt-4">
   <div class="mb-4">
@@ -240,6 +243,8 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
     <?php endforeach; ?>
   </div>
 </div>
+
+<?php endif; ?>
 
 <?php
 require_once __DIR__ . '/footer.php';

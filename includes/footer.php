@@ -686,6 +686,9 @@ $showHolidayOfferRegPopups = (
         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed text-center font-medium">
           Enjoy 3 months of free product listing and upload on <strong class="text-joule-blue">Joule Machine Hub</strong>, starting from your offer activation date.
         </p>
+        <div class="text-center text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          Offer free till <strong>Dec 31, 2026 (23:59)</strong> &bull; Registrations from <strong>Jan 1, 2027</strong> follow the paid process.
+        </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
           <div class="text-xs font-black uppercase tracking-wider text-joule-blue flex items-center gap-1.5">

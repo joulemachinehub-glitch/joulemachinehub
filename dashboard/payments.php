@@ -2,6 +2,31 @@
 $pageTitle = "Payments & Billing";
 require_once __DIR__ . '/header.php';
 
+if (!empty($hidePaymentsSection)):
+?>
+<div class="bg-white rounded-3xl p-6 sm:p-10 border-2 border-emerald-300 shadow-sm text-center max-w-2xl mx-auto my-6 space-y-4">
+  <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto">
+    <i class="fa-solid fa-gift"></i>
+  </div>
+  <span class="inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+    Free till Dec 31, 2026 (23:59) &bull; Paid Process Starts Jan 1, 2027
+  </span>
+  <h1 class="text-xl sm:text-2xl font-black text-slate-900">Payments Disabled During Free Offer</h1>
+  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+    Your seller dashboard is completely <strong>FREE</strong> (no payment required) for registrations completed till <strong>Dec 31, 2026 (23:59)</strong>, giving you <strong>3 months free upload</strong> until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '+3 months')); ?></strong>. New registrations from <strong>Jan 1, 2027</strong> onward will use the standard paid process.
+  </p>
+  <div class="pt-2">
+    <a href="add-machine.php" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-6 py-3 rounded-xl shadow-md">
+      <i class="fa-solid fa-plus"></i>
+      <span>Upload Machine Free</span>
+    </a>
+  </div>
+</div>
+<?php
+require_once __DIR__ . '/footer.php';
+exit;
+endif;
+
 $payments = getUserPayments($userId);
 
 // Calculate total amount paid

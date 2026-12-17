@@ -382,6 +382,7 @@ $displayMachines = array_filter($allUserMachines, function($m) use ($activeTab) 
                   </form>
                   <?php endif; ?>
 
+                  <?php if (empty($hidePaymentsSection)): ?>
                   <!-- Promote / Feature Machine CTA -->
                   <a 
                     href="checkout.php?type=featured&ref=<?php echo urlencode($ref); ?>" 
@@ -390,6 +391,7 @@ $displayMachines = array_filter($allUserMachines, function($m) use ($activeTab) 
                   >
                     <i class="fa-solid fa-crown"></i>
                   </a>
+                  <?php endif; ?>
 
                   <!-- Delete Machine Form -->
                   <form action="my-machines.php" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this machinery listing? This action cannot be undone.');">

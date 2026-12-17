@@ -1451,7 +1451,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       </h2>
       <p class="text-blue-100 text-xs sm:text-sm leading-relaxed">
         <?php echo $holidayOfferLiveSection
-          ? 'Joule Machine Hub connects verified buyers with industrial machinery sellers worldwide. Enjoy 3 months of unlimited machinery uploads with zero payment until March 31, 2027.'
+          ? 'Free registration &amp; product upload offer open till Dec 31, 2026 (23:59) — enjoy 3 months free from your activation date. New registrations from Jan 1, 2027 follow the paid process.'
           : 'Joule Machine Hub operates as a dedicated B2B mediator connecting verified buyers with industrial machinery sellers worldwide through a transparent, paid listing model.'; ?>
       </p>
     </div>

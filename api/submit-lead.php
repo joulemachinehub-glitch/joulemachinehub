@@ -466,34 +466,11 @@ if ($formType === 'post_machine') {
     }, []);
 
     if ($pdo) {
-        try {
-            $stSp = $pdo->prepare("
-                INSERT INTO `seller_products` (
-                    `product_ref`, `user_id`, `title`, `brand`, `model`, `category`, `equipment_type`,
-                    `year`, `date_of_mfg`, `currency_origin`, `value_raw`, `price_usd`, `country`,
-                    `city`, `plant_address`, `condition_state`, `hours_run`, `power_test`,
-                    `capacity`, `stroke_length`, `speed_spm`, `die_height`, `motor_power`,
-                    `machine_weight`, `dimensions`, `short_desc`, `detailed_desc`, `features_json`,
-                    `images_json`, `seller_company`, `contact_person`, `seller_phone`, `seller_email`, `status`
-                ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, 'pending_approval'
-                )
-            ");
-            $stSp->execute([
-                $quickRecord['product_ref'], $quickRecord['user_id'], $quickRecord['title'], $quickRecord['brand'], $quickRecord['model'], $quickRecord['category'], $quickRecord['equipment_type'],
-                $quickRecord['year'], $quickRecord['date_of_mfg'], $quickRecord['currency_origin'], $quickRecord['value_raw'], $quickRecord['price_usd'], $quickRecord['country'],
-                $quickRecord['city'], $quickRecord['plant_address'], $quickRecord['condition_state'], $quickRecord['hours_run'], $quickRecord['power_test'],
-                $quickRecord['capacity'], $quickRecord['stroke_length'], $quickRecord['speed_spm'], $quickRecord['die_height'], $quickRecord['motor_power'],
-                $quickRecord['machine_weight'], $quickRecord['dimensions'], $quickRecord['short_desc'], $quickRecord['detailed_desc'], json_encode($quickRecord['features']),
-                json_encode($quickRecord['images']), $quickRecord['seller_company'], $quickRecord['contact_person'], $quickRecord['seller_phone'], $quickRecord['seller_email']
-            ]);
-        } catch (Throwable $e) {
-            error_log("Quick post_machine insert into seller_products failed: " . $e->getMessage());
+        if (!function_exists('syncSellerProductRowInDb') && file_exists(__DIR__ . '/../includes/seller.php')) {
+            require_once __DIR__ . '/../includes/seller.php';
+        }
+        if (function_exists('syncSellerProductRowInDb')) {
+            syncSellerProductRowInDb($pdo, $quickRecord, 'pending_approval');
         }
     }
 

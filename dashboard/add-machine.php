@@ -81,18 +81,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 </div>
 
-<?php if (!empty($userSub['is_holiday_offer'])): ?>
+<?php if (!empty($hidePaymentsSection) || !empty($userSub['is_holiday_offer'])): ?>
   <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs">
     <div class="flex items-start sm:items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
         <i class="fa-solid fa-gift"></i>
       </div>
       <div class="text-xs leading-relaxed">
-        <strong class="text-emerald-900">Christmas &amp; New Year Offer Active — 3 Months Free Product Upload (No Payment Required):</strong>
-        Upload up to <strong><?php echo intval($userStats['listing_limit']); ?> machines</strong> with up to <strong>5 photos &amp; brochure PDF</strong> free until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Submissions notify Admin (<strong>joulemachinehub@gmail.com</strong>) for approval before going live.
+        <strong class="text-emerald-900">Free Offer Active till Dec 31, 2026 (23:59) &mdash; Jan 1st Paid Process:</strong>
+        Accounts registered on or before <strong>Dec 31, 2026 (23:59)</strong> enjoy <strong>3 months free upload</strong> (active until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '+3 months')); ?></strong> &bull; up to <?php echo intval($userStats['listing_limit']); ?> machines, 5 photos &amp; brochure PDF). New registrations from <strong>Jan 1, 2027</strong> will follow the paid process.
       </div>
     </div>
-    <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full shrink-0 self-start sm:self-center">₹0 / $0 Free</span>
+    <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full shrink-0 self-start sm:self-center">Free Till Dec 31</span>
   </div>
 <?php endif; ?>
 

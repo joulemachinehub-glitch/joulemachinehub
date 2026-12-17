@@ -20,6 +20,7 @@ $currentUser = getCurrentUser();
 $userId = $currentUser['id'] ?? $currentUser['user_id'] ?? '';
 $userSub = getUserSubscription($userId);
 $userStats = getUserListingStats($userId);
+$hidePaymentsSection = function_exists('shouldHideDashboardPaymentsSection') && shouldHideDashboardPaymentsSection($userSub);
 $currentScript = basename($_SERVER['PHP_SELF'] ?? 'index.php');
 
 if (function_exists('logDashboardPageVisitIfNeeded')) {
@@ -252,6 +253,7 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
           <span>My Membership</span>
         </a>
 
+        <?php if (empty($hidePaymentsSection)): ?>
         <!-- 6. Payments & Billing -->
         <a 
           href="payments.php" 
@@ -260,6 +262,7 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
           <i class="fa-solid fa-receipt w-4 text-center"></i>
           <span>Payments &amp; Billing</span>
         </a>
+        <?php endif; ?>
 
         <!-- Divider -->
         <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">

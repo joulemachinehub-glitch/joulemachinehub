@@ -119,8 +119,8 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-gift"></i>
         </div>
         <div class="leading-relaxed">
-          <span class="font-black text-emerald-900 block">Christmas &amp; New Year Offer — 3 Months Free Product Upload:</span>
-          Upload your industrial machinery completely <strong>FREE (No Payment Required)</strong> until <strong>March 31, 2027</strong>. Every submission goes to Admin review and publishes live upon approval.
+          <span class="font-black text-emerald-900 block">Christmas &amp; New Year Offer — 3 Months Free Product Upload (Till Dec 31, 23:59):</span>
+          Register &amp; upload your industrial machinery <strong>FREE (No Payment Required)</strong> till <strong>Dec 31, 2026 (23:59)</strong> to get 3 months free from activation. Registrations from <strong>Jan 1, 2027</strong> follow the paid process.
         </div>
       </div>
       <?php endif; ?>

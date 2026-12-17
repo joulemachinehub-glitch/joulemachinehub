@@ -75,7 +75,7 @@ if (file_exists($sellerJsonFile)) {
     }, []);
 }
 
-// Sync full row into MySQL (`machines` + `seller_products`)
+// Sync full row into MySQL (`machines` + `seller_products`) with all readable image/desc/spec columns
 $dbUpdated = false;
 $pdo = getDbConnection();
 if ($pdo) {
@@ -87,79 +87,7 @@ if ($pdo) {
             }
             syncSellerProductRowInDb($pdo, $syncCopy, (string)($syncCopy['status'] ?? 'active'));
         }
-
-        $brand = trim((string)($updatedProduct['brand'] ?? 'Industrial'));
-        $model = trim((string)($updatedProduct['model'] ?? 'Equipment'));
-        $title = trim((string)($updatedProduct['title'] ?? ($brand . ' ' . $model)));
-        $slug = (string)($updatedProduct['slug'] ?? ('used-' . strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $brand . '-' . $model . '-' . $machineId))));
-
-        $stmt = $pdo->prepare("
-            INSERT INTO `machines` (
-                `id`, `slug`, `title`, `brand`, `model`, `category`, `equipment_type`,
-                `year`, `price_inr`, `price_usd`, `currency_origin`, `value_raw`,
-                `condition_state`, `hours_run`, `city`, `country`, `country_code`, `flag`,
-                `images_json`, `specs_json`, `features_json`, `short_desc`, `detailed_desc`,
-                `seller_json`, `status`
-            ) VALUES (
-                :id, :slug, :title, :brand, :model, :category, :equipment_type,
-                :year, :price_inr, :price_usd, :currency_origin, :value_raw,
-                :condition_state, :hours_run, :city, :country, :country_code, :flag,
-                :images_json, :specs_json, :features_json, :short_desc, :detailed_desc,
-                :seller_json, :status
-            )
-            ON DUPLICATE KEY UPDATE
-                `title` = VALUES(`title`),
-                `brand` = VALUES(`brand`),
-                `model` = VALUES(`model`),
-                `category` = VALUES(`category`),
-                `equipment_type` = VALUES(`equipment_type`),
-                `year` = VALUES(`year`),
-                `price_inr` = VALUES(`price_inr`),
-                `price_usd` = VALUES(`price_usd`),
-                `currency_origin` = VALUES(`currency_origin`),
-                `value_raw` = VALUES(`value_raw`),
-                `condition_state` = VALUES(`condition_state`),
-                `hours_run` = VALUES(`hours_run`),
-                `city` = VALUES(`city`),
-                `country` = VALUES(`country`),
-                `country_code` = VALUES(`country_code`),
-                `flag` = VALUES(`flag`),
-                `images_json` = VALUES(`images_json`),
-                `specs_json` = VALUES(`specs_json`),
-                `features_json` = VALUES(`features_json`),
-                `short_desc` = VALUES(`short_desc`),
-                `detailed_desc` = VALUES(`detailed_desc`),
-                `seller_json` = VALUES(`seller_json`),
-                `updated_at` = NOW()
-        ");
-        $stmt->execute([
-            ':id'              => $machineId,
-            ':slug'            => $slug,
-            ':title'           => $title,
-            ':brand'           => $brand,
-            ':model'           => $model,
-            ':category'        => (string)($updatedProduct['category'] ?? 'Industrial Machinery'),
-            ':equipment_type'  => (string)($updatedProduct['equipment_type'] ?? ($updatedProduct['category'] ?? 'Industrial Machine')),
-            ':year'            => intval($updatedProduct['year'] ?? date('Y')),
-            ':price_inr'       => floatval($updatedProduct['price'] ?? 0),
-            ':price_usd'       => floatval($updatedProduct['price_usd'] ?? 0),
-            ':currency_origin' => (string)($updatedProduct['currency_origin'] ?? 'INR'),
-            ':value_raw'       => (string)($updatedProduct['value_raw'] ?? ''),
-            ':condition_state' => (string)($updatedProduct['condition_state'] ?? ($updatedProduct['condition'] ?? 'Used')),
-            ':hours_run'       => (string)($updatedProduct['hours_run'] ?? ''),
-            ':city'            => (string)($updatedProduct['city'] ?? ''),
-            ':country'         => (string)($updatedProduct['country'] ?? ''),
-            ':country_code'    => (string)($updatedProduct['country_code'] ?? 'IN'),
-            ':flag'            => (string)($updatedProduct['flag'] ?? '🇮🇳'),
-            ':images_json'     => json_encode(array_values($updatedProduct['images'] ?? []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            ':specs_json'      => json_encode($updatedProduct['specs'] ?? [], JSON_UNESCAPED_UNICODE),
-            ':features_json'   => json_encode(array_values($updatedProduct['features'] ?? []), JSON_UNESCAPED_UNICODE),
-            ':short_desc'      => (string)($updatedProduct['short_desc'] ?? ''),
-            ':detailed_desc'   => (string)($updatedProduct['detailed_desc'] ?? ''),
-            ':seller_json'     => json_encode($updatedProduct['seller'] ?? [], JSON_UNESCAPED_UNICODE),
-            ':status'          => (string)($updatedProduct['status'] ?? 'active')
-        ]);
-        $dbUpdated = true;
+        $dbUpdated = upsertLiveMachineRowInDb($pdo, $updatedProduct, (string)($updatedProduct['status'] ?? 'active'));
     } catch (Throwable $e) {
         error_log("Failed to update machine in MySQL database: " . $e->getMessage());
     }

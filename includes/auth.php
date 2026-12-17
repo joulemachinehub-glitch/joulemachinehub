@@ -455,9 +455,13 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
     $joined = date('F Y');
     $userRole = in_array(strtolower($role), ['buyer', 'seller', 'oem', 'dealer']) ? strtolower($role) : 'seller';
     $passwordHash = password_hash($password, PASSWORD_BCRYPT);
-    $locationDisplay = trim($city ? ($state ? "$city, $state" : $city) : ($state ?: $country));
+    $cleanCity = trim((string)($city ?: ($state ?: $country)));
+    $locationDisplay = trim($cleanCity ? ($state ? "$cleanCity, $state" : $cleanCity) : ($state ?: $country));
+    $offerAck = !empty($offerMeta['offer_acknowledged']) ? 1 : 0;
+    $offerActivatedAt = !empty($offerMeta['offer_activated_at']) ? date('Y-m-d H:i:s', strtotime((string)$offerMeta['offer_activated_at'])) : ($offerAck ? date('Y-m-d H:i:s') : null);
+    $offerExpiresAt = $offerActivatedAt ? date('Y-m-d H:i:s', strtotime('+3 months', strtotime($offerActivatedAt))) : null;
 
-    // 1. CHECK AND INSERT INTO MYSQL DATABASE
+    // 1. CHECK AND INSERT INTO MYSQL DATABASE WITH ALIGNED COLUMNS
     $pdo = getDbConnection();
     if ($pdo) {
         try {
@@ -468,12 +472,18 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
                 return ['success' => false, 'message' => 'An account with this email address already exists. Please login instead.'];
             }
 
-            // Insert new user into MySQL
+            // Insert new user into MySQL with separated city/state/country and offer tracking columns
             $insertStmt = $pdo->prepare("
                 INSERT INTO `users` (
-                    `user_id`, `name`, `company`, `email`, `phone`, `role`, `city`, `gst`, `password`, `joined`
+                    `user_id`, `name`, `company`, `email`, `phone`, `role`,
+                    `country`, `state`, `city`, `gst`, `password`,
+                    `plan`, `offer_acknowledged`, `offer_activated_at`, `offer_expires_at`,
+                    `is_verified`, `email_verified_at`, `joined`
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?,
+                    'free', ?, ?, ?,
+                    1, NOW(), ?
                 )
             ");
             $insertStmt->execute([
@@ -483,9 +493,14 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
                 $cleanEmail,
                 trim($phone),
                 $userRole,
-                $locationDisplay,
+                trim($country ?: 'India'),
+                trim($state),
+                $cleanCity,
                 trim($gst),
                 $passwordHash,
+                $offerAck,
+                $offerActivatedAt,
+                $offerExpiresAt,
                 $joined
             ]);
         } catch (Throwable $e) {
@@ -556,7 +571,7 @@ function updateUserProfile($userId, $data) {
         try {
             $stmt = $pdo->prepare("
                 UPDATE `users` 
-                SET `name` = ?, `company` = ?, `phone` = ?, `city` = ?
+                SET `name` = ?, `company` = ?, `phone` = ?, `city` = ?, `state` = ?, `country` = ?
                 WHERE `user_id` = ? OR `id` = ?
             ");
             $stmt->execute([
@@ -564,6 +579,8 @@ function updateUserProfile($userId, $data) {
                 trim($data['company'] ?? ''),
                 trim($data['phone'] ?? ''),
                 trim($data['city'] ?? ''),
+                trim($data['state'] ?? ''),
+                trim($data['country'] ?? 'India'),
                 $userId,
                 $userId
             ]);
@@ -1028,8 +1045,11 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp): array {
     $pdo = getDbConnection();
     if ($pdo) {
         try {
-            $stmt = $pdo->prepare("UPDATE `users` SET `is_verified` = 1, `email_verified_at` = NOW() WHERE LOWER(`email`) = ?");
-            $stmt->execute([strtolower($email)]);
+            $ackFlag = !empty($d['offer_acknowledged']) ? 1 : 0;
+            $actTime = !empty($d['offer_activated_at']) ? date('Y-m-d H:i:s', strtotime((string)$d['offer_activated_at'])) : date('Y-m-d H:i:s');
+            $expTime = date('Y-m-d H:i:s', strtotime('+3 months', strtotime($actTime)));
+            $stmt = $pdo->prepare("UPDATE `users` SET `is_verified` = 1, `email_verified_at` = NOW(), `offer_acknowledged` = ?, `offer_activated_at` = ?, `offer_expires_at` = ? WHERE LOWER(`email`) = ?");
+            $stmt->execute([$ackFlag, $actTime, $expTime, strtolower($email)]);
         } catch (Throwable $e) {}
     }
 

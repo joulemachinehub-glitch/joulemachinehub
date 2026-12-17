@@ -54,20 +54,26 @@ function getDbConnection() {
 function initDatabaseTables($pdo) {
     if (!$pdo) return;
 
-    // 1. Users Table (for registration and authentication)
+    // 1. Users Table (Aligned registration, location & holiday offer tracking columns)
     $usersTable = "
     CREATE TABLE IF NOT EXISTS `users` (
         `id` INT AUTO_INCREMENT PRIMARY KEY,
-        `user_id` VARCHAR(50) NOT NULL UNIQUE,
+        `user_id` VARCHAR(64) NOT NULL UNIQUE,
         `name` VARCHAR(150) NOT NULL,
         `company` VARCHAR(200) DEFAULT NULL,
         `email` VARCHAR(150) NOT NULL UNIQUE,
         `phone` VARCHAR(50) DEFAULT NULL,
         `role` ENUM('buyer', 'seller', 'admin') DEFAULT 'seller',
+        `country` VARCHAR(100) DEFAULT 'India',
+        `state` VARCHAR(100) DEFAULT NULL,
         `city` VARCHAR(100) DEFAULT NULL,
         `gst` VARCHAR(50) DEFAULT NULL,
         `password` VARCHAR(255) NOT NULL,
-        `is_verified` TINYINT(1) DEFAULT 1,
+        `plan` VARCHAR(50) DEFAULT 'free',
+        `offer_acknowledged` TINYINT(1) NOT NULL DEFAULT 0,
+        `offer_activated_at` DATETIME DEFAULT NULL,
+        `offer_expires_at` DATETIME DEFAULT NULL,
+        `is_verified` TINYINT(1) NOT NULL DEFAULT 1,
         `email_verified_at` DATETIME DEFAULT NULL,
         `joined` VARCHAR(50) DEFAULT NULL,
         `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -108,48 +114,71 @@ function initDatabaseTables($pdo) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ";
 
-    // 3. Seller Products Table (Complete machinery specifications & up to 20 images)
+    // 3. Seller Products Table (Complete aligned columns, readable descriptions & image_1..image_5 URLs)
     $productsTable = "
     CREATE TABLE IF NOT EXISTS `seller_products` (
         `id` INT AUTO_INCREMENT PRIMARY KEY,
-        `product_ref` VARCHAR(50) NOT NULL UNIQUE,
-        `user_id` VARCHAR(50) NOT NULL,
+        `product_ref` VARCHAR(64) NOT NULL UNIQUE,
+        `slug` VARCHAR(255) DEFAULT NULL,
+        `user_id` VARCHAR(64) NOT NULL,
+        `status` VARCHAR(30) NOT NULL DEFAULT 'pending_approval',
         `title` VARCHAR(255) NOT NULL,
         `brand` VARCHAR(150) NOT NULL,
+        `manufacturer` VARCHAR(150) DEFAULT NULL,
+        `manufacturer_country` VARCHAR(100) DEFAULT NULL,
         `model` VARCHAR(150) NOT NULL,
         `category` VARCHAR(100) NOT NULL,
         `equipment_type` VARCHAR(150) NOT NULL,
         `year` VARCHAR(50) NOT NULL,
         `date_of_mfg` VARCHAR(100) NOT NULL,
-        `currency_origin` VARCHAR(20) NOT NULL,
-        `value_raw` VARCHAR(100) NOT NULL,
-        `price_inr` DECIMAL(14,2) DEFAULT 0,
-        `price_usd` DECIMAL(12,2) NOT NULL,
-        `country` VARCHAR(100) NOT NULL,
-        `city` VARCHAR(100) NOT NULL,
-        `plant_address` TEXT NOT NULL,
+        `quantity` VARCHAR(50) DEFAULT '1',
         `condition_state` VARCHAR(100) NOT NULL,
         `hours_run` VARCHAR(100) NOT NULL,
         `power_test` VARCHAR(100) NOT NULL,
         `capacity` VARCHAR(100) NOT NULL,
+        `production_capacity` VARCHAR(150) DEFAULT NULL,
         `stroke_length` VARCHAR(100) NOT NULL,
         `speed_spm` VARCHAR(100) NOT NULL,
         `die_height` VARCHAR(100) NOT NULL,
         `motor_power` VARCHAR(100) NOT NULL,
+        `voltage` VARCHAR(100) DEFAULT NULL,
         `machine_weight` VARCHAR(100) NOT NULL,
         `dimensions` VARCHAR(100) NOT NULL,
+        `currency_origin` VARCHAR(20) NOT NULL,
+        `value_raw` VARCHAR(100) NOT NULL,
+        `price_inr` DECIMAL(14,2) DEFAULT 0,
+        `price_usd` DECIMAL(12,2) NOT NULL DEFAULT 0,
+        `price_type` VARCHAR(80) DEFAULT NULL,
+        `shipping_terms` VARCHAR(120) DEFAULT NULL,
+        `country` VARCHAR(100) NOT NULL,
+        `state` VARCHAR(100) DEFAULT NULL,
+        `city` VARCHAR(100) NOT NULL,
+        `plant_address` TEXT NOT NULL,
         `short_desc` TEXT NOT NULL,
         `detailed_desc` LONGTEXT NOT NULL,
+        `features_text` TEXT DEFAULT NULL,
         `features_json` TEXT NOT NULL,
+        `image_count` INT NOT NULL DEFAULT 0,
+        `image_1` VARCHAR(255) DEFAULT NULL,
+        `image_2` VARCHAR(255) DEFAULT NULL,
+        `image_3` VARCHAR(255) DEFAULT NULL,
+        `image_4` VARCHAR(255) DEFAULT NULL,
+        `image_5` VARCHAR(255) DEFAULT NULL,
+        `images_text` TEXT DEFAULT NULL,
         `images_json` LONGTEXT NOT NULL,
+        `technical_pdf` VARCHAR(255) DEFAULT NULL,
         `seller_company` VARCHAR(200) NOT NULL,
+        `seller_location` VARCHAR(180) DEFAULT NULL,
         `contact_person` VARCHAR(150) NOT NULL,
         `seller_phone` VARCHAR(50) NOT NULL,
         `seller_email` VARCHAR(150) NOT NULL,
-        `status` VARCHAR(30) DEFAULT 'pending_approval',
         `rejection_reason` TEXT DEFAULT NULL,
+        `approved_at` VARCHAR(64) DEFAULT NULL,
+        `approved_by` VARCHAR(150) DEFAULT NULL,
         `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX (`user_id`),
+        INDEX (`status`),
         INDEX (`category`),
         INDEX (`country`),
         INDEX (`city`),
@@ -157,32 +186,55 @@ function initDatabaseTables($pdo) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ";
 
-    // 4. Central Machinery Catalog Table (Mirrors all 42+ units in database)
+    // 4. Central Machinery Catalog Table (Aligned readable columns for published machines)
     $machinesTable = "
     CREATE TABLE IF NOT EXISTS `machines` (
-        `id` VARCHAR(50) PRIMARY KEY,
+        `id` VARCHAR(64) PRIMARY KEY,
+        `product_ref` VARCHAR(64) DEFAULT NULL,
         `slug` VARCHAR(255) NOT NULL UNIQUE,
         `title` VARCHAR(255) NOT NULL,
         `brand` VARCHAR(150) NOT NULL,
+        `manufacturer` VARCHAR(150) DEFAULT NULL,
+        `manufacturer_country` VARCHAR(100) DEFAULT NULL,
         `model` VARCHAR(150) NOT NULL,
         `category` VARCHAR(100) NOT NULL,
         `equipment_type` VARCHAR(150) DEFAULT NULL,
         `year` INT DEFAULT NULL,
+        `quantity` VARCHAR(50) DEFAULT '1',
         `price_inr` DECIMAL(14,2) DEFAULT 0,
         `price_usd` DECIMAL(12,2) DEFAULT 0,
         `currency_origin` VARCHAR(20) DEFAULT 'USD',
         `value_raw` VARCHAR(100) DEFAULT NULL,
+        `price_type` VARCHAR(80) DEFAULT NULL,
+        `shipping_terms` VARCHAR(120) DEFAULT NULL,
         `condition_state` VARCHAR(100) DEFAULT NULL,
         `hours_run` VARCHAR(100) DEFAULT NULL,
+        `production_capacity` VARCHAR(150) DEFAULT NULL,
+        `voltage` VARCHAR(100) DEFAULT NULL,
         `city` VARCHAR(100) DEFAULT NULL,
+        `state` VARCHAR(100) DEFAULT NULL,
         `country` VARCHAR(100) DEFAULT NULL,
         `country_code` VARCHAR(10) DEFAULT NULL,
         `flag` VARCHAR(20) DEFAULT NULL,
+        `plant_address` TEXT DEFAULT NULL,
+        `image_count` INT NOT NULL DEFAULT 0,
+        `image_1` VARCHAR(255) DEFAULT NULL,
+        `image_2` VARCHAR(255) DEFAULT NULL,
+        `image_3` VARCHAR(255) DEFAULT NULL,
+        `image_4` VARCHAR(255) DEFAULT NULL,
+        `image_5` VARCHAR(255) DEFAULT NULL,
+        `images_text` TEXT DEFAULT NULL,
         `images_json` LONGTEXT DEFAULT NULL,
         `specs_json` LONGTEXT DEFAULT NULL,
+        `features_text` TEXT DEFAULT NULL,
         `features_json` LONGTEXT DEFAULT NULL,
         `short_desc` TEXT DEFAULT NULL,
         `detailed_desc` LONGTEXT DEFAULT NULL,
+        `technical_pdf` VARCHAR(255) DEFAULT NULL,
+        `seller_company` VARCHAR(200) DEFAULT NULL,
+        `contact_person` VARCHAR(150) DEFAULT NULL,
+        `seller_phone` VARCHAR(50) DEFAULT NULL,
+        `seller_email` VARCHAR(150) DEFAULT NULL,
         `seller_json` TEXT DEFAULT NULL,
         `status` VARCHAR(30) DEFAULT 'active',
         `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -191,7 +243,8 @@ function initDatabaseTables($pdo) {
         INDEX (`country`),
         INDEX (`city`),
         INDEX (`brand`),
-        INDEX (`year`)
+        INDEX (`year`),
+        INDEX (`status`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ";
 
@@ -323,32 +376,116 @@ function initDatabaseTables($pdo) {
         $pdo->exec($adminNotificationsTable);
         $pdo->exec($userActivityTable);
 
-        // Idempotent schema upgrades for pre-existing tables
+        // Idempotent schema upgrades & aligned column migrations for pre-existing live tables
         $migrations = [
+            "ALTER TABLE `users` MODIFY COLUMN `user_id` VARCHAR(64) NOT NULL",
             "ALTER TABLE `users` MODIFY COLUMN `role` ENUM('buyer', 'seller', 'admin') DEFAULT 'seller'",
-            "ALTER TABLE `users` ADD COLUMN `is_verified` TINYINT(1) NOT NULL DEFAULT 1",
-            "ALTER TABLE `users` ADD COLUMN `email_verified_at` DATETIME DEFAULT NULL",
+            "ALTER TABLE `seller_products` MODIFY COLUMN `product_ref` VARCHAR(64) NOT NULL",
+            "ALTER TABLE `seller_products` MODIFY COLUMN `user_id` VARCHAR(64) NOT NULL",
             "ALTER TABLE `seller_products` MODIFY COLUMN `status` VARCHAR(30) NOT NULL DEFAULT 'pending_approval'",
-            "ALTER TABLE `seller_products` ADD COLUMN `rejection_reason` TEXT DEFAULT NULL",
+            "ALTER TABLE `machines` MODIFY COLUMN `id` VARCHAR(64) NOT NULL",
             "ALTER TABLE `machines` MODIFY COLUMN `status` VARCHAR(30) NOT NULL DEFAULT 'active'"
         ];
         foreach ($migrations as $mSql) {
-            try {
-                $pdo->exec($mSql);
-            } catch (Throwable $me) {
-                // Ignore if column or definition already up to date
-            }
+            try { $pdo->exec($mSql); } catch (Throwable $me) {}
         }
 
-        // Pre-seed default plans if empty
+        $ensureColumns = static function (PDO $pdoConn, string $table, array $cols): void {
+            try {
+                $existing = [];
+                $stCols = $pdoConn->query("SHOW COLUMNS FROM `{$table}`");
+                if ($stCols) {
+                    foreach ($stCols->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                        $existing[strtolower((string)($row['Field'] ?? ''))] = true;
+                    }
+                }
+                foreach ($cols as $colName => $definitionSql) {
+                    if (!isset($existing[strtolower($colName)])) {
+                        try {
+                            $pdoConn->exec("ALTER TABLE `{$table}` ADD COLUMN `{$colName}` {$definitionSql}");
+                            $existing[strtolower($colName)] = true;
+                        } catch (Throwable $ae) {}
+                    }
+                }
+            } catch (Throwable $te) {}
+        };
+
+        $ensureColumns($pdo, 'users', [
+            'country'            => "VARCHAR(100) DEFAULT 'India' AFTER `role`",
+            'state'              => "VARCHAR(100) DEFAULT NULL AFTER `country`",
+            'plan'               => "VARCHAR(50) DEFAULT 'free' AFTER `password`",
+            'offer_acknowledged' => "TINYINT(1) NOT NULL DEFAULT 0 AFTER `plan`",
+            'offer_activated_at' => "DATETIME DEFAULT NULL AFTER `offer_acknowledged`",
+            'offer_expires_at'   => "DATETIME DEFAULT NULL AFTER `offer_activated_at`",
+            'is_verified'        => "TINYINT(1) NOT NULL DEFAULT 1 AFTER `offer_expires_at`",
+            'email_verified_at'  => "DATETIME DEFAULT NULL AFTER `is_verified`"
+        ]);
+
+        $ensureColumns($pdo, 'seller_products', [
+            'slug'                 => "VARCHAR(255) DEFAULT NULL AFTER `product_ref`",
+            'manufacturer'         => "VARCHAR(150) DEFAULT NULL AFTER `brand`",
+            'manufacturer_country' => "VARCHAR(100) DEFAULT NULL AFTER `manufacturer`",
+            'quantity'             => "VARCHAR(50) DEFAULT '1' AFTER `date_of_mfg`",
+            'production_capacity'  => "VARCHAR(150) DEFAULT NULL AFTER `capacity`",
+            'voltage'              => "VARCHAR(100) DEFAULT NULL AFTER `motor_power`",
+            'price_type'           => "VARCHAR(80) DEFAULT NULL AFTER `price_usd`",
+            'shipping_terms'       => "VARCHAR(120) DEFAULT NULL AFTER `price_type`",
+            'state'                => "VARCHAR(100) DEFAULT NULL AFTER `country`",
+            'features_text'        => "TEXT DEFAULT NULL AFTER `detailed_desc`",
+            'image_count'          => "INT NOT NULL DEFAULT 0 AFTER `features_json`",
+            'image_1'              => "VARCHAR(255) DEFAULT NULL AFTER `image_count`",
+            'image_2'              => "VARCHAR(255) DEFAULT NULL AFTER `image_1`",
+            'image_3'              => "VARCHAR(255) DEFAULT NULL AFTER `image_2`",
+            'image_4'              => "VARCHAR(255) DEFAULT NULL AFTER `image_3`",
+            'image_5'              => "VARCHAR(255) DEFAULT NULL AFTER `image_4`",
+            'images_text'          => "TEXT DEFAULT NULL AFTER `image_5`",
+            'technical_pdf'        => "VARCHAR(255) DEFAULT NULL AFTER `images_json`",
+            'seller_location'      => "VARCHAR(180) DEFAULT NULL AFTER `seller_company`",
+            'rejection_reason'     => "TEXT DEFAULT NULL AFTER `seller_email`",
+            'approved_at'          => "VARCHAR(64) DEFAULT NULL AFTER `rejection_reason`",
+            'approved_by'          => "VARCHAR(150) DEFAULT NULL AFTER `approved_at`",
+            'updated_at'           => "TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`"
+        ]);
+
+        $ensureColumns($pdo, 'machines', [
+            'product_ref'          => "VARCHAR(64) DEFAULT NULL AFTER `id`",
+            'manufacturer'         => "VARCHAR(150) DEFAULT NULL AFTER `brand`",
+            'manufacturer_country' => "VARCHAR(100) DEFAULT NULL AFTER `manufacturer`",
+            'quantity'             => "VARCHAR(50) DEFAULT '1' AFTER `year`",
+            'price_type'           => "VARCHAR(80) DEFAULT NULL AFTER `value_raw`",
+            'shipping_terms'       => "VARCHAR(120) DEFAULT NULL AFTER `price_type`",
+            'production_capacity'  => "VARCHAR(150) DEFAULT NULL AFTER `hours_run`",
+            'voltage'              => "VARCHAR(100) DEFAULT NULL AFTER `production_capacity`",
+            'state'                => "VARCHAR(100) DEFAULT NULL AFTER `city`",
+            'plant_address'        => "TEXT DEFAULT NULL AFTER `flag`",
+            'image_count'          => "INT NOT NULL DEFAULT 0 AFTER `plant_address`",
+            'image_1'              => "VARCHAR(255) DEFAULT NULL AFTER `image_count`",
+            'image_2'              => "VARCHAR(255) DEFAULT NULL AFTER `image_1`",
+            'image_3'              => "VARCHAR(255) DEFAULT NULL AFTER `image_2`",
+            'image_4'              => "VARCHAR(255) DEFAULT NULL AFTER `image_3`",
+            'image_5'              => "VARCHAR(255) DEFAULT NULL AFTER `image_4`",
+            'images_text'          => "TEXT DEFAULT NULL AFTER `image_5`",
+            'features_text'        => "TEXT DEFAULT NULL AFTER `specs_json`",
+            'technical_pdf'        => "VARCHAR(255) DEFAULT NULL AFTER `detailed_desc`",
+            'seller_company'       => "VARCHAR(200) DEFAULT NULL AFTER `technical_pdf`",
+            'contact_person'       => "VARCHAR(150) DEFAULT NULL AFTER `seller_company`",
+            'seller_phone'         => "VARCHAR(50) DEFAULT NULL AFTER `contact_person`",
+            'seller_email'         => "VARCHAR(150) DEFAULT NULL AFTER `seller_phone`"
+        ]);
+
+        $ensureColumns($pdo, 'user_subscriptions', [
+            'offer_activated_at' => "DATETIME DEFAULT NULL AFTER `start_date`"
+        ]);
+
+        // Pre-seed default plans if empty (strict max 5 photos, video disabled)
         $planSeed = "
         INSERT INTO `membership_plans` (`plan_key`, `name`, `price_inr`, `price_usd`, `listing_limit`, `photo_limit`, `has_video`, `featured_limit`, `analytics_tier`)
         VALUES 
             ('free', 'Free Membership', 0.00, 0.00, 2, 5, 0, 0, 'basic'),
-            ('basic', 'Basic Seller Plan', 999.00, 15.00, 10, 10, 1, 2, 'standard'),
-            ('premium', 'Premium Pro Plan', 2499.00, 35.00, 50, 15, 1, 10, 'advanced'),
-            ('enterprise', 'Enterprise Unlimited', 9999.00, 120.00, 500, 20, 1, 50, 'custom')
-        ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
+            ('basic', 'Basic Seller Plan', 999.00, 15.00, 10, 5, 0, 2, 'standard'),
+            ('premium', 'Premium Pro Plan', 2499.00, 35.00, 50, 5, 0, 10, 'advanced'),
+            ('enterprise', 'Enterprise Unlimited', 9999.00, 120.00, 500, 5, 0, 50, 'custom')
+        ON DUPLICATE KEY UPDATE `name`=VALUES(`name`), `photo_limit`=VALUES(`photo_limit`), `has_video`=VALUES(`has_video`);
         ";
         $pdo->exec($planSeed);
 

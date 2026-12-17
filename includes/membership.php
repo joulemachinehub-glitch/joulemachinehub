@@ -7,33 +7,43 @@ require_once __DIR__ . '/activity.php';
  * Returns available membership subscription plans
  */
 /**
- * Christmas & New Year 3-Month Free Product Upload Offer helper.
- * Active through March 31, 2027 (no payment required to upload machinery).
+ * Christmas & New Year Free Product Upload registration offer window.
+ * Free registrations run through Dec 31, 2026 23:59:59; registrations from Jan 1, 2027 follow paid plans.
  */
-function isHolidayFreeUploadOfferActive(): bool {
-    $now = time();
+function isHolidayFreeUploadOfferActive(?int $nowTs = null): bool {
+    $now = $nowTs ?? time();
     $start = strtotime('2026-12-01 00:00:00');
-    $end = strtotime('2027-03-31 23:59:59');
+    $end = strtotime('2026-12-31 23:59:59');
     return ($now >= $start && $now <= $end);
 }
 
 /**
- * Metadata for the active 3-Month Christmas & New Year Free Upload Offer.
+ * Metadata for the Christmas & New Year Free Upload Offer (valid till Dec 31, 23:59).
  */
 function getHolidayFreeUploadOfferInfo(): array {
     return [
-        'active'        => isHolidayFreeUploadOfferActive(),
-        'badge'         => 'Christmas & New Year Offer',
-        'title'         => '3 Months Free Product Upload',
-        'subtitle'      => 'Upload up to 500 machinery listings with up to 5 photos & brochure PDF FREE for 3 months — No payment required.',
-        'start_date'    => '2026-12-15',
-        'end_date'      => '2027-03-31',
-        'valid_label'   => 'Valid until Mar 31, 2027',
-        'listing_limit' => 500,
-        'photo_limit'   => 5,
-        'has_video'     => false,
-        'price_label'   => 'FREE (No Payment)'
+        'active'           => isHolidayFreeUploadOfferActive(),
+        'badge'            => 'Christmas & New Year Offer',
+        'title'            => '3 Months Free Product Upload',
+        'subtitle'         => 'Free registration & upload till Dec 31, 2026 (23:59) for 3 months from activation. Registrations from Jan 1, 2027 follow the paid process.',
+        'start_date'       => '2026-12-01',
+        'end_date'         => '2026-12-31',
+        'cutoff_label'     => 'Dec 31, 2026 (23:59)',
+        'paid_start_label' => 'Jan 1, 2027',
+        'valid_label'      => 'Register Free till Dec 31, 2026 (23:59)',
+        'listing_limit'    => 500,
+        'photo_limit'      => 5,
+        'has_video'        => false,
+        'price_label'      => 'FREE (No Payment)'
     ];
+}
+
+/**
+ * Hide user dashboard payment sections during the free offer / active 3-month free grant.
+ * Paid-process accounts registering from Jan 1, 2027 onward see full billing & payments.
+ */
+function shouldHideDashboardPaymentsSection(array $userSub): bool {
+    return !empty($userSub['is_holiday_offer']) || isHolidayFreeUploadOfferActive();
 }
 
 function getMembershipPlans() {
@@ -242,13 +252,14 @@ function getUserSubscription($userId) {
 
     if ($holidayActive && $planKey === 'free') {
         $holiday = getHolidayFreeUploadOfferInfo();
+        $defaultOfferEnd = date('Y-m-d H:i:s', strtotime('+3 months'));
         return array_merge($userSub, [
             'plan_name'       => $planMeta['name'],
             'plan_details'    => $planMeta,
             'listing_limit'   => max(intval($planMeta['listing_limit']), $holiday['listing_limit']),
             'photo_limit'     => 5,
             'has_video'       => false,
-            'end_date'        => $holiday['end_date'] . ' 23:59:59',
+            'end_date'        => $defaultOfferEnd,
             'is_active'       => true,
             'is_holiday_offer'=> true
         ]);
@@ -312,22 +323,14 @@ function activateHolidayFreeOfferSubscription(string $userId, ?string $activated
     $pdo = getDbConnection();
     if ($pdo) {
         try {
+            $pdo->prepare("DELETE FROM `user_subscriptions` WHERE `user_id` = ?")->execute([$userId]);
             $stmt = $pdo->prepare("
                 INSERT INTO `user_subscriptions` (
-                    `user_id`, `plan_key`, `plan_name`, `amount_paid`, `currency`,
-                    `payment_gateway`, `txn_id`, `status`, `start_date`, `end_date`
-                ) VALUES (?, ?, ?, 0, 'INR', 'holiday_3m_free_offer', ?, 'active', ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    `plan_key` = VALUES(`plan_key`),
-                    `plan_name` = VALUES(`plan_name`),
-                    `amount_paid` = 0,
-                    `payment_gateway` = VALUES(`payment_gateway`),
-                    `txn_id` = VALUES(`txn_id`),
-                    `status` = 'active',
-                    `start_date` = VALUES(`start_date`),
-                    `end_date` = VALUES(`end_date`)
+                    `user_id`, `plan_key`, `plan_name`, `amount`, `currency`,
+                    `gateway`, `txn_id`, `status`, `start_date`, `offer_activated_at`, `end_date`
+                ) VALUES (?, ?, ?, 0, 'INR', 'holiday_3m_free_offer', ?, 'active', ?, ?, ?)
             ");
-            $stmt->execute([$userId, 'free', $record['plan_name'], $record['txn_id'], $startDate, $endDate]);
+            $stmt->execute([$userId, 'free', $record['plan_name'], $record['txn_id'], $startDate, $startDate, $endDate]);
         } catch (Throwable $e) {
             error_log("Holiday offer DB activation skipped: " . $e->getMessage());
         }
@@ -383,6 +386,22 @@ function activateUserSubscription($userId, $planKey, $amount, $currency = 'INR',
         return $subs;
     }, []);
 
+    $pdo = getDbConnection();
+    if ($pdo) {
+        try {
+            $pdo->prepare("DELETE FROM `user_subscriptions` WHERE `user_id` = ?")->execute([$userId]);
+            $stmtSub = $pdo->prepare("
+                INSERT INTO `user_subscriptions` (
+                    `user_id`, `plan_key`, `plan_name`, `amount`, `currency`,
+                    `gateway`, `txn_id`, `status`, `start_date`, `end_date`
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+            ");
+            $stmtSub->execute([$userId, $planKey, $plan['name'], $amount, $currency, $gateway, $txnId, $startDate, $endDate]);
+        } catch (Throwable $e) {
+            error_log("Subscription DB insert failed: " . $e->getMessage());
+        }
+    }
+
     // Update user record in session & users.json
     if (isset($_SESSION['user'])) {
         $_SESSION['user']['plan'] = $planKey;
@@ -435,6 +454,20 @@ function createPaymentRecord($userId, $type, $title, $amount, $currency = 'INR',
         array_unshift($payments, $record);
         return $payments;
     }, []);
+
+    $pdo = getDbConnection();
+    if ($pdo) {
+        try {
+            $stPay = $pdo->prepare("
+                INSERT INTO `payments` (`invoice_id`, `user_id`, `title`, `type`, `amount`, `currency`, `gateway`, `txn_id`, `status`)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE `status` = VALUES(`status`)
+            ");
+            $stPay->execute([$invoiceId, $userId, $title, $type, $amount, $currency, $gateway, $txnId, $status]);
+        } catch (Throwable $e) {
+            error_log("Payment DB insert failed: " . $e->getMessage());
+        }
+    }
 
     if (function_exists('logUserActivity') && $type !== 'membership') {
         logUserActivity('billing', 'payment_completed', "Completed payment: {$title}", "Invoice: {$invoiceId} | {$currency} {$amount} via {$gateway}", $_SESSION['user'] ?? ['id' => $userId], $invoiceId);
