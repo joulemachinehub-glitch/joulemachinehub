@@ -625,6 +625,33 @@ require_once __DIR__ . '/includes/header.php';
         <p><?php echo htmlspecialchars($profile['logistics']); ?></p>
       </div>
     </div>
+
+    <div class="border-t border-slate-100 pt-4 space-y-2.5">
+      <div class="text-xs font-black uppercase tracking-wider text-slate-800">
+        Explore <?php echo htmlspecialchars($countryName); ?> Country Hub, Industrial Clusters &amp; Categories
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        <?php echo htmlspecialchars($profile['overview']); ?> Equipment listed in <?php echo htmlspecialchars($cityName); ?> undergoes manufacturer plate documentation verification and pre-export crating inspection through our <?php echo htmlspecialchars($countryName); ?> sourcing network.
+      </p>
+      <div class="flex flex-wrap gap-2 text-xs font-bold pt-1">
+        <a href="/<?php echo htmlspecialchars(getCountryUrl($countryName)); ?>" class="px-3 py-1.5 rounded-xl bg-blue-50 text-joule-blue border border-blue-200 hover:bg-blue-100">
+          All <?php echo htmlspecialchars($countryName); ?> Machinery
+        </a>
+        <?php foreach ($cityHubs as $sibCity => $sibMeta): ?>
+          <?php if (strtolower(trim($sibMeta['country'] ?? '')) === strtolower(trim($countryName)) && strtolower(trim($sibCity)) !== strtolower(trim($cityName))): ?>
+            <a href="/<?php echo htmlspecialchars(getCityUrl($sibCity)); ?>" class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 hover:bg-slate-100">
+              <?php echo htmlspecialchars($sibCity); ?> Hub
+            </a>
+          <?php endif; ?>
+        <?php endforeach; ?>
+        <a href="/category" class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 hover:bg-slate-100">
+          All Categories
+        </a>
+        <a href="/blog" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">
+          Inspection &amp; Valuation Guides
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- Frequently Asked Questions -->

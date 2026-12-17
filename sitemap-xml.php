@@ -14,7 +14,9 @@ if (file_exists(__DIR__ . '/data/articles.php')) {
 }
 
 $baseUrl = 'https://joulemachinehub.com';
-$today = date('Y-m-d');
+$catalogModTs = @filemtime(__DIR__ . '/data/machines.php') ?: time();
+$articlesModTs = file_exists(__DIR__ . '/data/articles.php') ? (@filemtime(__DIR__ . '/data/articles.php') ?: $catalogModTs) : $catalogModTs;
+$today = date('Y-m-d', max($catalogModTs, $articlesModTs));
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
@@ -117,7 +119,10 @@ foreach ($machines as $m) {
             ];
         }
     }
-    sitemapUrl($mUrl, '0.9', 'weekly', null, $imgs);
+    $mLastModRaw = $m['updated_at'] ?? $m['created_at'] ?? '';
+    $mLastModTs = $mLastModRaw ? @strtotime((string)$mLastModRaw) : false;
+    $mLastMod = ($mLastModTs && $mLastModTs > 0) ? date('Y-m-d', $mLastModTs) : date('Y-m-d', $catalogModTs);
+    sitemapUrl($mUrl, '0.9', 'weekly', $mLastMod, $imgs);
 }
 
 // 6. Articles / Blog Posts (High-priority indexing with images)
@@ -132,7 +137,8 @@ if (!empty($articles) && is_array($articles)) {
                     'title' => $art['title'] ?? 'Used Machinery Buying Guide'
                 ];
             }
-            sitemapUrl($baseUrl . '/blog/' . $slug, '0.9', 'daily', $today, $artImgs);
+            $artLm = !empty($art['iso_date']) ? substr((string)$art['iso_date'], 0, 10) : date('Y-m-d', $articlesModTs);
+            sitemapUrl($baseUrl . '/blog/' . $slug, '0.9', 'weekly', $artLm, $artImgs);
         }
     }
 }

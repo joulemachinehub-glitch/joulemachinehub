@@ -9,13 +9,18 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
 
 $plans = getMembershipPlans();
 $promos = getFeaturedPromotionPackages();
+$holidayFreePlanWaiver = ($type === 'plan' && function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive());
 
 $itemTitle = 'Plan Upgrade';
 $amount = 999;
 $description = '';
 
 if ($type === 'plan') {
-    if (isset($plans[$key])) {
+    if ($holidayFreePlanWaiver) {
+        $itemTitle = 'Christmas & New Year 3-Month Free Upload Pass';
+        $amount = 0;
+        $description = 'Up to 500 Machine Listings & 20 Photos FREE until March 31, 2027 (No Payment Required)';
+    } elseif (isset($plans[$key])) {
         $p = $plans[$key];
         $itemTitle = $p['name'];
         $amount = ($curr === 'USD') ? $p['price_usd'] : $p['price_inr'];
@@ -67,9 +72,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 </div>
 
 <div class="max-w-4xl mx-auto py-4 space-y-6">
+
+  <?php if ($holidayFreePlanWaiver): ?>
+    <div class="p-5 sm:p-6 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-emerald-950 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-gift"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-emerald-950">No Payment Required — 3 Months Free Upload Offer Active!</h2>
+          <p class="text-xs text-emerald-800 mt-1">
+            Under our Christmas &amp; New Year offer, your seller account already includes up to 500 free machine uploads with zero payment or checkout needed.
+          </p>
+        </div>
+      </div>
+      <a href="add-machine.php" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-3 rounded-xl shadow-md shrink-0 inline-flex items-center justify-center gap-2 whitespace-nowrap">
+        <span>Upload Machine Free</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  <?php endif; ?>
   
   <div>
-    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Complete Your Payment</h1>
+    <h1 class="text-2xl font-black text-slate-900 tracking-tight"><?php echo $holidayFreePlanWaiver ? 'Free Holiday Upload Pass (₹0)' : 'Complete Your Payment'; ?></h1>
     <p class="text-xs text-slate-500">Secure checkout for Joule Machine Hub seller subscriptions &amp; promotions.</p>
   </div>
 

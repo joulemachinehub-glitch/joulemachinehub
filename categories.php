@@ -52,8 +52,8 @@ foreach ($categoryMap as $slug => $cat) {
         '@type' => 'ListItem',
         'position' => $pos++,
         'name' => $cat['name'],
-        'url' => $protocol . $host . '/' . getCategoryUrl($cat['name']),
-        'image' => !empty($cat['image']) ? ($protocol . $host . '/' . ltrim($cat['image'], '/')) : null
+        'url' => $canonicalBase . '/' . ltrim(getCategoryUrl($cat['name']), '/'),
+        'image' => !empty($cat['image']) ? ($canonicalBase . '/' . ltrim($cat['image'], '/')) : null
     ];
 }
 
@@ -87,7 +87,7 @@ $jsonLd = [
             'isPartOf' => [
                 '@type' => 'WebSite',
                 'name' => 'Joule Machine Hub',
-                'url' => $protocol . $host . '/'
+                'url' => $canonicalBase . '/'
             ]
         ],
         [
@@ -97,7 +97,7 @@ $jsonLd = [
                     '@type' => 'ListItem',
                     'position' => 1,
                     'name' => 'Home',
-                    'item' => $protocol . $host . '/'
+                    'item' => $canonicalBase . '/'
                 ],
                 [
                     '@type' => 'ListItem',

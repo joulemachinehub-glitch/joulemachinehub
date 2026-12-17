@@ -7,6 +7,7 @@ $canonicalUrl = $protocol . $host . "/register";
 $pageRobots = "noindex, nofollow, noarchive, nosnippet";
 
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/membership.php';
 require_once __DIR__ . '/data/machines.php';
 
 $error = '';
@@ -32,9 +33,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $password        = isset($_POST['password']) ? trim($_POST['password']) : '';
     $confirmPassword = isset($_POST['confirm_password']) ? trim($_POST['confirm_password']) : '';
     $terms           = isset($_POST['terms']) ? true : false;
+    $offerAck        = !empty($_POST['offer_acknowledged']);
+    $holidayActive   = function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive();
     $role            = 'seller';
 
-    if (empty($name) || empty($company) || empty($email) || empty($phone) || empty($country) || empty($password) || empty($confirmPassword)) {
+    if ($holidayActive && !$offerAck) {
+        $error = 'Please acknowledge the 3-Month Free Offer terms before creating your account.';
+    } elseif (empty($name) || empty($company) || empty($email) || empty($phone) || empty($country) || empty($password) || empty($confirmPassword)) {
         $error = 'Please fill in all required personal and company fields marked with (*).';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Please enter a valid business email address.';
@@ -49,16 +54,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } else {
         $finalCity = $city ?: ($state ?: $country);
         $regPayload = [
-            'name'     => $name,
-            'company'  => $company,
-            'email'    => $email,
-            'phone'    => $phone,
-            'role'     => 'seller',
-            'country'  => $country,
-            'state'    => $state,
-            'city'     => $finalCity,
-            'password' => $password,
-            'gst'      => $_POST['gst'] ?? ''
+            'name'               => $name,
+            'company'            => $company,
+            'email'              => $email,
+            'phone'              => $phone,
+            'role'               => 'seller',
+            'country'            => $country,
+            'state'              => $state,
+            'city'               => $finalCity,
+            'password'           => $password,
+            'gst'                => $_POST['gst'] ?? '',
+            'offer_acknowledged' => $offerAck ? 1 : 0,
+            'offer_activated_at' => date('Y-m-d H:i:s')
         ];
         
         $otpResult = generateSellerRegistrationOtp($regPayload);
@@ -105,6 +112,19 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </div>
 
+      <?php if (function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive()): ?>
+      <!-- Christmas & New Year 3 Months Free Product Upload Banner -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-amber-50 border-2 border-emerald-300 text-emerald-950 text-xs flex items-start gap-3">
+        <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">
+          <i class="fa-solid fa-gift"></i>
+        </div>
+        <div class="leading-relaxed">
+          <span class="font-black text-emerald-900 block">Christmas &amp; New Year Offer — 3 Months Free Product Upload:</span>
+          Upload your industrial machinery completely <strong>FREE (No Payment Required)</strong> until <strong>March 31, 2027</strong>. Every submission goes to Admin review and publishes live upon approval.
+        </div>
+      </div>
+      <?php endif; ?>
+
       <?php if (!empty($error)): ?>
         <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-3">
           <i class="fa-solid fa-circle-exclamation text-base shrink-0"></i>
@@ -112,7 +132,8 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       <?php endif; ?>
 
-      <form action="register.php" method="POST" class="space-y-4">
+      <form id="registerPageForm" action="register.php" method="POST" class="space-y-4">
+        <input type="hidden" id="regPageOfferAck" name="offer_acknowledged" value="<?php echo (!empty($_POST['offer_acknowledged']) || !empty($_GET['offer_ack'])) ? '1' : ''; ?>">
         
         <!-- Row 1: Full Name & Company Name -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1009,6 +1030,25 @@ document.addEventListener('DOMContentLoaded', () => {
     autoDetectLocation(false);
   }
   updatePreview();
+
+  const ackInput = document.getElementById('regPageOfferAck');
+  const regForm = document.getElementById('registerPageForm');
+  const shouldGate = <?php echo (function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive()) ? 'true' : 'false'; ?>;
+  const alreadyAckOnPage = (ackInput && ackInput.value === '1');
+  const alreadyAckSession = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('jmh_holiday_offer_ack') === '1');
+  if (shouldGate && !alreadyAckOnPage && !alreadyAckSession && typeof window.openHolidayOfferModal === 'function') {
+    window.openHolidayOfferModal({ targetMode: 'page' });
+  } else if (shouldGate && ackInput && ackInput.value !== '1' && alreadyAckSession) {
+    ackInput.value = '1';
+  }
+  if (shouldGate && regForm) {
+    regForm.addEventListener('submit', function(ev) {
+      if (ackInput && ackInput.value !== '1' && typeof window.openHolidayOfferModal === 'function') {
+        ev.preventDefault();
+        window.openHolidayOfferModal({ targetMode: 'page' });
+      }
+    });
+  }
 });
 </script>
 

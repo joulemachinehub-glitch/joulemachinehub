@@ -171,12 +171,23 @@ class JmhMailer {
         $plainContent .= "==========================================\n";
         $plainContent .= "$summaryText\n\n";
 
+        $adminActionUrl = '';
         foreach ($leadData as $key => $val) {
             if (empty($val) || is_array($val) || in_array(strtolower(trim((string)$key)), ['machine id', 'machine_id'], true)) continue;
             $valStr = (string)$val;
+            if (preg_match('~^https?://[^\s<>"\']+/admin(?:\?[^\s<>"\']*)?$~i', trim($valStr))) {
+                $adminActionUrl = trim($valStr);
+                $safeUrl = htmlspecialchars($adminActionUrl, ENT_QUOTES, 'UTF-8');
+                $valHtml = "<a href='{$safeUrl}' style='color: #0284c7; font-weight: 700; text-decoration: underline;'>{$safeUrl}</a>";
+            } elseif (preg_match('~^https?://[^\s<>"\']+$~i', trim($valStr))) {
+                $safeUrl = htmlspecialchars(trim($valStr), ENT_QUOTES, 'UTF-8');
+                $valHtml = "<a href='{$safeUrl}' style='color: #0284c7; text-decoration: underline;'>{$safeUrl}</a>";
+            } else {
+                $valHtml = nl2br(htmlspecialchars($valStr));
+            }
             $rows[] = [
                 'label'     => (string)$key,
-                'valueHtml' => nl2br(htmlspecialchars($valStr))
+                'valueHtml' => $valHtml
             ];
             $plainContent .= "$key: $valStr\n";
         }
@@ -187,9 +198,16 @@ class JmhMailer {
         if ($clientEmail !== '' && filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
             $plainContent .= "Reply Email: mailto:$clientEmail\n";
         }
+        if ($adminActionUrl !== '') {
+            $plainContent .= "Open Admin Approvals Portal: $adminActionUrl\n";
+        }
         $plainContent .= "\nDelivered from: https://joulemachinehub.com\n";
 
         $actionButtons = [];
+        if ($adminActionUrl !== '') {
+            $safeAdminHref = htmlspecialchars($adminActionUrl, ENT_QUOTES, 'UTF-8');
+            $actionButtons[] = "<a href='{$safeAdminHref}' style='display: inline-block; background: #facc15; color: #0d2847; font-weight: 900; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px; border: 1px solid #eab308;'>Open Admin Approvals &amp; Publish</a>";
+        }
         if (!empty($cleanPhone)) {
             $whatsappUrl = "https://wa.me/" . $cleanPhone;
             $actionButtons[] = "<a href='{$whatsappUrl}' style='display: inline-block; background: #16a34a; color: #ffffff; font-weight: 800; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px;'>Reply Directly on WhatsApp ({$cleanPhone})</a>";

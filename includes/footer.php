@@ -78,6 +78,9 @@
               <a href="/category/used-plastic-injection-molding" class="hover:text-white transition-colors block">Injection Molding</a>
             </li>
             <li>
+              <a href="/category/used-heavy-piling-drilling" class="hover:text-white transition-colors block">Piling &amp; Drilling</a>
+            </li>
+            <li>
               <a href="/category/used-filling-packaging-machinery" class="hover:text-white transition-colors block">Packaging Machines</a>
             </li>
             <li class="pt-1">
@@ -99,15 +102,15 @@
             <li><a href="/city/nagoya" class="hover:text-white transition-colors block">Nagoya</a></li>
             <li><a href="/city/osaka" class="hover:text-white transition-colors block">Osaka</a></li>
             <li><a href="/city/tokyo" class="hover:text-white transition-colors block">Tokyo</a></li>
-            <li><a href="/city/kyoto" class="hover:text-white transition-colors block">Kyoto</a></li>
+            <li><a href="/city/yokohama" class="hover:text-white transition-colors block">Yokohama</a></li>
             <li><a href="/city/shanghai" class="hover:text-white transition-colors block">Shanghai</a></li>
+            <li><a href="/city/shenzhen" class="hover:text-white transition-colors block">Shenzhen</a></li>
             <li><a href="/city/ningbo" class="hover:text-white transition-colors block">Ningbo</a></li>
             <li><a href="/city/singapore" class="hover:text-white transition-colors block">Singapore</a></li>
             <li><a href="/city/kuala-lumpur" class="hover:text-white transition-colors block">Kuala Lumpur</a></li>
             <li><a href="/city/dusseldorf" class="hover:text-white transition-colors block">Düsseldorf</a></li>
             <li><a href="/city/taichung" class="hover:text-white transition-colors block">Taichung</a></li>
             <li><a href="/city/incheon" class="hover:text-white transition-colors block">Incheon</a></li>
-            <li><a href="/city/como" class="hover:text-white transition-colors block">Como</a></li>
           </ul>
           <div class="pt-1">
             <a href="/sitemap.php#city-hubs" class="text-joule-yellow hover:text-amber-300 font-bold inline-flex items-center gap-1 transition-colors text-xs">
@@ -149,6 +152,30 @@
         </div>
 
       </div>
+
+      <!-- Global Country Hubs & OEM Manufacturers Quick Links Strip (Crawl Graph Reinforcement) -->
+      <div class="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span class="text-white font-bold uppercase tracking-wider shrink-0">Country Hubs:</span>
+          <a href="/country/japan" class="hover:text-joule-yellow transition-colors">Japan</a>
+          <a href="/country/china" class="hover:text-joule-yellow transition-colors">China</a>
+          <a href="/country/singapore" class="hover:text-joule-yellow transition-colors">Singapore</a>
+          <a href="/country/taiwan" class="hover:text-joule-yellow transition-colors">Taiwan</a>
+          <a href="/country/germany" class="hover:text-joule-yellow transition-colors">Germany</a>
+          <a href="/country/switzerland" class="hover:text-joule-yellow transition-colors">Switzerland</a>
+          <a href="/country/south-korea" class="hover:text-joule-yellow transition-colors">South Korea</a>
+          <a href="/country/italy" class="hover:text-joule-yellow transition-colors">Italy</a>
+          <a href="/country/malaysia" class="hover:text-joule-yellow transition-colors">Malaysia</a>
+        </div>
+        <div class="flex flex-wrap items-center md:justify-end gap-x-3 gap-y-1.5">
+          <span class="text-white font-bold uppercase tracking-wider shrink-0">OEM Hubs:</span>
+          <a href="/manufacturer/komatsu" class="hover:text-joule-yellow transition-colors">Komatsu</a>
+          <a href="/manufacturer/amada" class="hover:text-joule-yellow transition-colors">Amada</a>
+          <a href="/manufacturer/dingli" class="hover:text-joule-yellow transition-colors">Dingli</a>
+          <a href="/manufacturer/haitian" class="hover:text-joule-yellow transition-colors">Haitian</a>
+          <a href="/sitemap.php" class="text-joule-yellow hover:underline font-bold">HTML Sitemap</a>
+        </div>
+      </div>
     </div>
 
     <!-- BOTTOM COPYRIGHT, COMMUNITY & CREDITS STRIP -->
@@ -180,6 +207,30 @@
             <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-amber-400/90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
           </span>
         </a>
+      </div>
+
+      <!-- Global Country Hubs & OEM Manufacturers Quick Links Strip (Crawl Graph Reinforcement) -->
+      <div class="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span class="text-white font-bold uppercase tracking-wider shrink-0">Country Hubs:</span>
+          <a href="/country/japan" class="hover:text-joule-yellow transition-colors">Japan</a>
+          <a href="/country/china" class="hover:text-joule-yellow transition-colors">China</a>
+          <a href="/country/singapore" class="hover:text-joule-yellow transition-colors">Singapore</a>
+          <a href="/country/taiwan" class="hover:text-joule-yellow transition-colors">Taiwan</a>
+          <a href="/country/germany" class="hover:text-joule-yellow transition-colors">Germany</a>
+          <a href="/country/switzerland" class="hover:text-joule-yellow transition-colors">Switzerland</a>
+          <a href="/country/south-korea" class="hover:text-joule-yellow transition-colors">South Korea</a>
+          <a href="/country/italy" class="hover:text-joule-yellow transition-colors">Italy</a>
+          <a href="/country/malaysia" class="hover:text-joule-yellow transition-colors">Malaysia</a>
+        </div>
+        <div class="flex flex-wrap items-center md:justify-end gap-x-3 gap-y-1.5">
+          <span class="text-white font-bold uppercase tracking-wider shrink-0">OEM Hubs:</span>
+          <a href="/manufacturer/komatsu" class="hover:text-joule-yellow transition-colors">Komatsu</a>
+          <a href="/manufacturer/amada" class="hover:text-joule-yellow transition-colors">Amada</a>
+          <a href="/manufacturer/dingli" class="hover:text-joule-yellow transition-colors">Dingli</a>
+          <a href="/manufacturer/haitian" class="hover:text-joule-yellow transition-colors">Haitian</a>
+          <a href="/sitemap.php" class="text-joule-yellow hover:underline font-bold">HTML Sitemap</a>
+        </div>
       </div>
     </div>
 
@@ -596,6 +647,182 @@
       </button>
     <?php endif; ?>
   </aside>
+<?php endif; ?>
+
+<?php
+if (!function_exists('isHolidayFreeUploadOfferActive') && file_exists(__DIR__ . '/membership.php')) {
+    require_once __DIR__ . '/membership.php';
+}
+$showHolidayOfferRegPopups = (
+    function_exists('isHolidayFreeUploadOfferActive')
+    && isHolidayFreeUploadOfferActive()
+    && !(function_exists('isLoggedIn') && isLoggedIn())
+);
+?>
+<?php if ($showHolidayOfferRegPopups): ?>
+  <!-- 4. CHRISTMAS & NEW YEAR 3 MONTHS FREE OFFER ACKNOWLEDGEMENT POPUP (STEP 1) -->
+  <div id="holidayOfferAckModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="holidayOfferModalTitle">
+    <div class="fixed inset-0 bg-slate-950/75" onclick="closeHolidayOfferModal()"></div>
+    <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-yellow max-h-[92vh] flex flex-col">
+      <!-- Top Festive Header -->
+      <div class="bg-gradient-to-br from-joule-blue via-[#0d2d57] to-slate-900 text-white p-5 sm:p-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
+        <button type="button" onclick="closeHolidayOfferModal()" aria-label="Close offer popup" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer text-sm">
+          ✕
+        </button>
+        <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider mb-2.5">
+          <i class="fa-solid fa-gift"></i>
+          <span>Christmas &amp; New Year Special Offer</span>
+        </div>
+        <div id="holidayOfferModalTitle" class="text-3xl sm:text-4xl font-black text-joule-yellow tracking-tight leading-none">
+          3 MONTHS FREE
+        </div>
+        <div class="text-sm sm:text-base font-extrabold text-white mt-1.5">
+          Product Listing &amp; Upload
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-slate-700">
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed text-center font-medium">
+          Enjoy 3 months of free product listing and upload on <strong class="text-joule-blue">Joule Machine Hub</strong>, starting from your offer activation date.
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="text-xs font-black uppercase tracking-wider text-joule-blue flex items-center gap-1.5">
+            <i class="fa-solid fa-file-contract text-amber-500"></i>
+            <span>Offer Terms</span>
+          </div>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-700 leading-relaxed font-medium">
+            <li>Product listing and upload are free for the first 3 months.</li>
+            <li>The free period starts from the offer activation date.</li>
+            <li>After 3 months, applicable subscription or listing charges will apply.</li>
+            <li>You can choose a paid plan to continue listing your products.</li>
+          </ol>
+        </div>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer text-xs text-slate-800 font-semibold select-none">
+          <input
+            type="checkbox"
+            id="holidayOfferAgreeCheck"
+            onchange="toggleHolidayOfferAgree()"
+            class="w-4 h-4 rounded text-emerald-600 border-slate-400 focus:ring-emerald-500 mt-0.5 shrink-0 cursor-pointer"
+          >
+          <span>I have read and agree to the above offer terms.</span>
+        </label>
+
+        <div class="space-y-2 pt-1 text-center">
+          <button
+            type="button"
+            id="holidayOfferContinueBtn"
+            onclick="acknowledgeHolidayOfferAndContinue()"
+            disabled
+            class="w-full bg-slate-200 text-slate-400 font-black text-sm py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-not-allowed"
+          >
+            <span>Acknowledge &amp; Continue</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+          <p class="text-[11px] font-semibold text-slate-500">
+            Registration will open after acknowledgement.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. REGISTRATION POPUP MODAL (STEP 2 AFTER ACKNOWLEDGEMENT) -->
+  <div id="registerPopupModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="registerPopupModalTitle">
+    <div class="fixed inset-0 bg-slate-950/75" onclick="closeRegisterPopupModal()"></div>
+    <div class="relative z-10 bg-white rounded-3xl max-w-xl w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-yellow max-h-[92vh] flex flex-col">
+      <div class="bg-joule-blue text-white p-5 sm:p-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
+        <button type="button" onclick="closeRegisterPopupModal()" aria-label="Close registration popup" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer text-sm">
+          ✕
+        </button>
+        <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-2">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>3 Months Free Offer Acknowledged</span>
+        </div>
+        <h3 id="registerPopupModalTitle" class="text-xl sm:text-2xl font-black text-white leading-tight">Create Company Account</h3>
+        <p class="text-[11px] text-blue-200 mt-1">Register your verified industrial seller account — 6-digit Email OTP sent after submit.</p>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div id="regModalError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+        <form id="registerPopupForm" action="/register.php" method="POST" onsubmit="return validateRegisterPopupForm(event)" class="space-y-3.5">
+          <input type="hidden" name="offer_acknowledged" id="regPopupOfferAck" value="1">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name <span class="text-red-500">*</span></label>
+              <input type="text" name="name" required placeholder="e.g. Rajesh Kumar" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Company Name <span class="text-red-500">*</span></label>
+              <input type="text" name="company" required placeholder="e.g. Precision Forge Tech Ltd" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Email Address <span class="text-red-500">*</span></label>
+              <input type="email" name="email" required placeholder="name@company.com" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Mobile Number <span class="text-red-500">*</span></label>
+              <input type="tel" name="phone" required placeholder="+91 98765 43210" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Country <span class="text-red-500">*</span></label>
+              <select id="regModalCountry" name="country" required class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold bg-white">
+                <option value="">Select Country *</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">State / Province <span class="text-red-500">*</span></label>
+              <select id="regModalState" name="state" required class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold bg-white">
+                <option value="">Select State *</option>
+              </select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">City <span class="text-red-500">*</span></label>
+              <select id="regModalCity" name="city" required class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold bg-white">
+                <option value="">Select City *</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Password <span class="text-red-500">*</span></label>
+              <input type="password" id="regModalPass" name="password" minlength="6" required placeholder="Min 6 characters" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Confirm Password <span class="text-red-500">*</span></label>
+              <input type="password" id="regModalConfirmPass" name="confirm_password" minlength="6" required placeholder="Re-enter password" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus:border-joule-blue">
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2 cursor-pointer text-xs text-slate-600">
+            <input type="checkbox" name="terms" value="1" required class="w-4 h-4 rounded text-blue-600 border-slate-300 mt-0.5 shrink-0">
+            <span>I agree to the <a href="/#faqs" class="text-blue-600 underline font-bold">Terms &amp; Conditions</a> and <a href="/#faqs" class="text-blue-600 underline font-bold">Privacy Policy</a> of Joule Machine Hub.</span>
+          </label>
+
+          <button type="submit" class="w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-sm py-3.5 px-6 rounded-2xl shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Create Account</span>
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-200 text-center text-xs text-slate-600">
+          Already have an account?
+          <a href="/login.php" rel="nofollow" class="text-blue-600 hover:text-blue-800 font-black ml-1">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
 <?php endif; ?>
 
   <!-- Pre-indexed Lightweight Machine Dataset for Ultra-Fast Modal Execution -->

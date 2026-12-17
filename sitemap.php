@@ -450,14 +450,25 @@ arsort($uniqueBrands);
     <div class="flex flex-wrap gap-2">
       <?php foreach ($uniqueBrands as $bName => $bCount): ?>
         <?php
-          $brandMachine = null;
-          foreach ($machines as $bm) {
-            if (isset($bm['brand']) && strtolower(trim($bm['brand'])) === strtolower(trim($bName))) {
-              $brandMachine = $bm;
+          $brandSlug = '';
+          foreach (['komatsu', 'amada', 'dingli', 'haitian'] as $knownSlug) {
+            if (stripos($bName, $knownSlug) !== false) {
+              $brandSlug = $knownSlug;
               break;
             }
           }
-          $brandUrl = $brandMachine ? getMachineUrl($brandMachine) : ('category/' . strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $bName)));
+          if ($brandSlug !== '') {
+            $brandUrl = '/manufacturer/' . $brandSlug;
+          } else {
+            $brandMachine = null;
+            foreach ($machines as $bm) {
+              if (isset($bm['brand']) && strtolower(trim($bm['brand'])) === strtolower(trim($bName))) {
+                $brandMachine = $bm;
+                break;
+              }
+            }
+            $brandUrl = $brandMachine ? ('/' . ltrim(getMachineUrl($brandMachine), '/')) : ('/category/' . strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $bName)));
+          }
         ?>
         <a 
           href="<?php echo htmlspecialchars($brandUrl); ?>" 

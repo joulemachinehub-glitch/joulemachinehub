@@ -391,6 +391,9 @@ if ($listingStatus === 'active') {
         $GLOBALS['machines'][] = $newMachine;
     }
     regenerateStaticSitemap();
+    if (!headers_sent()) {
+        header('X-LiteSpeed-Purge: *');
+    }
 } else {
     // Notify admin when submitted by non-admin seller
     notifyAdminProductPendingApproval($newMachine, 'product_submitted');

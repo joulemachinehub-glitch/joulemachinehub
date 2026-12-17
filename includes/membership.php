@@ -6,30 +6,67 @@ require_once __DIR__ . '/activity.php';
 /**
  * Returns available membership subscription plans
  */
+/**
+ * Christmas & New Year 3-Month Free Product Upload Offer helper.
+ * Active through March 31, 2027 (no payment required to upload machinery).
+ */
+function isHolidayFreeUploadOfferActive(): bool {
+    $now = time();
+    $start = strtotime('2026-12-01 00:00:00');
+    $end = strtotime('2027-03-31 23:59:59');
+    return ($now >= $start && $now <= $end);
+}
+
+/**
+ * Metadata for the active 3-Month Christmas & New Year Free Upload Offer.
+ */
+function getHolidayFreeUploadOfferInfo(): array {
+    return [
+        'active'        => isHolidayFreeUploadOfferActive(),
+        'badge'         => 'Christmas & New Year Offer',
+        'title'         => '3 Months Free Product Upload',
+        'subtitle'      => 'Upload up to 500 machinery listings with 20 HD photos, video & technical PDF FREE for 3 months — No payment required.',
+        'start_date'    => '2026-12-15',
+        'end_date'      => '2027-03-31',
+        'valid_label'   => 'Valid until Mar 31, 2027',
+        'listing_limit' => 500,
+        'photo_limit'   => 20,
+        'has_video'     => true,
+        'price_label'   => 'FREE (No Payment)'
+    ];
+}
+
 function getMembershipPlans() {
+    $holidayActive = isHolidayFreeUploadOfferActive();
     return [
         'free' => [
             'key'            => 'free',
-            'name'           => 'Free Membership',
-            'tagline'        => 'Ideal for small workshops & starter sellers',
+            'name'           => $holidayActive ? 'Christmas & New Year Free Offer' : 'Free Membership',
+            'tagline'        => $holidayActive ? '3 Months Free Unlimited Upload Offer — No Payment Required' : 'Ideal for small workshops & starter sellers',
             'price_inr'      => 0,
             'price_usd'      => 0,
-            'billing_period' => 'Forever Free',
-            'badge'          => 'Current Plan',
-            'badge_color'    => 'bg-slate-100 text-slate-700 border-slate-300',
-            'listing_limit'  => 2,
-            'photo_limit'    => 5,
-            'has_video'      => false,
+            'billing_period' => $holidayActive ? '3 Months Free (No Payment)' : 'Forever Free',
+            'badge'          => $holidayActive ? '3 Months Free' : 'Current Plan',
+            'badge_color'    => $holidayActive ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-700 border-slate-300',
+            'listing_limit'  => $holidayActive ? 500 : 2,
+            'photo_limit'    => $holidayActive ? 20 : 5,
+            'has_video'      => $holidayActive ? true : false,
             'featured_limit' => 0,
-            'analytics_tier' => 'Basic',
-            'features'       => [
+            'analytics_tier' => $holidayActive ? 'Full Access' : 'Basic',
+            'features'       => $holidayActive ? [
+                'Up to 500 machine listings FREE',
+                '20 HD photos + Video + Spec PDF per machine',
+                'No payment or card required (3 months)',
+                'Direct buyer RFQ notifications',
+                'Admin review & live site publishing'
+            ] : [
                 '2 machine listings',
                 '5 photos per machine',
                 'Basic enquiry management',
                 'Direct buyer RFQ routing',
                 'Standard search listing'
             ],
-            'button_text'    => 'Current Plan',
+            'button_text'    => $holidayActive ? 'Active Free Offer' : 'Current Plan',
             'popular'        => false
         ],
         'basic' => [
@@ -183,14 +220,118 @@ function getUserSubscription($userId) {
 
     $planKey = $userSub['plan_key'] ?? 'free';
     $planMeta = $plans[$planKey] ?? $plans['free'];
+    $holidayActive = isHolidayFreeUploadOfferActive();
+
+    $hasPersonalHolidayGrant = (($userSub['gateway'] ?? '') === 'holiday_3m_free_offer' || !empty($userSub['offer_activated_at']));
+    if ($hasPersonalHolidayGrant && $planKey === 'free') {
+        $grantEndTs = strtotime((string)($userSub['end_date'] ?? ''));
+        $grantValid = ($grantEndTs !== false && $grantEndTs > time());
+        $holiday = getHolidayFreeUploadOfferInfo();
+        return array_merge($userSub, [
+            'plan_name'          => $grantValid ? $planMeta['name'] : 'Free Membership',
+            'plan_details'       => $planMeta,
+            'listing_limit'      => $grantValid ? max(intval($planMeta['listing_limit']), $holiday['listing_limit']) : 2,
+            'photo_limit'        => $grantValid ? max(intval($planMeta['photo_limit']), $holiday['photo_limit']) : 5,
+            'has_video'          => $grantValid,
+            'end_date'           => $userSub['end_date'],
+            'offer_activated_at' => $userSub['offer_activated_at'] ?? ($userSub['start_date'] ?? date('Y-m-d H:i:s')),
+            'is_active'          => $grantValid,
+            'is_holiday_offer'   => $grantValid
+        ]);
+    }
+
+    if ($holidayActive && $planKey === 'free') {
+        $holiday = getHolidayFreeUploadOfferInfo();
+        return array_merge($userSub, [
+            'plan_name'       => $planMeta['name'],
+            'plan_details'    => $planMeta,
+            'listing_limit'   => max(intval($planMeta['listing_limit']), $holiday['listing_limit']),
+            'photo_limit'     => max(intval($planMeta['photo_limit']), $holiday['photo_limit']),
+            'has_video'       => true,
+            'end_date'        => $holiday['end_date'] . ' 23:59:59',
+            'is_active'       => true,
+            'is_holiday_offer'=> true
+        ]);
+    }
 
     return array_merge($userSub, [
-        'plan_details'  => $planMeta,
-        'listing_limit' => $planMeta['listing_limit'],
-        'photo_limit'   => $planMeta['photo_limit'],
-        'has_video'     => $planMeta['has_video'],
-        'is_active'     => ($userSub['status'] === 'active' && strtotime($userSub['end_date']) > time())
+        'plan_details'     => $planMeta,
+        'listing_limit'    => $holidayActive ? max(intval($planMeta['listing_limit']), 500) : $planMeta['listing_limit'],
+        'photo_limit'      => $holidayActive ? max(intval($planMeta['photo_limit']), 20) : $planMeta['photo_limit'],
+        'has_video'        => $holidayActive ? true : $planMeta['has_video'],
+        'is_active'        => ($userSub['status'] === 'active' && strtotime($userSub['end_date']) > time()),
+        'is_holiday_offer' => $holidayActive
     ]);
+}
+
+/**
+ * Activate a 3-Month Free Holiday Offer pass starting on the user's exact offer activation date.
+ */
+function activateHolidayFreeOfferSubscription(string $userId, ?string $activatedAt = null): array {
+    $startTs = ($activatedAt && strtotime($activatedAt) !== false) ? strtotime($activatedAt) : time();
+    $startDate = date('Y-m-d H:i:s', $startTs);
+    $endDate = date('Y-m-d H:i:s', strtotime('+3 months', $startTs));
+    $plans = getMembershipPlans();
+    $freePlan = $plans['free'] ?? [];
+
+    $record = [
+        'user_id'            => $userId,
+        'plan_key'           => 'free',
+        'plan_name'          => $freePlan['name'] ?? 'Christmas & New Year Free Offer (3 Months)',
+        'amount'             => 0,
+        'currency'           => 'INR',
+        'gateway'            => 'holiday_3m_free_offer',
+        'txn_id'             => 'FREE-3M-' . date('Ymd', $startTs),
+        'status'             => 'active',
+        'start_date'         => $startDate,
+        'end_date'           => $endDate,
+        'offer_activated_at' => $startDate,
+        'updated_at'         => date('Y-m-d H:i:s')
+    ];
+
+    $subFile = __DIR__ . '/../data/subscriptions.json';
+    $subs = file_exists($subFile) ? (json_decode(@file_get_contents($subFile), true) ?: []) : [];
+    $updated = false;
+    foreach ($subs as &$s) {
+        if ((string)($s['user_id'] ?? '') === $userId) {
+            if (($s['gateway'] ?? '') === 'holiday_3m_free_offer' || ($s['plan_key'] ?? 'free') === 'free') {
+                $s = $record;
+            }
+            $updated = true;
+            break;
+        }
+    }
+    unset($s);
+    if (!$updated) {
+        $subs[] = $record;
+    }
+    @file_put_contents($subFile, json_encode($subs, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+    $pdo = getDbConnection();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO `user_subscriptions` (
+                    `user_id`, `plan_key`, `plan_name`, `amount_paid`, `currency`,
+                    `payment_gateway`, `txn_id`, `status`, `start_date`, `end_date`
+                ) VALUES (?, ?, ?, 0, 'INR', 'holiday_3m_free_offer', ?, 'active', ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    `plan_key` = VALUES(`plan_key`),
+                    `plan_name` = VALUES(`plan_name`),
+                    `amount_paid` = 0,
+                    `payment_gateway` = VALUES(`payment_gateway`),
+                    `txn_id` = VALUES(`txn_id`),
+                    `status` = 'active',
+                    `start_date` = VALUES(`start_date`),
+                    `end_date` = VALUES(`end_date`)
+            ");
+            $stmt->execute([$userId, 'free', $record['plan_name'], $record['txn_id'], $startDate, $endDate]);
+        } catch (Throwable $e) {
+            error_log("Holiday offer DB activation skipped: " . $e->getMessage());
+        }
+    }
+
+    return ['success' => true, 'subscription' => $record];
 }
 
 /**

@@ -129,52 +129,7 @@ $jsonLd = [
                 'bestRating' => '5',
                 'worstRating' => '1'
             ],
-            'review' => $schemaReviews,
-            'offers' => [
-                '@type' => 'Offer',
-                'url' => $canonicalUrl,
-                'itemCondition' => $schemaCondition,
-                'availability' => 'https://schema.org/InStock',
-                'hasMerchantReturnPolicy' => [
-                    '@type' => 'MerchantReturnPolicy',
-                    'applicableCountry' => $machine['country_code'] ?? 'IN',
-                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-                    'merchantReturnDays' => 14,
-                    'returnMethod' => 'https://schema.org/ReturnByMail',
-                    'returnFees' => 'https://schema.org/FreeReturn'
-                ],
-                'shippingDetails' => [
-                    '@type' => 'OfferShippingDetails',
-                    'shippingDestination' => [
-                        '@type' => 'DefinedRegion',
-                        'addressCountry' => $machine['country_code'] ?? 'IN'
-                    ],
-                    'deliveryTime' => [
-                        '@type' => 'ShippingDeliveryTime',
-                        'handlingTime' => [
-                            '@type' => 'QuantitativeValue',
-                            'minValue' => 2,
-                            'maxValue' => 5,
-                            'unitCode' => 'd'
-                        ],
-                        'transitTime' => [
-                            '@type' => 'QuantitativeValue',
-                            'minValue' => 5,
-                            'maxValue' => 15,
-                            'unitCode' => 'd'
-                        ]
-                    ]
-                ],
-                'seller' => [
-                    '@type' => 'Organization',
-                    'name' => $sellerName,
-                    'address' => [
-                        '@type' => 'PostalAddress',
-                        'addressLocality' => $machine['city'],
-                        'addressCountry' => $machine['country_code'] ?? 'IN'
-                    ]
-                ]
-            ]
+            'review' => $schemaReviews
         ],
         [
             '@type' => 'BreadcrumbList',
@@ -471,7 +426,24 @@ require_once __DIR__ . '/includes/header.php';
                   </tr>
                   <tr>
                     <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Manufacturer</td>
-                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words"><?php echo htmlspecialchars($tpl['manufacturer']); ?></td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words">
+                      <?php
+                        $mfgHubSlug = '';
+                        foreach (['komatsu', 'amada', 'dingli', 'haitian'] as $knownMfg) {
+                            if (stripos($tpl['short_brand'] . ' ' . $tpl['manufacturer'], $knownMfg) !== false) {
+                                $mfgHubSlug = $knownMfg;
+                                break;
+                            }
+                        }
+                        if ($mfgHubSlug !== ''):
+                      ?>
+                        <a href="/manufacturer/<?php echo htmlspecialchars($mfgHubSlug); ?>" class="text-joule-brightblue hover:underline">
+                          <?php echo htmlspecialchars($tpl['manufacturer']); ?>
+                        </a>
+                      <?php else: ?>
+                        <?php echo htmlspecialchars($tpl['manufacturer']); ?>
+                      <?php endif; ?>
+                    </td>
                   </tr>
                   <tr class="bg-slate-50/60">
                     <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Country</td>
@@ -947,6 +919,31 @@ require_once __DIR__ . '/includes/header.php';
     <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
       Machine specifications, photographs, pricing, availability, condition and location details are provided by the respective listing seller. Joule Machine Hub operates as an online marketplace connecting machinery buyers and sellers and does not own or physically inspect the listed equipment. Buyers are responsible for independently verifying machine condition, specifications, seller credentials, commercial terms and location before completing a transaction.
     </p>
+  </div>
+
+  <!-- SECTION 8b: Related Hub & Engineering Guides Links (Crawl Pathways) -->
+  <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+    <div class="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+      <i class="fa-solid fa-compass text-joule-brightblue"></i>
+      <span>Related Category, Location Hubs &amp; Buyer Resources</span>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs font-bold">
+      <a href="/<?php echo htmlspecialchars(getCategoryUrl($machine['category'])); ?>" class="px-3 py-1.5 rounded-xl bg-blue-50 text-joule-blue border border-blue-200 hover:bg-blue-100">
+        All <?php echo htmlspecialchars($machine['category']); ?>
+      </a>
+      <a href="/<?php echo htmlspecialchars(getCountryUrl($machine['country'])); ?>" class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 hover:bg-slate-100">
+        <?php echo htmlspecialchars($machine['country']); ?> Machinery Hub
+      </a>
+      <a href="/<?php echo htmlspecialchars(getCityUrl($machine['city'])); ?>" class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 hover:bg-slate-100">
+        Machines in <?php echo htmlspecialchars($machine['city']); ?>
+      </a>
+      <a href="/category" class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 hover:bg-slate-100">
+        All Machinery Categories
+      </a>
+      <a href="/blog" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">
+        Inspection &amp; Buying Guides
+      </a>
+    </div>
   </div>
 
   <!-- SECTION 9: Similar Verified Machinery (SEO INTERNAL LINKING) -->

@@ -103,15 +103,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
       <div class="flex items-center justify-between gap-2">
         <span class="text-[11px] text-blue-200">
-          <?php echo $userStats['remaining']; ?> listings left
+          <?php echo $userStats['remaining']; ?> listings left<?php echo !empty($userSub['is_holiday_offer']) ? ' &bull; Free 3-Mo Offer' : ''; ?>
         </span>
-        <a 
-          href="membership.php" 
-          class="text-xs font-black text-slate-950 bg-joule-yellow hover:bg-amber-400 px-3 py-1.5 rounded-xl shadow-xs transition-all inline-flex items-center gap-1"
-        >
-          <i class="fa-solid fa-bolt text-[10px]"></i>
-          <span>Upgrade</span>
-        </a>
+        <?php if (!empty($userSub['is_holiday_offer'])): ?>
+          <a 
+            href="add-machine.php" 
+            class="text-xs font-black text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-3 py-1.5 rounded-xl shadow-xs transition-all inline-flex items-center gap-1"
+          >
+            <i class="fa-solid fa-plus text-[10px]"></i>
+            <span>Upload Free</span>
+          </a>
+        <?php else: ?>
+          <a 
+            href="membership.php" 
+            class="text-xs font-black text-slate-950 bg-joule-yellow hover:bg-amber-400 px-3 py-1.5 rounded-xl shadow-xs transition-all inline-flex items-center gap-1"
+          >
+            <i class="fa-solid fa-bolt text-[10px]"></i>
+            <span>Upgrade</span>
+          </a>
+        <?php endif; ?>
       </div>
     </div>
   </div>
@@ -208,8 +218,8 @@ document.addEventListener('DOMContentLoaded', function() {
     href="membership.php" 
     class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3 px-3 sm:py-3.5 sm:px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center min-w-0"
   >
-    <i class="fa-solid fa-crown text-amber-500 text-sm shrink-0"></i>
-    <span>Upgrade Plan</span>
+    <i class="fa-solid <?php echo !empty($userSub['is_holiday_offer']) ? 'fa-gift text-emerald-600' : 'fa-crown text-amber-500'; ?> text-sm shrink-0"></i>
+    <span><?php echo !empty($userSub['is_holiday_offer']) ? 'Free 3-Mo Offer (₹0)' : 'Upgrade Plan'; ?></span>
   </a>
 </div>
 

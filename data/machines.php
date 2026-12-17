@@ -3475,20 +3475,7 @@ $machines = [
     ],
 ];
 
-// Load admin custom overrides (allows admin to edit content from Admin Portal)
-$customOverridesFile = __DIR__ . '/machines_custom.json';
-if (file_exists($customOverridesFile)) {
-    $overrides = json_decode(@file_get_contents($customOverridesFile), true);
-    if (!empty($overrides) && is_array($overrides)) {
-        foreach ($machines as &$mRef) {
-            $mId = (string)($mRef['id'] ?? '');
-            if (isset($overrides[$mId]) && is_array($overrides[$mId])) {
-                $mRef = array_merge($mRef, $overrides[$mId]);
-            }
-        }
-        unset($mRef);
-    }
-}
+// Custom admin overrides are applied after loading DB & seller products so live edits apply uniformly.
 
 // 1. Load newly added machines from MySQL database (`machines` table)
 if (file_exists(__DIR__ . '/../includes/db.php')) {
@@ -3612,6 +3599,21 @@ if (file_exists($sellerProductsFile)) {
 }
 
 // 3. Ensure 'id' exists, title prefix, category normalization, and root-relative image paths across all machine records
+// Apply admin custom overrides AFTER merging MySQL and approved seller products so edits work across all sources
+$customOverridesFile = __DIR__ . '/machines_custom.json';
+if (file_exists($customOverridesFile)) {
+    $overrides = json_decode(@file_get_contents($customOverridesFile), true);
+    if (!empty($overrides) && is_array($overrides)) {
+        foreach ($machines as &$mRef) {
+            $mId = (string)($mRef['id'] ?? '');
+            if ($mId !== '' && isset($overrides[$mId]) && is_array($overrides[$mId])) {
+                $mRef = array_merge($mRef, $overrides[$mId]);
+            }
+        }
+        unset($mRef);
+    }
+}
+
 foreach ($machines as $idx => &$m) {
     if (empty($m['id'])) {
         $m['id'] = (string)($m['product_ref'] ?? $m['item_no'] ?? ($idx + 1));

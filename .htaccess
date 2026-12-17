@@ -184,10 +184,11 @@ Options -MultiViews
 
 # Cache-Control & Security Headers via mod_headers
 <IfModule mod_headers.c>
-    # HTML & PHP Pages - Zero CDN/Proxy Stale Cache
+    # Public Catalog & Content PHP Pages - Cacheable & Search-Engine Crawl Friendly
     <FilesMatch "\.(php|html|htm)$">
-        Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0, s-maxage=0"
-        Header set Pragma "no-cache"
+        Header set Cache-Control "public, max-age=300, s-maxage=1800, stale-while-revalidate=60"
+        Header unset Pragma
+        Header unset Expires
     </FilesMatch>
 
     # Private Admin, Login, Register, OTP Verification & Dashboard - Never Cached & Google Non-Index

@@ -254,12 +254,13 @@ function submitPostMachine(e) {
   });
 }
 
-// Initialize cascading Country -> State -> City dropdowns across inquiry and sell forms
+// Initialize cascading Country -> State -> City dropdowns across inquiry, sell, and registration forms
 document.addEventListener('DOMContentLoaded', function() {
   if (window.JmhLocationCascade) {
     [
       { countryId: 'inqCountry', stateId: 'inqState', cityId: 'inqCity' },
-      { countryId: 'postCountry', stateId: 'postState', cityId: 'postCity' }
+      { countryId: 'postCountry', stateId: 'postState', cityId: 'postCity' },
+      { countryId: 'regModalCountry', stateId: 'regModalState', cityId: 'regModalCity' }
     ].forEach(function(cfg) {
       window.JmhLocationCascade.init({
         countryId: cfg.countryId,
@@ -273,12 +274,196 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 
+// Two-Step Holiday Offer Acknowledgement & Registration Popup Flow
+window.JMH_OFFER_MODAL_MODE = 'popup';
+
+function openHolidayOfferModal(opts) {
+  const modal = document.getElementById('holidayOfferAckModal');
+  if (!modal) return false;
+  window.JMH_OFFER_MODAL_MODE = (opts && opts.targetMode) ? opts.targetMode : (document.getElementById('registerPageForm') ? 'page' : 'popup');
+
+  const chk = document.getElementById('holidayOfferAgreeCheck');
+  const btn = document.getElementById('holidayOfferContinueBtn');
+  if (chk) chk.checked = false;
+  if (btn) {
+    btn.disabled = true;
+    btn.className = 'w-full bg-slate-200 text-slate-400 font-black text-sm py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-not-allowed';
+  }
+  modal.classList.remove('hidden');
+  return true;
+}
+
+function closeHolidayOfferModal() {
+  const modal = document.getElementById('holidayOfferAckModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function toggleHolidayOfferAgree() {
+  const chk = document.getElementById('holidayOfferAgreeCheck');
+  const btn = document.getElementById('holidayOfferContinueBtn');
+  if (!chk || !btn) return;
+  if (chk.checked) {
+    btn.disabled = false;
+    btn.className = 'w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-sm py-3.5 px-6 rounded-2xl shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300';
+  } else {
+    btn.disabled = true;
+    btn.className = 'w-full bg-slate-200 text-slate-400 font-black text-sm py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-not-allowed';
+  }
+}
+
+function acknowledgeHolidayOfferAndContinue() {
+  const chk = document.getElementById('holidayOfferAgreeCheck');
+  if (!chk || !chk.checked) return;
+  try {
+    sessionStorage.setItem('jmh_holiday_offer_ack', '1');
+  } catch (e) {}
+  closeHolidayOfferModal();
+
+  const pageAckInput = document.getElementById('regPageOfferAck');
+  if (pageAckInput) {
+    pageAckInput.value = '1';
+  }
+
+  if (window.JMH_OFFER_MODAL_MODE === 'page' && document.getElementById('registerPageForm')) {
+    const firstInput = document.querySelector('#registerPageForm input[name="name"]');
+    if (firstInput) firstInput.focus();
+    return;
+  }
+  openRegisterPopupModal();
+}
+
+function openRegisterPopupModal() {
+  const modal = document.getElementById('registerPopupModal');
+  if (!modal) {
+    window.location.href = '/register.php?offer_ack=1';
+    return;
+  }
+  const ackField = document.getElementById('regPopupOfferAck');
+  if (ackField) ackField.value = '1';
+  const errEl = document.getElementById('regModalError');
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+  }
+  modal.classList.remove('hidden');
+  const firstInput = document.querySelector('#registerPopupForm input[name="name"]');
+  if (firstInput) setTimeout(() => firstInput.focus(), 50);
+}
+
+function closeRegisterPopupModal() {
+  const modal = document.getElementById('registerPopupModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function validateRegisterPopupForm(e) {
+  const pass = document.getElementById('regModalPass');
+  const confirmPass = document.getElementById('regModalConfirmPass');
+  const errEl = document.getElementById('regModalError');
+  if (pass && confirmPass && pass.value !== confirmPass.value) {
+    if (e) e.preventDefault();
+    if (errEl) {
+      errEl.textContent = 'Passwords do not match. Please verify and re-enter.';
+      errEl.classList.remove('hidden');
+    }
+    confirmPass.focus();
+    return false;
+  }
+  return true;
+}
+
+window.openHolidayOfferModal = openHolidayOfferModal;
+window.closeHolidayOfferModal = closeHolidayOfferModal;
+window.toggleHolidayOfferAgree = toggleHolidayOfferAgree;
+window.acknowledgeHolidayOfferAndContinue = acknowledgeHolidayOfferAndContinue;
+window.openRegisterPopupModal = openRegisterPopupModal;
+window.closeRegisterPopupModal = closeRegisterPopupModal;
+window.validateRegisterPopupForm = validateRegisterPopupForm;
+
+// Intercept all site-wide Register clicks so Offer Acknowledgement Popup opens first, followed by Register Popup
+document.addEventListener('click', function(e) {
+  const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!link) return;
+  const href = link.getAttribute('href') || '';
+  if (!/(?:^|\/)register(?:\.php)?(?:\?|#|$)/i.test(href)) return;
+  if (link.hasAttribute('data-bypass-offer-gate')) return;
+
+  const ackModal = document.getElementById('holidayOfferAckModal');
+  if (!ackModal) return;
+
+  e.preventDefault();
+  const drawer = document.getElementById('mobileMenuDrawer');
+  if (drawer && !drawer.classList.contains('hidden')) {
+    drawer.classList.add('hidden');
+  }
+  const onRegPage = !!document.getElementById('registerPageForm');
+  openHolidayOfferModal({ targetMode: onRegPage ? 'page' : 'popup' });
+});
+
+// Homepage Promotional Image Popup (Desktop + Mobile Banner, Homepage Only)
+function isHomeHolidayBannerDismissed() {
+  try {
+    if (localStorage.getItem('jmh_home_offer_closed') === '1') return true;
+  } catch (e) {}
+  try {
+    if (sessionStorage.getItem('jmh_home_offer_closed') === '1') return true;
+  } catch (e) {}
+  return document.cookie.split(';').some(c => c.trim().indexOf('jmh_home_offer_closed=1') === 0);
+}
+
+function markHomeHolidayBannerDismissed() {
+  try {
+    localStorage.setItem('jmh_home_offer_closed', '1');
+  } catch (e) {}
+  try {
+    sessionStorage.setItem('jmh_home_offer_closed', '1');
+  } catch (e) {}
+  document.cookie = 'jmh_home_offer_closed=1; path=/; max-age=2592000; SameSite=Lax';
+}
+
+function openHomeHolidayBannerModal() {
+  const modal = document.getElementById('homeHolidayImageModal');
+  if (!modal || isHomeHolidayBannerDismissed()) return;
+  modal.classList.remove('hidden');
+}
+
+function closeHomeHolidayBannerModal(persistClose) {
+  const modal = document.getElementById('homeHolidayImageModal');
+  if (modal) modal.classList.add('hidden');
+  if (persistClose !== false) {
+    markHomeHolidayBannerDismissed();
+  }
+}
+
+function handleHomeHolidayBannerClick(e) {
+  if (e) e.preventDefault();
+  closeHomeHolidayBannerModal(true);
+  if (typeof openHolidayOfferModal === 'function') {
+    openHolidayOfferModal({ targetMode: 'popup' });
+    return false;
+  }
+  window.location.href = '/register.php?role=seller';
+  return false;
+}
+
+window.openHomeHolidayBannerModal = openHomeHolidayBannerModal;
+window.closeHomeHolidayBannerModal = closeHomeHolidayBannerModal;
+window.handleHomeHolidayBannerClick = handleHomeHolidayBannerClick;
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('homeHolidayImageModal') && !isHomeHolidayBannerDismissed()) {
+    setTimeout(openHomeHolidayBannerModal, 250);
+  }
+});
+
 // Close modals on Escape key
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') {
     closeCallModal();
     closeInquiryModal();
     closePostModal();
+    closeHomeHolidayBannerModal(true);
+    closeHolidayOfferModal();
+    closeRegisterPopupModal();
   }
 });
 

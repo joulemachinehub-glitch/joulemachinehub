@@ -448,7 +448,7 @@ function loginUser($emailOrPhone, $password) {
 /**
  * Register user into MySQL database with dual storage in JSON archive
  */
-function registerUser($name, $company, $email, $phone, $role = 'seller', $city = '', $password = '', $gst = '', $country = 'India', $state = '', bool $notifyAdmin = true) {
+function registerUser($name, $company, $email, $phone, $role = 'seller', $city = '', $password = '', $gst = '', $country = 'India', $state = '', bool $notifyAdmin = true, array $offerMeta = []) {
     $cleanEmail = trim(strtolower($email));
     if ($cleanEmail === JMH_ADMIN_EMAIL) {
         return ['success' => false, 'message' => 'This email address is reserved for system administration.'];
@@ -518,12 +518,21 @@ function registerUser($name, $company, $email, $phone, $role = 'seller', $city =
         'password'      => $password,
         'password_hash' => $passwordHash,
         'joined'        => $joined,
-        'plan'          => 'free',
-        'is_verified'   => true
+        'plan'               => 'free',
+        'is_verified'        => true,
+        'offer_acknowledged' => !empty($offerMeta['offer_acknowledged']),
+        'offer_activated_at' => (string)($offerMeta['offer_activated_at'] ?? '')
     ];
 
     $users[] = $newUser;
     saveUsers($users);
+
+    if (!empty($offerMeta['offer_acknowledged']) && file_exists(__DIR__ . '/membership.php')) {
+        require_once __DIR__ . '/membership.php';
+        if (function_exists('activateHolidayFreeOfferSubscription')) {
+            activateHolidayFreeOfferSubscription($userId, $offerMeta['offer_activated_at'] ?? null);
+        }
+    }
 
     $_SESSION['user'] = $newUser;
     if ($notifyAdmin) {
@@ -976,8 +985,12 @@ function verifySellerRegistrationOtp(string $enteredEmailOtp): array {
     $password = $d['password'] ?? '';
     $gst = $d['gst'] ?? '';
     $finalCity = $city ?: ($state ?: $country);
+    $offerMeta = [
+        'offer_acknowledged' => !empty($d['offer_acknowledged']),
+        'offer_activated_at' => !empty($d['offer_activated_at']) ? (string)$d['offer_activated_at'] : date('Y-m-d H:i:s')
+    ];
 
-    $regRes = registerUser($name, $company, $email, $phone, $role, $finalCity, $password, $gst, $country, $state, false);
+    $regRes = registerUser($name, $company, $email, $phone, $role, $finalCity, $password, $gst, $country, $state, false, $offerMeta);
 
     if (!$regRes['success']) {
         return $regRes;

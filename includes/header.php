@@ -53,13 +53,15 @@ $pageRobots = isset($pageRobots) ? $pageRobots : $defaultRobots;
 
 if (!headers_sent()) {
     if ($isPrivateSection) {
-        header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
-        header("Pragma: no-cache");
-        header("X-LiteSpeed-Cache-Control: no-cache");
+        header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0", true);
+        header("Pragma: no-cache", true);
+        header("X-LiteSpeed-Cache-Control: no-cache", true);
     } else {
-        header("X-LiteSpeed-Cache-Control: public, max-age=180");
-        header("X-LiteSpeed-Tag: jmh_marketplace");
-        header("Cache-Control: public, max-age=60, s-maxage=180");
+        header_remove('Pragma');
+        header_remove('Expires');
+        header("X-LiteSpeed-Cache-Control: public, max-age=300", true);
+        header("X-LiteSpeed-Tag: jmh_marketplace", true);
+        header("Cache-Control: public, max-age=300, s-maxage=1800, stale-while-revalidate=60", true);
     }
     header("X-Robots-Tag: " . $pageRobots, true);
 }

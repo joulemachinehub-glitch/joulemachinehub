@@ -81,6 +81,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 </div>
 
+<?php if (!empty($userSub['is_holiday_offer'])): ?>
+  <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 border border-emerald-300 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs">
+    <div class="flex items-start sm:items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-gift"></i>
+      </div>
+      <div class="text-xs leading-relaxed">
+        <strong class="text-emerald-900">Christmas &amp; New Year Offer Active — 3 Months Free Product Upload (No Payment Required):</strong>
+        Upload up to <strong><?php echo intval($userStats['listing_limit']); ?> machines</strong> with up to <strong><?php echo intval($userSub['photo_limit'] ?? 20); ?> HD photos &amp; video</strong> free until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Submissions notify Admin (<strong>joulemachinehub@gmail.com</strong>) for approval before going live.
+      </div>
+    </div>
+    <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full shrink-0 self-start sm:self-center">₹0 / $0 Free</span>
+  </div>
+<?php endif; ?>
+
 <?php if (!empty($success)): ?>
   <?php $isNowLive = ($publishedStatus === 'active'); $isDraft = ($publishedStatus === 'draft'); ?>
   <div class="p-4 sm:p-5 rounded-2xl <?php echo $isNowLive ? 'bg-emerald-50 border-2 border-emerald-300 text-emerald-950' : ($isDraft ? 'bg-slate-50 border-2 border-slate-300 text-slate-900' : 'bg-amber-50 border-2 border-amber-300 text-amber-950'); ?> text-sm font-semibold flex items-start gap-3 sm:gap-3.5 shadow-sm">

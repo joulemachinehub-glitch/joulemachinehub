@@ -34,6 +34,21 @@ if ($action === 'approve') {
     $ref = trim((string)($input['ref'] ?? $input['product_ref'] ?? $input['id'] ?? ''));
     $edits = isset($input['edits']) && is_array($input['edits']) ? $input['edits'] : null;
     $res = approveSellerProduct($ref, $adminEmail, $edits);
+    if (!empty($res['success'])) {
+        // Clear any older override entry so the freshly approved data (including admin edits) is canonical
+        $approvedId = (string)($res['product']['id'] ?? '');
+        $customFile = __DIR__ . '/../data/machines_custom.json';
+        if ($approvedId !== '' && file_exists($customFile)) {
+            $overrides = json_decode(@file_get_contents($customFile), true) ?: [];
+            if (isset($overrides[$approvedId])) {
+                unset($overrides[$approvedId]);
+                @file_put_contents($customFile, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            }
+        }
+        if (!headers_sent()) {
+            header('X-LiteSpeed-Purge: *');
+        }
+    }
     echo json_encode($res);
     exit;
 }
@@ -42,6 +57,20 @@ if ($action === 'reject') {
     $ref = trim((string)($input['ref'] ?? $input['product_ref'] ?? $input['id'] ?? ''));
     $reason = trim((string)($input['reason'] ?? ''));
     $res = rejectSellerProduct($ref, $reason, $adminEmail);
+    if (!empty($res['success'])) {
+        $rejectedId = (string)($res['product']['id'] ?? $ref);
+        $customFile = __DIR__ . '/../data/machines_custom.json';
+        if ($rejectedId !== '' && file_exists($customFile)) {
+            $overrides = json_decode(@file_get_contents($customFile), true) ?: [];
+            if (isset($overrides[$rejectedId])) {
+                unset($overrides[$rejectedId]);
+                @file_put_contents($customFile, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            }
+        }
+        if (!headers_sent()) {
+            header('X-LiteSpeed-Purge: *');
+        }
+    }
     echo json_encode($res);
     exit;
 }

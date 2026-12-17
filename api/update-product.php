@@ -168,6 +168,9 @@ if (function_exists('logUserActivity')) {
 }
 
 if ($saved !== false) {
+    if (!headers_sent()) {
+        header('X-LiteSpeed-Purge: *');
+    }
     echo json_encode([
         'success'        => true,
         'message'        => 'Product updated completely across live catalog & MySQL database.',

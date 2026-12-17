@@ -5,9 +5,35 @@ require_once __DIR__ . '/header.php';
 $plans = getMembershipPlans();
 $promos = getFeaturedPromotionPackages();
 $activePlanKey = $userSub['plan_key'] ?? 'free';
+$holidayActive = !empty($userSub['is_holiday_offer']) || (function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive());
+$holidayInfo = function_exists('getHolidayFreeUploadOfferInfo') ? getHolidayFreeUploadOfferInfo() : [];
 $curr = $_GET['curr'] ?? 'INR';
 $currSym = ($curr === 'USD') ? '$' : '₹';
 ?>
+
+<?php if ($holidayActive): ?>
+<!-- CHRISTMAS & NEW YEAR 3 MONTHS FREE UPLOAD OFFER BANNER -->
+<div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-joule-blue rounded-2xl p-5 sm:p-6 text-white shadow-lg border-2 border-emerald-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="flex items-start gap-3.5">
+    <div class="w-11 h-11 rounded-2xl bg-emerald-400 text-slate-950 flex items-center justify-center font-black text-xl shrink-0 shadow-md">
+      <i class="fa-solid fa-gift"></i>
+    </div>
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
+        <span>Christmas &amp; New Year Special Offer</span>
+      </div>
+      <h2 class="text-base sm:text-lg font-black text-white">3 Months Free Product Upload — Zero Payment Required!</h2>
+      <p class="text-xs text-emerald-100 leading-relaxed max-w-2xl">
+        All verified sellers automatically receive up to <strong>500 machine listings</strong>, <strong>20 HD photos</strong>, video &amp; spec PDF uploads completely FREE through <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '2027-03-31')); ?></strong>. Start uploading your machinery right away without any checkout or subscription fee.
+      </p>
+    </div>
+  </div>
+  <a href="add-machine.php" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-5 py-3 rounded-xl shadow-md shrink-0 inline-flex items-center justify-center gap-2 whitespace-nowrap">
+    <i class="fa-solid fa-plus"></i>
+    <span>Upload Machine Free</span>
+  </a>
+</div>
+<?php endif; ?>
 
 <!-- BREADCRUMB & HEADER -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
@@ -146,6 +172,14 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
             >
               Default Plan
             </button>
+          <?php elseif ($holidayActive): ?>
+            <a 
+              href="add-machine.php" 
+              class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-3 px-4 rounded-xl transition-all shadow-sm"
+            >
+              <span>Included Free (3-Mo Offer)</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
           <?php else: ?>
             <a 
               href="checkout.php?type=plan&key=<?php echo urlencode($key); ?>&curr=<?php echo $curr; ?>" 

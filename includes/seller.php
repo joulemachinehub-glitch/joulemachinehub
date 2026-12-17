@@ -945,6 +945,15 @@ function updateSellerMachineListing(string $ref, array $data, array $files, arra
     }
 
     if ($newStatus === 'pending_approval') {
+        $customFile = __DIR__ . '/../data/machines_custom.json';
+        $mCustomId = (string)($updated['id'] ?? $ref);
+        if ($mCustomId !== '' && file_exists($customFile)) {
+            $custom = json_decode(@file_get_contents($customFile), true) ?: [];
+            if (isset($custom[$mCustomId])) {
+                unset($custom[$mCustomId]);
+                @file_put_contents($customFile, json_encode($custom, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            }
+        }
         notifyAdminProductPendingApproval($updated, 'product_updated');
     } else {
         $customFile = __DIR__ . '/../data/machines_custom.json';

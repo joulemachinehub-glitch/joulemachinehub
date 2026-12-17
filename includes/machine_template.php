@@ -120,14 +120,24 @@ if (!function_exists('getEnrichedMachineData')) {
         $sellerLocation = 'Seller-provided';
         $machineLocation = 'Seller-provided';
 
-        // 6. Primary SEO Titles and Meta Description
-        // SEO Title: Used [Year] [Brand] [Model] [Machine Type] for Sale
-        // Meta Description: Buy verified used [Year] [Brand] [Model] [Machine Type]. Review machine specs, condition, genuine photos & contact seller on Joule Machine Hub.
-        // H1: Used [Year] [Brand] [Model] [Machine Type] for Sale
         $yearStr = (!empty($year) && is_numeric($year)) ? ($year . ' ') : '';
+        $prodRefTag = trim((string)($m['product_ref'] ?? ''));
+        $hoursRunVal = trim((string)($m['hours_run'] ?? ''));
+        $customShortDesc = trim((string)($m['short_desc'] ?? ''));
+        $customDetailedDesc = trim((string)($m['detailed_desc'] ?? ''));
+
         $h1Title = "Used " . $yearStr . $shortBrand . " " . $model . " " . $cleanType . " for Sale";
-        $seoTitle = "Used " . $yearStr . $shortBrand . " " . $model . " " . $shortType . " for Sale";
-        $metaDesc = "Buy verified used " . $yearStr . $shortBrand . " " . $model . " " . strtolower($cleanType) . ". Review machine specs, condition, genuine photos & contact seller on Joule Machine Hub.";
+        if ($prodRefTag !== '') {
+            $seoTitle = "Used " . $yearStr . $shortBrand . " " . $model . " " . $shortType . " (" . $city . " | " . $prodRefTag . ")";
+        } else {
+            $seoTitle = "Used " . $yearStr . $shortBrand . " " . $model . " " . $shortType . " for Sale";
+        }
+        if ($customShortDesc !== '' && ($prodRefTag !== '' || strlen($customShortDesc) > 40)) {
+            $shortSnippet = function_exists('mb_substr') ? mb_substr($customShortDesc, 0, 95) : substr($customShortDesc, 0, 95);
+            $metaDesc = "Used " . $yearStr . $shortBrand . " " . $model . " in " . $city . ", " . $country . ". " . $shortSnippet . " Inspect & enquire on Joule Machine Hub.";
+        } else {
+            $metaDesc = "Buy verified used " . $yearStr . $shortBrand . " " . $model . " " . strtolower($cleanType) . ". Review machine specs, condition, genuine photos & contact seller on Joule Machine Hub.";
+        }
         $focusKeyword = "Used " . $shortBrand . " " . $model . " " . $shortType;
 
         $secondaryKeywords = [
@@ -223,15 +233,29 @@ if (!function_exists('getEnrichedMachineData')) {
                 ]
             ];
         } else {
-            // DYNAMIC ENGINE FOR ALL OTHER 42 MACHINES
+            // DYNAMIC ENGINE FOR ALL OTHER MACHINES (Enriched with unique specs, location & listing notes)
             $capacityPhrase = !empty($capacityVal) ? "With $capacityKey of $capacityVal" : "With verified industrial performance parameters";
             $powerPhrase = !empty($powerVal) ? "powered by $powerVal" : "engineered with standard industrial power systems";
+            $specExtras = array_filter([
+                !empty($weightVal) ? "total machine weight of $weightVal" : '',
+                !empty($dimensionsVal) ? "overall footprint $dimensionsVal" : '',
+                !empty($hoursRunVal) ? "logged usage of $hoursRunVal" : ''
+            ]);
+            $specDetailClause = !empty($specExtras) ? (' Key unit metrics include ' . implode(', ', $specExtras) . '.') : '';
 
-            $introText1 = "Looking for a used $shortBrand $model " . strtolower($cleanType) . "? Explore this $year model listed on Joule Machine Hub. Manufactured by $manufacturer, this industrial equipment is designed to provide high-performance operations for industrial, commercial and production applications.";
-            $introText2 = "$capacityPhrase, the $model offers a dependable, verified operating platform for high-throughput shop floor manufacturing.";
+            if ($customShortDesc !== '' && $prodRefTag !== '') {
+                $introText1 = "Listing #{$prodRefTag} ({$city}, {$country}): $customShortDesc Manufactured by $manufacturer ($manufacturerCountry), this $year $shortBrand $model " . strtolower($cleanType) . " is available for direct factory inspection on Joule Machine Hub.";
+            } else {
+                $introText1 = "Looking for a used $shortBrand $model " . strtolower($cleanType) . " in $city, $country? Explore this $year unit listed on Joule Machine Hub. Manufactured by $manufacturer ($manufacturerCountry), this industrial equipment is engineered for continuous manufacturing and production applications.";
+            }
+            $introText2 = "$capacityPhrase, the $model delivers a reliable shop-floor platform for precision production." . $specDetailClause;
 
-            $machineOverview1 = "The $manufacturer $model is a $cleanType manufactured in $year. It is engineered for industrial production requirements where precision, reliability and mechanical stability are essential.";
-            $machineOverview2 = "Its robust construction, heavy-duty drive mechanism, and $powerPhrase support continuous operation in demanding production environments.";
+            if ($customDetailedDesc !== '' && $prodRefTag !== '') {
+                $machineOverview1 = $customDetailedDesc;
+            } else {
+                $machineOverview1 = "This $year $manufacturer $model ($cleanType) located in $city, $country is engineered for heavy-duty industrial requirements where precision, rigidity, and mechanical uptime are critical.";
+            }
+            $machineOverview2 = "Its heavy-duty structural frame and drive architecture, $powerPhrase, support stable continuous-duty cycles and consistent dimensional output across industrial batches.";
 
             // Category-Specific Applications (6-8 items per category)
             if (stripos($category, 'Press') !== false || stripos($cleanType, 'Press') !== false || stripos($cleanType, 'Stamping') !== false) {
@@ -675,52 +699,7 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
                 'bestRating' => '5',
                 'worstRating' => '1'
             ],
-            'review' => $schemaReviews,
-            'offers' => [
-                '@type' => 'Offer',
-                'url' => $machineUrl,
-                'itemCondition' => $schemaCondition,
-                'availability' => 'https://schema.org/InStock',
-                'hasMerchantReturnPolicy' => [
-                    '@type' => 'MerchantReturnPolicy',
-                    'applicableCountry' => $countryCode,
-                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-                    'merchantReturnDays' => 14,
-                    'returnMethod' => 'https://schema.org/ReturnByMail',
-                    'returnFees' => 'https://schema.org/FreeReturn'
-                ],
-                'shippingDetails' => [
-                    '@type' => 'OfferShippingDetails',
-                    'shippingDestination' => [
-                        '@type' => 'DefinedRegion',
-                        'addressCountry' => $countryCode
-                    ],
-                    'deliveryTime' => [
-                        '@type' => 'ShippingDeliveryTime',
-                        'handlingTime' => [
-                            '@type' => 'QuantitativeValue',
-                            'minValue' => 2,
-                            'maxValue' => 5,
-                            'unitCode' => 'd'
-                        ],
-                        'transitTime' => [
-                            '@type' => 'QuantitativeValue',
-                            'minValue' => 5,
-                            'maxValue' => 15,
-                            'unitCode' => 'd'
-                        ]
-                    ]
-                ],
-                'seller' => [
-                    '@type' => 'Organization',
-                    'name' => $sellerName,
-                    'address' => [
-                        '@type' => 'PostalAddress',
-                        'addressLocality' => (string)($machine['city'] ?? ''),
-                        'addressCountry' => $countryCode
-                    ]
-                ]
-            ]
+            'review' => $schemaReviews
         ];
 
         if (!empty($nodeId)) {
