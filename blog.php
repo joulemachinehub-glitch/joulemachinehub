@@ -260,6 +260,10 @@ require_once __DIR__ . '/includes/header.php';
             alt="<?php echo htmlspecialchars($featuredArticle['title']); ?>" 
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             style="height: 100%; width: 100%; object-fit: cover; display: block;"
+            width="800"
+            height="500"
+            fetchpriority="high"
+            decoding="async"
             loading="eager"
           >
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/30 pointer-events-none"></div>
@@ -353,6 +357,8 @@ require_once __DIR__ . '/includes/header.php';
                   alt="<?php echo htmlspecialchars($a['title']); ?>" 
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   style="height: 100%; width: 100%; object-fit: cover; display: block;"
+                  width="480"
+                  height="300"
                   loading="lazy"
                   decoding="async"
                 >

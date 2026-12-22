@@ -266,6 +266,10 @@ $displayMachines = array_filter($allUserMachines, function($m) use ($activeTab) 
                     src="<?php echo htmlspecialchars($img); ?>" 
                     alt="Machine" 
                     class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100"
+                    width="56"
+                    height="56"
+                    loading="lazy"
+                    decoding="async"
                     onerror="this.src='../assets/images/haas-vmc-1.jpg'"
                   >
                   <div class="min-w-0">

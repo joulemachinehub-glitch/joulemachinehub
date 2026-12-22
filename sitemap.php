@@ -418,7 +418,10 @@ arsort($uniqueBrands);
                 src="<?php echo htmlspecialchars($m['images'][0]); ?>" 
                 alt="<?php echo htmlspecialchars($m['year'] . ' ' . $m['brand'] . ' ' . $m['model'] . ' ' . $m['category']); ?>" 
                 class="w-16 h-16 rounded-xl object-cover bg-slate-900 border border-slate-200 shrink-0 group-hover:scale-105 transition-transform"
+                width="64"
+                height="64"
                 loading="lazy"
+                decoding="async"
               >
               <div class="min-w-0 flex-1 text-xs">
                 <div class="flex items-center gap-1.5 text-[10px] text-slate-500">

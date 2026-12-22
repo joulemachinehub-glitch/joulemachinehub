@@ -638,6 +638,28 @@ a, button, input, select, textarea, label {
   display: none;
 }
 
+/* Performance: Skip offscreen layout & paint work for below-the-fold sections and cards */
+.catalog-machine-card,
+.cat-machine-card,
+#categories-directory,
+#how-it-works-marketplace,
+#cities,
+#faqs,
+#buying-guides,
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-pulse-btn,
+  .sunburst-pulse,
+  .orbit-spin-slow,
+  .flow-arrow-animated {
+    animation: none !important;
+  }
+}
+
 
 
 

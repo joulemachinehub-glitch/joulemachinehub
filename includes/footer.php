@@ -16,6 +16,8 @@
               class="h-14 sm:h-16 w-auto max-w-full object-contain rounded-none transition-transform group-hover:scale-105"
               width="178"
               height="64"
+              loading="lazy"
+              decoding="async"
             >
           </a>
 
@@ -209,31 +211,6 @@
         </a>
       </div>
 
-      <!-- Global Country Hubs & OEM Manufacturers Quick Links Strip (Crawl Graph Reinforcement) -->
-      <div class="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-slate-400">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span class="text-white font-bold uppercase tracking-wider shrink-0">Country Hubs:</span>
-          <a href="/country/japan" class="hover:text-joule-yellow transition-colors">Japan</a>
-          <a href="/country/china" class="hover:text-joule-yellow transition-colors">China</a>
-          <a href="/country/singapore" class="hover:text-joule-yellow transition-colors">Singapore</a>
-          <a href="/country/taiwan" class="hover:text-joule-yellow transition-colors">Taiwan</a>
-          <a href="/country/germany" class="hover:text-joule-yellow transition-colors">Germany</a>
-          <a href="/country/switzerland" class="hover:text-joule-yellow transition-colors">Switzerland</a>
-          <a href="/country/south-korea" class="hover:text-joule-yellow transition-colors">South Korea</a>
-          <a href="/country/italy" class="hover:text-joule-yellow transition-colors">Italy</a>
-          <a href="/country/malaysia" class="hover:text-joule-yellow transition-colors">Malaysia</a>
-        </div>
-        <div class="flex flex-wrap items-center md:justify-end gap-x-3 gap-y-1.5">
-          <span class="text-white font-bold uppercase tracking-wider shrink-0">OEM Hubs:</span>
-          <a href="/manufacturer/komatsu" class="hover:text-joule-yellow transition-colors">Komatsu</a>
-          <a href="/manufacturer/amada" class="hover:text-joule-yellow transition-colors">Amada</a>
-          <a href="/manufacturer/dingli" class="hover:text-joule-yellow transition-colors">Dingli</a>
-          <a href="/manufacturer/haitian" class="hover:text-joule-yellow transition-colors">Haitian</a>
-          <a href="/sitemap.php" class="text-joule-yellow hover:underline font-bold">HTML Sitemap</a>
-        </div>
-      </div>
-    </div>
-
   </footer>
 
   <!-- ==================== MODALS ==================== -->
@@ -264,7 +241,7 @@
       <div class="overflow-y-auto flex-1">
         <!-- Machine Snippet in Call Modal -->
         <div class="bg-slate-50 border-b border-slate-200 p-3.5 flex items-center gap-3">
-          <img id="callModalImg" src="" alt="Machine" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0">
+          <img id="callModalImg" src="" alt="Machine" width="56" height="56" loading="lazy" decoding="async" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0">
           <div class="min-w-0 flex-1 text-xs">
             <div id="callModalTitle" class="font-bold text-slate-900 truncate"></div>
             <div id="callModalPrice" class="text-joule-brightblue font-black text-sm"></div>
@@ -339,7 +316,7 @@
 
       <!-- Machine Summary -->
       <div class="bg-slate-50 border-b border-slate-200 p-3.5 flex items-center gap-3 shrink-0">
-        <img id="inquiryModalImg" src="" alt="Machine" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0">
+        <img id="inquiryModalImg" src="" alt="Machine" width="56" height="56" loading="lazy" decoding="async" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0">
         <div class="min-w-0 flex-1 text-xs">
           <div id="inquiryModalTitle" class="font-bold text-slate-900 truncate"></div>
           <div id="inquiryModalMeta" class="text-[11px] font-semibold text-slate-600 truncate"></div>
@@ -665,24 +642,24 @@ $showHolidayOfferRegPopups = (
     <div class="fixed inset-0 bg-slate-950/75" onclick="closeHolidayOfferModal()"></div>
     <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-yellow max-h-[92vh] flex flex-col">
       <!-- Top Festive Header -->
-      <div class="bg-gradient-to-br from-joule-blue via-[#0d2d57] to-slate-900 text-white p-5 sm:p-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
-        <button type="button" onclick="closeHolidayOfferModal()" aria-label="Close offer popup" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer text-sm">
+      <div class="bg-gradient-to-br from-joule-blue via-[#0d2d57] to-slate-900 text-white px-12 sm:px-14 py-4 sm:py-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
+        <button type="button" onclick="closeHolidayOfferModal()" aria-label="Close offer popup" class="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer text-sm z-10">
           ✕
         </button>
-        <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider mb-2.5">
-          <i class="fa-solid fa-gift"></i>
+        <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider mb-2 max-w-full">
+          <i class="fa-solid fa-gift shrink-0"></i>
           <span>Christmas &amp; New Year Special Offer</span>
         </div>
-        <div id="holidayOfferModalTitle" class="text-3xl sm:text-4xl font-black text-joule-yellow tracking-tight leading-none">
+        <div id="holidayOfferModalTitle" class="text-2xl sm:text-4xl font-black text-joule-yellow tracking-tight leading-none">
           3 MONTHS FREE
         </div>
-        <div class="text-sm sm:text-base font-extrabold text-white mt-1.5">
+        <div class="text-xs sm:text-base font-extrabold text-white mt-1.5">
           Product Listing &amp; Upload
         </div>
       </div>
 
       <!-- Body -->
-      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-slate-700">
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-3 sm:space-y-4 text-slate-700">
         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed text-center font-medium">
           Enjoy 3 months of free product listing and upload on <strong class="text-joule-blue">Joule Machine Hub</strong>, starting from your offer activation date.
         </p>
@@ -736,22 +713,22 @@ $showHolidayOfferRegPopups = (
   <div id="registerPopupModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="registerPopupModalTitle">
     <div class="fixed inset-0 bg-slate-950/75" onclick="closeRegisterPopupModal()"></div>
     <div class="relative z-10 bg-white rounded-3xl max-w-xl w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-yellow max-h-[92vh] flex flex-col">
-      <div class="bg-joule-blue text-white p-5 sm:p-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
-        <button type="button" onclick="closeRegisterPopupModal()" aria-label="Close registration popup" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer text-sm">
+      <div class="bg-joule-blue text-white px-12 sm:px-14 py-4 sm:py-5 border-b-4 border-joule-yellow relative shrink-0 text-center">
+        <button type="button" onclick="closeRegisterPopupModal()" aria-label="Close registration popup" class="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 w-8 h-8 rounded-full bg-blue-950 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer text-sm z-10">
           ✕
         </button>
-        <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-2">
-          <i class="fa-solid fa-circle-check"></i>
+        <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-2.5 sm:px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-1.5 sm:mb-2 max-w-full">
+          <i class="fa-solid fa-circle-check shrink-0"></i>
           <span>3 Months Free Offer Acknowledged</span>
         </div>
-        <h3 id="registerPopupModalTitle" class="text-xl sm:text-2xl font-black text-white leading-tight">Create Company Account</h3>
+        <h3 id="registerPopupModalTitle" class="text-lg sm:text-2xl font-black text-white leading-tight">Create Company Account</h3>
         <p class="text-[11px] text-blue-200 mt-1">Register your verified industrial seller account — 6-digit Email OTP sent after submit.</p>
       </div>
 
-      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-3 sm:space-y-4">
         <div id="regModalError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
 
-        <form id="registerPopupForm" action="/register.php" method="POST" onsubmit="return validateRegisterPopupForm(event)" class="space-y-3.5">
+        <form id="registerPopupForm" action="/register.php" method="POST" onsubmit="return validateRegisterPopupForm(event)" class="space-y-2.5 sm:space-y-3.5">
           <input type="hidden" name="offer_acknowledged" id="regPopupOfferAck" value="1">
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -859,7 +836,7 @@ $showHolidayOfferRegPopups = (
   </script>
 
   <!-- JavaScript for Cascading Locations, Modals & Direct Calling -->
-  <script src="/assets/js/locations.js?v=<?php echo $assetVer ?? time(); ?>"></script>
-  <script src="/assets/js/main.js?v=<?php echo $assetVer ?? time(); ?>"></script>
+  <script defer src="/assets/js/locations.js?v=<?php echo $assetVer ?? time(); ?>"></script>
+  <script defer src="/assets/js/main.js?v=<?php echo $assetVer ?? time(); ?>"></script>
 </body>
 </html>

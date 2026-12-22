@@ -59,7 +59,7 @@ usort($countryMachines, function($a, $b) use ($sortBy) {
     } elseif ($sortBy === 'yearNew') {
         return ($b['year'] ?? 0) <=> ($a['year'] ?? 0);
     }
-    return ($b['is_featured'] ? 1 : 0) <=> ($a['is_featured'] ? 1 : 0);
+    return (!empty($b['is_featured']) ? 1 : 0) <=> (!empty($a['is_featured']) ? 1 : 0);
 });
 
 // SEO Setup (Clean URLs, Primary Keywords, Enriched Tags)
@@ -343,7 +343,10 @@ require_once __DIR__ . '/includes/header.php';
                 src="<?php echo htmlspecialchars('/' . ltrim($city['image'], '/')); ?>" 
                 alt="<?php echo htmlspecialchars($city['name']); ?> Landmark" 
                 class="w-full h-full object-contain"
+                width="480"
+                height="360"
                 loading="lazy"
+                decoding="async"
               >
             </div>
 
@@ -447,6 +450,8 @@ require_once __DIR__ . '/includes/header.php';
                   src="<?php echo htmlspecialchars('/' . ltrim($machine['images'][0], '/')); ?>" 
                   alt="<?php echo htmlspecialchars($machine['year'] . ' ' . $machine['brand'] . ' ' . $machine['model'] . ' ' . $machine['category'] . ' - Verified in ' . $currentHub['name']); ?>" 
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  width="480"
+                  height="300"
                   loading="lazy"
                   decoding="async"
                 >

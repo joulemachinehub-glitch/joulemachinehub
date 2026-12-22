@@ -475,6 +475,8 @@ require_once __DIR__ . '/includes/header.php';
               src="<?php echo htmlspecialchars('/' . ltrim($machine['images'][0], '/')); ?>" 
               alt="<?php echo htmlspecialchars($machine['year'] . ' ' . $machine['brand'] . ' ' . $machine['model'] . ' ' . $machine['category'] . ' in ' . $cityName . ', ' . $countryName); ?>" 
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              width="480"
+              height="300"
               loading="lazy"
               decoding="async"
             >

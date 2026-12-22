@@ -7,10 +7,6 @@ if (isset($_SERVER['REQUEST_URI']) && preg_match('#^/index\.(php|html)(\?.*)?$#i
     exit;
 }
 
-header("X-LiteSpeed-Purge: *");
-header("Cache-Control: no-cache, no-store, must-revalidate, max-age=0, s-maxage=0");
-header("Pragma: no-cache");
-header("Expires: 0");
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/membership.php';
 require_once __DIR__ . '/data/machines.php';
@@ -899,7 +895,10 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                     src="<?php echo htmlspecialchars('/' . ltrim($machine['images'][0], '/')); ?>" 
                     alt="<?php echo htmlspecialchars($machine['title']); ?> - Plant Floor in <?php echo htmlspecialchars($machine['city'] . ', ' . $machine['country']); ?>" 
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
+                    width="640"
+                    height="400"
+                    loading="<?php echo ($idx < 2) ? 'eager' : 'lazy'; ?>"
+                    <?php if ($idx === 0): ?>fetchpriority="high"<?php endif; ?>
                     decoding="async"
                   >
                 </a>
@@ -1873,7 +1872,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         <article class="bg-slate-50/70 rounded-2xl border border-slate-200 hover:border-joule-brightblue overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group min-w-0">
           <div>
             <a href="/blog/<?php echo htmlspecialchars($homeArt['slug']); ?>" class="block relative h-40 bg-slate-900 overflow-hidden">
-              <img src="/<?php echo htmlspecialchars(ltrim($homeArt['featured_image'], '/')); ?>" alt="<?php echo htmlspecialchars($homeArt['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <img src="/<?php echo htmlspecialchars(ltrim($homeArt['featured_image'], '/')); ?>" alt="<?php echo htmlspecialchars($homeArt['title']); ?>" width="640" height="360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
               <span class="absolute top-2.5 left-2.5 bg-joule-blue text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm">
                 <?php echo htmlspecialchars($homeArt['category']); ?>
               </span>
@@ -2431,6 +2430,9 @@ if ($showHomeHolidayBannerModal):
         <img
           src="/assets/images/holiday-offer-mobile.jpg?v=<?php echo $holidayBannerVer; ?>"
           alt="Joule Machine Hub Christmas and New Year Special Offer - 3 Months Free Product Listing and Upload - Start Listing For Free"
+          width="768"
+          height="1024"
+          decoding="async"
           class="block w-auto h-auto max-w-[92vw] sm:max-w-[420px] md:max-w-[760px] max-h-[84vh] transition-transform duration-300 group-hover:scale-[1.01]"
         >
       </picture>

@@ -238,7 +238,10 @@ require_once __DIR__ . '/includes/header.php';
               src="<?php echo htmlspecialchars('/' . ltrim($cat['image'], '/')); ?>" 
               alt="<?php echo htmlspecialchars($cat['name']); ?> - Second Hand / Used / Old / Imported & New Industrial Machinery" 
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              width="480"
+              height="320"
               loading="lazy"
+              decoding="async"
             >
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
             

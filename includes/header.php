@@ -80,6 +80,11 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
 <!DOCTYPE html>
 <html lang="en" data-detected-currency="<?php echo htmlspecialchars($activeCurr); ?>">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="google-site-verification" content="s4yWBUBnQA5wFlplKFSFbehGoD5_SbOx37a3y9p7YyM" />
+  <base href="<?php echo htmlspecialchars($baseHref); ?>">
+
   <!-- Google Tag Manager / Google tag -->
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PBZ69DXR"></script>
   <script>
@@ -87,10 +92,6 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
   </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="google-site-verification" content="s4yWBUBnQA5wFlplKFSFbehGoD5_SbOx37a3y9p7YyM" />
-  <base href="<?php echo htmlspecialchars($baseHref); ?>">
   
   <title><?php echo htmlspecialchars($pageTitle); ?></title>
   <meta name="description" content="<?php echo htmlspecialchars($pageDesc); ?>">
@@ -147,12 +148,13 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
     </script>
   <?php endif; ?>
   
-  <!-- Preconnect & DNS Prefetch for Speed -->
+  <!-- Preconnect & Non-Blocking Font Loading for Speed -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
   
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -278,6 +280,8 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             class="block h-[58px] min-[380px]:h-[64px] sm:h-[72px] md:h-[83px] lg:h-[89px] xl:h-[106px] w-auto <?php echo $logged ? 'max-w-[36vw] min-[390px]:max-w-[42vw]' : 'max-w-[46vw]'; ?> sm:max-w-[260px] md:max-w-none object-contain transition-transform group-hover:scale-[1.02] rounded-none"
             width="298"
             height="106"
+            fetchpriority="high"
+            decoding="sync"
           >
         </a>
 

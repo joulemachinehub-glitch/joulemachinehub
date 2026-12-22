@@ -3945,10 +3945,10 @@ $countryHubs = [
             ['name' => 'Tokyo', 'image' => 'assets/images/machines/6/used-komatsu-e2m200-power-press-01.jpg', 'subzone' => 'Kanto Industrial Hub', 'specialty' => 'Mechanical Power Presses'],
             ['name' => 'Yokohama', 'image' => 'assets/images/machines/3/used-naitoh-pf-550-cold-header-01.jpg', 'subzone' => 'Kanagawa Precision Machine Cluster', 'specialty' => 'Parts Formers & Cold Headers'],
             ['name' => 'Okayama', 'image' => 'assets/images/machines/20/used-yasda-ybm-640v2-cnc-jig-borer-01.jpg', 'subzone' => 'Chugoku Machine Tool Corridor', 'specialty' => 'High-Precision CNC Jig Borers'],
-            ['name' => 'Kanagawa', 'image' => 'assets/images/machines/24/used-aida-pmx-l2-500-power-press-01.jpg', 'subzone' => 'Keihin Industrial Zone', 'specialty' => 'Heavy Stamping & Power Presses'],
-            ['name' => 'Ishikawa', 'image' => 'assets/images/machines/26/used-komatsu-e2w-200-power-press-01.jpg', 'subzone' => 'Ishikawa Industrial Machine Corridor', 'specialty' => 'Mechanical Stamping Presses'],
-            ['name' => 'Aichi', 'image' => 'assets/images/machines/28/used-asahi-sunac-aq1013-3-cold-header-01.jpg', 'subzone' => 'Aichi Precision Fastener Cluster', 'specialty' => 'Heading Machines & Fastener Formers'],
-            ['name' => 'Kyoto', 'image' => 'assets/images/machines/33/used-sakamura-bp-450s-cold-former-01.jpg', 'subzone' => 'Kansai Fastener Machinery Corridor', 'specialty' => 'High-Speed Bolt Formers & Headers']
+            ['name' => 'Kanagawa', 'image' => 'assets/images/machines/24/used-aida-pmx-l2-500-mechanical-power-press-01.jpg', 'subzone' => 'Keihin Industrial Zone', 'specialty' => 'Heavy Stamping & Power Presses'],
+            ['name' => 'Ishikawa', 'image' => 'assets/images/machines/26/used-komatsu-e2w-200-mechanical-power-press-01.jpg', 'subzone' => 'Ishikawa Industrial Machine Corridor', 'specialty' => 'Mechanical Stamping Presses'],
+            ['name' => 'Aichi', 'image' => 'assets/images/machines/28/used-asahi-sunac-aq1013-3-cold-header-machine-01.jpg', 'subzone' => 'Aichi Precision Fastener Cluster', 'specialty' => 'Heading Machines & Fastener Formers'],
+            ['name' => 'Kyoto', 'image' => 'assets/images/machines/33/used-sakamura-bp450s-bolt-former-01.jpg', 'subzone' => 'Kansai Fastener Machinery Corridor', 'specialty' => 'High-Speed Bolt Formers & Headers']
         ],
         'image' => 'assets/images/flags/jp.svg',
     ],
@@ -3968,8 +3968,8 @@ $countryHubs = [
         'description' => 'China leads international manufacturing in heavy self-propelled aerial work platforms, optical solar EL testers, and automated cartridge filling machinery from Zhejiang Dingli, Shanghai Optech, and Xiaojin Machinery.',
         'cities' => [
             ['name' => 'Shanghai', 'image' => 'assets/images/machines/1/used-dingli-jcpt1412hd-scissor-lift-01.jpg', 'subzone' => 'East China Equipment & Testing Hub', 'specialty' => 'Electric Scissor Lifts & Optical EL Testers'],
-            ['name' => 'Ningbo', 'image' => 'assets/images/machines/41/used-haitian-ma1200ii-injection-molding-01.jpg', 'subzone' => 'Ningbo Global Plastics Machinery Hub', 'specialty' => 'Servo Plastic Injection Molding Machines'],
-            ['name' => 'Shenzhen', 'image' => 'assets/images/machines/38/used-taide-t-500-cnc-drilling-tapping-center-01.jpg', 'subzone' => 'Shenzhen Advanced Precision Machinery Park', 'specialty' => 'High-Speed CNC Drilling & Tapping Centers'],
+            ['name' => 'Ningbo', 'image' => 'assets/images/machines/41/used-haitian-ma1200ii-injection-molding-machine-01.jpg', 'subzone' => 'Ningbo Global Plastics Machinery Hub', 'specialty' => 'Servo Plastic Injection Molding Machines'],
+            ['name' => 'Shenzhen', 'image' => 'assets/images/machines/38/used-taide-t500-cnc-machine-01.jpg', 'subzone' => 'Shenzhen Advanced Precision Machinery Park', 'specialty' => 'High-Speed CNC Drilling & Tapping Centers'],
             ['name' => 'Shijiazhuang', 'image' => 'assets/images/machines/5/used-xiaojin-zdf-vi-cartridge-filling-machine-01.jpg', 'subzone' => 'Hebei Automation Industrial Park', 'specialty' => 'Cartridge Filling & Packaging Systems']
         ],
         'image' => 'assets/images/flags/cn.svg',
@@ -4128,7 +4128,7 @@ function getCountryFlagHtml($countryOrCode, $class = 'w-5 h-3.5') {
     ];
     $code = $map[$c] ?? 'jp';
     $fitClass = ($code === 'ch') ? 'object-contain bg-[#d52b1e]' : 'object-cover bg-white';
-    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="lazy">';
+    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" width="20" height="15" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="lazy" decoding="async">';
 }
 
 function getCountrySymbolBadge($countryOrCode) {
@@ -4322,7 +4322,7 @@ $cityHubs = [
         'country_flag' => '🇯🇵',
         'subzone' => 'Keihin Industrial Zone',
         'specialty' => 'Heavy Stamping & Progressive Power Presses',
-        'image' => 'assets/images/machines/24/used-aida-pmx-l2-500-power-press-01.jpg'
+        'image' => 'assets/images/machines/24/used-aida-pmx-l2-500-mechanical-power-press-01.jpg'
     ],
     'Ishikawa' => [
         'name' => 'Ishikawa',
@@ -4333,7 +4333,7 @@ $cityHubs = [
         'country_flag' => '🇯🇵',
         'subzone' => 'Ishikawa Industrial Machine Corridor',
         'specialty' => 'Mechanical Power & Stamping Presses',
-        'image' => 'assets/images/machines/26/used-komatsu-e2w-200-power-press-01.jpg'
+        'image' => 'assets/images/machines/26/used-komatsu-e2w-200-mechanical-power-press-01.jpg'
     ],
     'Aichi' => [
         'name' => 'Aichi',
@@ -4344,7 +4344,7 @@ $cityHubs = [
         'country_flag' => '🇯🇵',
         'subzone' => 'Aichi Precision Fastener Cluster',
         'specialty' => 'Heading Machines & Cold Fastener Formers',
-        'image' => 'assets/images/machines/28/used-asahi-sunac-aq1013-3-cold-header-01.jpg'
+        'image' => 'assets/images/machines/28/used-asahi-sunac-aq1013-3-cold-header-machine-01.jpg'
     ],
     'Kyoto' => [
         'name' => 'Kyoto',
@@ -4355,7 +4355,7 @@ $cityHubs = [
         'country_flag' => '🇯🇵',
         'subzone' => 'Kansai Fastener Machinery Corridor',
         'specialty' => 'High-Speed Bolt Formers & Cold Headers',
-        'image' => 'assets/images/machines/33/used-sakamura-bp-450s-cold-former-01.jpg'
+        'image' => 'assets/images/machines/33/used-sakamura-bp450s-bolt-former-01.jpg'
     ],
     'Ningbo' => [
         'name' => 'Ningbo',
@@ -4366,7 +4366,7 @@ $cityHubs = [
         'country_flag' => '🇨🇳',
         'subzone' => 'Ningbo Global Plastics Machinery Hub',
         'specialty' => 'Servo Plastic Injection Molding Machines',
-        'image' => 'assets/images/machines/41/used-haitian-ma1200ii-injection-molding-01.jpg'
+        'image' => 'assets/images/machines/41/used-haitian-ma1200ii-injection-molding-machine-01.jpg'
     ],
     'Shenzhen' => [
         'name' => 'Shenzhen',
@@ -4377,7 +4377,7 @@ $cityHubs = [
         'country_flag' => '🇨🇳',
         'subzone' => 'Shenzhen Advanced Precision Machinery Park',
         'specialty' => 'High-Speed CNC Drilling & Tapping Machining Centers',
-        'image' => 'assets/images/machines/38/used-taide-t-500-cnc-drilling-tapping-center-01.jpg'
+        'image' => 'assets/images/machines/38/used-taide-t500-cnc-machine-01.jpg'
     ],
     'Mulfingen' => [
         'name' => 'Mulfingen',

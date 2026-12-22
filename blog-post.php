@@ -145,7 +145,7 @@ if ($spotlightMachine) {
 
       <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         <div class="md:col-span-5 relative rounded-2xl overflow-hidden bg-slate-950 border border-white/20 aspect-[4/3] group shadow-inner">
-          <img src="' . $spotlightImg . '" alt="' . $spotlightTitle . '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+          <img src="' . $spotlightImg . '" alt="' . $spotlightTitle . '" width="480" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           <div class="absolute bottom-2 left-2 bg-slate-950/85 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-lg border border-white/20 flex items-center gap-1.5 pointer-events-none">
             <span>' . $spotlightFlag . '</span>
             <span>' . $spotlightLoc . '</span>
@@ -502,6 +502,10 @@ require_once __DIR__ . '/includes/header.php';
             src="<?php echo htmlspecialchars($article['featured_image']); ?>" 
             alt="<?php echo htmlspecialchars($article['title']); ?>" 
             class="w-full h-full object-cover"
+            width="1200"
+            height="520"
+            fetchpriority="high"
+            decoding="async"
             loading="eager"
           >
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/20 pointer-events-none"></div>
@@ -648,7 +652,7 @@ require_once __DIR__ . '/includes/header.php';
                   <!-- Image container with badges -->
                   <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 mb-3.5">
                     <a href="<?php echo $mUrl; ?>" class="block w-full h-full">
-                      <img src="<?php echo htmlspecialchars($mImg); ?>" alt="<?php echo htmlspecialchars($m['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                      <img src="<?php echo htmlspecialchars($mImg); ?>" alt="<?php echo htmlspecialchars($m['title']); ?>" width="480" height="360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
                     </a>
                     <!-- Verified Pill -->
                     <div class="absolute top-2 left-2 flex items-center gap-1.5 flex-wrap pointer-events-none">
@@ -800,7 +804,7 @@ require_once __DIR__ . '/includes/header.php';
               >
                 <div>
                   <div class="h-28 sm:h-32 w-full bg-slate-900 rounded-lg overflow-hidden mb-2.5 relative">
-                    <img src="<?php echo htmlspecialchars($ra['featured_image']); ?>" alt="<?php echo htmlspecialchars($ra['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+                    <img src="<?php echo htmlspecialchars($ra['featured_image']); ?>" alt="<?php echo htmlspecialchars($ra['title']); ?>" width="400" height="240" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" decoding="async">
                     <span class="absolute top-1.5 left-1.5 bg-slate-950/80 text-white text-[9px] font-bold px-2 py-0.5 rounded">
                       <?php echo htmlspecialchars($ra['category']); ?>
                     </span>
@@ -889,7 +893,7 @@ require_once __DIR__ . '/includes/header.php';
                 class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200 group"
               >
                 <div class="w-20 h-16 rounded-xl bg-slate-900 overflow-hidden shrink-0 relative shadow-inner">
-                  <img src="<?php echo htmlspecialchars($rmImg); ?>" alt="<?php echo htmlspecialchars($rm['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+                  <img src="<?php echo htmlspecialchars($rmImg); ?>" alt="<?php echo htmlspecialchars($rm['title']); ?>" width="80" height="64" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" decoding="async">
                   <span class="absolute bottom-1 right-1 text-[9px]"><?php echo $rm['flag']; ?></span>
                 </div>
                 <div class="min-w-0 flex-1">

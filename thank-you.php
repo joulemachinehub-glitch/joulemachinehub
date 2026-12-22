@@ -139,7 +139,7 @@ require_once __DIR__ . '/includes/header.php';
         <a href="<?php echo htmlspecialchars($sm['slug']); ?>" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:shadow-md transition-all group flex flex-col justify-between min-w-0">
           <div>
             <div class="aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden mb-2.5">
-              <img src="<?php echo htmlspecialchars($sm['images'][0]); ?>" alt="<?php echo htmlspecialchars($sm['title']); ?>" class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform" loading="lazy">
+              <img src="<?php echo htmlspecialchars($sm['images'][0]); ?>" alt="<?php echo htmlspecialchars($sm['title']); ?>" width="400" height="250" class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform" loading="lazy" decoding="async">
             </div>
             <div class="text-[10px] text-slate-500 font-bold uppercase"><?php echo htmlspecialchars($sm['category']); ?></div>
             <div class="font-black text-slate-900 text-xs line-clamp-2 mt-0.5 group-hover:text-joule-brightblue">

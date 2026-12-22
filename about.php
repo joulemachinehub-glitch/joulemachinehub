@@ -220,6 +220,8 @@ require_once __DIR__ . '/includes/header.php';
               class="w-[195px] h-auto object-contain"
               width="195"
               height="70"
+              loading="lazy"
+              decoding="async"
             >
           </a>
         </div>
@@ -370,6 +372,8 @@ require_once __DIR__ . '/includes/header.php';
               class="w-[255px] h-auto object-contain drop-shadow-[0_0_24px_rgba(250,204,21,0.55)] group-hover:scale-105 transition-all duration-300"
               width="255"
               height="92"
+              loading="lazy"
+              decoding="async"
             >
           </a>
         </div>
@@ -494,12 +498,12 @@ require_once __DIR__ . '/includes/header.php';
         <!-- FLANKING MACHINERY ON FLOOR -->
         <!-- Left Flank: CNC Machine + Yellow Forklift -->
         <div class="absolute bottom-1 left-2 z-10 pointer-events-none w-[30%] max-w-[320px]">
-          <img src="/assets/images/machines-flank-left.png" alt="CNC Machine and Forklift" class="w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]">
+          <img src="/assets/images/machines-flank-left.png" alt="CNC Machine and Forklift" width="320" height="122" loading="lazy" decoding="async" class="w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]">
         </div>
 
         <!-- Right Flank: Excavator + Power Press -->
         <div class="absolute bottom-1 right-2 z-10 pointer-events-none w-[30%] max-w-[320px]">
-          <img src="/assets/images/machines-flank-right.png" alt="Excavator and Hydraulic Press" class="w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]">
+          <img src="/assets/images/machines-flank-right.png" alt="Excavator and Hydraulic Press" width="320" height="122" loading="lazy" decoding="async" class="w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]">
         </div>
 
       </div>

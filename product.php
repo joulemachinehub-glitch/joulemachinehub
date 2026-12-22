@@ -365,6 +365,8 @@ require_once __DIR__ . '/includes/header.php';
             title="<?php echo htmlspecialchars($tpl['h1']); ?>"
             fetchpriority="high"
             decoding="async"
+            width="800"
+            height="500"
             class="w-full h-full object-contain mx-auto"
           >
           <div class="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-1.5 sm:gap-2">
@@ -400,7 +402,7 @@ require_once __DIR__ . '/includes/header.php';
                 class="thumb-btn aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-slate-950 relative group <?php echo $idx === 0 ? 'border-joule-blue ring-2 ring-joule-blue opacity-100' : 'border-slate-300 opacity-80 hover:opacity-100 hover:border-joule-brightblue'; ?>"
                 title="Photo <?php echo $idx + 1; ?> of <?php echo count($machine['images']); ?> - <?php echo htmlspecialchars($tpl['h1']); ?>"
               >
-                <img src="<?php echo $imgSrcWithV; ?>" alt="<?php echo htmlspecialchars($tpl['h1']); ?> - Photo <?php echo $idx + 1; ?>" loading="lazy" decoding="async" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform">
+                <img src="<?php echo $imgSrcWithV; ?>" alt="<?php echo htmlspecialchars($tpl['h1']); ?> - Photo <?php echo $idx + 1; ?>" width="160" height="120" loading="lazy" decoding="async" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform">
                 <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[9px] font-bold px-1 rounded"><?php echo $idx + 1; ?></span>
               </button>
             <?php endforeach; ?>
@@ -966,7 +968,7 @@ require_once __DIR__ . '/includes/header.php';
         >
           <div>
             <div class="aspect-[16/10] bg-slate-900 rounded-xl overflow-hidden mb-3 relative">
-              <img src="<?php echo htmlspecialchars('/' . ltrim($rm['images'][0], '/')); ?>" alt="<?php echo htmlspecialchars('Used ' . ($rm['brand'] ?? '') . ' ' . ($rm['model'] ?? '') . ' ' . ($rm['equipment_type'] ?? $rm['category'])); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+              <img src="<?php echo htmlspecialchars('/' . ltrim($rm['images'][0], '/')); ?>" alt="<?php echo htmlspecialchars('Used ' . ($rm['brand'] ?? '') . ' ' . ($rm['model'] ?? '') . ' ' . ($rm['equipment_type'] ?? $rm['category'])); ?>" width="480" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
               <span class="absolute top-2 left-2 bg-slate-950/80 text-white text-[9px] font-bold px-2 py-0.5 rounded">
                 <?php echo htmlspecialchars($rm['year']); ?>
               </span>
