@@ -1127,6 +1127,81 @@ function initJmhReviewSliders() {
   });
 }
 
+function submitFooterSubscribe(e) {
+  if (e) e.preventDefault();
+  const form = (e && e.target) ? e.target : document.getElementById('footerSubscribeForm');
+  const emailInput = document.getElementById('footerSubscribeEmail');
+  const btn = document.getElementById('footerSubscribeBtn');
+  const msgEl = document.getElementById('footerSubscribeMsg');
+  if (!form || !emailInput) return false;
+
+  const email = (emailInput.value || '').trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (msgEl) {
+      msgEl.textContent = 'Please enter a valid email address.';
+      msgEl.className = 'mt-2 text-xs font-bold text-rose-400';
+    }
+    return false;
+  }
+
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Subscribing...</span>';
+  }
+  if (msgEl) {
+    msgEl.className = 'hidden mt-2 text-xs font-bold';
+    msgEl.textContent = '';
+  }
+
+  const fd = new FormData();
+  fd.append('email', email);
+  fd.append('source_page', window.location.pathname || '/');
+
+  fetch('/api/subscribe.php', {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: fd
+  })
+  .then(res => res.json().catch(() => ({ success: false, error: 'Unable to subscribe right now.' })).then(data => ({ ok: res.ok, data })))
+  .then(({ ok, data }) => {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+    if (!ok || !data || data.success === false) {
+      const errText = (data && data.error) ? data.error : 'Please enter a valid email address.';
+      if (msgEl) {
+        msgEl.textContent = errText;
+        msgEl.className = 'mt-2 text-xs font-bold text-rose-400';
+      }
+      return;
+    }
+    if (!data.already_subscribed) {
+      emailInput.value = '';
+    }
+    if (msgEl) {
+      msgEl.textContent = data.message || 'Subscribed successfully!';
+      msgEl.className = 'mt-2 text-xs font-bold text-emerald-400';
+    }
+    if (typeof showToast === 'function') {
+      showToast(data.message || 'Subscribed successfully!');
+    }
+  })
+  .catch(() => {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+    if (msgEl) {
+      msgEl.textContent = 'Network error. Please try again.';
+      msgEl.className = 'mt-2 text-xs font-bold text-rose-400';
+    }
+  });
+  return false;
+}
+window.submitFooterSubscribe = submitFooterSubscribe;
+
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', function() {
   const savedCurrency = getActiveCurrency();

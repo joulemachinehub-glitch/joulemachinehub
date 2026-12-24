@@ -432,14 +432,133 @@ class JmhMailer {
     }
 
     /**
+     * Notify authorized admin mailboxes (including joulemachinehub@gmail.com) when a user subscribes in the footer
+     */
+    public static function sendSubscribeAdminNotification(array $subData): array {
+        $email = trim((string)($subData['email'] ?? ''));
+        $subRef = trim((string)($subData['sub_ref'] ?? 'N/A'));
+        $sourcePage = trim((string)($subData['source_page'] ?? '/'));
+        $subscribedAt = trim((string)($subData['subscribed_at'] ?? '')) ?: date('Y-m-d H:i:s T');
+        $ipAddress = trim((string)($subData['ip_address'] ?? 'Unknown'));
+
+        $subject = "[Joule Machine Hub] New Footer Subscriber: {$email}";
+        $summaryText = "New Footer Newsletter Subscription ({$email})";
+        $adminSubUrl = 'https://joulemachinehub.com/admin?tab=leads#subscribers';
+
+        $rows = [
+            ['label' => 'Notification Type', 'valueHtml' => 'Website Footer Email Subscription'],
+            ['label' => 'Subscription Ref', 'valueHtml' => '<span style="font-family: Courier New, monospace; font-weight: 700;">' . htmlspecialchars($subRef) . '</span>'],
+            [
+                'label' => 'Subscriber Email',
+                'valueHtml' => '<a href="mailto:' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . '" style="color: #0284c7; font-weight: 800; text-decoration: none;">' . htmlspecialchars($email) . '</a>',
+                'highlight' => true
+            ],
+            ['label' => 'Subscribed Page', 'valueHtml' => htmlspecialchars($sourcePage)],
+            ['label' => 'Admin Portal Link', 'valueHtml' => '<a href="' . htmlspecialchars($adminSubUrl, ENT_QUOTES, 'UTF-8') . '" style="color: #0284c7; font-weight: 700; text-decoration: underline;">' . htmlspecialchars($adminSubUrl) . '</a>'],
+            ['label' => 'Subscribed At', 'valueHtml' => htmlspecialchars($subscribedAt)],
+            ['label' => 'IP Address', 'valueHtml' => htmlspecialchars($ipAddress)]
+        ];
+
+        $actionHtml = "<div style='margin-top: 24px; text-align: center;'>";
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $safeMailHref = 'mailto:' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
+            $actionHtml .= "<a href='{$safeMailHref}' style='display: inline-block; background: #0d2847; color: #facc15; font-weight: 800; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px;'>Email Subscriber (" . htmlspecialchars($email) . ")</a>";
+        }
+        $actionHtml .= "<a href='" . htmlspecialchars($adminSubUrl, ENT_QUOTES, 'UTF-8') . "' style='display: inline-block; background: #facc15; color: #0d2847; font-weight: 900; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; margin: 4px; border: 1px solid #eab308;'>Open Subscribers in Admin</a>";
+        $actionHtml .= "</div>";
+
+        $htmlBody = self::renderNotificationCard(
+            'SUBSCRIBER',
+            $summaryText,
+            'A visitor subscribed to machinery alerts &amp; updates from the <strong>Joule Machine Hub</strong> website footer:',
+            $rows,
+            $actionHtml,
+            'Subscriber Details',
+            $subject
+        );
+
+        $plainText = "JOULE MACHINE HUB - NEW FOOTER SUBSCRIBER\n"
+            . "==========================================\n"
+            . "Subscription Ref: {$subRef}\n"
+            . "Subscriber Email: {$email}\n"
+            . "Subscribed Page: {$sourcePage}\n"
+            . "Subscribed At: {$subscribedAt}\n"
+            . "IP Address: {$ipAddress}\n"
+            . "Admin Subscribers List: {$adminSubUrl}\n";
+
+        return self::sendToAll($subject, $htmlBody, $plainText, $email);
+    }
+
+    /**
+     * Send welcome confirmation email to subscriber with Reply-To / desk set to joulemachinehub@gmail.com
+     */
+    public static function sendSubscriberConfirmationMail(string $toEmail): array {
+        $cleanEmail = htmlspecialchars(trim($toEmail));
+        $subject = "[Joule Machine Hub] Subscription Confirmed — Verified Machinery Updates";
+
+        $htmlBody = "
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Joule Machine Hub Subscription Confirmed</title>
+</head>
+<body style='margin: 0; padding: 20px; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; color: #1e293b; line-height: 1.6;'>
+    <div style='max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(11,37,69,0.08); border: 2px solid #0B2545;'>
+        <div style='background: #0B2545; color: #ffffff; padding: 26px 24px; text-align: center; border-bottom: 4px solid #F4C430;'>
+            <div style='display: inline-block; background: #F4C430; color: #0B2545; font-size: 11px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;'>
+                Subscribed Successfully
+            </div>
+            <h1 style='margin: 0; font-size: 22px; font-weight: 900; color: #ffffff;'>JOULE MACHINE HUB</h1>
+            <p style='margin: 6px 0 0 0; font-size: 12px; color: #cbd5e1; font-weight: 600;'>
+                Global B2B Industrial Machinery Marketplace
+            </p>
+        </div>
+        <div style='padding: 28px 24px;'>
+            <h2 style='margin: 0 0 12px 0; font-size: 18px; font-weight: 800; color: #0f172a;'>Welcome to Joule Machine Hub Alerts</h2>
+            <p style='margin: 0 0 14px 0; color: #334155;'>
+                Thank you for subscribing with <strong>{$cleanEmail}</strong>. You will now receive verified new &amp; used industrial machinery listings, CNC &amp; press availability updates, and marketplace announcements.
+            </p>
+            <div style='background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin: 18px 0; font-size: 13px; color: #0f172a;'>
+                <strong>Official Machinery Desk Email:</strong>
+                <a href='mailto:joulemachinehub@gmail.com' style='color: #0284c7; font-weight: 700; text-decoration: none;'>joulemachinehub@gmail.com</a><br>
+                <span style='font-size: 12px; color: #475569;'>Reply directly to this email if you are looking for a specific machine model.</span>
+            </div>
+            <div style='text-align: center; margin-top: 22px;'>
+                <a href='https://joulemachinehub.com/#catalog' style='display: inline-block; background: #0B2545; color: #F4C430; font-weight: 900; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-size: 13px;'>
+                    Browse Verified Machinery Catalog &rarr;
+                </a>
+            </div>
+        </div>
+        <div style='background: #081022; padding: 16px 24px; text-align: center; border-top: 1px solid #1e293b; font-size: 11px; color: #94a3b8;'>
+            Sent on behalf of <strong style='color: #ffffff;'>Joule Machine Hub</strong> (<a href='mailto:joulemachinehub@gmail.com' style='color: #F4C430; text-decoration: none;'>joulemachinehub@gmail.com</a>)<br>
+            <a href='https://joulemachinehub.com' style='color: #38bdf8; text-decoration: none;'>https://joulemachinehub.com</a>
+        </div>
+    </div>
+</body>
+</html>
+        ";
+
+        $plainText = "JOULE MACHINE HUB - SUBSCRIPTION CONFIRMED\n"
+            . "==========================================\n\n"
+            . "Thank you for subscribing ({$toEmail}).\n"
+            . "You will receive verified machinery updates from Joule Machine Hub.\n\n"
+            . "Official Desk Email / Reply-To: joulemachinehub@gmail.com\n"
+            . "Browse Machinery: https://joulemachinehub.com/#catalog\n";
+
+        return self::sendDirect($toEmail, $subject, $htmlBody, $plainText, 'joulemachinehub@gmail.com', 'Joule Machine Hub');
+    }
+
+    /**
      * Send email to a single recipient (e.g. for Seller OTP Verification)
      */
-    public static function sendDirect(string $to, string $subject, string $htmlBody, string $plainText = '', string $replyTo = ''): array {
+    public static function sendDirect(string $to, string $subject, string $htmlBody, string $plainText = '', string $replyTo = '', string $fromNameOverride = ''): array {
         $smtpConfig = self::getSmtpConfig();
         $useSmtp = !empty($smtpConfig['enabled']) && !empty($smtpConfig['username']) && !empty($smtpConfig['password']);
 
         $fromEmail = !empty($smtpConfig['from_email']) ? $smtpConfig['from_email'] : self::DEFAULT_FROM_EMAIL;
-        $fromName = !empty($smtpConfig['from_name']) ? $smtpConfig['from_name'] : 'Joule Machine Hub Security';
+        $fromName = $fromNameOverride !== '' ? $fromNameOverride : (!empty($smtpConfig['from_name']) ? $smtpConfig['from_name'] : 'Joule Machine Hub Security');
 
         if (empty($replyTo)) {
             $replyTo = 'joulemachinehub@gmail.com';

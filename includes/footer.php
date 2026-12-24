@@ -155,6 +155,54 @@
 
       </div>
 
+      <!-- MACHINERY ALERTS & EMAIL SUBSCRIBE BAR -->
+      <div class="mt-8 p-4 sm:p-5 rounded-2xl bg-[#101c3d] border border-slate-700/80 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-joule-yellow">
+              <i class="fa-solid fa-envelope-circle-check"></i>
+              <span>Machinery Updates &amp; Alerts</span>
+            </div>
+            <h4 class="text-white font-black text-sm sm:text-base leading-snug">
+              Subscribe for Verified New &amp; Used Machine Alerts
+            </h4>
+            <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+              Get fresh industrial equipment listings and offers — emails delivered via <span class="text-joule-yellow font-bold">joulemachinehub@gmail.com</span>.
+            </p>
+          </div>
+
+          <div class="w-full lg:w-auto shrink-0 min-w-0">
+            <form
+              id="footerSubscribeForm"
+              action="/api/subscribe.php"
+              method="POST"
+              onsubmit="return submitFooterSubscribe(event)"
+              class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto"
+            >
+              <label for="footerSubscribeEmail" class="sr-only">Email address</label>
+              <input
+                type="email"
+                id="footerSubscribeEmail"
+                name="email"
+                required
+                placeholder="Enter your email address"
+                autocomplete="email"
+                class="w-full sm:w-64 lg:w-72 min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-600/80 text-white placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-joule-yellow focus:ring-1 focus:ring-joule-yellow min-w-0"
+              >
+              <button
+                type="submit"
+                id="footerSubscribeBtn"
+                class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors shadow-sm"
+              >
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+                <span>Subscribe</span>
+              </button>
+            </form>
+            <div id="footerSubscribeMsg" role="status" aria-live="polite" class="hidden mt-2 text-xs font-bold"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Global Country Hubs & OEM Manufacturers Quick Links Strip (Crawl Graph Reinforcement) -->
       <div class="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-slate-400">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -836,7 +884,11 @@ $showHolidayOfferRegPopups = (
   </script>
 
   <!-- JavaScript for Cascading Locations, Modals & Direct Calling -->
-  <script defer src="/assets/js/locations.js?v=<?php echo $assetVer ?? time(); ?>"></script>
-  <script defer src="/assets/js/main.js?v=<?php echo $assetVer ?? time(); ?>"></script>
+  <?php
+    $locJsVer = @filemtime(__DIR__ . '/../assets/js/locations.js') ?: ($assetVer ?? time());
+    $mainJsVer = @filemtime(__DIR__ . '/../assets/js/main.js') ?: ($assetVer ?? time());
+  ?>
+  <script defer src="/assets/js/locations.js?v=<?php echo $locJsVer; ?>"></script>
+  <script defer src="/assets/js/main.js?v=<?php echo $mainJsVer; ?>"></script>
 </body>
 </html>

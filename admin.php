@@ -337,6 +337,37 @@ if (file_exists($leadsFile)) {
 }
 $totalLeads = count($leads);
 
+// Load footer newsletter subscribers (merge JSON + MySQL)
+$subscribersMap = [];
+$subscribersFile = __DIR__ . '/data/subscribers.json';
+if (file_exists($subscribersFile)) {
+    $rawSubs = json_decode(@file_get_contents($subscribersFile), true) ?: [];
+    if (is_array($rawSubs)) {
+        foreach ($rawSubs as $subRow) {
+            $sMail = strtolower(trim((string)($subRow['email'] ?? '')));
+            if ($sMail !== '') {
+                $subscribersMap[$sMail] = $subRow;
+            }
+        }
+    }
+}
+$pdoSubs = getDbConnection();
+if ($pdoSubs) {
+    try {
+        $stSubs = $pdoSubs->query("SELECT * FROM `subscribers` ORDER BY `id` DESC LIMIT 500");
+        if ($stSubs) {
+            foreach ($stSubs->fetchAll(PDO::FETCH_ASSOC) as $dbSub) {
+                $sMail = strtolower(trim((string)($dbSub['email'] ?? '')));
+                if ($sMail !== '' && !isset($subscribersMap[$sMail])) {
+                    $subscribersMap[$sMail] = $dbSub;
+                }
+            }
+        }
+    } catch (Throwable $e) {}
+}
+$subscribersList = array_values($subscribersMap);
+$totalSubscribers = count($subscribersList);
+
 // Load seller product submissions & admin notifications
 $allSellerProducts = getSellerProductsList(null);
 $pendingProducts = [];
@@ -1056,6 +1087,55 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div id="testMailResult" class="hidden"></div>
+      </div>
+
+      <!-- Footer Newsletter Subscribers List -->
+      <div id="subscribers" class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-envelope-circle-check text-joule-brightblue"></i>
+              <span>Footer Newsletter Subscribers (<?php echo $totalSubscribers; ?>)</span>
+            </h3>
+            <p class="text-[11px] text-slate-500">Emails collected from the website footer Subscribe form — instant alerts sent via <strong class="text-slate-700"><?php echo htmlspecialchars(JmhMailer::RECIPIENTS[0]); ?></strong>.</p>
+          </div>
+          <span class="bg-blue-100 text-joule-blue text-xs font-black px-3 py-1 rounded-full shrink-0 w-fit">
+            <?php echo $totalSubscribers; ?> Active
+          </span>
+        </div>
+
+        <?php if (empty($subscribersList)): ?>
+          <div class="text-center py-5 text-xs text-slate-500">
+            No footer email subscribers yet. New subscribers will appear here and trigger an email alert to <strong><?php echo htmlspecialchars(JmhMailer::RECIPIENTS[0]); ?></strong>.
+          </div>
+        <?php else: ?>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[540px] text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Subscriber Email</th>
+                  <th class="p-3">Source Page</th>
+                  <th class="p-3">Ref ID</th>
+                  <th class="p-3 text-right">Subscribed At</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <?php foreach ($subscribersList as $subItem): ?>
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="p-3 font-bold">
+                      <a href="mailto:<?php echo htmlspecialchars((string)($subItem['email'] ?? ''), ENT_QUOTES); ?>" class="text-blue-700 hover:underline break-all">
+                        <?php echo htmlspecialchars((string)($subItem['email'] ?? '')); ?>
+                      </a>
+                    </td>
+                    <td class="p-3 text-slate-600 font-mono text-[11px]"><?php echo htmlspecialchars((string)($subItem['source_page'] ?? '/')); ?></td>
+                    <td class="p-3 text-slate-500 font-mono text-[11px]"><?php echo htmlspecialchars((string)($subItem['sub_ref'] ?? '')); ?></td>
+                    <td class="p-3 text-right text-slate-500 text-[11px] whitespace-nowrap"><?php echo htmlspecialchars((string)($subItem['created_at'] ?? '')); ?></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
       </div>
 
       <?php if (empty($leads)): ?>

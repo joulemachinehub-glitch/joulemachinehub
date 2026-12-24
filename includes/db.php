@@ -365,6 +365,23 @@ function initDatabaseTables($pdo) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ";
 
+    // 11. Footer Newsletter Subscribers Table
+    $subscribersTable = "
+    CREATE TABLE IF NOT EXISTS `subscribers` (
+        `id` INT AUTO_INCREMENT PRIMARY KEY,
+        `sub_ref` VARCHAR(60) NOT NULL UNIQUE,
+        `email` VARCHAR(150) NOT NULL UNIQUE,
+        `source_page` VARCHAR(255) DEFAULT '/',
+        `status` VARCHAR(30) NOT NULL DEFAULT 'active',
+        `ip_address` VARCHAR(64) DEFAULT NULL,
+        `user_agent` VARCHAR(255) DEFAULT NULL,
+        `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX (`email`),
+        INDEX (`status`),
+        INDEX (`created_at`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ";
+
     try {
         $pdo->exec($usersTable);
         $pdo->exec($leadsTable);
@@ -376,6 +393,7 @@ function initDatabaseTables($pdo) {
         $pdo->exec($passwordResetsTable);
         $pdo->exec($adminNotificationsTable);
         $pdo->exec($userActivityTable);
+        $pdo->exec($subscribersTable);
 
         // Idempotent schema upgrades & aligned column migrations for pre-existing live tables
         $migrations = [
