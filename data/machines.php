@@ -3523,7 +3523,6 @@ $machines = [
         'is_featured' => true,
         'home_priority' => 1,
         'direct_location_display' => true,
-        'noindex' => true,
         'verification_note' => 'Verified installed in Chennai, India with live under-power running video, Siemens Simatic HMI, Delta VFDB & Control Techniques inverter drives, BPF-540 Boite Controle cabinet, 5-station PKO assembly, and 75 kW motor inspected.',
         'images' => [
             'assets/images/machines/43/used-sakamura-bpf-540-forging-machine-01.jpg',
