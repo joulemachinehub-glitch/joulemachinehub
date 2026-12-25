@@ -287,8 +287,8 @@ require_once __DIR__ . '/includes/header.php';
                 type="text" 
                 id="heroSearchInput" 
                 oninput="syncLiveSearch(this.value)" 
-                placeholder="Search used / new machines, CNC, presses, lathes..." 
-                class="w-full text-xs sm:text-sm text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none font-semibold"
+                placeholder="Search machines, CNC, presses..." 
+                class="w-full text-[11px] sm:text-sm text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none font-semibold"
               >
             </div>
 
@@ -466,12 +466,12 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </button>
 
         <!-- 2. Sort Dropdown (Instant Live Filtering) -->
-        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors min-w-0">
-          <i class="fa-solid fa-arrow-down-wide-short text-slate-400 mr-2 text-xs shrink-0"></i>
+        <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors min-w-0">
+          <i class="fa-solid fa-arrow-down-wide-short text-slate-400 mr-1.5 text-[11px] shrink-0"></i>
           <select 
             id="mobileSortSelect"
             onchange="setLiveSort(this.value);" 
-            class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+            class="w-full min-w-0 text-[11px] sm:text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer whitespace-nowrap"
           >
             <option value="featured" <?php echo $sortBy === 'featured' ? 'selected' : ''; ?>>Sort: Featured</option>
             <option value="yearNew" <?php echo $sortBy === 'yearNew' ? 'selected' : ''; ?>>Sort: Newest</option>
@@ -917,36 +917,36 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/30 pointer-events-none"></div>
 
-                <!-- Category & Verified Tag -->
-                <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10 pointer-events-none">
-                  <?php if (!empty($machine['home_priority'])): ?>
-                    <span class="bg-joule-yellow text-slate-950 text-[10px] font-black px-2 py-1 rounded-md shadow-xs uppercase tracking-wide">
-                      ★ Top Featured
+                <!-- Top Badges Row (Left Category/Featured + Right Video/Photos — never overlap on mobile) -->
+                <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-1.5 pointer-events-none">
+                  <div class="flex flex-wrap items-center gap-1 min-w-0">
+                    <?php if (!empty($machine['home_priority'])): ?>
+                      <span class="bg-joule-yellow text-slate-950 text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md shadow-xs uppercase tracking-wide shrink-0">
+                        ★ Top
+                      </span>
+                    <?php endif; ?>
+                    <span class="bg-joule-blue text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 sm:py-1 rounded-md shadow-xs truncate max-w-full">
+                      <?php echo htmlspecialchars($machine['category']); ?>
                     </span>
-                  <?php endif; ?>
-                  <span class="bg-joule-blue text-white text-[10px] font-black px-2.5 py-1 rounded-md shadow-xs">
-                    <?php echo htmlspecialchars($machine['category']); ?>
-                  </span>
-                </div>
-
-                <!-- 5 Inspection Photos Badge -->
-                <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
-                  <?php if (!empty($machine['video'])): ?>
-                    <span class="bg-rose-600/95 backdrop-blur-md text-white text-[10px] font-black px-2 py-1 rounded-md border border-white/25 flex items-center gap-1 shadow-sm">
-                      <i class="fa-solid fa-video text-[9px]"></i> Video
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <?php if (!empty($machine['video'])): ?>
+                      <span class="bg-rose-600/95 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-white/25 flex items-center gap-1 shadow-sm">
+                        <i class="fa-solid fa-video text-[8px] sm:text-[9px]"></i> Video
+                      </span>
+                    <?php endif; ?>
+                    <span class="bg-slate-950/85 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-white/20 flex items-center gap-1 shadow-sm">
+                      <i class="fa-solid fa-camera text-joule-yellow text-[9px] sm:text-[10px]"></i> <?php echo count($machine['images']); ?> Photos
                     </span>
-                  <?php endif; ?>
-                  <span class="bg-slate-950/85 backdrop-blur-md text-white text-[10px] font-bold px-2 py-1 rounded-md border border-white/20 flex items-center gap-1 shadow-sm">
-                    <i class="fa-solid fa-camera text-joule-yellow text-[10px]"></i> <?php echo count($machine['images']); ?> Photos
-                  </span>
+                  </div>
                 </div>
 
                 <!-- Bottom stats over photo -->
-                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 text-white text-xs z-10">
-                  <span class="bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/20 font-semibold text-[10px] sm:text-[11px] truncate max-w-[58%]">
+                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 text-white text-xs z-10">
+                  <span class="bg-slate-900/85 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-md border border-white/20 font-semibold text-[10px] sm:text-[11px] truncate min-w-0">
                     Year: <?php echo $machine['year']; ?> • <?php echo $machine['hours_run']; ?>
                   </span>
-                  <span class="bg-emerald-600 font-bold px-2 py-1 rounded-md text-[9px] sm:text-[10px] shrink-0">
+                  <span class="bg-emerald-600 font-bold px-2 py-1 rounded-md text-[9px] sm:text-[10px] shrink-0 whitespace-nowrap">
                     ✓ Running Order
                   </span>
                 </div>
@@ -963,8 +963,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                     </div>
                     <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-slate-100 px-2 sm:px-2.5 py-0.5 rounded-full border border-slate-200/90 shadow-2xs shrink-0 max-w-[55%] truncate" title="<?php echo htmlspecialchars($machine['city'] . ', ' . ($machine['country'] ?? 'Worldwide')); ?>">
                       <span class="shrink-0"><?php echo getCountryFlagHtml($machine['country'] ?? 'Japan', 'w-4 h-3'); ?></span>
-                      <span class="font-black text-slate-900 truncate"><?php echo htmlspecialchars($machine['city'] ?? ''); ?></span>
-                      <span class="text-slate-400 text-[10px] hidden sm:inline shrink-0">, <?php echo htmlspecialchars($machine['country'] ?? 'Worldwide'); ?></span>
+                      <span class="font-black text-slate-900 truncate"><?php echo htmlspecialchars($machine['city'] ?? ''); ?><span class="text-slate-400 text-[10px] font-bold hidden sm:inline">, <?php echo htmlspecialchars($machine['country'] ?? 'Worldwide'); ?></span></span>
                     </span>
                   </div>
 
@@ -992,13 +991,13 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                   <!-- Specs Grid -->
                   <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-2xl p-3 border border-slate-100 text-xs mt-3">
                     <?php foreach ($topSpecs as $sKey => $sVal): ?>
-                      <div class="truncate">
-                        <span class="text-slate-400 block text-[9px] uppercase font-bold"><?php echo htmlspecialchars($sKey); ?></span>
+                      <div class="min-w-0">
+                        <span class="text-slate-400 block text-[9px] uppercase font-bold truncate"><?php echo htmlspecialchars($sKey); ?></span>
                         <span class="font-bold text-slate-800 truncate block"><?php echo htmlspecialchars($sVal); ?></span>
                       </div>
                     <?php endforeach; ?>
-                    <div class="truncate">
-                      <span class="text-slate-400 block text-[9px] uppercase font-bold">Inspection</span>
+                    <div class="min-w-0">
+                      <span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Inspection</span>
                       <span class="font-bold text-emerald-600 truncate block">Plant Floor Ready</span>
                     </div>
                   </div>

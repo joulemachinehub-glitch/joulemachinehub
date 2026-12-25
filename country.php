@@ -518,13 +518,13 @@ require_once __DIR__ . '/includes/header.php';
                 <!-- Specs -->
                 <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-2xl p-3 border border-slate-100 text-xs mt-3">
                   <?php foreach ($topSpecs as $sKey => $sVal): ?>
-                    <div class="truncate">
-                      <span class="text-slate-400 block text-[9px] uppercase font-bold"><?php echo htmlspecialchars($sKey); ?></span>
+                    <div class="min-w-0">
+                      <span class="text-slate-400 block text-[9px] uppercase font-bold truncate"><?php echo htmlspecialchars($sKey); ?></span>
                       <span class="font-bold text-slate-800 truncate block"><?php echo htmlspecialchars($sVal); ?></span>
                     </div>
                   <?php endforeach; ?>
-                  <div class="truncate">
-                    <span class="text-slate-400 block text-[9px] uppercase font-bold">Inspection</span>
+                  <div class="min-w-0">
+                    <span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Inspection</span>
                     <span class="font-bold text-emerald-600 truncate block">Plant Inspection</span>
                   </div>
                 </div>

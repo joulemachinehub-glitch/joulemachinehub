@@ -369,8 +369,7 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
                 <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-slate-100 px-2 sm:px-2.5 py-0.5 rounded-full border border-slate-200/90 shadow-2xs shrink-0 max-w-[58%] truncate" title="<?php echo htmlspecialchars($machine['city'] . ', ' . ($machine['country'] ?? 'Worldwide')); ?>">
                   <span class="shrink-0"><?php echo getCountryFlagHtml($machine['country'] ?? 'Japan', 'w-4 h-3'); ?></span>
-                  <span class="font-black text-slate-900 truncate"><?php echo htmlspecialchars($machine['city'] ?? ''); ?></span>
-                  <span class="text-slate-400 text-[10px] hidden sm:inline shrink-0">, <?php echo htmlspecialchars($machine['country'] ?? 'Worldwide'); ?></span>
+                  <span class="font-black text-slate-900 truncate"><?php echo htmlspecialchars($machine['city'] ?? ''); ?><span class="text-slate-400 text-[10px] font-bold hidden sm:inline">, <?php echo htmlspecialchars($machine['country'] ?? 'Worldwide'); ?></span></span>
                 </span>
               </div>
 
@@ -395,13 +394,13 @@ require_once __DIR__ . '/includes/header.php';
               <!-- Specs Grid -->
               <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-2xl p-3 border border-slate-100 text-xs mt-3">
                 <?php foreach ($topSpecs as $sKey => $sVal): ?>
-                  <div class="truncate">
-                    <span class="text-slate-400 block text-[9px] uppercase font-bold"><?php echo htmlspecialchars($sKey); ?></span>
+                  <div class="min-w-0">
+                    <span class="text-slate-400 block text-[9px] uppercase font-bold truncate"><?php echo htmlspecialchars($sKey); ?></span>
                     <span class="font-bold text-slate-800 truncate block"><?php echo htmlspecialchars($sVal); ?></span>
                   </div>
                 <?php endforeach; ?>
-                <div class="truncate">
-                  <span class="text-slate-400 block text-[9px] uppercase font-bold">Inspection</span>
+                <div class="min-w-0">
+                  <span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Inspection</span>
                   <span class="font-bold text-emerald-600 truncate block">Plant Floor Ready</span>
                 </div>
               </div>

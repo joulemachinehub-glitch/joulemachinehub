@@ -387,20 +387,22 @@ require_once __DIR__ . '/includes/header.php';
             height="500"
             class="w-full h-full object-contain mx-auto"
           >
-          <div class="absolute top-3 left-3 max-w-[calc(100%-9rem)] bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-1.5 sm:gap-2">
-            <i class="fa-solid fa-location-dot text-joule-yellow shrink-0"></i>
-            <span class="truncate">Machine Location: <?php echo htmlspecialchars($tpl['machine_location']); ?></span>
+          <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-2 pointer-events-none">
+            <div class="bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-1.5 min-w-0">
+              <i class="fa-solid fa-location-dot text-joule-yellow shrink-0"></i>
+              <span class="truncate"><span class="hidden sm:inline">Machine Location: </span><?php echo htmlspecialchars($tpl['machine_location']); ?></span>
+            </div>
+            <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))): ?>
+              <button
+                type="button"
+                onclick="var el=document.getElementById('runningVideoShowcase'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'});} var v=document.getElementById('machineRunningVideo'); if(v){v.play().catch(function(){});}"
+                class="pointer-events-auto shrink-0 bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/25 font-black flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors whitespace-nowrap"
+              >
+                <i class="fa-solid fa-circle-play text-joule-yellow"></i>
+                <span>Running Video</span>
+              </button>
+            <?php endif; ?>
           </div>
-          <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))): ?>
-            <button
-              type="button"
-              onclick="var el=document.getElementById('runningVideoShowcase'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'});} var v=document.getElementById('machineRunningVideo'); if(v){v.play().catch(function(){});}"
-              class="absolute top-3 right-3 bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/25 font-black flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors"
-            >
-              <i class="fa-solid fa-circle-play text-joule-yellow"></i>
-              <span>Running Video</span>
-            </button>
-          <?php endif; ?>
           <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-lg border border-white/20 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>Genuine Photos</span>
@@ -442,7 +444,7 @@ require_once __DIR__ . '/includes/header.php';
                 class="thumb-btn aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-slate-950 relative group <?php echo $idx === 0 ? 'border-joule-blue ring-2 ring-joule-blue opacity-100' : 'border-slate-300 opacity-80 hover:opacity-100 hover:border-joule-brightblue'; ?>"
                 title="Photo <?php echo $idx + 1; ?> of <?php echo count($machine['images']); ?> - <?php echo htmlspecialchars($tpl['h1']); ?>"
               >
-                <img src="<?php echo $imgSrcWithV; ?>" alt="<?php echo htmlspecialchars($tpl['h1']); ?> - Photo <?php echo $idx + 1; ?>" width="160" height="120" loading="lazy" decoding="async" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform">
+                <img src="<?php echo $imgSrcWithV; ?>" alt="<?php echo htmlspecialchars($tpl['h1']); ?> - Photo <?php echo $idx + 1; ?>" width="160" height="120" loading="<?php echo $idx < 5 ? 'eager' : 'lazy'; ?>" decoding="async" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform">
                 <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[9px] font-bold px-1 rounded"><?php echo $idx + 1; ?></span>
               </button>
             <?php endforeach; ?>
@@ -1124,8 +1126,7 @@ require_once __DIR__ . '/includes/header.php';
             </h3>
             <div class="text-[11px] text-slate-600 mt-1 flex items-center gap-1.5 truncate">
               <span class="shrink-0"><?php echo getCountryFlagHtml($rm['country'] ?? 'Japan', 'w-3.5 h-2.5'); ?></span>
-              <span class="font-bold text-slate-800 shrink-0"><?php echo htmlspecialchars($rm['city']); ?></span>
-              <span class="text-slate-400 text-[10px] truncate">, <?php echo htmlspecialchars($rm['country']); ?></span>
+              <span class="font-bold text-slate-800 truncate"><?php echo htmlspecialchars($rm['city']); ?><span class="text-slate-400 text-[10px] font-normal">, <?php echo htmlspecialchars($rm['country']); ?></span></span>
             </div>
           </div>
           <div class="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between">

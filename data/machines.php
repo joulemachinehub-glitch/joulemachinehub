@@ -3514,7 +3514,7 @@ $machines = [
         'currency_origin' => 'INR',
         'value_raw' => 'Price on Enquiry',
         'condition' => 'Refurbished (1992/06) • Running Under Power',
-        'hours_run' => '120 PPM • 220 Ton Press Force',
+        'hours_run' => '120 PPM • 220T',
         'location' => 'Direct Plant Floor • Chennai Industrial Hub, Tamil Nadu, India',
         'city' => 'Chennai',
         'country' => 'India',
@@ -3554,7 +3554,7 @@ $machines = [
             'address' => 'Chennai Industrial Hub, Tamil Nadu, India',
         ],
         'specs' => [
-            'Press Forging Power / Tonnage' => '220 Ton',
+            'Press Tonnage' => '220 Ton',
             'Diameter Range' => '23 mm Max',
             'Output Speed' => '120 pieces / min (PPM)',
             'Stock / Machine Ref' => 'M08L/7485',
@@ -4256,7 +4256,7 @@ function getCountryFlagHtml($countryOrCode, $class = 'w-5 h-3.5') {
     ];
     $code = $map[$c] ?? 'jp';
     $fitClass = ($code === 'ch') ? 'object-contain bg-[#d52b1e]' : 'object-cover bg-white';
-    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" width="20" height="15" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="lazy" decoding="async">';
+    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" width="20" height="15" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="eager" decoding="async">';
 }
 
 function getCountrySymbolBadge($countryOrCode) {
