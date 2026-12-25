@@ -656,8 +656,8 @@
         <i class="fa-solid fa-newspaper text-xs shrink-0"></i>
         <span>Guides</span>
       </a>
-    <?php else: ?>
-      <!-- Global Mobile Bar: Browse Machines, Categories & Filters -->
+    <?php elseif (!empty($hasMobileFilterDrawer) || in_array(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), ['/', '/index.php'], true)): ?>
+      <!-- Homepage Mobile Bar: Browse Machines, Categories & Live Filters -->
       <a href="/#catalog" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
         <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
         <span>Machines</span>
@@ -672,6 +672,22 @@
         <i class="fa-solid fa-sliders text-xs shrink-0"></i>
         <span>Filters</span>
       </button>
+    <?php else: ?>
+      <!-- Hub / Utility Page Mobile Bar: Browse Machines, Categories & Free Upload -->
+      <a href="/#catalog" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+        <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
+        <span>Machines</span>
+      </a>
+
+      <a href="/category" class="flex-1 min-w-0 bg-joule-navy hover:bg-blue-900 text-joule-yellow border border-joule-yellow/40 font-bold py-2.5 px-2 sm:px-2.5 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-shapes text-xs shrink-0"></i>
+        <span>Categories</span>
+      </a>
+
+      <a href="/register.php?role=seller" rel="nofollow" onclick="if (typeof openRegisterPopup === 'function') { openRegisterPopup('seller'); return false; }" class="shrink-0 bg-joule-yellow hover:bg-amber-400 text-slate-950 border border-amber-300 font-black py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+        <i class="fa-solid fa-plus-circle text-xs shrink-0"></i>
+        <span>Post Free</span>
+      </a>
     <?php endif; ?>
   </aside>
 <?php endif; ?>
@@ -688,41 +704,41 @@ $showHolidayOfferRegPopups = (
 ?>
 <?php if ($showHolidayOfferRegPopups): ?>
   <!-- 4. CHRISTMAS & NEW YEAR 3 MONTHS FREE OFFER ACKNOWLEDGEMENT POPUP (STEP 1) -->
-  <div id="holidayOfferAckModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-4 modal-backdrop overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="holidayOfferModalTitle">
+  <div id="holidayOfferAckModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-2.5 sm:p-4 modal-backdrop overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="holidayOfferModalTitle">
     <div class="fixed inset-0 bg-slate-950/75" onclick="closeHolidayOfferModal()"></div>
-    <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-yellow max-h-[92vh] flex flex-col">
+    <div class="relative z-10 bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-yellow max-h-[94vh] flex flex-col">
       <!-- Top Festive Header -->
-      <div class="bg-gradient-to-br from-joule-blue via-[#0d2d57] to-slate-900 text-white px-12 sm:px-14 py-4 sm:py-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
-        <button type="button" onclick="closeHolidayOfferModal()" aria-label="Close offer popup" class="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer text-sm z-10">
+      <div class="bg-gradient-to-br from-joule-blue via-[#0d2d57] to-slate-900 text-white px-10 sm:px-14 py-3 sm:py-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
+        <button type="button" onclick="closeHolidayOfferModal()" aria-label="Close offer popup" class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer text-xs sm:text-sm z-10">
           ✕
         </button>
-        <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider mb-2 max-w-full">
+        <div class="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[11px] font-black uppercase tracking-wider mb-1 sm:mb-2 max-w-full">
           <i class="fa-solid fa-gift shrink-0"></i>
           <span>Christmas &amp; New Year Special Offer</span>
         </div>
-        <div id="holidayOfferModalTitle" class="text-2xl sm:text-4xl font-black text-joule-yellow tracking-tight leading-none">
+        <div id="holidayOfferModalTitle" class="text-xl sm:text-4xl font-black text-joule-yellow tracking-tight leading-none">
           3 MONTHS FREE
         </div>
-        <div class="text-xs sm:text-base font-extrabold text-white mt-1.5">
+        <div class="text-[11px] sm:text-base font-extrabold text-white mt-1 sm:mt-1.5">
           Product Listing &amp; Upload
         </div>
       </div>
 
       <!-- Body -->
-      <div class="p-4 sm:p-6 overflow-y-auto space-y-3 sm:space-y-4 text-slate-700">
-        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed text-center font-medium">
+      <div class="p-3 sm:p-6 overflow-y-auto space-y-2 sm:space-y-4 text-slate-700">
+        <p class="text-[11px] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed text-center font-medium">
           Enjoy 3 months of free product listing and upload on <strong class="text-joule-blue">Joule Machine Hub</strong>, starting from your offer activation date.
         </p>
-        <div class="text-center text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+        <div class="text-center text-[10px] sm:text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 leading-snug">
           Offer free till <strong>Dec 31, 2026 (23:59)</strong> &bull; Registrations from <strong>Jan 1, 2027</strong> follow the paid process.
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <div class="text-xs font-black uppercase tracking-wider text-joule-blue flex items-center gap-1.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 space-y-1.5 sm:space-y-2.5">
+          <div class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-joule-blue flex items-center gap-1.5">
             <i class="fa-solid fa-file-contract text-amber-500"></i>
             <span>Offer Terms</span>
           </div>
-          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-700 leading-relaxed font-medium">
+          <ol class="list-decimal pl-4 sm:pl-5 space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs text-slate-700 leading-snug sm:leading-relaxed font-medium">
             <li>Product listing and upload are free for the first 3 months.</li>
             <li>The free period starts from the offer activation date.</li>
             <li>After 3 months, applicable subscription or listing charges will apply.</li>
@@ -730,7 +746,7 @@ $showHolidayOfferRegPopups = (
           </ol>
         </div>
 
-        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer text-xs text-slate-800 font-semibold select-none">
+        <label class="flex items-start gap-2 sm:gap-2.5 p-2 sm:p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer text-[11px] sm:text-xs text-slate-800 font-semibold select-none">
           <input
             type="checkbox"
             id="holidayOfferAgreeCheck"
@@ -740,18 +756,18 @@ $showHolidayOfferRegPopups = (
           <span>I have read and agree to the above offer terms.</span>
         </label>
 
-        <div class="space-y-2 pt-1 text-center">
+        <div class="space-y-1.5 sm:space-y-2 pt-0.5 sm:pt-1 text-center">
           <button
             type="button"
             id="holidayOfferContinueBtn"
             onclick="acknowledgeHolidayOfferAndContinue()"
             disabled
-            class="w-full bg-slate-200 text-slate-400 font-black text-sm py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-not-allowed"
+            class="w-full bg-slate-200 text-slate-400 font-black text-xs sm:text-sm py-2.5 sm:py-3.5 px-4 sm:px-6 rounded-xl sm:rounded-2xl transition-all flex items-center justify-center gap-2 cursor-not-allowed"
           >
             <span>Acknowledge &amp; Continue</span>
             <i class="fa-solid fa-arrow-right text-xs"></i>
           </button>
-          <p class="text-[11px] font-semibold text-slate-500">
+          <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500">
             Registration will open after acknowledgement.
           </p>
         </div>

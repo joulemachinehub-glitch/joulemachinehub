@@ -226,7 +226,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="min-w-0">
           <div class="text-white font-black text-xs leading-tight">Mediated B2B Desk</div>
-          <div class="text-[10px] text-blue-200 truncate">Verified inventory sourcing</div>
+          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Verified inventory sourcing</div>
         </div>
       </div>
 
@@ -236,7 +236,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="min-w-0">
           <div class="text-white font-black text-xs leading-tight">Scheduled Inspection</div>
-          <div class="text-[10px] text-blue-200 truncate">Arranged upon agreement</div>
+          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Arranged upon agreement</div>
         </div>
       </div>
 
@@ -246,7 +246,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="min-w-0">
           <div class="text-white font-black text-xs leading-tight"><?php echo count($catMachines); ?> Available</div>
-          <div class="text-[10px] text-blue-200 truncate">Ready for liquidation</div>
+          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Ready for liquidation</div>
         </div>
       </div>
 
@@ -256,7 +256,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="min-w-0">
           <div class="text-white font-black text-xs leading-tight">Seaworthy Freight</div>
-          <div class="text-[10px] text-blue-200 truncate">Container loading help</div>
+          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Container loading help</div>
         </div>
       </div>
     </div>
@@ -373,7 +373,7 @@ require_once __DIR__ . '/includes/header.php';
                 </span>
               </div>
 
-              <h3 class="text-base sm:text-lg font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[3.25rem] leading-snug">
+              <h3 class="text-base sm:text-lg font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[2.75rem] max-h-[2.75rem] sm:min-h-[3.05rem] sm:max-h-[3.125rem] overflow-hidden leading-snug">
                 <a href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>">
                   <?php echo htmlspecialchars($machine['title']); ?>
                 </a>

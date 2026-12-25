@@ -1,11 +1,25 @@
 <?php
-// 0. Enable Gzip Output Compression for Ultra-Fast TTFB & Network Transfer
+// 0. Enable HTML Minification (outside scripts/styles/pre/textarea) + Gzip Output Compression
 if (!headers_sent() && !ob_get_level()) {
     if (extension_loaded('zlib') && !ini_get('zlib.output_compression')) {
         ob_start('ob_gzhandler');
     } else {
         ob_start();
     }
+    ob_start(function (string $html): string {
+        $parts = preg_split('/(<(?:script|style|pre|textarea)\b[^>]*>.*?<\/\1>)/is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (is_array($parts)) {
+            foreach ($parts as $i => $chunk) {
+                if (($i & 1) === 0) {
+                    $chunk = preg_replace('/<!--(?!\[if|\s*<!).*?-->/s', '', $chunk);
+                    $chunk = preg_replace('/>\s{2,}</', '> <', $chunk);
+                    $parts[$i] = $chunk;
+                }
+            }
+            $html = implode('', $parts);
+        }
+        return $html;
+    });
 }
 // Header component for Joule Machine Hub with Auth Integration & Enhanced Navigation
 require_once __DIR__ . '/auth.php';
@@ -85,12 +99,27 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <meta name="google-site-verification" content="s4yWBUBnQA5wFlplKFSFbehGoD5_SbOx37a3y9p7YyM" />
   <base href="<?php echo htmlspecialchars($baseHref); ?>">
 
-  <!-- Google Tag Manager / Google tag -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PBZ69DXR"></script>
+  <!-- Google Tag Manager / Google tag (Deferred until first user gesture or post-load for zero LCP blocking) -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    (function(){
+      var gtmLoaded = false;
+      function loadGtm(){
+        if (gtmLoaded) return;
+        gtmLoaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PBZ69DXR';
+        document.head.appendChild(s);
+      }
+      ['pointerdown','keydown','touchstart','scroll'].forEach(function(ev){
+        window.addEventListener(ev, loadGtm, { once: true, passive: true });
+      });
+      if (document.readyState === 'complete') { setTimeout(loadGtm, 1200); }
+      else { window.addEventListener('load', function(){ setTimeout(loadGtm, 1200); }, { once: true }); }
+    })();
   </script>
   
   <title><?php echo htmlspecialchars($pageTitle); ?></title>
@@ -151,32 +180,13 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <!-- Preconnect & Non-Blocking Font Loading for Speed -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
-  
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            joule: {
-              blue: '#0d2847',
-              navy: '#071626',
-              brightblue: '#1d4ed8',
-              yellow: '#facc15',
-              darkyellow: '#eab308',
-              amber: '#f59e0b',
-              gray: '#f8fafc'
-            }
-          }
-        }
-      }
-    }
-  </script>
+
+  <!-- Self-Hosted Compiled Tailwind CSS (Zero Render-Blocking Runtime JS) -->
+  <?php $twVer = @filemtime(__DIR__ . '/../assets/css/tailwind-site.min.css') ?: ($assetVer ?? time()); ?>
+  <link rel="stylesheet" href="/assets/css/tailwind-site.min.css?v=<?php echo $twVer; ?>">
   
   <!-- Favicon & Touch Icons -->
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">

@@ -41,26 +41,9 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
   
-  <!-- Tailwind CSS & FontAwesome -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            joule: {
-              blue: '#0B2545',
-              navy: '#081022',
-              brightblue: '#134074',
-              yellow: '#EEB902',
-              gold: '#F4C430',
-              accent: '#0066FF'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Self-Hosted Compiled Dashboard Tailwind CSS & FontAwesome -->
+  <?php $twDashVer = @filemtime(__DIR__ . '/../assets/css/tailwind-dashboard.min.css') ?: time(); ?>
+  <link rel="stylesheet" href="/assets/css/tailwind-dashboard.min.css?v=<?php echo $twDashVer; ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>

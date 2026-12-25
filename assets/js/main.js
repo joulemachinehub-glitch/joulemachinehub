@@ -583,41 +583,43 @@ function toggleFaq(id) {
   }
 }
 
-// Toggle View All Machines on Homepage (Show 10 vs All 20)
-function toggleViewAllMachines() {
-  const extraCards = document.querySelectorAll('.machine-card-extra');
-  const btnText = document.getElementById('viewAllText');
-  const btnArrow = document.getElementById('viewAllArrow');
-  if (!extraCards.length) return;
+// Toggle View All Machines on Homepage (Fallback only when index inline engine isn't active)
+if (typeof window.toggleViewAllMachines !== 'function') {
+  window.toggleViewAllMachines = function() {
+    const extraCards = document.querySelectorAll('.machine-card-extra');
+    const btnText = document.getElementById('viewAllText');
+    const btnArrow = document.getElementById('viewAllArrow');
+    if (!extraCards.length) return;
 
-  const isHidden = extraCards[0].classList.contains('hidden');
+    const isHidden = extraCards[0].classList.contains('hidden');
 
-  extraCards.forEach(card => {
+    extraCards.forEach(card => {
+      if (isHidden) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
     if (isHidden) {
-      card.classList.remove('hidden');
+      if (btnText) btnText.innerText = "Show Less (Show 10 Machines Only)";
+      if (btnArrow) {
+        btnArrow.classList.remove('fa-chevron-down');
+        btnArrow.classList.add('fa-chevron-up');
+      }
     } else {
-      card.classList.add('hidden');
+      const totalCount = extraCards.length + 10;
+      if (btnText) btnText.innerText = "View All Machines (" + totalCount + " Available - Load More)";
+      if (btnArrow) {
+        btnArrow.classList.remove('fa-chevron-up');
+        btnArrow.classList.add('fa-chevron-down');
+      }
+      const catalogEl = document.getElementById('catalog');
+      if (catalogEl) {
+        catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
-  });
-
-  if (isHidden) {
-    if (btnText) btnText.innerText = "Show Less (Show 10 Machines Only)";
-    if (btnArrow) {
-      btnArrow.classList.remove('fa-chevron-down');
-      btnArrow.classList.add('fa-chevron-up');
-    }
-  } else {
-    const totalCount = extraCards.length + 10;
-    if (btnText) btnText.innerText = "View All Machines (" + totalCount + " Available - Load More)";
-    if (btnArrow) {
-      btnArrow.classList.remove('fa-chevron-up');
-      btnArrow.classList.add('fa-chevron-down');
-    }
-    const catalogEl = document.getElementById('catalog');
-    if (catalogEl) {
-      catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
+  };
 }
 
 // Switch between Global Country Hubs and India City Hubs

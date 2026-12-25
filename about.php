@@ -177,7 +177,7 @@ require_once __DIR__ . '/includes/header.php';
         sellers with verified buyers across global manufacturing hubs."
        Fully Animated HTML / CSS / SVG Circular Workflow
        ======================================================== -->
-  <section id="how-it-works" class="relative bg-gradient-to-b from-[#041224] via-[#081d38] to-[#041224] text-white py-14 sm:py-20 px-3 sm:px-6 overflow-hidden border-b border-slate-800">
+  <section id="how-it-works" class="relative bg-gradient-to-b from-[#041224] via-[#081d38] to-[#041224] text-white pt-12 pb-20 sm:pt-16 sm:pb-24 lg:py-20 px-3 sm:px-6 overflow-hidden border-b border-slate-800">
     
     <!-- Ambient Warehouse Blueprint Grid Overlay -->
     <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), radial-gradient(rgba(250,204,21,0.1) 1px, transparent 1px); background-size: 32px 32px, 96px 96px; background-position: 0 0, 16px 16px;"></div>

@@ -258,8 +258,8 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-file-invoice"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-white font-black text-[11px] sm:text-xs">B2B Mediator Desk</div>
-            <div class="text-[10px] sm:text-[11px] text-blue-200 truncate">Verified inventory</div>
+            <div class="text-white font-black text-[11px] sm:text-xs leading-tight">B2B Mediator Desk</div>
+            <div class="text-[10px] sm:text-[11px] text-blue-200 leading-tight line-clamp-2">Verified inventory</div>
           </div>
         </div>
 
@@ -268,8 +268,8 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-bolt"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-white font-black text-[11px] sm:text-xs">Inspection Desk</div>
-            <div class="text-[10px] sm:text-[11px] text-blue-200 truncate">Scheduled on agreement</div>
+            <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Inspection Desk</div>
+            <div class="text-[10px] sm:text-[11px] text-blue-200 leading-tight line-clamp-2">Scheduled on agreement</div>
           </div>
         </div>
 
@@ -278,8 +278,8 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-city"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-white font-black text-[11px] sm:text-xs"><?php echo count($currentHub['cities']); ?> Hubs</div>
-            <div class="text-[10px] sm:text-[11px] text-blue-200 truncate">Top industrial clusters</div>
+            <div class="text-white font-black text-[11px] sm:text-xs leading-tight"><?php echo count($currentHub['cities']); ?> Hubs</div>
+            <div class="text-[10px] sm:text-[11px] text-blue-200 leading-tight line-clamp-2">Top industrial clusters</div>
           </div>
         </div>
 
@@ -288,8 +288,8 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-truck-fast"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-white font-black text-[11px] sm:text-xs">Global Rigging</div>
-            <div class="text-[10px] sm:text-[11px] text-blue-200 truncate">Container export help</div>
+            <div class="text-white font-black text-[11px] sm:text-xs leading-tight">Global Rigging</div>
+            <div class="text-[10px] sm:text-[11px] text-blue-200 leading-tight line-clamp-2">Container export help</div>
           </div>
         </div>
       </div>
@@ -497,7 +497,7 @@ require_once __DIR__ . '/includes/header.php';
                   </span>
                 </div>
 
-                <h3 class="text-base font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[3rem] leading-snug">
+                <h3 class="text-base font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[2.75rem] max-h-[2.75rem] overflow-hidden leading-snug">
                   <a href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>">
                     <?php echo htmlspecialchars($machine['title']); ?>
                   </a>

@@ -40,7 +40,8 @@ $gst = round((float)$invoice['amount'] - $subtotal, 2);
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Invoice #<?php echo htmlspecialchars($invoice['invoice_id']); ?> - Joule Machine Hub</title>
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <?php $twDashVer = @filemtime(__DIR__ . '/../assets/css/tailwind-dashboard.min.css') ?: time(); ?>
+  <link rel="stylesheet" href="/assets/css/tailwind-dashboard.min.css?v=<?php echo $twDashVer; ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">

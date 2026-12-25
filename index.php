@@ -417,7 +417,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex flex-wrap items-center gap-2.5">
         <span>Used Industrial Machinery for Sale &amp; Verified Equipment Catalog</span>
         <span id="catalogCountBadge" class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300 shrink-0">
-          Showing <?php echo count($machines); ?> of <?php echo count($machines); ?> Available Now
+          Showing <?php echo (!$hasActiveFilters && $sortBy === 'featured') ? min(10, count($filteredMachines)) : count($filteredMachines); ?> of <?php echo count($filteredMachines); ?> Available Now
         </span>
       </h2>
       <p class="text-xs text-slate-500 mt-1">
@@ -881,12 +881,57 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
       <?php else: ?>
         <div id="catalogMachinesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <?php foreach ($filteredMachines as $idx => $machine): 
+          <?php
+          $deferExtraCatalogCards = (!$hasActiveFilters && $sortBy === 'featured');
+          $extraCardsData = [];
+          $flagCodeMap = [
+            'japan' => 'jp', 'jp' => 'jp',
+            'china' => 'cn', 'cn' => 'cn',
+            'switzerland' => 'ch', 'ch' => 'ch',
+            'singapore' => 'sg', 'sg' => 'sg',
+            'germany' => 'de', 'de' => 'de',
+            'malaysia' => 'my', 'my' => 'my',
+            'taiwan' => 'tw', 'tw' => 'tw',
+            'south korea' => 'kr', 'korea' => 'kr', 'kr' => 'kr',
+            'italy' => 'it', 'it' => 'it',
+            'united states' => 'us', 'usa' => 'us', 'us' => 'us',
+            'india' => 'in', 'in' => 'in',
+          ];
+          foreach ($filteredMachines as $idx => $machine): 
             $topSpecs = !empty($machine['specs']) && is_array($machine['specs']) ? array_slice($machine['specs'], 0, 3) : [];
             $isExtra = ($idx >= 10);
-            $mId = htmlspecialchars($machine['id'] ?? '');
+            $mIdRaw = (string)($machine['id'] ?? '');
+            $mId = htmlspecialchars($mIdRaw);
             $specsStr = !empty($machine['specs']) && is_array($machine['specs']) ? implode(' ', $machine['specs']) : '';
             $searchBlob = strtolower(($machine['title'] ?? '') . ' ' . ($machine['brand'] ?? '') . ' ' . ($machine['model'] ?? '') . ' ' . ($machine['category'] ?? '') . ' ' . ($machine['city'] ?? '') . ' ' . ($machine['country'] ?? '') . ' ' . $specsStr);
+            if ($deferExtraCatalogCards && $isExtra) {
+              $fc = $flagCodeMap[strtolower(trim((string)($machine['country'] ?? '')))] ?? 'jp';
+              $extraCardsData[] = [
+                'id' => $mIdRaw,
+                'idx' => $idx,
+                'year' => (int)($machine['year'] ?? 0),
+                'title' => (string)($machine['title'] ?? ''),
+                'brand' => (string)($machine['brand'] ?? ''),
+                'cat' => (string)($machine['category'] ?? ''),
+                'catUrl' => getCategoryUrl($machine['category'] ?? ''),
+                'url' => getMachineUrl($machine),
+                'shareUrl' => $canonicalUrl . getMachineUrl($machine),
+                'img' => '/' . ltrim((string)($machine['images'][0] ?? ''), '/'),
+                'imgCnt' => is_array($machine['images'] ?? null) ? count($machine['images']) : 0,
+                'vid' => !empty($machine['video']),
+                'top' => !empty($machine['home_priority']),
+                'hrs' => (string)($machine['hours_run'] ?? ''),
+                'city' => (string)($machine['city'] ?? ''),
+                'ctry' => (string)($machine['country'] ?? 'Worldwide'),
+                'fc' => $fc,
+                'loc' => formatMachineLocation($machine),
+                'seller' => (string)($machine['seller']['name'] ?? ($machine['seller_company'] ?? ($machine['brand'] ?? 'Factory Desk'))),
+                'rating' => (string)($machine['seller']['rating'] ?? '4.9'),
+                'specs' => $topSpecs,
+                'search' => $searchBlob,
+              ];
+              continue;
+            }
           ?>
             <div 
               class="bg-white rounded-2xl border border-slate-200 hover:border-joule-brightblue catalog-machine-card machine-card-interactive flex flex-col justify-between overflow-hidden group shadow-xs hover:shadow-xl transition-all h-full <?php echo $isExtra ? 'machine-card-extra hidden' : ''; ?>"
@@ -967,7 +1012,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                     </span>
                   </div>
 
-                  <h3 class="text-base sm:text-lg font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[3rem] sm:min-h-[3.25rem] leading-snug">
+                  <h3 class="text-base sm:text-lg font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[2.75rem] max-h-[2.75rem] sm:min-h-[3.05rem] sm:max-h-[3.125rem] overflow-hidden leading-snug">
                     <a href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>">
                       <?php echo htmlspecialchars($machine['title']); ?>
                     </a>
@@ -1981,6 +2026,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 <!-- ==================== LIVE CLIENT-SIDE INSTANT FILTER ENGINE ==================== -->
 <!-- High-performance instant mobile & desktop filtering (0ms latency, zero page reloads) -->
 <script>
+window.JMH_EXTRA_CARDS = <?php echo json_encode($extraCardsData ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
 (function() {
   window.viewAllExpanded = false;
 
@@ -2015,6 +2061,116 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     const grid = document.getElementById("catalogMachinesGrid");
     return grid ? Array.from(grid.querySelectorAll(".catalog-machine-card")) : [];
   }
+
+  function escJsStr(s) {
+    return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  }
+
+  window.ensureExtraCatalogCards = function() {
+    if (!Array.isArray(window.JMH_EXTRA_CARDS) || !window.JMH_EXTRA_CARDS.length) return;
+    const grid = document.getElementById("catalogMachinesGrid");
+    if (!grid) return;
+    const items = window.JMH_EXTRA_CARDS;
+    window.JMH_EXTRA_CARDS = [];
+    const frag = document.createDocumentFragment();
+    items.forEach(function(m) {
+      const card = document.createElement("div");
+      card.className = "bg-white rounded-2xl border border-slate-200 hover:border-joule-brightblue catalog-machine-card machine-card-interactive flex flex-col justify-between overflow-hidden group shadow-xs hover:shadow-xl transition-all h-full machine-card-extra hidden";
+      card.dataset.id = m.id || "";
+      card.dataset.category = m.cat || "";
+      card.dataset.country = m.ctry || "";
+      card.dataset.city = m.city || "";
+      card.dataset.brand = m.brand || "";
+      card.dataset.year = String(m.year || 0);
+      card.dataset.search = m.search || "";
+      card.dataset.index = String(m.idx || 0);
+
+      const idAttr = escapeHtml(escJsStr(m.id || ""));
+      const titleHtml = escapeHtml(m.title || "");
+      const titleJsAttr = escapeHtml(escJsStr(m.title || ""));
+      const urlHtml = escapeHtml(m.url || "#");
+      const shareUrlJsAttr = escapeHtml(escJsStr(m.shareUrl || m.url || ""));
+      const fitCls = (m.fc === "ch") ? "object-contain bg-[#d52b1e]" : "object-cover bg-white";
+      const flagImg = '<img src="/assets/images/flags/' + escapeHtml(m.fc || "jp") + '.svg" alt="' + escapeHtml(m.ctry || "") + ' Flag" width="20" height="15" class="w-4 h-3 ' + fitCls + ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="lazy" decoding="async">';
+
+      let specsHtml = "";
+      if (m.specs && typeof m.specs === "object") {
+        Object.keys(m.specs).forEach(function(k) {
+          specsHtml += '<div class="min-w-0"><span class="text-slate-400 block text-[9px] uppercase font-bold truncate">' + escapeHtml(k) + '</span><span class="font-bold text-slate-800 truncate block">' + escapeHtml(m.specs[k]) + '</span></div>';
+        });
+      }
+      specsHtml += '<div class="min-w-0"><span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Inspection</span><span class="font-bold text-emerald-600 truncate block">Plant Floor Ready</span></div>';
+
+      card.innerHTML =
+        '<div class="relative aspect-[16/10] bg-slate-900 overflow-hidden">' +
+          '<a href="' + urlHtml + '" class="block w-full h-full" title="View Full Specs for ' + titleHtml + '">' +
+            '<img src="' + escapeHtml(m.img || "") + '" alt="' + titleHtml + ' - Plant Floor in ' + escapeHtml((m.city || "") + ", " + (m.ctry || "")) + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" width="640" height="400" loading="lazy" decoding="async">' +
+          '</a>' +
+          '<div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/30 pointer-events-none"></div>' +
+          '<div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-1.5 pointer-events-none">' +
+            '<div class="flex flex-wrap items-center gap-1 min-w-0">' +
+              (m.top ? '<span class="bg-joule-yellow text-slate-950 text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md shadow-xs uppercase tracking-wide shrink-0">&#9733; Top</span>' : '') +
+              '<span class="bg-joule-blue text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 sm:py-1 rounded-md shadow-xs truncate max-w-full">' + escapeHtml(m.cat || "") + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              (m.vid ? '<span class="bg-rose-600/95 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-white/25 flex items-center gap-1 shadow-sm"><i class="fa-solid fa-video text-[8px] sm:text-[9px]"></i> Video</span>' : '') +
+              '<span class="bg-slate-950/85 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-white/20 flex items-center gap-1 shadow-sm"><i class="fa-solid fa-camera text-joule-yellow text-[9px] sm:text-[10px]"></i> ' + escapeHtml(m.imgCnt || 0) + ' Photos</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1.5 text-white text-xs z-10">' +
+            '<span class="bg-slate-900/85 backdrop-blur-md px-2 sm:px-2.5 py-1 rounded-md border border-white/20 font-semibold text-[10px] sm:text-[11px] truncate min-w-0">Year: ' + escapeHtml(m.year || "") + ' &#8226; ' + escapeHtml(m.hrs || "") + '</span>' +
+            '<span class="bg-emerald-600 font-bold px-2 py-1 rounded-md text-[9px] sm:text-[10px] shrink-0 whitespace-nowrap">&#10003; Running Order</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3.5 sm:space-y-4">' +
+          '<div>' +
+            '<div class="flex items-center justify-between gap-2 mb-1">' +
+              '<div class="text-[10px] font-black uppercase tracking-wider text-joule-brightblue flex items-center gap-1.5 min-w-0 truncate">' +
+                '<span class="shrink-0">' + escapeHtml(m.brand || "") + '</span><span class="text-slate-300 shrink-0">&#8226;</span>' +
+                '<a href="' + escapeHtml(m.catUrl || "#") + '" class="hover:underline text-slate-500 font-bold truncate">' + escapeHtml(m.cat || "") + '</a>' +
+              '</div>' +
+              '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-800 bg-slate-100 px-2 sm:px-2.5 py-0.5 rounded-full border border-slate-200/90 shadow-2xs shrink-0 max-w-[55%] truncate" title="' + escapeHtml((m.city || "") + ", " + (m.ctry || "Worldwide")) + '">' +
+                '<span class="shrink-0">' + flagImg + '</span>' +
+                '<span class="font-black text-slate-900 truncate">' + escapeHtml(m.city || "") + '<span class="text-slate-400 text-[10px] font-bold hidden sm:inline">, ' + escapeHtml(m.ctry || "Worldwide") + '</span></span>' +
+              '</span>' +
+            '</div>' +
+            '<h3 class="text-base sm:text-lg font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[2.75rem] max-h-[2.75rem] sm:min-h-[3.05rem] sm:max-h-[3.125rem] overflow-hidden leading-snug">' +
+              '<a href="' + urlHtml + '">' + titleHtml + '</a>' +
+            '</h3>' +
+            '<div class="flex flex-wrap items-center gap-2 mt-2">' +
+              '<button type="button" onclick="openInquiryModal(\'' + idAttr + '\')" class="inline-flex items-center gap-1.5 text-sm font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 cursor-pointer transition-colors"><i class="fa-solid fa-tags text-xs"></i><span>Enquire for Price</span></button>' +
+              '<span class="text-[11px] font-semibold text-slate-500">Direct Seller Quote</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-2xl p-3 border border-slate-100 text-xs mt-3">' + specsHtml + '</div>' +
+            '<div class="border-t border-slate-100 pt-3 mt-3 text-xs text-slate-600 space-y-1">' +
+              '<div class="flex items-center gap-1.5 truncate text-slate-700">' +
+                '<i class="fa-solid fa-location-dot text-rose-500 text-xs shrink-0"></i>' +
+                '<span class="font-bold text-slate-900 shrink-0">' + escapeHtml((m.city || "") + ", " + (m.ctry || "")) + '</span>' +
+                '<span class="text-slate-300 shrink-0">&#8226;</span>' +
+                '<span class="truncate text-slate-600 text-[11px]">' + escapeHtml(m.loc || "") + '</span>' +
+              '</div>' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-1.5 min-w-0 truncate"><i class="fa-solid fa-building text-emerald-600 text-xs shrink-0"></i><span class="font-bold text-slate-800 truncate">' + escapeHtml(m.seller || "Factory Desk") + '</span></div>' +
+                '<span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded shrink-0">&#9733; ' + escapeHtml(m.rating || "4.9") + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pt-2 border-t border-slate-100 space-y-2">' +
+            '<button type="button" onclick="openInquiryModal(\'' + idAttr + '\')" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-3 px-4 rounded-xl flex items-center justify-center gap-2.5 shadow-md shadow-emerald-600/30 transition-all text-xs sm:text-sm cursor-pointer"><div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-file-signature text-white text-xs"></i></div><span>Enquire Now (Fill Form)</span></button>' +
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<button type="button" onclick="openInquiryModal(\'' + idAttr + '\')" class="bg-blue-50 hover:bg-blue-100 text-joule-brightblue border border-blue-200 font-bold py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"><i class="fa-solid fa-comment-dots"></i><span>Get Best Price</span></button>' +
+              '<a href="' + urlHtml + '" class="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 font-black py-2 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all text-center shadow-xs"><span>Full Specs</span><i class="fa-solid fa-arrow-right text-[10px]"></i></a>' +
+            '</div>' +
+            '<div class="flex items-center justify-between pt-1 text-xs">' +
+              '<button type="button" data-compare-btn-id="' + escapeHtml(m.id || "") + '" onclick="toggleCompareMachine(\'' + idAttr + '\')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:text-joule-blue hover:bg-blue-50 flex items-center gap-1.5 transition-all text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-code-compare text-blue-500"></i><span>Compare</span></button>' +
+              '<button type="button" onclick="shareMachine(\'' + titleJsAttr + '\', \'' + shareUrlJsAttr + '\')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 flex items-center gap-1.5 transition-all text-[11px] font-bold cursor-pointer" title="Share Machine"><i class="fa-solid fa-share-nodes text-emerald-600"></i><span>Share</span></button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      frag.appendChild(card);
+    });
+    grid.appendChild(frag);
+  };
 
   window.syncLiveSearch = function(val) {
     liveState.search = (val || "").trim().toLowerCase();
@@ -2108,10 +2264,13 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
   window.toggleViewAllMachines = function() {
     window.viewAllExpanded = !window.viewAllExpanded;
+    if (window.viewAllExpanded && typeof window.ensureExtraCatalogCards === "function") {
+      window.ensureExtraCatalogCards();
+    }
     applyCatalogFilters();
     const btnText = document.getElementById('viewAllText');
     const btnArrow = document.getElementById('viewAllArrow');
-    const totalCount = getCards().length;
+    const totalCount = getCards().length + (Array.isArray(window.JMH_EXTRA_CARDS) ? window.JMH_EXTRA_CARDS.length : 0);
     if (btnText) {
       btnText.innerText = window.viewAllExpanded ? "Show Less (Show 10 Machines Only)" : "View All Machines (" + totalCount + " Available - Load More)";
     }
@@ -2127,13 +2286,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
   };
 
   window.applyCatalogFilters = function() {
-    const cards = getCards();
-    if (!cards.length) return;
-
-    let visibleCount = 0;
-    const totalCount = cards.length;
-
-    // Determine if any active filter is applied
+    // Determine if any active filter is applied before inspecting DOM cards
     const hasActive = (
       liveState.search !== "" ||
       (liveState.category !== "All Categories" && liveState.category !== "") ||
@@ -2142,6 +2295,16 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       (liveState.brand !== "All Brands" && liveState.brand !== "") ||
       (liveState.year !== "all" && liveState.year !== "")
     );
+
+    if ((hasActive || window.viewAllExpanded || liveState.sort !== "featured") && typeof window.ensureExtraCatalogCards === "function") {
+      window.ensureExtraCatalogCards();
+    }
+
+    const cards = getCards();
+    if (!cards.length) return;
+
+    let visibleCount = 0;
+    const totalCount = cards.length + (Array.isArray(window.JMH_EXTRA_CARDS) ? window.JMH_EXTRA_CARDS.length : 0);
 
     cards.forEach((card, idx) => {
       let match = true;
@@ -2464,5 +2627,6 @@ if ($showHomeHolidayBannerModal):
 
 <?php 
 unset($machine);
+$hasMobileFilterDrawer = true;
 require_once __DIR__ . '/includes/footer.php'; 
 ?>
