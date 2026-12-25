@@ -3,7 +3,8 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';
 require_once __DIR__ . '/data/articles.php';
 
-$categories = array_values(array_unique(array_filter(array_column($machines, 'category'))));
+$categoriesFromMap = !empty($categoryMap) ? array_values(array_map(fn($c) => $c['name'], $categoryMap)) : [];
+$categories = array_values(array_unique(array_filter(array_merge($categoriesFromMap, array_column($machines, 'category')))));
 
 // Page SEO Settings
 $canonicalBase = 'https://joulemachinehub.com';
@@ -138,6 +139,12 @@ arsort($uniqueBrands);
           <a href="/blog" class="hover:text-joule-brightblue flex items-center justify-between gap-2 font-bold text-joule-blue">
             <span class="min-w-0">Machinery Blog &amp; Engineering Guides</span>
             <span class="text-[10px] bg-amber-100 text-amber-950 font-bold px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap"><?php echo count($articles ?? []); ?> Guides</span>
+          </a>
+        </li>
+        <li>
+          <a href="/sitemap.xml" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
+            <span class="min-w-0">XML Sitemap Feed</span>
+            <span class="text-[10px] bg-slate-100 text-slate-700 font-bold px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">sitemap.xml</span>
           </a>
         </li>
         <li>
@@ -296,17 +303,18 @@ arsort($uniqueBrands);
       <span class="text-xs text-slate-500 font-bold shrink-0">Key Global OEMs</span>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
       <?php 
         $priorityMfgs = [
           'komatsu' => ['name' => 'Komatsu', 'desc' => 'Mechanical Power Presses & Stamping'],
           'amada' => ['name' => 'Amada', 'desc' => 'Power Presses & Sheet Metal Machinery'],
           'dingli' => ['name' => 'Dingli', 'desc' => 'Aerial Work Platforms & Scissor Lifts'],
-          'haitian' => ['name' => 'Haitian', 'desc' => 'Plastic Injection Molding Machines']
+          'haitian' => ['name' => 'Haitian', 'desc' => 'Plastic Injection Molding Machines'],
+          'sakamura' => ['name' => 'Sakamura', 'desc' => '5-Die Cold Forging & Transfer Headers']
         ];
         foreach ($priorityMfgs as $mSlug => $mData):
       ?>
-        <a href="manufacturer/<?php echo htmlspecialchars($mSlug); ?>" class="p-4 rounded-xl border border-slate-200 hover:border-joule-brightblue hover:bg-blue-50/50 flex flex-col justify-between transition-all group shadow-xs min-w-0">
+        <a href="/manufacturer/<?php echo htmlspecialchars($mSlug); ?>" class="p-4 rounded-xl border border-slate-200 hover:border-joule-brightblue hover:bg-blue-50/50 flex flex-col justify-between transition-all group shadow-xs min-w-0">
           <div>
             <div class="font-black text-xs sm:text-sm text-slate-800 group-hover:text-joule-brightblue flex items-center justify-between gap-2">
               <span class="min-w-0 truncate"><?php echo htmlspecialchars($mData['name']); ?></span>
@@ -396,7 +404,9 @@ arsort($uniqueBrands);
       </span>
     </div>
 
-    <?php foreach ($machinesByCategory as $catName => $catMachines): ?>
+    <?php foreach ($machinesByCategory as $catName => $catMachines):
+      if (empty($catMachines)) continue;
+    ?>
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <h3 class="text-base font-black text-slate-900 flex items-center gap-2 min-w-0">
@@ -454,7 +464,7 @@ arsort($uniqueBrands);
       <?php foreach ($uniqueBrands as $bName => $bCount): ?>
         <?php
           $brandSlug = '';
-          foreach (['komatsu', 'amada', 'dingli', 'haitian'] as $knownSlug) {
+          foreach (['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'] as $knownSlug) {
             if (stripos($bName, $knownSlug) !== false) {
               $brandSlug = $knownSlug;
               break;
