@@ -116,7 +116,7 @@
           </ul>
           <div class="pt-1">
             <a href="/sitemap.php#city-hubs" class="text-joule-yellow hover:text-amber-300 font-bold inline-flex items-center gap-1 transition-colors text-xs">
-              <span>All 22 City Hubs</span>
+              <span>All <?php echo !empty($cityHubs) ? count($cityHubs) : 23; ?> City Hubs</span>
               <span>→</span>
             </a>
           </div>
@@ -216,6 +216,7 @@
           <a href="/country/south-korea" class="hover:text-joule-yellow transition-colors">South Korea</a>
           <a href="/country/italy" class="hover:text-joule-yellow transition-colors">Italy</a>
           <a href="/country/malaysia" class="hover:text-joule-yellow transition-colors">Malaysia</a>
+          <a href="/country/india" class="hover:text-joule-yellow transition-colors">India</a>
         </div>
         <div class="flex flex-wrap items-center md:justify-end gap-x-3 gap-y-1.5">
           <span class="text-white font-bold uppercase tracking-wider shrink-0">OEM Hubs:</span>
@@ -223,6 +224,7 @@
           <a href="/manufacturer/amada" class="hover:text-joule-yellow transition-colors">Amada</a>
           <a href="/manufacturer/dingli" class="hover:text-joule-yellow transition-colors">Dingli</a>
           <a href="/manufacturer/haitian" class="hover:text-joule-yellow transition-colors">Haitian</a>
+          <a href="/manufacturer/sakamura" class="hover:text-joule-yellow transition-colors">Sakamura</a>
           <a href="/sitemap.php" class="text-joule-yellow hover:underline font-bold">HTML Sitemap</a>
         </div>
       </div>

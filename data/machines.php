@@ -3473,6 +3473,112 @@ $machines = [
             'Clean 2017 OEM builder nameplate verified; fully functional heating zones and hydraulic clamp ready for inspection',
         ],
     ],
+
+    // 43. Sakamura BPF-540 5-Die 5-Blow Transfer Header / Forging Machine (Chennai, India)
+    [
+        'id' => '0043-2025',
+        'item_no' => '43',
+        'slug' => 'used-sakamura-bpf-540-forging-machine-cold-former-chennai',
+        'custom_seo_override' => true,
+        'target_keywords' => [
+            'primary' => 'used sakamura bpf 540 forging machine',
+            'secondary' => [
+                'sakamura bpf540 5 die 5 blow transfer header',
+                'used cold forging machine chennai india',
+                'sakamura bolt former bpf 540 for sale',
+                'second hand 5 station bolt parts former 23mm',
+                'used forging machine in chennai tamil nadu',
+                'sakamura 220 ton cold header 120 ppm',
+                'bushing cutoff transfer header for sale'
+            ],
+            'longtail' => [
+                'used 1992 sakamura bpf-540 5 die 5 blow transfer forging header with bushing cut-off chennai',
+                'refurbished sakamura bpf540 23mm 220 ton cold forging bolt former 75 kw formatech uncoiler',
+                'second hand sakamura 5 station cold header 175mm cutting length 120 pieces min india'
+            ]
+        ],
+        'meta_title' => 'Used Sakamura BPF-540 Forging Machine (5-Die Former) Chennai',
+        'meta_desc' => 'Used Sakamura BPF-540 5-die 5-blow forging machine (1992/06 refurbished, 23mm, 220T, 120 PPM) for sale in Chennai, India. View photos, running video & enquire.',
+        'h1_title' => 'Used 1992 Sakamura BPF-540 5-Die 5-Blow Forging Machine & Transfer Header for Sale',
+        'title' => 'Used 1992 Sakamura BPF-540 5-Die 5-Blow Cold Forging Machine (Transfer Header)',
+        'brand' => 'Sakamura Machine Co., Ltd. (Japan)',
+        'model' => 'BPF-540',
+        'category' => 'Cold Formers & Headers',
+        'year' => 1992,
+        'equipment_type' => '5-Die 5-Blow Transfer Header & Cold Forging Machine',
+        'short_desc' => 'Sakamura BPF-540 (Ref: M08L/7485) 5-die 5-blow cold forging transfer header with bushing cut-off, year 1992/06 refurbished, installed in Chennai, India. 23 mm wire/bar diameter capacity, 6 stations incl. cut-off, 175 mm max cutting length, 220 Ton press power, 120 pcs/min output, 75 kW motor, Formatech uncoiler & Siemens HMI.',
+        'detailed_desc' => 'Industrial heavy-duty Sakamura BPF-540 (Type BPF540, Stock Ref: M08L/7485) 5-die 5-blow cold forging transfer header built in 1992/06 and refurbished, currently available for live under-power inspection in Chennai, Tamil Nadu, India. Engineered by Japan\'s premier fastener machinery maker Sakamura Machine Co., Ltd., it accommodates wire and bar stock up to 23 mm diameter across 6 stations (5 forging dies plus bushing cut-off) with 175 mm maximum cutting length and 130 mm under-head shaft length at outputs up to 120 pieces/minute. Powered by a 220 Ton forging press ram and 75 kW main motor drive (upgraded with Delta VFDB & Control Techniques VFD drives plus Siemens Simatic Multi Panel HMI), the ~44-ton line comes equipped with Over Top PKO (Stations 1–5), Universal Type Transfer, Dual Feed Rolls, Motorized KO Adjustment, Motorized Wire Stop, Central Station Monitor, Scrap & Exit Conveyors, and a Formatech Uncoiler.',
+        'price' => 0,
+        'price_usd' => 0,
+        'price_display' => 'Price on Enquiry',
+        'currency_origin' => 'INR',
+        'value_raw' => 'Price on Enquiry',
+        'condition' => 'Refurbished (1992/06) • Running Under Power',
+        'hours_run' => '120 PPM • 220 Ton Press Force',
+        'location' => 'Direct Plant Floor • Chennai Industrial Hub, Tamil Nadu, India',
+        'city' => 'Chennai',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'flag' => '🇮🇳',
+        'is_featured' => true,
+        'home_priority' => 1,
+        'direct_location_display' => true,
+        'noindex' => true,
+        'verification_note' => 'Verified installed in Chennai, India with live under-power running video, Siemens Simatic HMI, Delta VFDB & Control Techniques inverter drives, BPF-540 Boite Controle cabinet, 5-station PKO assembly, and 75 kW motor inspected.',
+        'images' => [
+            'assets/images/machines/43/used-sakamura-bpf-540-forging-machine-01.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-5-die-5-blow-transfer-tooling-02.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-punch-die-station-03.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-eccentric-crank-drive-04.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-main-drive-gears-05.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-bevel-gear-transmission-06.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-75kw-main-motor-07.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-siemens-hmi-control-panel-08.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-delta-vfd-inverter-drive-09.jpg',
+            'assets/images/machines/43/used-sakamura-bpf-540-electrical-control-cabinet-10.jpg',
+        ],
+        'video' => 'assets/videos/machines/43/used-sakamura-bpf-540-forging-machine-running.mp4',
+        'video_title' => 'Sakamura BPF-540 5-Die 5-Blow Forging Machine Running Under Power (Chennai, India)',
+        'video_desc' => 'Live shop-floor operating video of this Sakamura BPF-540 (M08L/7485) 5-die 5-blow cold forging transfer header running in Chennai with oil cooling, universal transfer fingers, main cams, and 5 PKO stations.',
+        'seller' => [
+            'name' => 'Chennai Plant Facility (Direct Sale)',
+            'contact_person' => 'Technical Procurement Desk',
+            'phone' => '',
+            'whatsapp' => '',
+            'email' => 'joulemachinehub@gmail.com',
+            'rating' => 4.9,
+            'deals_closed' => 42,
+            'verified' => true,
+            'member_since' => '2016',
+            'response_time' => 'Under 10 mins',
+            'address' => 'Chennai Industrial Hub, Tamil Nadu, India',
+        ],
+        'specs' => [
+            'Press Forging Power / Tonnage' => '220 Ton',
+            'Diameter Range' => '23 mm Max',
+            'Output Speed' => '120 pieces / min (PPM)',
+            'Stock / Machine Ref' => 'M08L/7485',
+            'Type / Series' => 'BPF540 / BPF-540 (5-Die 5-Blow Transfer Header, Bushing Cut-Off)',
+            'Year of Construction' => '1992/06 (Refurbished)',
+            'Number of Dies' => '5 Dies',
+            'Number of Stations (Incl. Cut-Off)' => '6 Stations',
+            'Cutting Length' => '175 mm Max',
+            'Shaft Length Under Head' => '130 mm',
+            'Main Motor Power' => '75 kW',
+            'Total Machine Weight' => '44 Tons (Approx. 42 Tonnes)',
+            'Machine Dimensions (L × W × H)' => '550 × 380 × 230 cm',
+            'Equipped With' => 'Bushing Cutoff, Over Top PKO (1-5), Universal Type Transfer, Dual Feed Rolls, Motorized KO Adjustment, Motorized Wire Stop, Central Station Monitor, Scrap & Exit Conveyors, Formatech Uncoiler',
+            'Control & Drive Package' => 'Siemens Simatic Multi Panel HMI, Delta VFDB & Control Techniques VFD',
+            'Current Location' => 'Chennai, Tamil Nadu, India (Available for Sale)',
+        ],
+        'features' => [
+            'Sakamura BPF-540 (Ref: M08L/7485) 5-die 5-blow cold forging transfer header with bushing cut-off — refurbished and installed in Chennai, India',
+            'Heavy-duty 220 Ton forging force with 23 mm max wire diameter, 175 mm cutting length, and 130 mm under-head shaft capacity at up to 120 PPM',
+            'Complete automation suite: Over Top PKO (1–5), Universal Type Transfer, Dual Feed Rolls, Motorized KO Adjustment & Motorized Wire Stop',
+            'Upgraded Siemens Simatic Multi Panel HMI, Central Station Monitor, Delta VFDB & Control Techniques VFD drives with BPF-540 control cabinet',
+            'Delivered with integrated Scrap & Exit Conveyors plus Formatech Uncoiler; verified live under-power running video available on page',
+        ],
+    ],
 ];
 
 // Custom admin overrides are applied after loading DB & seller products so live edits apply uniformly.
@@ -3646,6 +3752,9 @@ foreach ($machines as $idx => &$m) {
             $img = '/' . ltrim($img, '/');
         }
         unset($img);
+    }
+    if (!empty($m['video'])) {
+        $m['video'] = '/' . ltrim((string)$m['video'], '/');
     }
 }
 unset($m);
@@ -4109,6 +4218,25 @@ $countryHubs = [
         ],
         'image' => 'assets/images/flags/it.svg',
     ],
+    'India' => [
+        'name' => 'India',
+        'meta_title' => 'Used Forging & Industrial Machinery in India | Joule Machine Hub',
+        'meta_desc' => 'Explore verified used forging machines, 5-die cold headers & plant equipment in Chennai, India. Inspect running videos & enquire directly on Joule Machine Hub.',
+        'code' => 'IN',
+        'flag' => 'assets/images/flags/in.svg',
+        'flag_emoji' => '🇮🇳',
+        'symbol' => '₹ INR',
+        'currency' => 'INR',
+        'currency_symbol' => '₹',
+        'currency_icon' => 'fa-indian-rupee-sign',
+        'tagline' => 'Automotive Cold Forging, Fastener Headers & Heavy Manufacturing',
+        'specialties' => '5-Die Cold Forging Machines • Bolt Formers • Plant Floor Assets',
+        'description' => 'India\'s southern and western industrial corridors—anchored by Chennai, Ambattur, Sriperumbudur, and Oragadam—host premier automotive fastener, cold forging, and stamping plants with ready-to-inspect machinery.',
+        'cities' => [
+            ['name' => 'Chennai', 'image' => 'assets/images/machines/43/used-sakamura-bpf-540-forging-machine-01.jpg', 'subzone' => 'Ambattur & Oragadam Automotive Forging Belt', 'specialty' => '5-Die 5-Blow Transfer Headers & Cold Forging Machines']
+        ],
+        'image' => 'assets/images/flags/in.svg',
+    ],
 ];
 
 function getCountryFlagHtml($countryOrCode, $class = 'w-5 h-3.5') {
@@ -4153,6 +4281,8 @@ function getCountrySymbolBadge($countryOrCode) {
         'kr' => ['code' => 'KR', 'symbol' => '$ USD', 'icon' => 'fa-dollar-sign'],
         'italy' => ['code' => 'IT', 'symbol' => '€ EUR', 'icon' => 'fa-euro-sign'],
         'it' => ['code' => 'IT', 'symbol' => '€ EUR', 'icon' => 'fa-euro-sign'],
+        'india' => ['code' => 'IN', 'symbol' => '₹ INR', 'icon' => 'fa-indian-rupee-sign'],
+        'in' => ['code' => 'IN', 'symbol' => '₹ INR', 'icon' => 'fa-indian-rupee-sign'],
     ];
     $meta = $map[$c] ?? ['code' => strtoupper($countryOrCode ?? 'HUB'), 'symbol' => 'USD'];
     return '<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-slate-200/90 shrink-0"><span class="text-joule-blue font-black">' . $meta['code'] . '</span><span class="text-slate-400">&bull;</span><span>' . $meta['symbol'] . '</span></span>';
@@ -4400,6 +4530,17 @@ $cityHubs = [
         'subzone' => 'Lombardy Textile Machinery Innovation Hub',
         'specialty' => 'Industrial Digital Textile & Fabric Printing Systems',
         'image' => 'assets/images/machines/31/used-ms-jp7-digital-textile-printing-machine-01.jpg'
+    ],
+    'Chennai' => [
+        'name' => 'Chennai',
+        'meta_title' => 'Used Forging Machines & Cold Headers in Chennai | Joule Hub IN',
+        'meta_desc' => 'Buy verified used Sakamura BPF-540 5-die cold forging machines & transfer headers in Chennai, Tamil Nadu, India. Live video & direct plant inspection.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Ambattur, Guindy & Oragadam Automotive Forging Belt',
+        'specialty' => '5-Die 5-Blow Cold Forging Machines & Transfer Headers',
+        'image' => 'assets/images/machines/43/used-sakamura-bpf-540-forging-machine-01.jpg'
     ]
 ];
 

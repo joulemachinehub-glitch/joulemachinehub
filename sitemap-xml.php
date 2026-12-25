@@ -102,13 +102,14 @@ if (!empty($cityHubs)) {
 }
 
 // 4b. Manufacturer Hubs
-$priorityManufacturers = ['komatsu', 'amada', 'dingli', 'haitian'];
+$priorityManufacturers = ['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'];
 foreach ($priorityManufacturers as $mfg) {
     sitemapUrl($baseUrl . '/manufacturer/' . $mfg, '0.8', 'weekly');
 }
 
 // 5. Machine Listings (Dynamic)
 foreach ($machines as $m) {
+    if (!empty($m['noindex'])) continue;
     $mUrl = $baseUrl . '/' . ltrim(getMachineUrl($m), '/');
     $imgs = [];
     if (!empty($m['images']) && is_array($m['images'])) {

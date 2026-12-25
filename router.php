@@ -16,6 +16,47 @@ if ($uri === '/index.php' || $uri === '/index.html') {
     exit;
 }
 
+// Serve video files with proper HTTP 206 Partial Content byte-range support for local PHP dev server
+if ($uri !== '/' && preg_match('/\.(mp4|webm)$/i', $uri, $vExt) && is_file(__DIR__ . $uri)) {
+    $filePath = __DIR__ . $uri;
+    $size = filesize($filePath);
+    $mime = strtolower($vExt[1]) === 'webm' ? 'video/webm' : 'video/mp4';
+    $start = 0;
+    $end = $size - 1;
+    $length = $size;
+    header('Content-Type: ' . $mime);
+    header('Accept-Ranges: bytes');
+    if (!empty($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d+)-(\d*)/i', $_SERVER['HTTP_RANGE'], $rm)) {
+        $start = (int)$rm[1];
+        if ($rm[2] !== '') {
+            $end = min((int)$rm[2], $size - 1);
+        }
+        if ($start > $end || $start >= $size) {
+            http_response_code(416);
+            header("Content-Range: bytes */$size");
+            exit;
+        }
+        $length = ($end - $start) + 1;
+        http_response_code(206);
+        header("Content-Range: bytes $start-$end/$size");
+    } else {
+        http_response_code(200);
+    }
+    header('Content-Length: ' . $length);
+    $fp = fopen($filePath, 'rb');
+    if ($fp) {
+        fseek($fp, $start);
+        $remaining = $length;
+        while ($remaining > 0 && !feof($fp)) {
+            $chunk = ($remaining > 65536) ? 65536 : $remaining;
+            echo fread($fp, $chunk);
+            $remaining -= $chunk;
+        }
+        fclose($fp);
+    }
+    return true;
+}
+
 // Serve static assets directly if file exists
 if ($uri !== '/' && file_exists(__DIR__ . $uri)) {
     return false;

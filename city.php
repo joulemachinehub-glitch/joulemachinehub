@@ -204,6 +204,13 @@ $cityProfiles = [
         'overview' => 'Ningbo is universally recognized as the world\'s plastic injection molding machinery capital, housing the headquarters and premier manufacturing plants of Haitian Plastics Machinery Group.',
         'power_info' => '380V 50Hz high-capacity electrical substations for continuous toggle clamp and injection load testing.',
         'logistics' => 'Immediate proximity to Port of Ningbo-Zhoushan (world\'s top cargo volume seaport) for container shipping.',
+    ],
+    'Chennai' => [
+        'state' => 'Tamil Nadu, India',
+        'estates' => 'Ambattur Industrial Estate, Guindy, Sriperumbudur & Oragadam Automotive Corridor',
+        'overview' => 'Chennai is South Asia\'s premier automotive and industrial fastener manufacturing hub, hosting high-tonnage multi-die cold forging headers, Sakamura bolt formers, and heavy stamping presses ready for local inspection.',
+        'power_info' => '415V 50Hz 3-phase industrial grid with VFD test drives for live under-power trials.',
+        'logistics' => 'Direct highway access to Chennai Port and Kamarajar Port (Ennore) for domestic heavy trailer haulage and export containerization.',
     ]
 ];
 

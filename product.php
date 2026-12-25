@@ -66,7 +66,9 @@ $ogDesc = $tpl['meta_desc'];
 $ogImage = $canonicalBase . '/' . ltrim($machine['images'][0], '/');
 $ogImageAlt = "Photo of " . $tpl['h1'];
 $ogType = "product";
-$pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+$pageRobots = !empty($machine['noindex'])
+    ? "noindex, nofollow, noarchive, nosnippet"
+    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 // Customer Reviews & SERP AggregateRating Setup (Accurately matches visible page content)
 $productReviews = getMachineCustomerReviews($machine, $tpl);
@@ -97,9 +99,24 @@ $schemaReviews = array_map(function($r) {
 }, $productReviews);
 
 // 2. ENRICHED GOOGLE JSON-LD SCHEMA: Product + Offer + AggregateRating + Review + Breadcrumbs + FAQPage
+$videoGraphNode = null;
+if (!empty($machine['video'])) {
+    $vidPathClean = ltrim((string)$machine['video'], '/');
+    if (file_exists(__DIR__ . '/' . $vidPathClean)) {
+        $videoGraphNode = [
+            '@type' => 'VideoObject',
+            'name' => (string)($machine['video_title'] ?? ($tpl['h1'] . ' Running Video')),
+            'description' => (string)($machine['video_desc'] ?? $tpl['meta_desc']),
+            'thumbnailUrl' => [$ogImage],
+            'contentUrl' => $canonicalBase . '/' . $vidPathClean,
+            'uploadDate' => date('c', filemtime(__DIR__ . '/' . $vidPathClean) ?: time())
+        ];
+    }
+}
+
 $jsonLd = [
     '@context' => 'https://schema.org/',
-    '@graph' => [
+    '@graph' => array_values(array_filter([
         [
             '@type' => 'Product',
             'name' => $tpl['h1'],
@@ -131,6 +148,7 @@ $jsonLd = [
             ],
             'review' => $schemaReviews
         ],
+        $videoGraphNode,
         [
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
@@ -179,7 +197,7 @@ $jsonLd = [
                 ];
             }, $tpl['faqs'])
         ]
-    ]
+    ]))
 ];
 
 $machineForJson = $machine;
@@ -369,10 +387,20 @@ require_once __DIR__ . '/includes/header.php';
             height="500"
             class="w-full h-full object-contain mx-auto"
           >
-          <div class="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-1.5 sm:gap-2">
+          <div class="absolute top-3 left-3 max-w-[calc(100%-9rem)] bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-1.5 sm:gap-2">
             <i class="fa-solid fa-location-dot text-joule-yellow shrink-0"></i>
             <span class="truncate">Machine Location: <?php echo htmlspecialchars($tpl['machine_location']); ?></span>
           </div>
+          <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))): ?>
+            <button
+              type="button"
+              onclick="var el=document.getElementById('runningVideoShowcase'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'});} var v=document.getElementById('machineRunningVideo'); if(v){v.play().catch(function(){});}"
+              class="absolute top-3 right-3 bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/25 font-black flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors"
+            >
+              <i class="fa-solid fa-circle-play text-joule-yellow"></i>
+              <span>Running Video</span>
+            </button>
+          <?php endif; ?>
           <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-lg border border-white/20 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>Genuine Photos</span>
@@ -382,12 +410,24 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Image Gallery Thumbnails -->
         <?php if (count($machine['images']) > 1): ?>
         <div>
-          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-2">
             <span class="font-bold flex items-center gap-1.5">
               <i class="fa-solid fa-camera text-joule-brightblue"></i>
               <span><?php echo count($machine['images']); ?> Machine Inspection Photos</span>
             </span>
-            <span class="text-[11px] text-slate-400">Click photo to view</span>
+            <div class="flex items-center gap-3">
+              <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))): ?>
+                <button
+                  type="button"
+                  onclick="var el=document.getElementById('runningVideoShowcase'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'});} var v=document.getElementById('machineRunningVideo'); if(v){v.play().catch(function(){});}"
+                  class="text-[11px] font-black text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer"
+                >
+                  <i class="fa-solid fa-video"></i>
+                  <span>Watch Running Video</span>
+                </button>
+              <?php endif; ?>
+              <span class="text-[11px] text-slate-400">Click photo to view</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-<?php echo min(5, count($machine['images'])); ?> gap-2 sm:gap-2.5">
@@ -407,6 +447,46 @@ require_once __DIR__ . '/includes/header.php';
               </button>
             <?php endforeach; ?>
           </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- VERIFIED RUNNING VIDEO SHOWCASE (When Available) -->
+        <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))):
+          $cleanVideoPath = ltrim((string)$machine['video'], '/');
+          $videoV = @filemtime(__DIR__ . '/' . $cleanVideoPath) ?: '1';
+          $videoUrlWithV = '/' . $cleanVideoPath . '?v=' . $videoV;
+        ?>
+        <div id="runningVideoShowcase" class="rounded-2xl border-2 border-slate-200 bg-slate-950 overflow-hidden shadow-sm scroll-mt-28">
+          <div class="px-4 py-2.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
+            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-circle-play text-joule-yellow"></i>
+              <span>Actual Machine Running Video (Under Power)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black px-2.5 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Live Operation Verified</span>
+            </span>
+          </div>
+          <div class="bg-black flex items-center justify-center p-2 sm:p-3">
+            <video
+              id="machineRunningVideo"
+              controls
+              preload="metadata"
+              playsinline
+              poster="<?php echo htmlspecialchars($mainImgUrl . '?v=' . $mainImgV); ?>"
+              aria-label="<?php echo htmlspecialchars((string)($machine['video_title'] ?? $tpl['h1'])); ?>"
+              class="w-full max-h-[440px] rounded-xl bg-black outline-none"
+            >
+              <source src="<?php echo htmlspecialchars($videoUrlWithV); ?>" type="video/mp4">
+              Your browser does not support HTML5 video playback.
+            </video>
+          </div>
+          <?php if (!empty($machine['video_desc'])): ?>
+          <div class="px-4 py-2.5 bg-slate-900/90 text-[11px] text-slate-300 border-t border-slate-800 leading-relaxed">
+            <i class="fa-solid fa-video text-joule-yellow mr-1.5"></i>
+            <?php echo htmlspecialchars((string)$machine['video_desc']); ?>
+          </div>
+          <?php endif; ?>
         </div>
         <?php endif; ?>
 
@@ -431,7 +511,7 @@ require_once __DIR__ . '/includes/header.php';
                     <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words">
                       <?php
                         $mfgHubSlug = '';
-                        foreach (['komatsu', 'amada', 'dingli', 'haitian'] as $knownMfg) {
+                        foreach (['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'] as $knownMfg) {
                             if (stripos($tpl['short_brand'] . ' ' . $tpl['manufacturer'], $knownMfg) !== false) {
                                 $mfgHubSlug = $knownMfg;
                                 break;
@@ -480,15 +560,15 @@ require_once __DIR__ . '/includes/header.php';
                 <tbody class="divide-y divide-slate-100">
                   <tr class="bg-slate-50/60">
                     <td class="px-3.5 py-2.5 text-slate-500 font-semibold w-1/3">Seller Company</td>
-                    <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words"><?php echo htmlspecialchars($tpl['seller_company']); ?></td>
                   </tr>
                   <tr>
                     <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Seller Location</td>
-                    <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words"><?php echo htmlspecialchars($tpl['seller_location']); ?></td>
                   </tr>
                   <tr class="bg-slate-50/60">
                     <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Machine Location</td>
-                    <td class="px-3.5 py-2.5 font-bold text-slate-900">Seller-provided</td>
+                    <td class="px-3.5 py-2.5 font-bold text-slate-900 break-words"><?php echo htmlspecialchars($tpl['machine_location']); ?></td>
                   </tr>
                   <tr>
                     <td class="px-3.5 py-2.5 text-slate-500 font-semibold">Contact Seller</td>
@@ -548,6 +628,16 @@ require_once __DIR__ . '/includes/header.php';
         <div class="border-2 border-slate-200 bg-white rounded-2xl p-5 space-y-4 shadow-sm">
           
           <div class="space-y-2.5">
+            <?php if (!empty($machine['direct_location_display'])): ?>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-xs text-emerald-950 flex items-start gap-2.5">
+              <i class="fa-solid fa-location-dot text-emerald-600 mt-0.5 shrink-0"></i>
+              <div>
+                <div class="font-black text-emerald-900">Available at Our <?php echo htmlspecialchars($machine['city']); ?> End for Sale</div>
+                <div class="text-[11px] text-emerald-800 mt-0.5">Physical Location: <strong><?php echo htmlspecialchars($tpl['seller_location']); ?></strong> • Ready for Live Inspection</div>
+              </div>
+            </div>
+            <?php endif; ?>
+
             <button 
               type="button" 
               onclick="openInquiryModal(<?php echo $machineJson; ?>)" 
@@ -570,6 +660,17 @@ require_once __DIR__ . '/includes/header.php';
               <i class="fa-solid fa-tags"></i>
               <span>Request Quote &amp; Availability</span>
             </button>
+
+            <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))): ?>
+            <button
+              type="button"
+              onclick="var el=document.getElementById('runningVideoShowcase'); if(el){el.scrollIntoView({behavior:'smooth',block:'center'});} var v=document.getElementById('machineRunningVideo'); if(v){v.play().catch(function(){});}"
+              class="w-full bg-rose-600 hover:bg-rose-700 text-white font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+            >
+              <i class="fa-solid fa-circle-play text-joule-yellow"></i>
+              <span>Watch Machine Running Video</span>
+            </button>
+            <?php endif; ?>
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1.5">
@@ -583,6 +684,48 @@ require_once __DIR__ . '/includes/header.php';
           </div>
 
         </div>
+
+        <!-- QUICK MACHINE SPECIFICATIONS CARD (Right Column Summary) -->
+        <?php if (!empty($machine['specs']) && is_array($machine['specs'])): ?>
+        <div class="border-2 border-slate-200 bg-white rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-joule-yellow"></i>
+              <span>Machine Specifications</span>
+            </span>
+            <a href="#machine-specifications" class="text-[11px] font-bold text-joule-yellow hover:underline shrink-0">Full Specs &darr;</a>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs">
+            <div class="flex items-start justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
+              <span class="text-slate-500 font-semibold shrink-0">Make / Model</span>
+              <span class="font-black text-slate-900 text-right"><?php echo htmlspecialchars($tpl['short_brand'] . ' ' . $machine['model']); ?></span>
+            </div>
+            <?php
+              $summaryCount = 0;
+              foreach ($machine['specs'] as $qKey => $qVal):
+                if ($summaryCount >= 11) break;
+                $summaryCount++;
+                $rowBg = ($summaryCount % 2 === 0) ? 'bg-slate-50/70' : 'bg-white';
+            ?>
+              <div class="flex items-start justify-between gap-3 px-3.5 py-2 <?php echo $rowBg; ?>">
+                <span class="text-slate-500 font-semibold shrink-0 max-w-[46%]"><?php echo htmlspecialchars($qKey); ?></span>
+                <span class="font-bold text-slate-900 text-right break-words"><?php echo htmlspecialchars($qVal); ?></span>
+              </div>
+            <?php endforeach; ?>
+          </div>
+          <div class="px-3.5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+            <a href="#machine-specifications" class="text-xs font-black text-joule-brightblue hover:underline">
+              View All <?php echo count($machine['specs']); ?> Specifications &darr;
+            </a>
+            <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))): ?>
+              <a href="#runningVideoShowcase" class="text-xs font-black text-rose-600 hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-video text-[10px]"></i>
+                <span>Running Video</span>
+              </a>
+            <?php endif; ?>
+          </div>
+        </div>
+        <?php endif; ?>
 
       </div>
 
@@ -644,15 +787,15 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </div>
 
-  <!-- SECTION 3: Technical Specifications (COMPLETE STRUCTURED TABLE) -->
-  <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6">
+  <!-- SECTION 3: Machine Specifications (COMPLETE STRUCTURED TABLE) -->
+  <div id="machine-specifications" class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6 scroll-mt-28">
     <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-joule-yellow text-slate-950 flex items-center justify-center text-lg font-bold shadow-xs shrink-0">
           <i class="fa-solid fa-list-check"></i>
         </div>
         <div class="min-w-0">
-          <h2 class="text-lg sm:text-xl font-black text-slate-950">Technical Specifications</h2>
+          <h2 class="text-lg sm:text-xl font-black text-slate-950">Machine Specifications &amp; Technical Parameters</h2>
           <p class="text-xs text-slate-500">Manufacturer specifications and technical operating parameters.</p>
         </div>
       </div>

@@ -68,16 +68,21 @@ function buildFilterUrl($overrides = []) {
 // Catalog inventory for live client-side filtering (Separated & Grouped cleanly by Country & City)
 $filteredMachines = $machines;
 usort($filteredMachines, function($a, $b) {
+    $pA = (int)($a['home_priority'] ?? 0);
+    $pB = (int)($b['home_priority'] ?? 0);
+    if ($pA !== $pB) return $pB - $pA;
+
     $cOrder = [
         'Japan' => 1,
-        'China' => 2,
-        'Germany' => 3,
-        'Taiwan' => 4,
-        'Singapore' => 5,
-        'Switzerland' => 6,
-        'Malaysia' => 7,
-        'South Korea' => 8,
-        'Italy' => 9
+        'India' => 2,
+        'China' => 3,
+        'Germany' => 4,
+        'Taiwan' => 5,
+        'Singapore' => 6,
+        'Switzerland' => 7,
+        'Malaysia' => 8,
+        'South Korea' => 9,
+        'Italy' => 10
     ];
     $cA = $cOrder[$a['country'] ?? ''] ?? 99;
     $cB = $cOrder[$b['country'] ?? ''] ?? 99;
@@ -111,12 +116,17 @@ $pageRobots = $isFilteredView
 
 // Build Featured Machines ItemList for Google SERP Carousel / Rich List
 $homeItemListElements = [];
-foreach (array_slice($machines, 0, 8) as $pos => $m) {
+foreach (array_slice($filteredMachines, 0, 8) as $pos => $m) {
     if (empty($m['slug'])) continue;
+    $mTitleStr = (string)($m['title'] ?? '');
+    $mYearStr = !empty($m['year']) ? (string)$m['year'] : '';
+    $listItemName = ($mYearStr !== '' && stripos($mTitleStr, $mYearStr) === false)
+        ? ($mYearStr . ' ' . $mTitleStr)
+        : $mTitleStr;
     $homeItemListElements[] = [
         '@type' => 'ListItem',
         'position' => $pos + 1,
-        'name' => ($m['year'] ? $m['year'] . ' ' : '') . ($m['title'] ?? ''),
+        'name' => $listItemName,
         'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
         'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
     ];
@@ -348,6 +358,7 @@ require_once __DIR__ . '/includes/header.php';
       <!-- Trending Search Tags Under Hero Search Bar -->
       <div class="flex items-center justify-center gap-2 flex-wrap mt-3 text-xs text-blue-200">
         <span class="text-joule-yellow font-black uppercase text-[10px] tracking-wider">Trending:</span>
+        <a href="product/used-sakamura-bpf-540-forging-machine-cold-former-chennai" class="bg-blue-950/60 hover:bg-blue-900 border border-amber-300/60 px-2.5 py-0.5 rounded-full text-amber-200 hover:text-white font-bold text-[11px]">Sakamura BPF-540 Chennai</a>
         <a href="product/used-komatsu-e2m200-mechanical-power-press" class="bg-blue-950/60 hover:bg-blue-900 border border-blue-400/30 px-2.5 py-0.5 rounded-full text-slate-200 hover:text-white text-[11px]">Komatsu 200T Press</a>
         <a href="product/used-amada-pdl-300-mechanical-power-press" class="bg-blue-950/60 hover:bg-blue-900 border border-blue-400/30 px-2.5 py-0.5 rounded-full text-slate-200 hover:text-white text-[11px]">Amada 300T Press</a>
         <a href="category/used-cold-formers-headers" class="bg-blue-950/60 hover:bg-blue-900 border border-blue-400/30 px-2.5 py-0.5 rounded-full text-slate-200 hover:text-white text-[11px]">Parts Former / Cold Header</a>
@@ -374,6 +385,7 @@ $countrySidebarCodes = [
 
 $topBrandsList = [
   'All Brands' => 'All Brands / OEMs',
+  'Sakamura' => 'Sakamura Machine',
   'Amada' => 'Amada Machinery',
   'Komatsu' => 'Komatsu Ltd',
   'Yamada Dobby' => 'Yamada Dobby',
@@ -907,14 +919,23 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
                 <!-- Category & Verified Tag -->
                 <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10 pointer-events-none">
-                  
+                  <?php if (!empty($machine['home_priority'])): ?>
+                    <span class="bg-joule-yellow text-slate-950 text-[10px] font-black px-2 py-1 rounded-md shadow-xs uppercase tracking-wide">
+                      ★ Top Featured
+                    </span>
+                  <?php endif; ?>
                   <span class="bg-joule-blue text-white text-[10px] font-black px-2.5 py-1 rounded-md shadow-xs">
                     <?php echo htmlspecialchars($machine['category']); ?>
                   </span>
                 </div>
 
                 <!-- 5 Inspection Photos Badge -->
-                <div class="absolute top-2.5 right-2.5 z-10">
+                <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+                  <?php if (!empty($machine['video'])): ?>
+                    <span class="bg-rose-600/95 backdrop-blur-md text-white text-[10px] font-black px-2 py-1 rounded-md border border-white/25 flex items-center gap-1 shadow-sm">
+                      <i class="fa-solid fa-video text-[9px]"></i> Video
+                    </span>
+                  <?php endif; ?>
                   <span class="bg-slate-950/85 backdrop-blur-md text-white text-[10px] font-bold px-2 py-1 rounded-md border border-white/20 flex items-center gap-1 shadow-sm">
                     <i class="fa-solid fa-camera text-joule-yellow text-[10px]"></i> <?php echo count($machine['images']); ?> Photos
                   </span>
@@ -1920,12 +1941,13 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
         <a href="/category" class="text-xs font-bold text-joule-brightblue hover:underline">Explore All Categories &rarr;</a>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <?php foreach ([
-            'komatsu' => ['Komatsu Ltd.', 'Mechanical Power Presses & Stamping Systems', '🇯🇵 Tokyo, Japan'],
-            'amada'   => ['Amada Co., Ltd.', 'Precision Stamping Presses & Sheet Metal', '🇯🇵 Kanagawa, Japan'],
-            'dingli'  => ['Zhejiang Dingli', 'Electric Self-Propelled Scissor Lifts', '🇨🇳 Shanghai, China'],
-            'haitian' => ['Haitian Plastics', 'Servo Hydraulic Injection Molding Machines', '🇨🇳 Ningbo, China']
+            'komatsu'  => ['Komatsu Ltd.', 'Mechanical Power Presses & Stamping Systems', '🇯🇵 Tokyo, Japan'],
+            'amada'    => ['Amada Co., Ltd.', 'Precision Stamping Presses & Sheet Metal', '🇯🇵 Kanagawa, Japan'],
+            'dingli'   => ['Zhejiang Dingli', 'Electric Self-Propelled Scissor Lifts', '🇨🇳 Shanghai, China'],
+            'haitian'  => ['Haitian Plastics', 'Servo Hydraulic Injection Molding Machines', '🇨🇳 Ningbo, China'],
+            'sakamura' => ['Sakamura Machine', '5-Die Cold Forging & Transfer Headers', '🇮🇳 Chennai & Kyoto']
         ] as $mfgSlugKey => $mfgMeta): ?>
           <a href="/manufacturer/<?php echo htmlspecialchars($mfgSlugKey); ?>" class="p-4 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-joule-brightblue transition-all group">
             <div class="text-[10px] font-black uppercase text-joule-brightblue"><?php echo htmlspecialchars($mfgMeta[2]); ?></div>

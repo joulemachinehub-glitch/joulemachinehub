@@ -134,6 +134,38 @@ $mfgProfiles = [
                 'a' => 'Yes. Buyers can request operating videos, screw pull-out inspections, and scheduled factory visits directly through the seller via our mediator desk.'
             ]
         ]
+    ],
+
+    'sakamura' => [
+        'name' => 'Sakamura',
+        'full_name' => 'Sakamura Machine Co., Ltd.',
+        'country' => 'Japan',
+        'flag' => '🇯🇵',
+        'headquarters' => 'Kyoto, Japan',
+        'specialty' => 'Multi-Die Cold Forging Machines & 5-Blow Transfer Headers',
+        'h1' => 'Used Sakamura Cold Forging Machines & Transfer Headers for Sale',
+        'meta_title' => 'Used Sakamura Forging Machines & Cold Formers | BPF-540 & BP-450S | Joule Machine Hub',
+        'meta_desc' => 'Buy verified used Sakamura cold forging machines, 5-die 5-blow transfer headers (BPF-540) and bolt formers (BP-450S) in India & Japan on Joule Machine Hub.',
+        'intro' => 'Sakamura Machine Co., Ltd. (Kyoto, Japan) is one of the world\'s foremost pioneers in multi-die cold forging and hot forging bolt/parts former engineering. Known for rigid cast frames, universal finger transfers, and high-speed bushing cut-off systems, used Sakamura headers (including the heavy BPF-540 and BP-450S series) remain first-choice production machines for automotive fasteners, stepped shafts, and structural bolts.',
+        'tech_overview' => 'Sakamura transfer headers and parts formers combine heavy forging press tonnage (220+ Tons on the BPF-540), synchronized Over Top PKO kick-out mechanisms, dual wire feed rolls, and precision eccentric crank kinematics to run at 110–120 pieces per minute continuously with repeatable tool alignment.',
+        'faqs' => [
+            [
+                'q' => 'What Sakamura models are currently listed on Joule Machine Hub?',
+                'a' => 'Featured listings include the refurbished 5-die 5-blow Sakamura BPF-540 Transfer Header (23mm, 220T, Chennai, India) and the Sakamura BP-450S High-Speed Bolt Former (16mm, Kyoto, Japan).'
+            ],
+            [
+                'q' => 'Can I watch a running video or inspect the Sakamura BPF-540 in Chennai?',
+                'a' => 'Yes. The Chennai-located Sakamura BPF-540 includes an embedded under-power operating video directly on its listing page, and physical factory inspections can be scheduled after submitting an enquiry.'
+            ],
+            [
+                'q' => 'What forging wire diameter and tonnage does the Sakamura BPF-540 support?',
+                'a' => 'The Sakamura BPF-540 supports up to 23 mm wire/bar diameter across 6 total stations (5 dies + bushing cut-off), 175 mm maximum cut length, 220 Ton press power, 75 kW drive motor, and up to 120 PPM production output.'
+            ],
+            [
+                'q' => 'Is Joule Machine Hub an official Sakamura OEM dealer?',
+                'a' => 'No. Joule Machine Hub is an independent B2B machinery marketplace connecting verified industrial equipment buyers and plant owners. We are not officially affiliated with Sakamura Machine Co., Ltd.'
+            ]
+        ]
     ]
 ];
 

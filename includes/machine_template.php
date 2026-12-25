@@ -15,7 +15,7 @@ if (!function_exists('getEnrichedMachineData')) {
 
         // 1. Clean Brand & Short Brand
         $cleanBrand = preg_replace('/\s*\(.*?\)/', '', $brandRaw);
-        $cleanBrand = preg_replace('/,?\s*(Ltd\.|Co\.,\s*Ltd\.|GmbH|Inc\.|Corp\.|SA|LLC|Corporation|S\.r\.l\.|Group).*$/i', '', $cleanBrand);
+        $cleanBrand = preg_replace('/,?\s*\b(?:Co\.?,?\s*Ltd\.?|Pvt\.?\s*Ltd\.?|S\.r\.l\.?|Ltd\.?|GmbH|Inc\.?|Corp\.?|Corporation|SA|LLC|Group)\b.*$/i', '', $cleanBrand);
         $cleanBrand = trim($cleanBrand);
 
         if (stripos($cleanBrand, 'Dingli') !== false) $shortBrand = 'Dingli';
@@ -115,10 +115,17 @@ if (!function_exists('getEnrichedMachineData')) {
         if (empty($manufacturer)) $manufacturer = $cleanBrand ?: 'Industrial OEM';
         if (empty($manufacturerCountry)) $manufacturerCountry = $country ?: 'International';
 
-        // 5. Seller & Location Details (Per user: seller details are seller-provided; portal holds manufacturer details)
-        $sellerCompany = 'Seller-provided';
-        $sellerLocation = 'Seller-provided';
-        $machineLocation = 'Seller-provided';
+        // 5. Seller & Location Details (Preserve Seller-provided privacy default unless machine enables direct location display)
+        if (!empty($m['direct_location_display']) && !empty($city)) {
+            $locPair = trim($city . (!empty($country) && $country !== 'Worldwide' ? ', ' . $country : ''), ', ');
+            $sellerCompany = (string)($m['seller']['name'] ?? ($city . ' Plant Facility'));
+            $sellerLocation = !empty($specs['Current Location']) ? (string)$specs['Current Location'] : $locPair;
+            $machineLocation = $locPair;
+        } else {
+            $sellerCompany = 'Seller-provided';
+            $sellerLocation = 'Seller-provided';
+            $machineLocation = 'Seller-provided';
+        }
 
         $yearStr = (!empty($year) && is_numeric($year)) ? ($year . ' ') : '';
         $prodRefTag = trim((string)($m['product_ref'] ?? ''));
@@ -402,6 +409,26 @@ if (!function_exists('getEnrichedMachineData')) {
                     'a' => "Joule Machine Hub is an online machinery marketplace that connects buyers and sellers. Physical inspection, transportation, payment arrangements and delivery are handled independently by the buyer and seller."
                 ]
             ];
+        }
+
+        if (!empty($m['custom_seo_override'])) {
+            if (!empty($m['h1_title'])) $h1Title = (string)$m['h1_title'];
+            if (!empty($m['meta_title'])) $seoTitle = (string)$m['meta_title'];
+            if (!empty($m['meta_desc'])) $metaDesc = (string)$m['meta_desc'];
+            if (!empty($m['target_keywords']) && is_array($m['target_keywords'])) {
+                if (!empty($m['target_keywords']['primary'])) {
+                    $focusKeyword = (string)$m['target_keywords']['primary'];
+                }
+                $mergedKw = array_merge(
+                    is_array($m['target_keywords']['secondary'] ?? null) ? $m['target_keywords']['secondary'] : [],
+                    is_array($m['target_keywords']['longtail'] ?? null) ? $m['target_keywords']['longtail'] : []
+                );
+                if (!empty($mergedKw)) {
+                    $secondaryKeywords = array_values(array_unique(array_filter(array_map('strval', $mergedKw))));
+                }
+            }
+            if ($customShortDesc !== '') $introText1 = $customShortDesc;
+            if ($customDetailedDesc !== '') $machineOverview1 = $customDetailedDesc;
         }
 
         return [
