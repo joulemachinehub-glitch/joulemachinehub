@@ -114,41 +114,96 @@ if (!empty($machine['video'])) {
     }
 }
 
+$productMtime = max((int)@filemtime(__FILE__), (int)@filemtime(__DIR__ . '/data/machines.php'));
+$productUpdTs = !empty($machine['updated_at']) ? strtotime((string)$machine['updated_at']) : false;
+$productLastModIso = date('c', ($productUpdTs !== false ? $productUpdTs : ($productMtime ?: time())));
+$productOriginCountry = trim((string)($tpl['manufacturer_country'] ?? ''));
+
+$productSchemaNode = [
+    '@type' => 'Product',
+    '@id' => $canonicalUrl . '#product',
+    'name' => $tpl['h1'],
+    'url' => $canonicalUrl,
+    'mainEntityOfPage' => ['@id' => $canonicalUrl . '#webpage'],
+    'image' => array_map(function($img) use ($canonicalBase) { return $canonicalBase . '/' . ltrim($img, '/'); }, $machine['images']),
+    'description' => $tpl['meta_desc'],
+    'sku' => strtoupper((string)($machine['id'] ?? $machine['product_ref'] ?? '1')),
+    'mpn' => (string)($machine['model'] ?? ''),
+    'model' => (string)($machine['model'] ?? ''),
+    'brand' => [
+        '@type' => 'Brand',
+        'name' => $tpl['short_brand']
+    ],
+    'manufacturer' => [
+        '@type' => 'Organization',
+        'name' => $tpl['manufacturer'],
+        'address' => [
+            '@type' => 'PostalAddress',
+            'addressCountry' => $tpl['manufacturer_country']
+        ]
+    ],
+    'productionDate' => (string)($machine['year'] ?? ''),
+    'itemCondition' => $schemaCondition,
+    'category' => (string)($machine['category'] ?? 'Industrial Machinery'),
+    'additionalProperty' => buildMachineAdditionalProperties($machine),
+    'aggregateRating' => [
+        '@type' => 'AggregateRating',
+        'ratingValue' => $ratingVal,
+        'reviewCount' => $reviewCnt,
+        'bestRating' => '5',
+        'worstRating' => '1'
+    ],
+    'review' => $schemaReviews
+];
+if ($productOriginCountry !== '' && $productOriginCountry !== 'International') {
+    $productSchemaNode['countryOfOrigin'] = [
+        '@type' => 'Country',
+        'name' => $productOriginCountry
+    ];
+}
+
+$productWebPageNode = [
+    '@type' => 'WebPage',
+    '@id' => $canonicalUrl . '#webpage',
+    'url' => $canonicalUrl,
+    'name' => $pageTitle,
+    'description' => $pageDesc,
+    'inLanguage' => 'en',
+    'dateModified' => $productLastModIso,
+    'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+    'publisher' => ['@id' => $canonicalBase . '/#organization'],
+    'about' => ['@id' => $canonicalUrl . '#product'],
+    'mainEntity' => ['@id' => $canonicalUrl . '#product'],
+    'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
+    'speakable' => [
+        '@type' => 'SpeakableSpecification',
+        'cssSelector' => ['h1']
+    ]
+];
+if (!empty($machine['images'][0])) {
+    $productWebPageNode['primaryImageOfPage'] = [
+        '@type' => 'ImageObject',
+        '@id' => $canonicalUrl . '#primaryimage',
+        'url' => $canonicalBase . '/' . ltrim((string)$machine['images'][0], '/')
+    ];
+}
+
+$enrichedVideoNode = null;
+if (is_array($videoGraphNode)) {
+    $vUrl = (string)($videoGraphNode['contentUrl'] ?? '');
+    $enrichedVideoNode = ['@id' => $canonicalUrl . '#video'] + $videoGraphNode + [
+        'encodingFormat' => str_ends_with(strtolower($vUrl), '.webm') ? 'video/webm' : 'video/mp4',
+        'publisher' => ['@id' => $canonicalBase . '/#organization']
+    ];
+}
+
 $jsonLd = [
     '@context' => 'https://schema.org/',
     '@graph' => array_values(array_filter([
-        [
-            '@type' => 'Product',
-            'name' => $tpl['h1'],
-            'image' => array_map(function($img) use ($canonicalBase) { return $canonicalBase . '/' . ltrim($img, '/'); }, $machine['images']),
-            'description' => $tpl['meta_desc'],
-            'sku' => strtoupper((string)($machine['id'] ?? $machine['product_ref'] ?? '1')),
-            'mpn' => $machine['model'],
-            'brand' => [
-                '@type' => 'Brand',
-                'name' => $tpl['short_brand']
-            ],
-            'manufacturer' => [
-                '@type' => 'Organization',
-                'name' => $tpl['manufacturer'],
-                'address' => [
-                    '@type' => 'PostalAddress',
-                    'addressCountry' => $tpl['manufacturer_country']
-                ]
-            ],
-            'productionDate' => (string)$machine['year'],
-            'itemCondition' => $schemaCondition,
-            'category' => $machine['category'],
-            'aggregateRating' => [
-                '@type' => 'AggregateRating',
-                'ratingValue' => $ratingVal,
-                'reviewCount' => $reviewCnt,
-                'bestRating' => '5',
-                'worstRating' => '1'
-            ],
-            'review' => $schemaReviews
-        ],
-        $videoGraphNode,
+        ...getJmhOrganizationGraphNodes($canonicalBase),
+        $productWebPageNode,
+        $productSchemaNode,
+        $enrichedVideoNode,
         [
             '@type' => 'BreadcrumbList',
             'itemListElement' => [

@@ -78,6 +78,10 @@ if (!headers_sent()) {
         header("Cache-Control: public, max-age=300, s-maxage=1800, stale-while-revalidate=60", true);
     }
     header("X-Robots-Tag: " . $pageRobots, true);
+    header("Vary: Accept-Encoding", true);
+    if (!$isPrivateSection && !empty($canonicalUrl) && !str_contains($pageRobots, 'noindex')) {
+        header('Link: <' . $canonicalUrl . '>; rel="canonical"', false);
+    }
 }
 
 $cssFile = __DIR__ . '/../assets/css/style.css';
@@ -139,6 +143,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <?php if (!empty($canonicalUrl)): ?>
     <link rel="canonical" href="<?php echo htmlspecialchars($canonicalUrl); ?>">
   <?php endif; ?>
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
   
   <!-- OpenGraph Meta Tags for Social & Search Previews -->
   <meta property="og:site_name" content="Joule Machine Hub">
@@ -171,6 +176,14 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <meta name="googlebot" content="<?php echo htmlspecialchars($pageRobots); ?>">
   
   <?php if (!empty($jsonLd)): ?>
+    <?php
+    if (is_array($jsonLd)) {
+        if (!function_exists('normalizeJmhJsonLd')) {
+            require_once __DIR__ . '/machine_template.php';
+        }
+        $jsonLd = normalizeJmhJsonLd($jsonLd, $canonicalUrl ?? '', 'https://joulemachinehub.com');
+    }
+    ?>
     <!-- Structured JSON-LD Schema Markup (Google Product & Rich Results) -->
     <script type="application/ld+json">
 <?php echo is_array($jsonLd) ? json_encode($jsonLd, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : $jsonLd; ?>

@@ -76,22 +76,32 @@ $categoryFaqs = [
     ]
 ];
 
+if (!function_exists('getJmhOrganizationGraphNodes')) {
+    require_once __DIR__ . '/includes/machine_template.php';
+}
+$categoriesLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
+
 $jsonLd = [
     '@context' => 'https://schema.org',
     '@graph' => [
+        ...getJmhOrganizationGraphNodes($canonicalBase),
         [
             '@type' => 'CollectionPage',
+            '@id' => $canonicalUrl . '#webpage',
             'name' => $pageTitle,
             'description' => $pageDesc,
             'url' => $canonicalUrl,
-            'isPartOf' => [
-                '@type' => 'WebSite',
-                'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/'
-            ]
+            'inLanguage' => 'en',
+            'dateModified' => $categoriesLastModIso,
+            'author' => ['@id' => $canonicalBase . '/#organization'],
+            'publisher' => ['@id' => $canonicalBase . '/#organization'],
+            'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+            'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
+            'mainEntity' => ['@id' => $canonicalUrl . '#itemlist']
         ],
         [
             '@type' => 'BreadcrumbList',
+            '@id' => $canonicalUrl . '#breadcrumb',
             'itemListElement' => [
                 [
                     '@type' => 'ListItem',
@@ -109,12 +119,14 @@ $jsonLd = [
         ],
         [
             '@type' => 'ItemList',
+            '@id' => $canonicalUrl . '#itemlist',
             'name' => 'Industrial Machinery Categories Directory',
             'numberOfItems' => count($itemListElements),
             'itemListElement' => $itemListElements
         ],
         [
             '@type' => 'FAQPage',
+            '@id' => $canonicalUrl . '#faq',
             'mainEntity' => array_map(function($faq) {
                 return [
                     '@type' => 'Question',
@@ -373,6 +385,9 @@ require_once __DIR__ . '/includes/header.php';
       </button>
     </div>
   </section>
+
+  <!-- 4B. ENGINEERING VERIFICATION STANDARDS -->
+  <?php echo renderJmhVerificationTrustSection('Industrial Machinery Categories', 'Joule Machine Hub Industrial Engineering Desk'); ?>
 
   <!-- 5. CATEGORY FAQ ACCORDIONS (Enriched for Google SERP FAQPage Schema) -->
   <section class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-6">

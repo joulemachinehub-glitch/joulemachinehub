@@ -82,7 +82,7 @@ function ensureUniqueMachineSlug(string $baseSlug, ?string $ignoreRefOrId = null
 }
 
 /**
- * Rebuild static `sitemap.xml` silently without overwriting API HTTP headers.
+ * Rebuild static XML sitemap index (`sitemap.xml`) and segregated child sitemaps silently.
  */
 function regenerateStaticSitemap(): bool {
     $sitemapScript = __DIR__ . '/../sitemap-xml.php';
@@ -93,12 +93,37 @@ function regenerateStaticSitemap(): bool {
         define('JMH_SITEMAP_SILENT', true);
     }
     try {
-        ob_start();
-        include $sitemapScript;
-        $xmlContent = ob_get_clean();
-        if (!empty($xmlContent) && str_starts_with($xmlContent, '<?xml')) {
-            return jmhAtomicWriteFile(__DIR__ . '/../sitemap.xml', $xmlContent);
+        $prevLibOnly = $GLOBALS['JMH_SITEMAP_LIB_ONLY'] ?? false;
+        $GLOBALS['JMH_SITEMAP_LIB_ONLY'] = true;
+        require_once $sitemapScript;
+        $GLOBALS['JMH_SITEMAP_LIB_ONLY'] = $prevLibOnly;
+
+        if (!function_exists('jmhBuildSitemapXml')) {
+            return false;
         }
+
+        $targets = [
+            'index'        => 'sitemap.xml',
+            'product'      => 'product-sitemap.xml',
+            'category'     => 'category-sitemap.xml',
+            'city'         => 'city-sitemap.xml',
+            'country'      => 'country-sitemap.xml',
+            'manufacturer' => 'manufacturer-sitemap.xml',
+            'blog'         => 'blog-sitemap.xml',
+            'page'         => 'page-sitemap.xml',
+        ];
+        $allOk = true;
+        foreach ($targets as $type => $filename) {
+            $xmlContent = jmhBuildSitemapXml($type);
+            if (empty($xmlContent) || !str_starts_with($xmlContent, '<?xml')) {
+                $allOk = false;
+                continue;
+            }
+            if (!jmhAtomicWriteFile(__DIR__ . '/../' . $filename, $xmlContent)) {
+                $allOk = false;
+            }
+        }
+        return $allOk;
     } catch (Throwable $e) {
         if (ob_get_level() > 0) {
             @ob_end_clean();

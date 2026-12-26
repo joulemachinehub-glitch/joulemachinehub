@@ -2,6 +2,7 @@
 // Joule Machine Hub - Dedicated Machinery Category Page
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';
+require_once __DIR__ . '/includes/machine_template.php';
 
 // Resolve requested category by slug or query parameter
 $slugOrName = isset($_GET['slug']) ? trim($_GET['slug']) : (isset($_GET['category']) ? trim($_GET['category']) : '');
@@ -117,19 +118,26 @@ foreach ($categoryFaqs as $cf) {
 }
 
 // JSON-LD Schema (CollectionPage + BreadcrumbList + ItemList + FAQPage)
+$categoryLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
 $jsonLd = [
     '@context' => 'https://schema.org',
     '@graph' => [
+        ...getJmhOrganizationGraphNodes($canonicalBase),
         [
             '@type' => 'CollectionPage',
+            '@id' => $canonicalUrl . '#webpage',
             'name' => $pageTitle,
             'description' => $pageDesc,
             'url' => $canonicalUrl,
-            'isPartOf' => [
-                '@type' => 'WebSite',
-                'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/'
-            ]
+            'inLanguage' => 'en',
+            'dateModified' => $categoryLastModIso,
+            'author' => ['@id' => $canonicalBase . '/#organization'],
+            'publisher' => ['@id' => $canonicalBase . '/#organization'],
+            'about' => [
+                '@type' => 'Thing',
+                'name' => $categoryName
+            ],
+            'isPartOf' => ['@id' => $canonicalBase . '/#website']
         ],
         [
             '@type' => 'BreadcrumbList',
@@ -593,6 +601,13 @@ require_once __DIR__ . '/includes/header.php';
       <?php endif; ?>
     </section>
   <?php endif; ?>
+
+  <!-- Engineering Verification & Buyer Assurance Block -->
+  <?php echo renderJmhVerificationTrustSection(
+      $categoryName,
+      $categoryName . ' Technical Desk',
+      'Inspect stamped capacity plates, electrical cabinet drawings, drive hours, and under-power test footage directly with the listing plant before finalizing ' . strtolower($categoryName) . ' procurement.'
+  ); ?>
 
   <!-- Category FAQs Accordion -->
   <?php if (!empty($categoryFaqs)): ?>

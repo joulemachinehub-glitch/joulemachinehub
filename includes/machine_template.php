@@ -616,37 +616,67 @@ if (!function_exists('getMachineCustomerReviews')) {
 
 if (!function_exists('getJmhOrganizationGraphNodes')) {
     /**
-     * Build shared Organization and WebSite JSON-LD graph nodes for blog pages.
+     * Build shared Organization and WebSite JSON-LD graph nodes for public pages.
      */
     function getJmhOrganizationGraphNodes(string $canonicalBase = 'https://joulemachinehub.com'): array {
+        $base = rtrim($canonicalBase, '/');
         return [
             [
                 '@type' => 'Organization',
-                '@id' => $canonicalBase . '/#organization',
+                '@id' => $base . '/#organization',
                 'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/',
+                'url' => $base . '/',
                 'logo' => [
                     '@type' => 'ImageObject',
-                    '@id' => $canonicalBase . '/#logo',
-                    'url' => $canonicalBase . '/assets/images/logo-v2.png',
+                    '@id' => $base . '/#logo',
+                    'url' => $base . '/assets/images/logo-v2.png',
                     'caption' => 'Joule Machine Hub'
+                ],
+                'image' => $base . '/assets/images/logo-v2.png',
+                'description' => 'Global online B2B industrial machinery marketplace connecting machinery sellers and buyers worldwide across CNC machining centers, stamping presses, cold formers, Swiss lathes, and plastics machinery.',
+                'foundingDate' => '2020',
+                'areaServed' => 'Worldwide',
+                'email' => 'joulemachinehub@gmail.com',
+                'sameAs' => [
+                    'https://www.facebook.com/joulemachinehub',
+                    'https://www.instagram.com/joulemachinehub/'
+                ],
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai',
+                    'addressLocality' => 'Chennai',
+                    'addressRegion' => 'Tamil Nadu',
+                    'postalCode' => '600002',
+                    'addressCountry' => 'IN'
+                ],
+                'knowsAbout' => [
+                    'Used Industrial Machinery',
+                    'CNC Machining Centers',
+                    'Mechanical & Hydraulic Presses',
+                    'Cold Forging & Fastener Machinery',
+                    'Precision Swiss CNC Lathes',
+                    'Injection Molding Machines',
+                    'Sheet Metal & Laser Fabrication'
                 ],
                 'contactPoint' => [
                     '@type' => 'ContactPoint',
                     'email' => 'joulemachinehub@gmail.com',
                     'contactType' => 'customer service',
+                    'areaServed' => 'Worldwide',
                     'availableLanguage' => ['English', 'German', 'Japanese']
                 ]
             ],
             [
                 '@type' => 'WebSite',
-                '@id' => $canonicalBase . '/#website',
-                'url' => $canonicalBase . '/',
+                '@id' => $base . '/#website',
+                'url' => $base . '/',
                 'name' => 'Joule Machine Hub',
-                'publisher' => ['@id' => $canonicalBase . '/#organization'],
+                'description' => 'Global B2B industrial machinery marketplace for verified used and new manufacturing equipment.',
+                'inLanguage' => 'en',
+                'publisher' => ['@id' => $base . '/#organization'],
                 'potentialAction' => [
                     '@type' => 'SearchAction',
-                    'target' => $canonicalBase . '/?search={search_term_string}#catalog',
+                    'target' => $base . '/?search={search_term_string}#catalog',
                     'query-input' => 'required name=search_term_string'
                 ]
             ]
@@ -654,9 +684,210 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
     }
 }
 
+if (!function_exists('buildMachineAdditionalProperties')) {
+    /**
+     * Build Schema.org PropertyValue entries from verified machine specs and metadata.
+     */
+    function buildMachineAdditionalProperties(array $machine): array {
+        $props = [];
+        $seen = [];
+
+        $addProp = function(string $name, $value) use (&$props, &$seen): void {
+            $n = trim($name);
+            $v = is_scalar($value) ? trim((string)$value) : '';
+            if ($n === '' || $v === '' || stripos($v, 'Seller-provided') !== false) {
+                return;
+            }
+            $key = strtolower($n);
+            if (isset($seen[$key])) {
+                return;
+            }
+            $seen[$key] = true;
+            $props[] = [
+                '@type' => 'PropertyValue',
+                'name' => $n,
+                'value' => $v
+            ];
+        };
+
+        foreach (($machine['specs'] ?? []) as $label => $val) {
+            if (is_string($label)) {
+                $addProp($label, $val);
+            }
+        }
+
+        if (!empty($machine['condition'])) {
+            $addProp('Condition', (string)$machine['condition']);
+        }
+        if (!empty($machine['hours_run'])) {
+            $addProp('Operating Hours', (string)$machine['hours_run']);
+        }
+        $city = trim((string)($machine['city'] ?? ''));
+        $country = trim((string)($machine['country'] ?? ''));
+        if ($city !== '') {
+            $hub = trim($city . ($country !== '' && $country !== 'Worldwide' ? ', ' . $country : ''), ', ');
+            $addProp('Industrial Hub', $hub);
+        }
+
+        return $props;
+    }
+}
+
+if (!function_exists('normalizeJmhJsonLd')) {
+    /**
+     * Ensure every Schema.org @graph includes Organization, WebSite, clean @id linkage,
+     * and geographic spatialCoverage where applicable, without unpriced Offer nodes.
+     */
+    function normalizeJmhJsonLd(array $jsonLd, string $pageUrl = '', string $canonicalBase = 'https://joulemachinehub.com'): array {
+        $base = rtrim($canonicalBase, '/');
+        if (empty($jsonLd['@graph']) || !is_array($jsonLd['@graph'])) {
+            return $jsonLd;
+        }
+
+        $graph = $jsonLd['@graph'];
+        $hasOrg = false;
+        $hasWebSite = false;
+        $breadcrumbId = null;
+        $breadcrumbItems = [];
+        $itemListId = null;
+
+        foreach ($graph as $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+            $types = is_array($node['@type'] ?? null) ? $node['@type'] : [($node['@type'] ?? '')];
+            if (in_array('Organization', $types, true)) {
+                $hasOrg = true;
+            }
+            if (in_array('WebSite', $types, true)) {
+                $hasWebSite = true;
+            }
+            if (in_array('BreadcrumbList', $types, true)) {
+                $breadcrumbId = $node['@id'] ?? ($pageUrl !== '' ? $pageUrl . '#breadcrumb' : null);
+                if (!empty($node['itemListElement']) && is_array($node['itemListElement'])) {
+                    $breadcrumbItems = $node['itemListElement'];
+                }
+            }
+            if (in_array('ItemList', $types, true)) {
+                $itemListId = $node['@id'] ?? ($pageUrl !== '' ? $pageUrl . '#itemlist' : null);
+            }
+        }
+
+        if (!$hasOrg || !$hasWebSite) {
+            $sharedNodes = getJmhOrganizationGraphNodes($base);
+            $toPrepend = [];
+            foreach ($sharedNodes as $sNode) {
+                $t = $sNode['@type'] ?? '';
+                if (($t === 'Organization' && !$hasOrg) || ($t === 'WebSite' && !$hasWebSite)) {
+                    $toPrepend[] = $sNode;
+                }
+            }
+            if (!empty($toPrepend)) {
+                $graph = array_merge($toPrepend, $graph);
+            }
+        }
+
+        $cleanNode = null;
+        $cleanNode = function ($val) use (&$cleanNode) {
+            if (!is_array($val)) {
+                return $val;
+            }
+            $isList = array_is_list($val);
+            $out = [];
+            foreach ($val as $k => $v) {
+                if ($v === null) {
+                    continue;
+                }
+                if (is_array($v)) {
+                    $v = $cleanNode($v);
+                }
+                if ($isList) {
+                    $out[] = $v;
+                } else {
+                    $out[$k] = $v;
+                }
+            }
+            return $out;
+        };
+
+        foreach ($graph as $idx => $node) {
+            if (!is_array($node)) {
+                continue;
+            }
+            $types = is_array($node['@type'] ?? null) ? $node['@type'] : [($node['@type'] ?? '')];
+
+            if (in_array('BreadcrumbList', $types, true) && empty($node['@id']) && $pageUrl !== '') {
+                $node = ['@id' => $pageUrl . '#breadcrumb'] + $node;
+            } elseif (in_array('ItemList', $types, true) && empty($node['@id']) && $pageUrl !== '') {
+                $node = ['@id' => $pageUrl . '#itemlist'] + $node;
+            } elseif (in_array('FAQPage', $types, true) && empty($node['@id']) && $pageUrl !== '') {
+                $node = ['@id' => $pageUrl . '#faq'] + $node;
+            } elseif (in_array('CollectionPage', $types, true)) {
+                if (empty($node['@id']) && $pageUrl !== '') {
+                    $node = ['@id' => $pageUrl . '#webpage'] + $node;
+                }
+                if (empty($node['inLanguage'])) {
+                    $node['inLanguage'] = 'en';
+                }
+                if (empty($node['publisher'])) {
+                    $node['publisher'] = ['@id' => $base . '/#organization'];
+                }
+                if ($breadcrumbId && empty($node['breadcrumb'])) {
+                    $node['breadcrumb'] = ['@id' => $breadcrumbId];
+                }
+                if ($itemListId && empty($node['mainEntity'])) {
+                    $node['mainEntity'] = ['@id' => $itemListId];
+                }
+                if (empty($node['spatialCoverage']) && $pageUrl !== '') {
+                    $lastCrumbName = '';
+                    if (!empty($breadcrumbItems)) {
+                        $lastCrumb = end($breadcrumbItems);
+                        $lastCrumbName = trim((string)($lastCrumb['name'] ?? ''));
+                    }
+                    if (str_contains($pageUrl, '/city/')) {
+                        $cName = trim((string)($GLOBALS['cityName'] ?? ''));
+                        $coName = trim((string)($GLOBALS['countryName'] ?? ''));
+                        if ($cName === '' && $lastCrumbName !== '') {
+                            $cName = trim((string)preg_replace(['/^(?:Used|New|Industrial)\s+Machinery\s+in\s+/i', '/\s+Hub$/i'], '', $lastCrumbName));
+                        }
+                        if ($cName === '' && preg_match('#/city/([^/?#]+)#', $pageUrl, $cm)) {
+                            $cName = ucwords(str_replace('-', ' ', $cm[1]));
+                        }
+                        if ($cName !== '') {
+                            $node['spatialCoverage'] = [
+                                '@type' => 'Place',
+                                'name' => trim($cName . ($coName !== '' ? ', ' . $coName : ''), ', ')
+                            ];
+                        }
+                    } elseif (str_contains($pageUrl, '/country/')) {
+                        $coName = trim((string)($GLOBALS['countryName'] ?? ''));
+                        if ($coName === '' && $lastCrumbName !== '') {
+                            $coName = trim((string)preg_replace(['/^(?:Used|New|Industrial)\s+Machinery\s+in\s+/i', '/\s+Hub$/i'], '', $lastCrumbName));
+                        }
+                        if ($coName === '' && preg_match('#/country/([^/?#]+)#', $pageUrl, $com)) {
+                            $coName = ucwords(str_replace('-', ' ', $com[1]));
+                        }
+                        if ($coName !== '') {
+                            $node['spatialCoverage'] = [
+                                '@type' => 'Country',
+                                'name' => $coName
+                            ];
+                        }
+                    }
+                }
+            }
+
+            $graph[$idx] = $cleanNode($node);
+        }
+
+        $jsonLd['@graph'] = array_values(array_filter($graph));
+        return $jsonLd;
+    }
+}
+
 if (!function_exists('buildReviewedMachineProductBundle')) {
     /**
-     * Build a complete Schema.org Product node with AggregateRating, Review, and Offer data.
+     * Build a complete Schema.org Product node with AggregateRating, Review, and PropertyValue specs.
      */
     function buildReviewedMachineProductBundle(array $machine, string $canonicalBase = 'https://joulemachinehub.com', ?string $nodeId = null): array {
         $tpl = getEnrichedMachineData($machine);
@@ -666,9 +897,7 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
         $isNew = (stripos($mCond, 'new') !== false && stripos($mCond, 'like new') === false);
         $schemaCondition = $isNew ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition';
 
-        $machineUrl = $canonicalBase . '/' . ltrim(getMachineUrl($machine), '/');
-        $sellerName = $tpl['seller_company'] ?? 'Verified Plant Owner';
-        $countryCode = $machine['country_code'] ?? 'JP';
+        $machineUrl = rtrim($canonicalBase, '/') . '/' . ltrim(getMachineUrl($machine), '/');
 
         $schemaReviews = array_map(function(array $r): array {
             return [
@@ -694,16 +923,18 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
         }, $reviews);
 
         $images = array_map(function($img) use ($canonicalBase) {
-            return $canonicalBase . '/' . ltrim((string)$img, '/');
+            return rtrim($canonicalBase, '/') . '/' . ltrim((string)$img, '/');
         }, $machine['images'] ?? []);
 
         $productNode = [
             '@type' => 'Product',
             'name' => $tpl['h1'],
+            'url' => $machineUrl,
             'image' => $images,
             'description' => $tpl['meta_desc'],
             'sku' => strtoupper((string)($machine['model'] ?: ($machine['slug'] ?? 'JMH-UNIT'))),
             'mpn' => (string)($machine['model'] ?? ''),
+            'model' => (string)($machine['model'] ?? ''),
             'brand' => [
                 '@type' => 'Brand',
                 'name' => $tpl['short_brand']
@@ -719,6 +950,7 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
             'productionDate' => (string)($machine['year'] ?? ''),
             'itemCondition' => $schemaCondition,
             'category' => (string)($machine['category'] ?? 'Industrial Machinery'),
+            'additionalProperty' => buildMachineAdditionalProperties($machine),
             'aggregateRating' => [
                 '@type' => 'AggregateRating',
                 'ratingValue' => '5.0',
@@ -728,6 +960,14 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
             ],
             'review' => $schemaReviews
         ];
+
+        $originCountry = trim((string)($tpl['manufacturer_country'] ?? ''));
+        if ($originCountry !== '' && $originCountry !== 'International') {
+            $productNode['countryOfOrigin'] = [
+                '@type' => 'Country',
+                'name' => $originCountry
+            ];
+        }
 
         if (!empty($nodeId)) {
             $productNode = ['@id' => $nodeId] + $productNode;
@@ -909,6 +1149,79 @@ if (!function_exists('renderVerifiedEquipmentReviewsSection')) {
                 ></button>
               <?php endforeach; ?>
             </div>
+          </div>
+        </section>
+        <?php
+        return ob_get_clean();
+    }
+}
+
+if (!function_exists('renderJmhVerificationTrustSection')) {
+    /**
+     * Render authoritative technical verification, inspection protocol, and marketplace disclosure block
+     * without exposing internal SEO terminology in user-facing copy.
+     */
+    function renderJmhVerificationTrustSection(string $topicLabel, string $deskTitle = 'Joule Machine Hub Technical Desk', string $customFocusNote = '', string $lastUpdated = ''): string {
+        $regFile = __DIR__ . '/../data/region_eeat.php';
+        $regData = file_exists($regFile) ? (require $regFile) : [];
+        $meta = $regData['meta'] ?? [];
+        $updated = $lastUpdated !== '' ? $lastUpdated : date('Y-m-d', max((int)@filemtime(__FILE__), (int)@filemtime(__DIR__ . '/../data/machines.php')));
+        $methodology = trim((string)($meta['methodology_summary'] ?? 'All technical machine specifications, builder plate photographs, utility ratings, and plant floor inspection notes are cross-checked against submitted seller documentation prior to publication.'));
+        $independence = trim((string)($meta['independence_statement'] ?? 'Joule Machine Hub operates strictly as an independent online B2B industrial machinery marketplace connecting equipment sellers and buyers worldwide, and does not claim official OEM dealership or physical inspection ownership.'));
+
+        ob_start();
+        ?>
+        <section class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-joule-brightblue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Engineering Review &amp; Buyer Assurance</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-black text-slate-950">
+                Technical Verification Standards for <?php echo htmlspecialchars($topicLabel); ?>
+              </h2>
+              <p class="text-xs text-slate-500">
+                Shop-floor due diligence, builder nameplate verification, and direct buyer-seller transparency guidelines.
+              </p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs shrink-0 space-y-0.5">
+              <div class="font-black text-joule-blue flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span><?php echo htmlspecialchars($deskTitle); ?></span>
+              </div>
+              <div class="text-[11px] text-slate-500">Updated <?php echo htmlspecialchars($updated); ?> &bull; Nameplate &amp; Video Reviewed</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed text-slate-600">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-2 h-full">
+              <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-barcode text-joule-brightblue"></i>
+                <span>Stamped Nameplate Provenance</span>
+              </div>
+              <p>Every equipment listing requests original builder serial plates showing OEM make, model code, build year, capacity rating, and weight prior to approval.</p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-2 h-full">
+              <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-emerald-600"></i>
+                <span>Power Grid &amp; Running Footage</span>
+              </div>
+              <p><?php echo htmlspecialchars($customFocusNote !== '' ? $customFocusNote : 'Verify cabinet voltage, frequency compatibility, CNC controller diagnostics, and dry-run video footage directly with the plant seller before crane rigging.'); ?></p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-2 h-full">
+              <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-handshake text-amber-600"></i>
+                <span>Direct Plant Floor Inspection</span>
+              </div>
+              <p>Submit an online enquiry to speak directly with the machine owner or dealer, request detailed toolroom logs, and schedule an on-site trial prior to purchase.</p>
+            </div>
+          </div>
+
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 text-[11px] text-slate-700 leading-relaxed">
+            <strong class="text-joule-blue">Verification &amp; Marketplace Transparency Disclosure:</strong> <?php echo htmlspecialchars($methodology); ?> <?php echo htmlspecialchars($independence); ?>
           </div>
         </section>
         <?php

@@ -4218,8 +4218,8 @@ $countryHubs = [
     ],
     'India' => [
         'name' => 'India',
-        'meta_title' => 'Used Forging & Industrial Machinery in India | Joule Machine Hub',
-        'meta_desc' => 'Explore verified used forging machines, 5-die cold headers & plant equipment in Chennai, India. Inspect running videos & enquire directly on Joule Machine Hub.',
+        'meta_title' => 'Used Forging, CNC & Industrial Machinery in India | Joule Machine Hub',
+        'meta_desc' => 'Explore verified used forging headers, CNCs, power presses & industrial machinery across Chennai, Pune, Bengaluru, Ahmedabad, Rajkot & all India hubs.',
         'code' => 'IN',
         'flag' => 'assets/images/flags/in.svg',
         'flag_emoji' => '🇮🇳',
@@ -4227,11 +4227,20 @@ $countryHubs = [
         'currency' => 'INR',
         'currency_symbol' => '₹',
         'currency_icon' => 'fa-indian-rupee-sign',
-        'tagline' => 'Automotive Cold Forging, Fastener Headers & Heavy Manufacturing',
-        'specialties' => '5-Die Cold Forging Machines • Bolt Formers • Plant Floor Assets',
-        'description' => 'India\'s southern and western industrial corridors—anchored by Chennai, Ambattur, Sriperumbudur, and Oragadam—host premier automotive fastener, cold forging, and stamping plants with ready-to-inspect machinery.',
+        'tagline' => 'Automotive Cold Forging, CNC Machining, Presses & Fastener Hubs',
+        'specialties' => '5-Die Cold Forging • CNC Centers • Stamping Presses • Injection Molding',
+        'description' => 'India\'s premier industrial manufacturing corridors—across Chennai, Pune, Bengaluru, Coimbatore, Mumbai, Delhi, Ahmedabad, Rajkot, Ludhiana, and Faridabad—host heavy automotive stamping, CNC machining, plastic molding, and cold forging facilities.',
         'cities' => [
-            ['name' => 'Chennai', 'image' => 'assets/images/machines/43/used-sakamura-bpf-540-forging-machine-01.jpg', 'subzone' => 'Ambattur & Oragadam Automotive Forging Belt', 'specialty' => '5-Die 5-Blow Transfer Headers & Cold Forging Machines']
+            ['name' => 'Chennai', 'image' => 'assets/images/machines/43/used-sakamura-bpf-540-forging-machine-01.jpg', 'subzone' => 'Ambattur & Oragadam Automotive Belt', 'specialty' => '5-Die 5-Blow Transfer Headers & Cold Forging'],
+            ['name' => 'Pune', 'image' => 'assets/images/machines/32/used-komatsu-e2m300-stamping-press-01.jpg', 'subzone' => 'Chakan, PCMC & Bhosari MIDC', 'specialty' => 'Automotive Stamping Presses & Forging Lines'],
+            ['name' => 'Bengaluru', 'image' => 'assets/images/machines/21/used-ycm-tv116b-vertical-machining-center-01.jpg', 'subzone' => 'Peenya, Bommasandra & Bidadi Cluster', 'specialty' => 'CNC Vertical Machining Centers & Jig Borers'],
+            ['name' => 'Coimbatore', 'image' => 'assets/images/machines/4/used-tornos-sas-16-6-multi-spindle-lathe-01.jpg', 'subzone' => 'Kurichi SIDCO, Peelamedu & Arasur', 'specialty' => 'Multi-Spindle Lathes & Precision Turning'],
+            ['name' => 'Mumbai', 'image' => 'assets/images/machines/10/used-amada-pdl-300-power-press-01.jpg', 'subzone' => 'Navi Mumbai TTC, Thane & Taloja MIDC', 'specialty' => 'Mechanical Power Presses & Import Hub'],
+            ['name' => 'Delhi', 'image' => 'assets/images/machines/17/used-ts-precision-proforma-nf-40-strip-former-01.jpg', 'subzone' => 'Okhla, Bawana & Mayapuri Industrial Area', 'specialty' => 'Strip Forming, Printing & Sheet Stamping'],
+            ['name' => 'Ahmedabad', 'image' => 'assets/images/machines/41/used-haitian-ma1200ii-injection-molding-machine-01.jpg', 'subzone' => 'Vatva, Sanand & Changodar GIDC', 'specialty' => 'Plastic Injection Molding & Packaging'],
+            ['name' => 'Rajkot', 'image' => 'assets/images/machines/11/used-chun-zu-cbf-35s-bolt-former-01.jpg', 'subzone' => 'Shapar-Veraval, Metoda & Aji GIDC', 'specialty' => 'Bolt Formers, Headers & Machine Tools'],
+            ['name' => 'Ludhiana', 'image' => 'assets/images/machines/27/used-jinu-precision-pf615l-cold-parts-former-01.jpg', 'subzone' => 'Focal Point & G.T. Road Fastener Belt', 'specialty' => 'Cold Forging Parts Formers & Bolt Headers'],
+            ['name' => 'Faridabad', 'image' => 'assets/images/machines/39/used-kyori-beat-80n-stamping-press-01.jpg', 'subzone' => 'IMT Faridabad & Sector 24 Press Cluster', 'specialty' => 'High-Speed Stamping Presses & Tooling'],
         ],
         'image' => 'assets/images/flags/in.svg',
     ],
@@ -4539,26 +4548,107 @@ $cityHubs = [
         'subzone' => 'Ambattur, Guindy & Oragadam Automotive Forging Belt',
         'specialty' => '5-Die 5-Blow Cold Forging Machines & Transfer Headers',
         'image' => 'assets/images/machines/43/used-sakamura-bpf-540-forging-machine-01.jpg'
+    ],
+    'Pune' => [
+        'name' => 'Pune',
+        'meta_title' => 'Used Stamping Presses, CNC & Forging Machines in Pune | JM Hub',
+        'meta_desc' => 'Buy verified used mechanical power presses, CNC machining centers & cold forging headers for Pune, Chakan, Pimpri-Chinchwad & Bhosari MIDC plants.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Chakan, Pimpri-Chinchwad (PCMC) & Bhosari MIDC Belt',
+        'specialty' => 'Automotive Stamping Presses, CNCs & Forging Equipment',
+        'image' => 'assets/images/machines/32/used-komatsu-e2m300-stamping-press-01.jpg'
+    ],
+    'Bengaluru' => [
+        'name' => 'Bengaluru',
+        'meta_title' => 'Used CNC Machining Centers & Lathes in Bengaluru | JM Hub IN',
+        'meta_desc' => 'Source verified used CNC vertical machining centers, jig borers & precision Swiss lathes for Peenya, Bommasandra, Whitefield & Bidadi factories in Bengaluru.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Peenya, Bommasandra, Whitefield & Bidadi Industrial Belt',
+        'specialty' => 'CNC Vertical Machining Centers, Jig Borers & Turning',
+        'image' => 'assets/images/machines/21/used-ycm-tv116b-vertical-machining-center-01.jpg'
+    ],
+    'Coimbatore' => [
+        'name' => 'Coimbatore',
+        'meta_title' => 'Used CNCs, Multi-Spindle Lathes & Presses Coimbatore | JM Hub',
+        'meta_desc' => 'Explore verified used multi-spindle automatic lathes, CNC centers & forming presses for Kurichi SIDCO, Peelamedu, Arasur & Sulur plants in Coimbatore.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Kurichi SIDCO, Peelamedu, Arasur & Sulur Precision Hub',
+        'specialty' => 'Multi-Spindle Lathes, CNCs & Valve/Pump Machining',
+        'image' => 'assets/images/machines/4/used-tornos-sas-16-6-multi-spindle-lathe-01.jpg'
+    ],
+    'Mumbai' => [
+        'name' => 'Mumbai',
+        'meta_title' => 'Used Industrial Machinery, Presses & Molding in Mumbai | JM Hub',
+        'meta_desc' => 'Buy verified used mechanical power presses, plastic injection molding & sheet metal equipment in Mumbai, Navi Mumbai TTC, Thane & Taloja via JNPT hub.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Navi Mumbai TTC, Thane-Belapur, Rabale & Taloja MIDC',
+        'specialty' => 'Mechanical Power Presses, Molding & Port Export Machinery',
+        'image' => 'assets/images/machines/10/used-amada-pdl-300-power-press-01.jpg'
+    ],
+    'Delhi' => [
+        'name' => 'Delhi',
+        'meta_title' => 'Used Power Presses, CNC & Strip Formers in Delhi NCR | JM Hub',
+        'meta_desc' => 'Source verified used high-speed stamping presses, strip formers, printing & packaging machines in Delhi, Okhla, Bawana, Naraina & Mayapuri estates.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Okhla, Bawana, Naraina & Mayapuri Industrial Estates',
+        'specialty' => 'Strip Forming, Printing, Stamping & Packaging Machinery',
+        'image' => 'assets/images/machines/17/used-ts-precision-proforma-nf-40-strip-former-01.jpg'
+    ],
+    'Ahmedabad' => [
+        'name' => 'Ahmedabad',
+        'meta_title' => 'Used Injection Molding & Packaging Machines Ahmedabad | JM Hub',
+        'meta_desc' => 'Buy verified used Haitian & Ferromatik plastic injection molding, filling & engineering machinery for Vatva, Naroda, Odhav & Sanand GIDC Ahmedabad.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Vatva, Naroda, Odhav, Changodar & Sanand GIDC Corridor',
+        'specialty' => 'Plastic Injection Molding, Filling & Packaging Systems',
+        'image' => 'assets/images/machines/41/used-haitian-ma1200ii-injection-molding-machine-01.jpg'
+    ],
+    'Rajkot' => [
+        'name' => 'Rajkot',
+        'meta_title' => 'Used Cold Headers, Bolt Formers & Grinders in Rajkot | JM Hub',
+        'meta_desc' => 'Find verified used Chun Zu, Sakamura & Jyoto bolt formers, cold headers & cylindrical grinders for Shapar-Veraval, Metoda & Aji GIDC Rajkot, Gujarat.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Shapar-Veraval, Metoda & Aji GIDC Machine Tool Cluster',
+        'specialty' => 'Bolt Formers, Cold Headers & Cylindrical Grinders',
+        'image' => 'assets/images/machines/11/used-chun-zu-cbf-35s-bolt-former-01.jpg'
+    ],
+    'Ludhiana' => [
+        'name' => 'Ludhiana',
+        'meta_title' => 'Used Cold Forging Headers & Fastener Machines Ludhiana | JM Hub',
+        'meta_desc' => 'Buy verified used multi-station cold forging headers, bolt formers & stamping presses for Focal Point, G.T. Road & Gill Road fastener plants in Ludhiana.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'Focal Point, G.T. Road, Dhandari Kalan & Gill Road Belt',
+        'specialty' => 'Cold Forging Parts Formers, Bolt Headers & Presses',
+        'image' => 'assets/images/machines/27/used-jinu-precision-pf615l-cold-parts-former-01.jpg'
+    ],
+    'Faridabad' => [
+        'name' => 'Faridabad',
+        'meta_title' => 'Used Power Presses, Stamping & Forging in Faridabad | JM Hub',
+        'meta_desc' => 'Explore verified used Komatsu, Amada & Kyori mechanical stamping presses and forging machinery for IMT Faridabad, Sector 24 & Ballabgarh automotive suppliers.',
+        'country' => 'India',
+        'country_code' => 'IN',
+        'country_flag' => '🇮🇳',
+        'subzone' => 'IMT Faridabad, Sector 24, DLF Industrial Area & Ballabgarh',
+        'specialty' => 'High-Speed Stamping Presses & Sheet Metal Forming Lines',
+        'image' => 'assets/images/machines/39/used-kyori-beat-80n-stamping-press-01.jpg'
     ]
 ];
-
-// Ensure root-relative image paths across countryHubs and citiesData
-foreach ($countryHubs as &$hub) {
-    if (!empty($hub['flag'])) $hub['flag'] = '/' . ltrim($hub['flag'], '/');
-    if (!empty($hub['image'])) $hub['image'] = '/' . ltrim($hub['image'], '/');
-    if (!empty($hub['cities']) && is_array($hub['cities'])) {
-        foreach ($hub['cities'] as &$hc) {
-            if (!empty($hc['image'])) $hc['image'] = '/' . ltrim($hc['image'], '/');
-        }
-        unset($hc);
-    }
-}
-unset($hub);
-
-foreach ($cityHubs as &$city) {
-    if (!empty($city['image'])) $city['image'] = '/' . ltrim($city['image'], '/');
-}
-unset($city);
 
 function getCountryUrl($country) {
     $c = strtolower(trim($country));
@@ -4579,6 +4669,35 @@ function getCityUrl($city) {
     $slug = trim($slug, '-');
     return 'city/' . $slug;
 }
+
+function resolveCityHubImage($cityName, $fallbackImage = '') {
+    $slug = preg_replace('#^city/#', '', getCityUrl($cityName));
+    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+        $rel = 'assets/images/cities/' . $slug . '.' . $ext;
+        if (file_exists(__DIR__ . '/../' . $rel)) {
+            return '/' . $rel;
+        }
+    }
+    return !empty($fallbackImage) ? ('/' . ltrim($fallbackImage, '/')) : '/assets/images/logo-v2.png';
+}
+
+// Ensure root-relative image paths and resolve city landmark artwork across countryHubs and cityHubs
+foreach ($countryHubs as &$hub) {
+    if (!empty($hub['flag'])) $hub['flag'] = '/' . ltrim($hub['flag'], '/');
+    if (!empty($hub['image'])) $hub['image'] = '/' . ltrim($hub['image'], '/');
+    if (!empty($hub['cities']) && is_array($hub['cities'])) {
+        foreach ($hub['cities'] as &$hc) {
+            $hc['image'] = resolveCityHubImage($hc['name'] ?? '', $hc['image'] ?? '');
+        }
+        unset($hc);
+    }
+}
+unset($hub);
+
+foreach ($cityHubs as $cityKey => &$city) {
+    $city['image'] = resolveCityHubImage($city['name'] ?? $cityKey, $city['image'] ?? '');
+}
+unset($city);
 
 function getCountryHub($param) {
     global $countryHubs;

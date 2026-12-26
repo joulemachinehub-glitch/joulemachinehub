@@ -61,8 +61,9 @@ Options -MultiViews
     RewriteRule ^country/south[+\s%20]+korea/?$ https://joulemachinehub.com/country/south-korea [L,R=301,NC]
     RewriteRule ^country/southkorea/?$ https://joulemachinehub.com/country/south-korea [L,R=301,NC]
 
-    # Dynamic XML Sitemap (Always auto-updated from database & catalog)
-    RewriteRule ^sitemap\.xml$ sitemap-xml.php [L]
+    # Dynamic XML Sitemap Index & Segregated Child Sitemaps (Always auto-updated from database & catalog)
+    RewriteRule ^sitemap\.xml$ sitemap-xml.php?type=index [L,QSA]
+    RewriteRule ^(product|category|city|country|manufacturer|blog|page)-sitemap\.xml$ sitemap-xml.php?type=$1 [L,QSA]
 
     # Prevent rewriting existing real files or directories
     RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -154,9 +155,12 @@ Options -MultiViews
     ExpiresByType application/javascript "access plus 1 month"
     ExpiresByType text/javascript "access plus 1 month"
 
-    # HTML & Dynamic Pages - Instant Refresh (Zero Browser Cache)
+    # HTML, Feeds & Discovery Files - Short / Zero Browser Cache
     ExpiresByType text/html "access plus 0 seconds"
     ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType text/plain "access plus 5 minutes"
+    ExpiresByType application/xml "access plus 5 minutes"
+    ExpiresByType text/xml "access plus 5 minutes"
 </IfModule>
 
 # LiteSpeed Native Server-Level Full Page Cache
@@ -215,6 +219,14 @@ Options -MultiViews
     # CSS / JS - Cached 30 days safely (all tags already bust cache via ?v=filemtime)
     <FilesMatch "\.(css|js)$">
         Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
+    </FilesMatch>
+
+    # Crawler Discovery Files (robots.txt & XML sitemaps) - Short Cache for Fast Search Console Validation
+    <Files "robots.txt">
+        Header set Cache-Control "public, max-age=300, must-revalidate"
+    </Files>
+    <FilesMatch "^(?:sitemap|product-sitemap|category-sitemap|city-sitemap|country-sitemap|manufacturer-sitemap|blog-sitemap|page-sitemap)\.xml$">
+        Header set Cache-Control "public, max-age=300, must-revalidate"
     </FilesMatch>
 
     # Security & Performance

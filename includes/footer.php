@@ -26,33 +26,30 @@
             India's and worldwide trusted B2B portal for buying and selling second hand, used, and new industrial machinery.
           </p>
 
-          <!-- Social Icons (LinkedIn, Instagram, Facebook) -->
+          <!-- Social Media Links (Official Facebook & Instagram) -->
           <div class="flex items-center gap-2.5 pt-1 flex-wrap">
-            <!-- LinkedIn Button -->
             <a 
-              href="javascript:void(0)" 
-              class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#132238] hover:bg-[#1a2f4d] text-slate-300 hover:text-white flex items-center justify-center text-xs transition-all border border-slate-700/50 shrink-0"
-              title="LinkedIn"
+              href="https://www.facebook.com/joulemachinehub" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#132238] hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 hover:border-joule-yellow/60 text-xs font-bold transition-all shrink-0"
+              aria-label="Follow Joule Machine Hub on Facebook"
+              title="Joule Machine Hub on Facebook"
             >
-              <i class="fa-brands fa-linkedin-in"></i>
+              <i class="fa-brands fa-facebook-f text-blue-400"></i>
+              <span>Facebook</span>
             </a>
 
-            <!-- Instagram Button -->
             <a 
-              href="javascript:void(0)" 
-              class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#132238] hover:bg-[#1a2f4d] text-slate-300 hover:text-white flex items-center justify-center text-xs transition-all border border-slate-700/50 shrink-0"
-              title="Instagram"
+              href="https://www.instagram.com/joulemachinehub/" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#132238] hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 hover:border-joule-yellow/60 text-xs font-bold transition-all shrink-0"
+              aria-label="Follow Joule Machine Hub on Instagram"
+              title="Joule Machine Hub on Instagram"
             >
-              <i class="fa-brands fa-instagram"></i>
-            </a>
-
-            <!-- Facebook Button -->
-            <a 
-              href="javascript:void(0)" 
-              class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#132238] hover:bg-[#1a2f4d] text-slate-300 hover:text-white flex items-center justify-center text-xs transition-all border border-slate-700/50 shrink-0"
-              title="Facebook"
-            >
-              <i class="fa-brands fa-facebook-f"></i>
+              <i class="fa-brands fa-instagram text-rose-400"></i>
+              <span>Instagram</span>
             </a>
           </div>
         </div>
@@ -203,29 +200,45 @@
         </div>
       </div>
 
-      <!-- Global Country Hubs & OEM Manufacturers Quick Links Strip (Crawl Graph Reinforcement) -->
-      <div class="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-slate-400">
+      <!-- Global Country Hubs, India Hubs & OEM Manufacturers Quick Links Strip (Crawl Graph Reinforcement) -->
+      <div class="mt-8 pt-6 border-t border-slate-800/80 space-y-3 text-[11px] text-slate-400">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span class="text-white font-bold uppercase tracking-wider shrink-0">Country Hubs:</span>
-          <a href="/country/japan" class="hover:text-joule-yellow transition-colors">Japan</a>
-          <a href="/country/china" class="hover:text-joule-yellow transition-colors">China</a>
-          <a href="/country/singapore" class="hover:text-joule-yellow transition-colors">Singapore</a>
-          <a href="/country/taiwan" class="hover:text-joule-yellow transition-colors">Taiwan</a>
-          <a href="/country/germany" class="hover:text-joule-yellow transition-colors">Germany</a>
-          <a href="/country/switzerland" class="hover:text-joule-yellow transition-colors">Switzerland</a>
-          <a href="/country/south-korea" class="hover:text-joule-yellow transition-colors">South Korea</a>
-          <a href="/country/italy" class="hover:text-joule-yellow transition-colors">Italy</a>
-          <a href="/country/malaysia" class="hover:text-joule-yellow transition-colors">Malaysia</a>
-          <a href="/country/india" class="hover:text-joule-yellow transition-colors">India</a>
+          <span class="text-white font-bold uppercase tracking-wider shrink-0">India Hubs:</span>
+          <a href="/city/chennai" class="hover:text-joule-yellow transition-colors">Chennai</a>
+          <a href="/city/pune" class="hover:text-joule-yellow transition-colors">Pune</a>
+          <a href="/city/bengaluru" class="hover:text-joule-yellow transition-colors">Bengaluru</a>
+          <a href="/city/coimbatore" class="hover:text-joule-yellow transition-colors">Coimbatore</a>
+          <a href="/city/mumbai" class="hover:text-joule-yellow transition-colors">Mumbai</a>
+          <a href="/city/delhi" class="hover:text-joule-yellow transition-colors">Delhi NCR</a>
+          <a href="/city/ahmedabad" class="hover:text-joule-yellow transition-colors">Ahmedabad</a>
+          <a href="/city/rajkot" class="hover:text-joule-yellow transition-colors">Rajkot</a>
+          <a href="/city/ludhiana" class="hover:text-joule-yellow transition-colors">Ludhiana</a>
+          <a href="/city/faridabad" class="hover:text-joule-yellow transition-colors">Faridabad</a>
         </div>
-        <div class="flex flex-wrap items-center md:justify-end gap-x-3 gap-y-1.5">
-          <span class="text-white font-bold uppercase tracking-wider shrink-0">OEM Hubs:</span>
-          <a href="/manufacturer/komatsu" class="hover:text-joule-yellow transition-colors">Komatsu</a>
-          <a href="/manufacturer/amada" class="hover:text-joule-yellow transition-colors">Amada</a>
-          <a href="/manufacturer/dingli" class="hover:text-joule-yellow transition-colors">Dingli</a>
-          <a href="/manufacturer/haitian" class="hover:text-joule-yellow transition-colors">Haitian</a>
-          <a href="/manufacturer/sakamura" class="hover:text-joule-yellow transition-colors">Sakamura</a>
-          <a href="/sitemap.php" class="text-joule-yellow hover:underline font-bold">HTML Sitemap</a>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span class="text-white font-bold uppercase tracking-wider shrink-0">Country Hubs:</span>
+            <a href="/country/japan" class="hover:text-joule-yellow transition-colors">Japan</a>
+            <a href="/country/china" class="hover:text-joule-yellow transition-colors">China</a>
+            <a href="/country/singapore" class="hover:text-joule-yellow transition-colors">Singapore</a>
+            <a href="/country/taiwan" class="hover:text-joule-yellow transition-colors">Taiwan</a>
+            <a href="/country/germany" class="hover:text-joule-yellow transition-colors">Germany</a>
+            <a href="/country/switzerland" class="hover:text-joule-yellow transition-colors">Switzerland</a>
+            <a href="/country/south-korea" class="hover:text-joule-yellow transition-colors">South Korea</a>
+            <a href="/country/italy" class="hover:text-joule-yellow transition-colors">Italy</a>
+            <a href="/country/malaysia" class="hover:text-joule-yellow transition-colors">Malaysia</a>
+            <a href="/country/india" class="hover:text-joule-yellow transition-colors">India</a>
+          </div>
+          <div class="flex flex-wrap items-center md:justify-end gap-x-3 gap-y-1.5">
+            <span class="text-white font-bold uppercase tracking-wider shrink-0">OEM Hubs:</span>
+            <a href="/manufacturer/komatsu" class="hover:text-joule-yellow transition-colors">Komatsu</a>
+            <a href="/manufacturer/amada" class="hover:text-joule-yellow transition-colors">Amada</a>
+            <a href="/manufacturer/dingli" class="hover:text-joule-yellow transition-colors">Dingli</a>
+            <a href="/manufacturer/haitian" class="hover:text-joule-yellow transition-colors">Haitian</a>
+            <a href="/manufacturer/sakamura" class="hover:text-joule-yellow transition-colors">Sakamura</a>
+            <a href="/sitemap.php" class="text-joule-yellow hover:underline font-bold">HTML Sitemap</a>
+            <a href="/sitemap.xml" class="text-slate-300 hover:text-joule-yellow hover:underline font-bold">XML Index</a>
+          </div>
         </div>
       </div>
     </div>

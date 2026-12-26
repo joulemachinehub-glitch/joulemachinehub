@@ -11,6 +11,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/membership.php';
 require_once __DIR__ . '/data/machines.php';
 require_once __DIR__ . '/data/articles.php';
+require_once __DIR__ . '/includes/machine_template.php';
 
 // Dynamic filter categories, countries, and cities from machines
 $categories = array_merge(['All Categories'], array_values(array_unique(array_filter(array_column($machines, 'category')))));
@@ -145,6 +146,10 @@ $jsonLd = [
             'description' => 'Worldwide B2B marketplace for verified used and new industrial machinery directly from plant floors and OEMs worldwide.',
             'foundingDate' => '2018',
             'areaServed' => ['Worldwide', 'Japan', 'China', 'Germany', 'Switzerland', 'Singapore', 'Taiwan', 'India'],
+            'sameAs' => [
+                'https://www.facebook.com/joulemachinehub',
+                'https://www.instagram.com/joulemachinehub/'
+            ],
             'knowsAbout' => [
                 'Used & New Industrial Machinery',
                 'Mechanical Power Presses',
@@ -173,8 +178,45 @@ $jsonLd = [
             ]
         ],
         [
+            '@type' => 'WebPage',
+            '@id' => $canonicalBase . '/#webpage',
+            'url' => $canonicalBase . '/',
+            'name' => 'Joule Machine Hub | Verified Used & New Industrial Machinery Marketplace',
+            'description' => 'Buy and sell verified used and new industrial machinery worldwide across CNC machining centers, stamping presses, cold formers, Swiss lathes, and plastics machinery.',
+            'inLanguage' => 'en',
+            'dateModified' => date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time()),
+            'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+            'about' => ['@id' => $canonicalBase . '/#organization'],
+            'publisher' => ['@id' => $canonicalBase . '/#organization'],
+            'mainEntity' => ['@id' => $canonicalBase . '/#itemlist'],
+            'breadcrumb' => ['@id' => $canonicalBase . '/#breadcrumb'],
+            'primaryImageOfPage' => [
+                '@type' => 'ImageObject',
+                '@id' => $canonicalBase . '/#primaryimage',
+                'url' => $canonicalBase . '/assets/images/logo-v2.png'
+            ],
+            'speakable' => [
+                '@type' => 'SpeakableSpecification',
+                'cssSelector' => ['h1']
+            ]
+        ],
+        [
+            '@type' => 'BreadcrumbList',
+            '@id' => $canonicalBase . '/#breadcrumb',
+            'itemListElement' => [
+                [
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'name' => 'Home',
+                    'item' => $canonicalBase . '/'
+                ]
+            ]
+        ],
+        [
             '@type' => 'ItemList',
+            '@id' => $canonicalBase . '/#itemlist',
             'name' => 'Featured Used / New Industrial Machinery for Sale',
+            'itemListOrder' => 'https://schema.org/ItemListOrderDescending',
             'numberOfItems' => count($homeItemListElements),
             'itemListElement' => $homeItemListElements
         ],
@@ -1817,18 +1859,13 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <?php foreach ($cityHubs as $cityKey => $cityMeta): 
-            $cityUnitCount = count(array_filter($machines, function($m) use ($cityKey) {
-              return isset($m['city']) && strtolower(trim($m['city'])) === strtolower(trim($cityKey));
-            }));
-          ?>
+          <?php foreach ($cityHubs as $cityKey => $cityMeta): ?>
             <a 
               href="/<?php echo htmlspecialchars(getCityUrl($cityKey)); ?>" 
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-joule-blue hover:text-white border border-slate-200 hover:border-joule-blue text-xs font-bold text-slate-800 transition-all group"
             >
               <?php echo getCountryFlagHtml($cityMeta['country_code'] ?? 'JP', 'w-4 h-3'); ?>
               <span><?php echo htmlspecialchars($cityKey); ?></span>
-              <span class="text-[10px] font-extrabold text-slate-500 group-hover:text-joule-yellow">(<?php echo $cityUnitCount; ?>)</span>
             </a>
           <?php endforeach; ?>
         </div>

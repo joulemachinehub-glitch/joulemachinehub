@@ -1,147 +1,221 @@
 <?php
-// Dynamic XML Sitemap Generator - Joule Machine Hub
-// Automatically updates whenever a new machine, category, or article is added.
-if (!defined('JMH_SITEMAP_SILENT') && !headers_sent()) {
-    header('Content-Type: application/xml; charset=utf-8');
-    header('X-Robots-Tag: noindex, follow');
-}
+// Segregated Dynamic XML Sitemap & Master Sitemap Index Generator - Joule Machine Hub
+// Supports:
+//   /sitemap.xml              (?type=index)        -> <sitemapindex> linking child sitemaps
+//   /product-sitemap.xml      (?type=product)      -> Machinery product listings (+ image tags)
+//   /category-sitemap.xml     (?type=category)     -> /category hub + all category pages
+//   /city-sitemap.xml         (?type=city)         -> All Indian & global city hub pages
+//   /country-sitemap.xml      (?type=country)      -> All country hub pages
+//   /manufacturer-sitemap.xml (?type=manufacturer) -> All OEM / brand hub pages
+//   /blog-sitemap.xml         (?type=blog)         -> /blog hub + all buying guides (+ image tags)
+//   /page-sitemap.xml         (?type=page)         -> Core static pages (/, /about, /sitemap.php)
 
-global $generalEnquiryInfo, $machines, $customOverridesFile, $sellerProductsFile, $categoryMap, $countryHubs, $cityHubs, $articles, $today, $baseUrl;
+if (!function_exists('jmhBuildSitemapXml')) {
+    function jmhBuildSitemapXml(string $type = 'index'): string {
+        global $generalEnquiryInfo, $machines, $customOverridesFile, $sellerProductsFile,
+               $categoryMap, $countryHubs, $cityHubs, $articles, $today, $baseUrl;
 
-require_once __DIR__ . '/data/machines.php';
-if (file_exists(__DIR__ . '/data/articles.php')) {
-    require_once __DIR__ . '/data/articles.php';
-}
+        require_once __DIR__ . '/data/machines.php';
+        if (file_exists(__DIR__ . '/data/articles.php')) {
+            require_once __DIR__ . '/data/articles.php';
+        }
 
-$baseUrl = 'https://joulemachinehub.com';
-$catalogModTs = @filemtime(__DIR__ . '/data/machines.php') ?: time();
-$articlesModTs = file_exists(__DIR__ . '/data/articles.php') ? (@filemtime(__DIR__ . '/data/articles.php') ?: $catalogModTs) : $catalogModTs;
-$today = date('Y-m-d', max($catalogModTs, $articlesModTs));
+        $type = strtolower(trim($type));
+        if (!in_array($type, ['index', 'product', 'category', 'city', 'country', 'manufacturer', 'blog', 'page', 'all'], true)) {
+            $type = 'index';
+        }
 
-echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+        $baseUrl = 'https://joulemachinehub.com';
+        $catalogModTs = @filemtime(__DIR__ . '/data/machines.php') ?: time();
+        $articlesModTs = file_exists(__DIR__ . '/data/articles.php')
+            ? (@filemtime(__DIR__ . '/data/articles.php') ?: $catalogModTs)
+            : $catalogModTs;
+        $latestModTs = max($catalogModTs, $articlesModTs);
+        $today = date('Y-m-d', $latestModTs);
 
-// Helper function to output an entry
-if (!function_exists('sitemapUrl')) {
-function sitemapUrl($loc, $priority = '0.8', $changefreq = 'weekly', $lastmod = null, $images = []) {
-    global $today;
-    $lm = $lastmod ?: $today;
-    echo "  <url>\n";
-    echo "    <loc>" . htmlspecialchars($loc, ENT_XML1, 'UTF-8') . "</loc>\n";
-    echo "    <lastmod>$lm</lastmod>\n";
-    echo "    <changefreq>$changefreq</changefreq>\n";
-    echo "    <priority>$priority</priority>\n";
-    if (!empty($images) && is_array($images)) {
-        foreach ($images as $img) {
-            $imgUrl = is_array($img) ? ($img['url'] ?? '') : (string)$img;
-            $imgTitle = is_array($img) ? ($img['title'] ?? '') : '';
-            if (!empty($imgUrl)) {
-                echo "    <image:image>\n";
-                echo "      <image:loc>" . htmlspecialchars($imgUrl, ENT_XML1, 'UTF-8') . "</image:loc>\n";
-                if (!empty($imgTitle)) {
-                    echo "      <image:title>" . htmlspecialchars($imgTitle, ENT_XML1, 'UTF-8') . "</image:title>\n";
+        // Compute newest product lastmod across static catalog + live machine updates
+        $productMaxTs = $catalogModTs;
+        if (!empty($machines) && is_array($machines)) {
+            foreach ($machines as $pm) {
+                $rawTs = $pm['updated_at'] ?? $pm['created_at'] ?? '';
+                $ts = $rawTs ? @strtotime((string)$rawTs) : false;
+                if ($ts && $ts > $productMaxTs) {
+                    $productMaxTs = $ts;
                 }
-                echo "    </image:image>\n";
             }
         }
-    }
-    echo "  </url>\n";
-}
-}
+        $productLastMod = date('Y-m-d', $productMaxTs);
+        $pageLastMod = date('Y-m-d', $latestModTs);
 
-// 1. Core Pages
-sitemapUrl($baseUrl . '/', '1.0', 'daily');
-sitemapUrl($baseUrl . '/about', '0.9', 'weekly');
-sitemapUrl($baseUrl . '/category', '0.9', 'daily');
-sitemapUrl($baseUrl . '/blog', '0.9', 'daily');
-sitemapUrl($baseUrl . '/sitemap.php', '0.7', 'weekly');
-
-// 2. Category Pages
-global $categoryMap;
-if (!empty($categoryMap)) {
-    foreach ($categoryMap as $slug => $c) {
-        sitemapUrl($baseUrl . '/category/' . $slug, '0.9', 'daily');
-    }
-} else {
-    $uniqueCats = array_unique(array_filter(array_column($machines, 'category')));
-    foreach ($uniqueCats as $uc) {
-        sitemapUrl($baseUrl . '/' . getCategoryUrl($uc), '0.9', 'daily');
-    }
-}
-
-// 3. Country Hubs
-global $countryHubs;
-if (!empty($countryHubs)) {
-    foreach ($countryHubs as $k => $ch) {
-        $cName = $ch['name'] ?? $k;
-        $cImgs = [];
-        if (!empty($ch['image'])) {
-            $cImgs[] = [
-                'url' => $baseUrl . '/' . ltrim($ch['image'], '/'),
-                'title' => $cName . ' Industrial Machinery Sourcing Hub'
+        if ($type === 'index') {
+            $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+            $out .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+            $children = [
+                ['loc' => $baseUrl . '/product-sitemap.xml',      'lastmod' => $productLastMod],
+                ['loc' => $baseUrl . '/category-sitemap.xml',     'lastmod' => date('Y-m-d', $catalogModTs)],
+                ['loc' => $baseUrl . '/city-sitemap.xml',         'lastmod' => date('Y-m-d', $catalogModTs)],
+                ['loc' => $baseUrl . '/country-sitemap.xml',      'lastmod' => date('Y-m-d', $catalogModTs)],
+                ['loc' => $baseUrl . '/manufacturer-sitemap.xml', 'lastmod' => date('Y-m-d', $catalogModTs)],
+                ['loc' => $baseUrl . '/blog-sitemap.xml',         'lastmod' => date('Y-m-d', $articlesModTs)],
+                ['loc' => $baseUrl . '/page-sitemap.xml',         'lastmod' => $pageLastMod],
             ];
-        }
-        sitemapUrl($baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.9', 'daily', null, $cImgs);
-    }
-}
-
-// 4. City Hubs
-global $cityHubs;
-if (!empty($cityHubs)) {
-    foreach ($cityHubs as $k => $ci) {
-        $cName = $ci['name'] ?? $k;
-        $ciImgs = [];
-        if (!empty($ci['image'])) {
-            $ciImgs[] = [
-                'url' => $baseUrl . '/' . ltrim($ci['image'], '/'),
-                'title' => 'Used Industrial Machinery in ' . $cName . ', ' . ($ci['country'] ?? '')
-            ];
-        }
-        sitemapUrl($baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.9', 'daily', null, $ciImgs);
-    }
-}
-
-// 4b. Manufacturer Hubs
-$priorityManufacturers = ['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'];
-foreach ($priorityManufacturers as $mfg) {
-    sitemapUrl($baseUrl . '/manufacturer/' . $mfg, '0.8', 'weekly');
-}
-
-// 5. Machine Listings (Dynamic)
-foreach ($machines as $m) {
-    if (!empty($m['noindex'])) continue;
-    $mUrl = $baseUrl . '/' . ltrim(getMachineUrl($m), '/');
-    $imgs = [];
-    if (!empty($m['images']) && is_array($m['images'])) {
-        foreach ($m['images'] as $imgRel) {
-            $imgs[] = [
-                'url' => $baseUrl . '/' . ltrim($imgRel, '/'),
-                'title' => $m['title'] ?? 'Industrial Machine'
-            ];
-        }
-    }
-    $mLastModRaw = $m['updated_at'] ?? $m['created_at'] ?? '';
-    $mLastModTs = $mLastModRaw ? @strtotime((string)$mLastModRaw) : false;
-    $mLastMod = ($mLastModTs && $mLastModTs > 0) ? date('Y-m-d', $mLastModTs) : date('Y-m-d', $catalogModTs);
-    sitemapUrl($mUrl, '0.9', 'weekly', $mLastMod, $imgs);
-}
-
-// 6. Articles / Blog Posts (High-priority indexing with images)
-if (!empty($articles) && is_array($articles)) {
-    foreach ($articles as $art) {
-        $slug = $art['slug'] ?? '';
-        if (!empty($slug)) {
-            $artImgs = [];
-            if (!empty($art['featured_image'])) {
-                $artImgs[] = [
-                    'url' => $baseUrl . '/' . ltrim($art['featured_image'], '/'),
-                    'title' => $art['title'] ?? 'Used Machinery Buying Guide'
-                ];
+            foreach ($children as $ch) {
+                $out .= "  <sitemap>\n";
+                $out .= "    <loc>" . htmlspecialchars($ch['loc'], ENT_XML1, 'UTF-8') . "</loc>\n";
+                $out .= "    <lastmod>" . htmlspecialchars($ch['lastmod'], ENT_XML1, 'UTF-8') . "</lastmod>\n";
+                $out .= "  </sitemap>\n";
             }
-            $artLm = !empty($art['iso_date']) ? substr((string)$art['iso_date'], 0, 10) : date('Y-m-d', $articlesModTs);
-            sitemapUrl($baseUrl . '/blog/' . $slug, '0.9', 'weekly', $artLm, $artImgs);
+            $out .= "</sitemapindex>\n";
+            return $out;
         }
+
+        $appendUrl = static function (string &$buf, string $loc, string $priority = '0.8', string $changefreq = 'weekly', ?string $lastmod = null, array $images = []) use ($today): void {
+            $lm = $lastmod ?: $today;
+            $buf .= "  <url>\n";
+            $buf .= "    <loc>" . htmlspecialchars($loc, ENT_XML1, 'UTF-8') . "</loc>\n";
+            $buf .= "    <lastmod>$lm</lastmod>\n";
+            $buf .= "    <changefreq>$changefreq</changefreq>\n";
+            $buf .= "    <priority>$priority</priority>\n";
+            if (!empty($images)) {
+                foreach ($images as $img) {
+                    $imgUrl = is_array($img) ? ($img['url'] ?? '') : (string)$img;
+                    $imgTitle = is_array($img) ? ($img['title'] ?? '') : '';
+                    if (!empty($imgUrl)) {
+                        $buf .= "    <image:image>\n";
+                        $buf .= "      <image:loc>" . htmlspecialchars($imgUrl, ENT_XML1, 'UTF-8') . "</image:loc>\n";
+                        if (!empty($imgTitle)) {
+                            $buf .= "      <image:title>" . htmlspecialchars($imgTitle, ENT_XML1, 'UTF-8') . "</image:title>\n";
+                        }
+                        $buf .= "    </image:image>\n";
+                    }
+                }
+            }
+            $buf .= "  </url>\n";
+        };
+
+        $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $out .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+
+        if ($type === 'product' || $type === 'all') {
+            foreach ($machines as $m) {
+                if (!empty($m['noindex'])) continue;
+                $mUrl = $baseUrl . '/' . ltrim(getMachineUrl($m), '/');
+                $imgs = [];
+                if (!empty($m['images']) && is_array($m['images'])) {
+                    foreach ($m['images'] as $imgRel) {
+                        $imgs[] = [
+                            'url' => $baseUrl . '/' . ltrim($imgRel, '/'),
+                            'title' => $m['title'] ?? 'Industrial Machine'
+                        ];
+                    }
+                }
+                $mLastModRaw = $m['updated_at'] ?? $m['created_at'] ?? '';
+                $mLastModTs = $mLastModRaw ? @strtotime((string)$mLastModRaw) : false;
+                $mLastMod = ($mLastModTs && $mLastModTs > 0) ? date('Y-m-d', $mLastModTs) : date('Y-m-d', $catalogModTs);
+                $appendUrl($out, $mUrl, '0.9', 'weekly', $mLastMod, $imgs);
+            }
+        }
+
+        if ($type === 'category' || $type === 'all') {
+            $appendUrl($out, $baseUrl . '/category', '0.9', 'daily');
+            if (!empty($categoryMap)) {
+                foreach ($categoryMap as $slug => $c) {
+                    $appendUrl($out, $baseUrl . '/category/' . $slug, '0.9', 'daily');
+                }
+            } else {
+                $uniqueCats = array_unique(array_filter(array_column($machines, 'category')));
+                foreach ($uniqueCats as $uc) {
+                    $appendUrl($out, $baseUrl . '/' . getCategoryUrl($uc), '0.9', 'daily');
+                }
+            }
+        }
+
+        if ($type === 'city' || $type === 'all') {
+            if (!empty($cityHubs)) {
+                foreach ($cityHubs as $k => $ci) {
+                    $cName = $ci['name'] ?? $k;
+                    $ciImgs = [];
+                    if (!empty($ci['image'])) {
+                        $ciImgs[] = [
+                            'url' => $baseUrl . '/' . ltrim($ci['image'], '/'),
+                            'title' => 'Used Industrial Machinery in ' . $cName . ', ' . ($ci['country'] ?? '')
+                        ];
+                    }
+                    $appendUrl($out, $baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.9', 'daily', null, $ciImgs);
+                }
+            }
+        }
+
+        if ($type === 'country' || $type === 'all') {
+            if (!empty($countryHubs)) {
+                foreach ($countryHubs as $k => $ch) {
+                    $cName = $ch['name'] ?? $k;
+                    $cImgs = [];
+                    if (!empty($ch['image'])) {
+                        $cImgs[] = [
+                            'url' => $baseUrl . '/' . ltrim($ch['image'], '/'),
+                            'title' => $cName . ' Industrial Machinery Sourcing Hub'
+                        ];
+                    }
+                    $appendUrl($out, $baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.9', 'daily', null, $cImgs);
+                }
+            }
+        }
+
+        if ($type === 'manufacturer' || $type === 'all') {
+            $priorityManufacturers = ['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'];
+            foreach ($priorityManufacturers as $mfg) {
+                $appendUrl($out, $baseUrl . '/manufacturer/' . $mfg, '0.8', 'weekly', date('Y-m-d', $catalogModTs));
+            }
+        }
+
+        if ($type === 'blog' || $type === 'all') {
+            $blogHubLm = date('Y-m-d', $articlesModTs);
+            $appendUrl($out, $baseUrl . '/blog', '0.9', 'daily', $blogHubLm);
+
+            if (!empty($articles) && is_array($articles)) {
+                foreach ($articles as $art) {
+                    $slug = $art['slug'] ?? '';
+                    if (!empty($slug)) {
+                        $artImgs = [];
+                        if (!empty($art['featured_image'])) {
+                            $artImgs[] = [
+                                'url' => $baseUrl . '/' . ltrim($art['featured_image'], '/'),
+                                'title' => $art['title'] ?? 'Used Machinery Buying Guide'
+                            ];
+                        }
+                        $artLm = !empty($art['iso_date']) ? substr((string)$art['iso_date'], 0, 10) : $blogHubLm;
+                        $appendUrl($out, $baseUrl . '/blog/' . $slug, '0.9', 'weekly', $artLm, $artImgs);
+                    }
+                }
+            }
+        }
+
+        if ($type === 'page' || $type === 'all') {
+            $appendUrl($out, $baseUrl . '/', '1.0', 'daily');
+            $appendUrl($out, $baseUrl . '/about', '0.9', 'weekly');
+            $appendUrl($out, $baseUrl . '/sitemap.php', '0.7', 'weekly');
+        }
+
+        $out .= "</urlset>\n";
+        return $out;
     }
 }
 
-echo '</urlset>' . "\n";
+if (empty($GLOBALS['JMH_SITEMAP_LIB_ONLY'])) {
+    $resolvedType = $_GET['type'] ?? '';
+    if ($resolvedType === '') {
+        $reqPath = basename((string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+        if (preg_match('/^(product|category|city|country|manufacturer|blog|page)-sitemap\.xml$/i', $reqPath, $m)) {
+            $resolvedType = strtolower($m[1]);
+        } else {
+            $resolvedType = 'index';
+        }
+    }
+
+    if (!defined('JMH_SITEMAP_SILENT') && !headers_sent()) {
+        header('Content-Type: application/xml; charset=utf-8');
+        header('X-Robots-Tag: noindex, follow');
+    }
+    echo jmhBuildSitemapXml((string)$resolvedType);
+}

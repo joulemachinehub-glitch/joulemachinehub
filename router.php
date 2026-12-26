@@ -2,8 +2,14 @@
 // Local router for PHP built-in web server
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
-// Dynamic XML Sitemap (Always auto-updated)
+// Dynamic XML Sitemap Index & Segregated Child Sitemaps (Always auto-updated)
 if ($uri === '/sitemap.xml') {
+    $_GET['type'] = 'index';
+    require __DIR__ . '/sitemap-xml.php';
+    return true;
+}
+if (preg_match('#^/(product|category|city|country|manufacturer|blog|page)-sitemap\.xml$#', $uri, $smMatch)) {
+    $_GET['type'] = $smMatch[1];
     require __DIR__ . '/sitemap-xml.php';
     return true;
 }

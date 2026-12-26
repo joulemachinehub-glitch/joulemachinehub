@@ -259,19 +259,37 @@ foreach ($currentMfg['faqs'] as $mf) {
     ];
 }
 
+if (!function_exists('getJmhOrganizationGraphNodes')) {
+    require_once __DIR__ . '/includes/machine_template.php';
+}
+$mfgLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
+$schemaMfgName = isset($mfgName) ? (string)$mfgName : trim(explode(' Used', (string)$pageTitle)[0]);
+$schemaMfgSpec = (isset($currentMfg) && is_array($currentMfg) && !empty($currentMfg['specialty']))
+    ? (string)$currentMfg['specialty']
+    : ($schemaMfgName . ' Industrial Machinery');
+
 $jsonLd = [
     '@context' => 'https://schema.org',
     '@graph' => [
+        ...getJmhOrganizationGraphNodes($canonicalBase),
+        [
+            '@type' => 'Brand',
+            '@id' => $canonicalUrl . '#brand',
+            'name' => $schemaMfgName,
+            'description' => $schemaMfgSpec
+        ],
         [
             '@type' => 'CollectionPage',
+            '@id' => $canonicalUrl . '#webpage',
             'name' => $pageTitle,
             'description' => $pageDesc,
             'url' => $canonicalUrl,
-            'isPartOf' => [
-                '@type' => 'WebSite',
-                'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/'
-            ]
+            'inLanguage' => 'en',
+            'dateModified' => $mfgLastModIso,
+            'author' => ['@id' => $canonicalBase . '/#organization'],
+            'publisher' => ['@id' => $canonicalBase . '/#organization'],
+            'about' => ['@id' => $canonicalUrl . '#brand'],
+            'isPartOf' => ['@id' => $canonicalBase . '/#website']
         ],
         [
             '@type' => 'BreadcrumbList',
@@ -488,6 +506,13 @@ require_once __DIR__ . '/includes/header.php';
       <?php echo htmlspecialchars($currentMfg['tech_overview']); ?>
     </div>
   </section>
+
+  <!-- OEM Technical Verification & Buyer Assurance -->
+  <?php echo renderJmhVerificationTrustSection(
+      $mfgName . ' Machinery',
+      $mfgName . ' Technical Verification Desk',
+      'Verify genuine stamped ' . $mfgName . ' builder plates, serial numbers, electrical cabinet voltage, and under-power operating videos before scheduling factory trials or heavy rigging.'
+  ); ?>
 
   <!-- FAQs Section -->
   <?php if (!empty($currentMfg['faqs'])): ?>

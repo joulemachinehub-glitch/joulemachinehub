@@ -49,7 +49,7 @@ usort($cityMachines, function($a, $b) use ($sortBy) {
     return (!empty($b['is_featured']) ? 1 : 0) <=> (!empty($a['is_featured']) ? 1 : 0);
 });
 
-// Accurate industrial profiles for ONLY the 8 active cities where machines are located
+// Rich industrial hub profiles (Global hubs + Major Indian manufacturing hubs)
 $cityProfiles = [
     'Nagoya' => [
         'state' => 'Aichi Prefecture, Japan',
@@ -211,10 +211,173 @@ $cityProfiles = [
         'overview' => 'Chennai is South Asia\'s premier automotive and industrial fastener manufacturing hub, hosting high-tonnage multi-die cold forging headers, Sakamura bolt formers, and heavy stamping presses ready for local inspection.',
         'power_info' => '415V 50Hz 3-phase industrial grid with VFD test drives for live under-power trials.',
         'logistics' => 'Direct highway access to Chennai Port and Kamarajar Port (Ennore) for domestic heavy trailer haulage and export containerization.',
-    ]
+        'preferred_categories' => ['Cold Formers & Headers', 'Presses & Stamping', 'CNC Machining Centers'],
+        'sector_guide' => 'Manufacturers across Ambattur, Thirumazhisai, Maraimalai Nagar, Sriperumbudur, and Oragadam rely on multi-station cold forging machines, transfer headers, mechanical stamping presses (200T–500T), and precision CNC machining centers to supply Tier-1 automotive OEMs and structural fastener exporters.',
+    ],
+    'Pune' => [
+        'state' => 'Maharashtra, India',
+        'estates' => 'Chakan MIDC Phase I-IV, Pimpri-Chinchwad (PCMC), Bhosari MIDC, Talegaon & Ranjangaon',
+        'overview' => 'Pune is India\'s leading automotive engineering, sheet metal stamping, and precision forging hub. Industrial buyers across Chakan, Bhosari, and Pimpri-Chinchwad source used mechanical power presses, CNC machining centers, cold headers, and cylindrical grinders for Tier-1 OEM supply chains.',
+        'power_info' => '415V 50Hz 3-phase MSEDCL high-tension industrial power lines engineered for 200T–630T stamping presses and servo CNC cells.',
+        'logistics' => 'Direct connectivity via Mumbai–Pune Expressway to Jawaharlal Nehru Port (JNPT / Nhava Sheva) and Panvel ICD for imported container clearing and flat-rack trailer transport.',
+        'preferred_categories' => ['Presses & Stamping', 'Cold Formers & Headers', 'CNC Machining Centers', 'Grinding Machines'],
+        'sector_guide' => 'Pune\'s PCMC, Chakan, Talegaon, and Ranjangaon automotive corridors drive strong demand for Komatsu and Amada straight-side stamping presses, 5-die cold forging headers for chassis fasteners, Yasda/YCM CNC centers for die-mould machining, and heavy cylindrical grinders.',
+        'custom_faqs' => [
+            ['q' => 'How can buyers in Pune (Chakan & Bhosari MIDC) inspect or import listed machinery?', 'a' => 'Submit a direct enquiry on any domestic machine (such as our verified Chennai plant inventory) or overseas port-ready listing to schedule live under-power video inspections, builder plate verification, and trailer or JNPT Nhava Sheva container dispatch to Pune.'],
+            ['q' => 'Which industrial machines are most in demand across Pune MIDC hubs?', 'a' => 'Automotive Tier-1 suppliers in Pimpri-Chinchwad, Chakan, and Ranjangaon actively source 200T–630T mechanical power presses, CNC vertical machining centers, multi-die cold formers, and precision cylindrical grinders.'],
+            ['q' => 'How are imported used CNCs and presses cleared for delivery to Pune?', 'a' => 'International machinery from Japan, Germany, Switzerland, Taiwan, or China typically ships into JNPT (Nhava Sheva) Port near Navi Mumbai, just ~130 km from Chakan and Bhosari MIDC via low-bed hydraulic trailer.'],
+            ['q' => 'Can Pune factory owners list surplus machinery on Joule Machine Hub for free?', 'a' => 'Yes. Sellers in Pune and Maharashtra can register and upload verified surplus presses, CNCs, or forging equipment directly from their shop floor with our 3-month free listing offer.'],
+        ],
+    ],
+    'Bengaluru' => [
+        'state' => 'Karnataka, India',
+        'estates' => 'Peenya Industrial Area Phase I-IV, Bommasandra, Jigani, Whitefield & Bidadi Industrial Corridor',
+        'overview' => 'Bengaluru is India\'s capital for precision CNC machining, aerospace subcontracting, and sub-micron die and mould tooling. Machine shops in Peenya, Bommasandra, and Bidadi actively source Yasda CNC jig borers, YCM machining centers, Swiss multi-spindle lathes, and electrical testing systems.',
+        'power_info' => '415V 50Hz regulated BESCOM 3-phase feeds paired with voltage stabilizers and servo drives for micrometer CNC repeatability.',
+        'logistics' => 'Seamless multimodal rail/highway dispatch via ICD Whitefield and seaport access through Chennai Port and Mangalore Port for containerized machinery delivery.',
+        'preferred_categories' => ['CNC Machining Centers', 'Lathes & Turning', 'Grinding Machines', 'Testing & Inspection'],
+        'sector_guide' => 'Across Peenya Industrial Estate (one of Asia\'s largest SME precision hubs), Bommasandra, Jigani, and Bidadi, aerospace, defence, and electronics toolmakers seek ultra-rigid Japanese and Taiwanese CNC VMCs, Swiss automatic screw machines, and cylindrical grinders.',
+        'custom_faqs' => [
+            ['q' => 'What CNC and precision machinery can Bengaluru manufacturers source on Joule Machine Hub?', 'a' => 'Peenya, Bommasandra, and Bidadi shops can enquire on verified Yasda sub-micron CNC jig borers, YCM and Taide vertical machining centers, Tornos multi-spindle automatic lathes, and precision cylindrical grinders.'],
+            ['q' => 'Which port and ICD hubs serve machinery imports for Bengaluru factories?', 'a' => 'Machinery imported from Japan, Switzerland, Germany, or Taiwan clears via Chennai Port or Krishnapatnam/Mangalore into ICD Whitefield for crane-assisted floor installation in Peenya and Bommasandra.'],
+            ['q' => 'Are power-run tests and OEM nameplate photos available before dispatch?', 'a' => 'Yes. Buyers receive stamped OEM builder plates, spindle runout details, and live operating videos before arranging plant inspections or commercial transport to Bengaluru.'],
+            ['q' => 'Can Bengaluru machine tool owners list used CNC equipment for sale?', 'a' => 'Yes. Bengaluru machinery owners and dealers can publish detailed machine specs and photos to connect directly with verified buyers across India and worldwide.'],
+        ],
+    ],
+    'Coimbatore' => [
+        'state' => 'Tamil Nadu, India',
+        'estates' => 'Kurichi SIDCO, Peelamedu, Arasur, Sulur, Malumichampatti & Neelambur Engineering Estates',
+        'overview' => 'Coimbatore is South India\'s powerhouse for precision pump shafts, valves, textile spares, and turned automotive components. Engineering plants across Kurichi SIDCO, Peelamedu, and Arasur source multi-spindle automatic lathes, CNC machining centers, and cylindrical grinders.',
+        'power_info' => '415V 50Hz 3-phase TANGEDCO industrial feeders with compressed air lines suited for high-speed CNC turning and grinding.',
+        'logistics' => 'Overnight domestic highway transport from Chennai (~500 km) and container import connectivity via Cochin (Kochi), Tuticorin, and Chennai seaports.',
+        'preferred_categories' => ['Lathes & Turning', 'CNC Machining Centers', 'Grinding Machines', 'Presses & Stamping'],
+        'sector_guide' => 'Coimbatore precision jobbers in SIDCO Kurichi, Peelamedu, Ganapathy, and Arasur run multi-shift pump, foundry, and automotive valve lines requiring Tornos Swiss lathes, Japanese VMC machining centers, cylindrical bore grinders, and reliable stamping presses.',
+        'custom_faqs' => [
+            ['q' => 'Which machines fit Coimbatore pump, valve, and auto component factories?', 'a' => 'Coimbatore units regularly source Tornos Bechler multi-spindle automatic lathes, CNC machining centers, Wotan precision cylindrical grinders, and cold forging headers from our verified catalog.'],
+            ['q' => 'How quickly can verified domestic machines in Tamil Nadu reach Coimbatore?', 'a' => 'Equipment stocked in Chennai is roughly 7–9 hours by heavy trailer via NH-544/NH-48, enabling rapid physical plant visits and quick road haulage to Kurichi SIDCO or Arasur.'],
+            ['q' => 'Which seaports support global machine imports into Coimbatore?', 'a' => 'Import containers from Europe, Japan, Taiwan, or China clear cleanly through Kochi (Cochin), Tuticorin, or Chennai Port directly into Coimbatore industrial zones.'],
+            ['q' => 'Can Coimbatore foundry and CNC plant owners sell idle machines here?', 'a' => 'Yes. Register as a seller in minutes to upload up to 5 photos per listing and receive direct buyer enquiries with zero listing fee during our 3-month offer.'],
+        ],
+    ],
+    'Mumbai' => [
+        'state' => 'Maharashtra, India',
+        'estates' => 'Navi Mumbai TTC Industrial Area, Rabale, Turbhe, Thane-Belapur, Taloja & Vasai-Palghar MIDC',
+        'overview' => 'Mumbai and the Navi Mumbai–Thane–Taloja industrial corridor serve as Western India\'s central machinery import gateway and fabrication hub. Manufacturers procure heavy stamping presses, plastic injection molding systems, scissor lifts, and CNC equipment through JNPT.',
+        'power_info' => '415V 50Hz 3-phase MSEDCL / Tata Power industrial connections suitable for heavy hydraulic clamping and mechanical press lines.',
+        'logistics' => 'Direct doorstep proximity to Jawaharlal Nehru Port (JNPT / Nhava Sheva) and Mumbai Port for fast custom clearance of breakbulk, ODC, and 40ft container machinery.',
+        'preferred_categories' => ['Presses & Stamping', 'Plastic & Moulding', 'Lifts & Access Equipment', 'CNC Machining Centers'],
+        'sector_guide' => 'Manufacturers across Rabale TTC, Mahape, Taloja MIDC, Ambernath, Bhiwandi, and Vasai benefit from immediate port access for importing Japanese Amada/Aida stamping presses, Haitian servo injection molding machines, and warehouse access equipment.',
+        'custom_faqs' => [
+            ['q' => 'Why is Mumbai / Navi Mumbai ideal for importing used Japanese or European machinery?', 'a' => 'JNPT (Nhava Sheva) sits minutes from Taloja and TTC Navi Mumbai industrial estates, cutting inland port drayage costs for heavy presses, molding machines, and flat-rack equipment.'],
+            ['q' => 'What machinery sectors do Mumbai, Thane, and Vasai buyers source most?', 'a' => 'Key demand covers mechanical power presses (80T–500T), servo plastic injection molding machines, electric scissor lifts for warehouses, and packaging/filling automation.'],
+            ['q' => 'Does Joule Machine Hub connect directly with machine owners before port dispatch?', 'a' => 'Yes. Submit an enquiry on any verified machine to connect with the listing seller for operating videos, builder plates, and agreed pre-shipment inspections.'],
+            ['q' => 'Can Maharashtra dealers or factories list used equipment for export or domestic sale?', 'a' => 'Yes. List verified used industrial machines directly through the seller portal to attract both domestic Indian plants and international container buyers.'],
+        ],
+    ],
+    'Delhi' => [
+        'state' => 'Delhi NCR, India',
+        'estates' => 'Okhla Industrial Estate, Bawana DSIIDC, Naraina, Mayapuri, Patparganj & Mundka',
+        'overview' => 'Delhi NCR\'s manufacturing hubs across Okhla, Bawana, Naraina, and Mayapuri supply electrical switchgears, hardware stampings, commercial printing, and consumer packaging across North India using multislide strip formers, stamping presses, and industrial printers.',
+        'power_info' => '415V 50Hz 3-phase industrial connections tailored for sheet metal presses, servo feeders, and automated printing/filling lines.',
+        'logistics' => 'Direct dry-port container rail clearance at ICD Tughlakabad (TKD) and ICD Patparganj connected to Mundra & Pipavav Western seaports.',
+        'preferred_categories' => ['Wire & Strip Forming', 'Presses & Stamping', 'Industrial Printing Machinery', 'Filling & Packaging'],
+        'sector_guide' => 'Electrical clip makers in Okhla and Bawana seek TS Precision multislide strip formers and high-speed stamping presses, while print and packaging units in Patparganj and Naraina procure wide-format solvent printers and automated cartridge/liquid filling machinery.',
+        'custom_faqs' => [
+            ['q' => 'Which used machines are popular in Okhla, Bawana, and Mayapuri industrial estates?', 'a' => 'Delhi manufacturers actively source TS Precision strip forming machines, high-speed stamping presses, wide-format solvent/textile printers, and automated cartridge filling machinery.'],
+            ['q' => 'How are overseas machine imports cleared into Delhi NCR factories?', 'a' => 'Import containers arrive through Mundra or Pipavav seaports and move directly by dedicated rail corridor to ICD Tughlakabad (TKD) or ICD Patparganj for local unloading.'],
+            ['q' => 'Can North Indian buyers inspect domestic machines like Chennai Sakamura forging lines?', 'a' => 'Yes. Any verified domestic unit can be inspected in person by appointment or verified with live under-power video before interstate trailer booking to Delhi NCR.'],
+            ['q' => 'Is price negotiation handled directly with the equipment seller?', 'a' => 'All equipment displays Price on Enquiry so qualified buyers in Delhi NCR submit exact requirements directly to receive verified seller quotations.'],
+        ],
+    ],
+    'Ahmedabad' => [
+        'state' => 'Gujarat, India',
+        'estates' => 'Vatva GIDC, Naroda GIDC, Odhav, Changodar, Bavla & Sanand Automotive GIDC',
+        'overview' => 'Ahmedabad is Gujarat\'s premier center for plastic injection molding, chemical/sealant packaging, textile engineering, and automotive manufacturing across Vatva, Changodar, Odhav, and Sanand GIDC estates.',
+        'power_info' => '415V 50Hz continuous-duty Torrent Power / UGVCL industrial supply ideal for multi-shift servo injection molding and automated packaging.',
+        'logistics' => 'Direct highway freight connectivity to Mundra Port, Pipavav Port, and Kandla Port via NH-47 / NH-48 container corridors.',
+        'preferred_categories' => ['Plastic & Moulding', 'Filling & Packaging', 'Industrial Printing Machinery', 'Presses & Stamping'],
+        'sector_guide' => 'Plastics processors in Vatva, Naroda, and Changodar source Haitian Mars II and Ferromatik Milacron injection molding machines (120T–1000T), while adhesive and chemical packagers procure automated filling lines and industrial printing systems.',
+        'custom_faqs' => [
+            ['q' => 'Which plastic molding and packaging machines can Ahmedabad buyers enquire on?', 'a' => 'Gujarat processors in Vatva, Odhav, and Changodar regularly enquire on verified Haitian MA1200II/MA1600II servo injection molding machines, Ferromatik Milacron 1000T presses, and Xiaojin filling lines.'],
+            ['q' => 'Which Gujarat ports handle sea-freight container delivery to Ahmedabad GIDC?', 'a' => 'Mundra Port, Pipavav Port, and Hazira/Kandla Port provide rapid container clearance via dedicated freight corridors straight to Sanand, Changodar, and Vatva GIDC.'],
+            ['q' => 'Are KEBA controller, clamp tonnage, and servo motor details available?', 'a' => 'Yes. Each verified listing specifies shot/clamp specifications, year of manufacture, controller platform, and factory condition with real shop-floor photography.'],
+            ['q' => 'How can GIDC plant owners in Ahmedabad post surplus machines for sale?', 'a' => 'Create a free seller account to upload verified used plastics, packaging, or metalworking machinery and reach global and Indian buyers.'],
+        ],
+    ],
+    'Rajkot' => [
+        'state' => 'Gujarat, India',
+        'estates' => 'Shapar-Veraval GIDC, Metoda GIDC, Aji Industrial Estate & Lodhika Forging Cluster',
+        'overview' => 'Rajkot is Saurashtra\'s powerhouse for high-precision machine tools, fasteners, brass parts, bearings, and heavy casting machining across Shapar-Veraval, Metoda, and Aji GIDC.',
+        'power_info' => '415V 50Hz 3-phase PGVCL industrial substations powering multi-die cold headers, cylindrical grinders, and CNC turning centers.',
+        'logistics' => 'Close coastal proximity to Pipavav Port (~180 km), Mundra Port (~250 km), and Kandla Port for cost-effective container haulage.',
+        'preferred_categories' => ['Cold Formers & Headers', 'Grinding Machines', 'CNC Machining Centers', 'Lathes & Turning'],
+        'sector_guide' => 'Bearing, fastener, and investment-casting plants in Shapar-Veraval and Metoda GIDC actively procure Chun Zu and Sakamura cold bolt/parts formers, Wotan cylindrical bore grinders, and rigid CNC machining centers with direct access to Saurashtra seaports.',
+        'custom_faqs' => [
+            ['q' => 'What cold heading and grinding machinery is suited for Rajkot GIDC plants?', 'a' => 'Fastener and bearing makers in Shapar-Veraval and Metoda source Chun Zu CBF-35S bolt formers, Sakamura BPF-540/BP-450S cold headers, Daido/Jyoto formers, and Wotan cylindrical grinders.'],
+            ['q' => 'Can Rajkot fastener buyers purchase the verified Chennai Sakamura BPF-540?', 'a' => 'Yes. The 1992/06 refurbished Sakamura BPF-540 (23mm, 220T, 120 PPM) located in Chennai features a live running video and can be inspected before road transport to Rajkot.'],
+            ['q' => 'Which seaports are closest for importing machinery to Shapar-Veraval and Metoda?', 'a' => 'Port Pipavav and Mundra Port sit within easy highway trucking distance of Rajkot, making overseas machinery import logistics highly economical.'],
+            ['q' => 'How do Rajkot machine owners enquire or list factory equipment?', 'a' => 'Buyers click Enquire Now on any unit for direct quotes, while Rajkot sellers can post idle CNCs, headers, or grinders via our free listing offer.'],
+        ],
+    ],
+    'Ludhiana' => [
+        'state' => 'Punjab, India',
+        'estates' => 'Focal Point Phase I-VIII, G.T. Road Industrial Area, Dhandari Kalan, Gill Road & Kanganwal',
+        'overview' => 'Ludhiana is India\'s largest industrial hub for automotive fasteners, high-tensile bolts, bicycle components, and cold forged auto spares, anchored by Focal Point and Dhandari Kalan fastener plants.',
+        'power_info' => '415V 50Hz 3-phase PSPCL heavy forging feeders supporting 75 kW multi-station cold headers and automated wire drawing uncoilers.',
+        'logistics' => 'Direct rail-linked dry port at ICD Ludhiana (Dhandari Kalan) connecting seamlessly to Mundra & Pipavav Ports and GT Road GT-1 highway corridor.',
+        'preferred_categories' => ['Cold Formers & Headers', 'Presses & Stamping', 'Wire & Strip Forming', 'CNC Machining Centers'],
+        'sector_guide' => 'Ludhiana\'s world-famous Focal Point fastener and auto-part producers rely heavily on Japanese and Taiwanese 5-die/6-die cold parts formers (Sakamura, Jyoto, Jinu Precision, Naitoh, Chun Zu) and heavy stamping presses delivered directly into ICD Dhandari Kalan.',
+        'custom_faqs' => [
+            ['q' => 'Which cold headers and bolt formers match Ludhiana Focal Point fastener lines?', 'a' => 'Ludhiana manufacturers actively buy Sakamura BPF-540 (23mm 5-die) and BP-450S formers, Jinu PF-615L 6-station formers, Jyoto NS5/NS6 long-parts formers, and Chun Zu CBF-35S bolt formers.'],
+            ['q' => 'How are heavy cold forging machines delivered into Ludhiana?', 'a' => 'Domestic Indian machinery such as our Chennai Sakamura BPF-540 moves via multi-axle hydraulic trailer on NH-44, while imported units arrive directly at ICD Ludhiana (Dhandari Kalan) via Mundra Port.'],
+            ['q' => 'Do listings include wire diameter, stations, and PPM production rates?', 'a' => 'Yes. Every cold former and transfer header listing details wire diameter capacity, station count, cutting/shaft length, press tonnage, motor kW, and under-power test notes.'],
+            ['q' => 'Can Ludhiana fastener manufacturers sell surplus headers or presses here?', 'a' => 'Yes. Register free to list used headers, thread rollers, or stamping presses directly to domestic Indian and global fastener manufacturers.'],
+        ],
+    ],
+    'Faridabad' => [
+        'state' => 'Haryana (Delhi NCR), India',
+        'estates' => 'IMT Faridabad, Sector 24, Sector 25, DLF Industrial Area, Mujesar & Ballabgarh Cluster',
+        'overview' => 'Faridabad is one of North India\'s densest sheet metal stamping, die-casting, tractor component, and auto-ancillary hubs, with thousands of presses operating across IMT Faridabad, Sector 24, and Ballabgarh.',
+        'power_info' => '415V 50Hz 3-phase DHBVN industrial power supply engineered for heavy flywheel stamping presses and multi-station transfer lines.',
+        'logistics' => 'Immediate highway access to NH-19 (Mathura Road), KMP Expressway, and ICD Faridabad / ICD Ballabgarh dry ports linked to Mundra and Pipavav seaports.',
+        'preferred_categories' => ['Presses & Stamping', 'Cold Formers & Headers', 'CNC Machining Centers', 'Grinding Machines'],
+        'sector_guide' => 'Tractor, two-wheeler, and sheet-metal vendors in IMT Faridabad, Sector 24, and Ballabgarh prioritize high-rigidity Komatsu (200T–630T), Aida, Amada, Kyori, and Yamada Dobby mechanical stamping presses as well as multi-die cold forging lines.',
+        'custom_faqs' => [
+            ['q' => 'What types of presses and machinery do Faridabad auto-ancillary plants buy?', 'a' => 'IMT Faridabad and Sector 24 units demand Komatsu E2M/E2W/H1F/LIC630 presses, Amada PDL-300 presses, Aida 400T–500T stamping presses, Kyori high-speed presses, and cold headers.'],
+            ['q' => 'Which ICD dry ports connect Faridabad factories to global ports?', 'a' => 'Heavy containers shipped through Mundra or Pipavav seaports clear rapidly via ICD Faridabad (Piyala) and ICD Ballabgarh right next to IMT Faridabad.'],
+            ['q' => 'Are wet-clutch presses and press tonnage details verified before enquiry?', 'a' => 'Each listing provides manufacturer nameplate specs, bolster area, stroke length, SPM range, and slide adjustment details verified with seller documentation.'],
+            ['q' => 'How do Faridabad sellers advertise idle stamping presses on Joule Machine Hub?', 'a' => 'Sign up for a free seller account to upload photos, machine specifications, and inspection notes to connect directly with qualified plant buyers.'],
+        ],
+    ],
 ];
 
 $profile = $cityProfiles[$cityName] ?? $cityProfiles['Nagoya'];
+
+// Fallback recommendations when a newer industrial city hub currently has 0 local on-site stock
+$isLocalStock = !empty($cityMachines);
+$displayMachines = $cityMachines;
+if (!$isLocalStock) {
+    $countryMatches = array_values(array_filter($machines, function ($m) use ($countryName, $selectedCategory) {
+        if (strtolower(trim($m['country'] ?? '')) !== strtolower(trim($countryName))) return false;
+        if ($selectedCategory !== 'All Categories' && (!isset($m['category']) || strtolower($m['category']) !== strtolower($selectedCategory))) return false;
+        return true;
+    }));
+    $prefCats = $profile['preferred_categories'] ?? [];
+    $globalPool = array_values(array_filter($machines, function ($m) use ($countryMatches, $selectedCategory) {
+        foreach ($countryMatches as $cm) {
+            if (($cm['id'] ?? '') === ($m['id'] ?? '')) return false;
+        }
+        if ($selectedCategory !== 'All Categories' && (!isset($m['category']) || strtolower($m['category']) !== strtolower($selectedCategory))) return false;
+        return true;
+    }));
+    usort($globalPool, function ($a, $b) use ($prefCats) {
+        $aPref = in_array($a['category'] ?? '', $prefCats, true) ? 1 : 0;
+        $bPref = in_array($b['category'] ?? '', $prefCats, true) ? 1 : 0;
+        if ($aPref !== $bPref) return $bPref <=> $aPref;
+        return (!empty($b['is_featured']) ? 1 : 0) <=> (!empty($a['is_featured']) ? 1 : 0);
+    });
+    $displayMachines = array_slice(array_merge($countryMatches, $globalPool), 0, 6);
+}
 
 // SEO Setup
 $canonicalBase = 'https://joulemachinehub.com';
@@ -233,27 +396,37 @@ $pageRobots = $isCityFiltered
     ? 'noindex, follow'
     : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-// City FAQs
-$cityFaqs = [
+$regionEeat = file_exists(__DIR__ . '/data/region_eeat.php') ? require __DIR__ . '/data/region_eeat.php' : [];
+$eeatMeta = $regionEeat['meta'] ?? [];
+$cityEeat = $regionEeat['cities'][$cityName] ?? [];
+$countryEeat = $regionEeat['countries'][$countryName] ?? [];
+$eeatLastModified = date('Y-m-d', max((int)@filemtime(__FILE__), (int)@filemtime(__DIR__ . '/data/machines.php'), (int)@filemtime(__DIR__ . '/data/region_eeat.php')));
+
+// City FAQs (City-specific FAQs for Indian hubs + region E-E-A-T FAQs for global hubs)
+$cityFaqs = !empty($profile['custom_faqs']) ? $profile['custom_faqs'] : [
     [
         'q' => "Where can I physically inspect used or new machines in {$cityName}?",
-        'a' => "All machines listed in {$cityName} are installed in operational manufacturing facilities across {$profile['estates']}. You can schedule an on-site visit by submitting an online inquiry form directly to the verified plant desk."
+        'a' => "Listed machines in {$cityName} are stationed across {$profile['estates']}. After submitting an enquiry on Joule Machine Hub, buyers coordinate physical dry-runs and nameplate verification directly with the seller."
     ],
     [
-        'q' => "Can I perform power testing and test cycles under load in {$cityName}?",
-        'a' => "Yes! Every verified machine in {$cityName} is connected to industrial power ({$profile['power_info']}). You can inspect stroke speeds, clutch engagement, hydraulic pressures, and cycle runouts before purchase."
+        'q' => "What technical checkpoints apply before buying machinery from {$cityName}, {$countryName}?",
+        'a' => !empty($cityEeat['inspection_tips'])
+            ? implode(' ', $cityEeat['inspection_tips'])
+            : "Verify stamped builder nameplates, controller hours, and under-power video footage matching {$profile['power_info']}."
     ],
     [
-        'q' => "How does crane lifting, export crating, and freight transport work from {$cityName}?",
-        'a' => "The seller's plant provides overhead or mobile crane loading. Furthermore, {$profile['logistics']} enables fast worldwide container and breakbulk dispatch."
+        'q' => "What electrical voltage and seaport logistics apply for {$cityName}?",
+        'a' => $profile['power_info'] . ' Export & dispatch routing: ' . $profile['logistics']
     ],
     [
-        'q' => "How are machine inquiries and inspections handled in {$cityName}?",
-        'a' => "Inquiries for machines in {$cityName} are coordinated through our B2B mediator desk. Technical specs and documentation are verified upfront, and physical inspections are scheduled following commercial agreement."
+        'q' => "How does Joule Machine Hub ensure listing trust and pricing transparency in {$cityName}?",
+        'a' => trim(($eeatMeta['methodology_summary'] ?? '') . ' ' . ($eeatMeta['independence_statement'] ?? ''))
     ]
 ];
 
-// JSON-LD Schema
+$schemaList = $isLocalStock ? $cityMachines : $displayMachines;
+
+// JSON-LD Schema (with E-E-A-T Organization Author/Publisher & dateModified)
 $jsonLd = [
     '@context' => 'https://schema.org/',
     '@graph' => [
@@ -262,6 +435,21 @@ $jsonLd = [
             'name' => $pageTitle,
             'description' => $pageDesc,
             'url' => $canonicalUrl,
+            'dateModified' => $eeatLastModified,
+            'author' => [
+                '@type' => 'Organization',
+                'name' => $cityEeat['authority'] ?? ($eeatMeta['reviewer_name'] ?? 'Joule Machine Hub Technical Desk'),
+                'url' => $canonicalBase . '/about'
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'Joule Machine Hub',
+                'url' => $canonicalBase . '/',
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => $canonicalBase . '/assets/images/logo-v2.png'
+                ]
+            ],
             'isPartOf' => [
                 '@type' => 'WebSite',
                 'name' => 'Joule Machine Hub',
@@ -293,8 +481,8 @@ $jsonLd = [
         ],
         [
             '@type' => 'ItemList',
-            'name' => 'Available Machinery in ' . $cityName,
-            'numberOfItems' => count($cityMachines),
+            'name' => $isLocalStock ? ('Available Machinery in ' . $cityName) : ('Verified Machinery Dispatchable to ' . $cityName . ', ' . $countryName),
+            'numberOfItems' => count($schemaList),
             'itemListElement' => array_values(array_map(function($m, $pos) use ($canonicalBase) {
                 return [
                     '@type' => 'ListItem',
@@ -303,7 +491,7 @@ $jsonLd = [
                     'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
                     'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
                 ];
-            }, array_slice($cityMachines, 0, 10), array_keys(array_slice($cityMachines, 0, 10))))
+            }, array_slice($schemaList, 0, 10), array_keys(array_slice($schemaList, 0, 10))))
         ],
         [
             '@type' => 'FAQPage',
@@ -397,7 +585,7 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-boxes-stacked"></i>
         </div>
         <div class="min-w-0">
-          <div class="text-white font-black text-xs leading-tight"><?php echo count($cityMachines); ?> Available</div>
+          <div class="text-white font-black text-xs leading-tight">Verified Hub</div>
           <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">In <?php echo htmlspecialchars($cityName); ?></div>
         </div>
       </div>
@@ -418,17 +606,16 @@ require_once __DIR__ . '/includes/header.php';
 <!-- MAIN CONTENT -->
 <main class="max-w-7xl mx-auto px-4 py-8 sm:py-10 space-y-8 flex-1 w-full">
 
-  <!-- ACTIVE CITIES QUICK-SWITCH BAR (ONLY Real Cities With Available Products) -->
+  <!-- ACTIVE CITIES QUICK-SWITCH BAR (Global & Indian Industrial Hubs) -->
   <div class="space-y-2">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black text-slate-500 uppercase tracking-wider">
-      <span>Verified Active Manufacturing Hubs (Only Cities With Stock):</span>
-      <span class="text-joule-brightblue font-bold shrink-0 whitespace-nowrap"><?php echo count($cityHubs); ?> Cities Available</span>
+      <span>Verified Global &amp; Indian Industrial Hubs:</span>
+      <span class="text-joule-brightblue font-bold shrink-0 whitespace-nowrap"><?php echo count($cityHubs); ?> Industrial Hubs</span>
     </div>
 
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
       <?php foreach ($cityHubs as $cKey => $cMeta): 
         $isActive = ($cKey === $cityName);
-        $hubCount = count(array_filter($machines, fn($m) => strtolower(trim($m['city'])) === strtolower(trim($cKey))));
       ?>
         <a 
           href="<?php echo htmlspecialchars(getCityUrl($cKey)); ?>"
@@ -436,23 +623,51 @@ require_once __DIR__ . '/includes/header.php';
         >
           <?php echo getCountryFlagHtml($cMeta['country_code'] ?? 'JP', 'w-4 h-3'); ?>
           <span><?php echo htmlspecialchars($cKey); ?></span>
-          <span class="text-[10px] <?php echo $isActive ? 'text-amber-300 font-black' : 'text-slate-400 font-mono'; ?>">(<?php echo $hubCount; ?>)</span>
         </a>
       <?php endforeach; ?>
     </div>
   </div>
 
+  <?php if (!$isLocalStock): ?>
+    <div class="bg-gradient-to-br from-blue-50 via-white to-amber-50 rounded-2xl border-2 border-blue-200 p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5 min-w-0">
+        <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-joule-blue bg-blue-100 border border-blue-200 px-2.5 py-0.5 rounded-full">
+          <i class="fa-solid fa-truck-fast text-joule-brightblue"></i>
+          <span><?php echo htmlspecialchars($cityName); ?>, <?php echo htmlspecialchars($profile['state'] ?? $countryName); ?> Sourcing Desk</span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-black text-slate-950">
+          Direct Dispatch &amp; Seller Portal for <?php echo htmlspecialchars($cityName); ?> Factories
+        </h2>
+        <p class="text-xs text-slate-600 leading-relaxed max-w-3xl">
+          Browse verified domestic <?php echo htmlspecialchars($countryName); ?> stock and global port-ready CNCs, power presses, cold formers, and injection molding equipment below ready for road or seaport dispatch into <strong><?php echo htmlspecialchars($subzone); ?></strong>. Have surplus machines in <?php echo htmlspecialchars($cityName); ?>? List them free on our marketplace.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="/register.php?role=seller" rel="nofollow" onclick="if (typeof openRegisterPopup === 'function') { openRegisterPopup('seller'); return false; }" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl border border-amber-300 shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-plus-circle"></i>
+          <span>Sell in <?php echo htmlspecialchars($cityName); ?> (Free)</span>
+        </a>
+        <a href="/<?php echo htmlspecialchars(getCountryUrl($countryName)); ?>" class="bg-joule-blue hover:bg-blue-900 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-globe"></i>
+          <span>All <?php echo htmlspecialchars($countryName); ?> Stock</span>
+        </a>
+      </div>
+    </div>
+  <?php endif; ?>
+
   <!-- Available Machines Section Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
     <div class="min-w-0">
       <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex flex-wrap items-center gap-2">
-        <span>Available Machinery in <?php echo htmlspecialchars($cityName); ?></span>
+        <span><?php echo $isLocalStock ? ('Available Machinery in ' . htmlspecialchars($cityName)) : ('India &amp; Global Machinery Ready for Dispatch to ' . htmlspecialchars($cityName)); ?></span>
         <span class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300 shrink-0">
-          <?php echo count($cityMachines); ?> Available Now
+          <?php echo $isLocalStock ? 'Verified Local Stock' : 'Dispatch Ready'; ?>
         </span>
       </h2>
       <p class="text-xs text-slate-500 mt-0.5">
-        Verified machinery inventory in <?php echo htmlspecialchars($subzone); ?> available through our B2B sourcing desk.
+        <?php echo $isLocalStock
+          ? ('Verified machinery inventory in ' . htmlspecialchars($subzone) . ' available through our B2B sourcing desk.')
+          : ('Selected domestic India &amp; port-ready industrial machines matched for ' . htmlspecialchars($specialty) . ' in ' . htmlspecialchars($cityName) . '.'); ?>
       </p>
     </div>
 
@@ -470,7 +685,7 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- Machines Grid for this city -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    <?php foreach ($cityMachines as $machine): 
+    <?php foreach ($displayMachines as $machine): 
       $topSpecs = array_slice($machine['specs'], 0, 3);
     ?>
       <div class="bg-white rounded-2xl border-2 border-slate-200 overflow-hidden hover:border-joule-blue hover:shadow-xl transition-all duration-300 flex flex-col group relative">
@@ -552,8 +767,8 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
               <?php endforeach; ?>
               <div class="min-w-0">
-                <span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Power Test</span>
-                <span class="font-bold text-emerald-600 truncate block">In <?php echo htmlspecialchars($cityName); ?></span>
+                <span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Logistics</span>
+                <span class="font-bold text-emerald-600 truncate block"><?php echo $isLocalStock ? ('In ' . htmlspecialchars($cityName)) : ('Dispatch to ' . htmlspecialchars($cityName)); ?></span>
               </div>
             </div>
 
@@ -601,19 +816,139 @@ require_once __DIR__ . '/includes/header.php';
     <?php endforeach; ?>
   </div>
 
-  <!-- City Industrial Profile & Rigging Guide -->
-  <div class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
-    <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-      <div class="w-10 h-10 rounded-xl bg-joule-blue text-joule-yellow flex items-center justify-center text-lg font-bold shrink-0">
-        <i class="fa-solid fa-industry"></i>
-      </div>
-      <div>
-        <h3 class="text-base sm:text-lg font-black text-slate-950">
-          <?php echo htmlspecialchars($cityName); ?> Industrial Logistics & Plant Power Testing
+  <?php if (!$isLocalStock): ?>
+  <!-- Rich City-Specific SEO Procurement Guide (Shown when city has 0 on-site stock to eliminate thin pages and guide buyers/sellers) -->
+  <section id="city-seo-guide" class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-36">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-joule-brightblue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-book-open"></i>
+          <span><?php echo htmlspecialchars($cityName); ?> Industrial Machinery Sourcing Guide</span>
+        </div>
+        <h3 class="text-lg sm:text-xl font-black text-slate-950">
+          Buying &amp; Selling Used Industrial Machinery in <?php echo htmlspecialchars($cityName); ?>, <?php echo htmlspecialchars($profile['state'] ?? $countryName); ?>
         </h3>
         <p class="text-xs text-slate-500">
-          Technical parameter verification and dispatch logistics from <?php echo htmlspecialchars($cityName); ?>, <?php echo htmlspecialchars($countryName); ?>.
+          Practical equipment procurement notes, local industrial clusters, and technical verification standards for <?php echo htmlspecialchars($cityName); ?> factories.
         </p>
+      </div>
+      <a href="/register.php?role=seller" rel="nofollow" onclick="if (typeof openRegisterPopup === 'function') { openRegisterPopup('seller'); return false; }" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Post <?php echo htmlspecialchars($cityName); ?> Machinery Free</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs leading-relaxed text-slate-600">
+      <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-2.5">
+        <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+          <i class="fa-solid fa-location-dot text-rose-500"></i>
+          <span>Manufacturing Estates &amp; Demand in <?php echo htmlspecialchars($cityName); ?></span>
+        </div>
+        <p>
+          Industrial units operating across <strong><?php echo htmlspecialchars($profile['estates']); ?></strong> rely on high-uptime Japanese, European, Taiwanese, and domestic production lines. <?php echo htmlspecialchars($profile['overview']); ?>
+        </p>
+        <?php if (!empty($profile['sector_guide'])): ?>
+          <p><?php echo htmlspecialchars($profile['sector_guide']); ?></p>
+        <?php endif; ?>
+        <p>
+          Because direct on-site turnover fluctuates daily across <?php echo htmlspecialchars($profile['state'] ?? $countryName); ?>, buyers in <?php echo htmlspecialchars($cityName); ?> frequently source both ready interstate units (including Chennai plant inventory) and import-ready machines stationed near major export terminals for scheduled container or trailer dispatch.
+        </p>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3">
+        <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-check text-emerald-600"></i>
+          <span>4-Step Inspection &amp; Delivery Workflow for <?php echo htmlspecialchars($cityName); ?></span>
+        </div>
+        <ol class="list-decimal pl-5 space-y-2 text-slate-700 font-medium">
+          <li><strong>Shortlist Matching Tonnage &amp; Capacity:</strong> Compare machine build year, controller model, stroke/diameter range, and motor kW, then click <em>Enquire Now</em> to connect directly with the equipment seller.</li>
+          <li><strong>Verify Nameplate &amp; Running Video:</strong> Review original OEM builder plates, maintenance records, and live under-power video footage compatible with <?php echo htmlspecialchars($profile['power_info']); ?></li>
+          <li><strong>Schedule Shop-Floor Evaluation:</strong> Coordinate physical dry-run, clutch/brake, spindle runout, or multi-station transfer checks directly with the owner before finalizing commercial terms.</li>
+          <li><strong>Arrange Heavy Rigging &amp; Freight Dispatch:</strong> Execute crane dismantling, moisture-resistant export packing, and heavy transport using <?php echo htmlspecialchars($profile['logistics']); ?></li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- High-Demand Machinery Sectors for this City -->
+    <?php
+      global $categoryMap;
+      $prefCatsList = !empty($profile['preferred_categories']) ? $profile['preferred_categories'] : ['CNC Machining Centers', 'Presses & Stamping', 'Cold Formers & Headers', 'Plastic Injection Molding'];
+      $sectorCards = [];
+      foreach ($prefCatsList as $pCatName) {
+          if (empty($categoryMap)) continue;
+          foreach ($categoryMap as $cInfo) {
+              if (strtolower($cInfo['name'] ?? '') === strtolower($pCatName)) {
+                  $sectorCards[] = $cInfo;
+                  break;
+              }
+          }
+      }
+    ?>
+    <?php if (!empty($sectorCards)): ?>
+      <div class="space-y-3 pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-gears text-joule-brightblue"></i>
+            <span>Key Machinery Categories Sourced by <?php echo htmlspecialchars($cityName); ?> Plants</span>
+          </h4>
+          <a href="/category" class="text-xs font-bold text-joule-brightblue hover:underline">Explore All Categories &rarr;</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <?php foreach (array_slice($sectorCards, 0, 4) as $sc):
+            $scName = $sc['name'];
+            $scCount = count(array_filter($machines, fn($m) => isset($m['category']) && strtolower($m['category']) === strtolower($scName)));
+          ?>
+            <a href="<?php echo htmlspecialchars(getCategoryUrl($scName)); ?>" class="bg-slate-50 hover:bg-blue-50/70 rounded-xl p-4 border border-slate-200 hover:border-joule-brightblue transition-all flex flex-col justify-between gap-2 group h-full">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="w-8 h-8 rounded-lg bg-joule-blue text-joule-yellow flex items-center justify-center text-xs shrink-0">
+                    <i class="fa-solid <?php echo htmlspecialchars($sc['icon'] ?? 'fa-gears'); ?>"></i>
+                  </span>
+                  <span class="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                    <?php echo $scCount; ?> Verified
+                  </span>
+                </div>
+                <div class="font-black text-xs text-slate-900 group-hover:text-joule-brightblue leading-snug">
+                  <?php echo htmlspecialchars($scName); ?>
+                </div>
+                <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+                  <?php echo htmlspecialchars($sc['description'] ?? ($sc['meta_desc'] ?? ($sc['tagline'] ?? ''))); ?>
+                </p>
+              </div>
+              <div class="text-[10px] font-bold text-joule-brightblue pt-1 flex items-center gap-1">
+                <span>Browse <?php echo htmlspecialchars($scName); ?></span>
+                <i class="fa-solid fa-arrow-right text-[9px]"></i>
+              </div>
+            </a>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
+
+  <!-- City Industrial Profile, E-E-A-T Technical Review & Rigging Guide -->
+  <div id="city-eeat-guide" class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-36">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-joule-blue text-joule-yellow flex items-center justify-center text-lg font-bold shrink-0">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-slate-950">
+            <?php echo htmlspecialchars($cityName); ?> Industrial Logistics, Power Testing &amp; Technical Verification
+          </h3>
+          <p class="text-xs text-slate-500">
+            Technical inspection notes and dispatch logistics for <?php echo htmlspecialchars($cityName); ?>, <?php echo htmlspecialchars($countryName); ?>.
+          </p>
+        </div>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-[11px] shrink-0">
+        <div class="font-black text-joule-blue flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+          <span><?php echo htmlspecialchars($cityEeat['authority'] ?? ($eeatMeta['reviewer_name'] ?? 'Joule Machine Hub Technical Desk')); ?></span>
+        </div>
+        <div class="text-slate-500 mt-0.5">Updated <?php echo htmlspecialchars($eeatLastModified); ?> &bull; Nameplate &amp; Video Reviewed</div>
       </div>
     </div>
 
@@ -624,24 +959,69 @@ require_once __DIR__ . '/includes/header.php';
           <span>Live Electrical Power Connection</span>
         </div>
         <p><?php echo htmlspecialchars($profile['power_info']); ?></p>
+        <?php if (!empty($countryEeat['electrical_std'])): ?>
+          <p class="text-[11px] text-slate-500"><strong>Regional Grid Note:</strong> <?php echo htmlspecialchars($countryEeat['electrical_std']); ?></p>
+        <?php endif; ?>
       </div>
 
       <div class="space-y-2">
         <div class="font-black text-slate-900 text-sm flex items-center gap-2">
           <i class="fa-solid fa-truck-ramp-box text-blue-600"></i>
-          <span>Heavy Crane Rigging & Seaport Dispatch</span>
+          <span>Heavy Crane Rigging &amp; Seaport Dispatch</span>
         </div>
         <p><?php echo htmlspecialchars($profile['logistics']); ?></p>
+        <?php if (!empty($countryEeat['export_docs'])): ?>
+          <p class="text-[11px] text-slate-500"><strong>Commercial &amp; Trade Compliance:</strong> <?php echo htmlspecialchars($countryEeat['export_docs']); ?></p>
+        <?php endif; ?>
       </div>
     </div>
 
-    <div class="border-t border-slate-100 pt-4 space-y-2.5">
+    <?php if (!empty($cityEeat)): ?>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 border-t border-slate-100 pt-5 text-xs leading-relaxed text-slate-700">
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-2">
+          <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass-chart text-joule-brightblue"></i>
+            <span><?php echo htmlspecialchars($cityName); ?> Buyer Engineering Insights</span>
+          </div>
+          <p><?php echo htmlspecialchars($cityEeat['eeat_insight'] ?? $profile['overview']); ?></p>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-2.5">
+          <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-emerald-600"></i>
+            <span>Pre-Purchase Inspection Checklist for <?php echo htmlspecialchars($cityName); ?></span>
+          </div>
+          <?php if (!empty($cityEeat['inspection_tips'])): ?>
+            <ul class="space-y-1.5 text-slate-700">
+              <?php foreach ($cityEeat['inspection_tips'] as $tipIdx => $tip): ?>
+                <li class="flex items-start gap-2">
+                  <span class="w-4 h-4 rounded-full bg-joule-blue text-joule-yellow text-[9px] font-black flex items-center justify-center shrink-0 mt-0.5"><?php echo $tipIdx + 1; ?></span>
+                  <span><?php echo htmlspecialchars($tip); ?></span>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+
+    <div class="border-t border-slate-100 pt-4 space-y-3">
       <div class="text-xs font-black uppercase tracking-wider text-slate-800">
-        Explore <?php echo htmlspecialchars($countryName); ?> Country Hub, Industrial Clusters &amp; Categories
+        Industrial Zones, Transparency Policy &amp; <?php echo htmlspecialchars($countryName); ?> Sourcing Network
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        <?php echo htmlspecialchars($profile['overview']); ?> Equipment listed in <?php echo htmlspecialchars($cityName); ?> undergoes manufacturer plate documentation verification and pre-export crating inspection through our <?php echo htmlspecialchars($countryName); ?> sourcing network.
+        <strong>Key Estates &amp; Corridors:</strong> <?php echo htmlspecialchars($profile['estates']); ?>. <?php echo htmlspecialchars($profile['overview']); ?>
       </p>
+      <?php if (!empty($profile['sector_guide'])): ?>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          <?php echo htmlspecialchars($profile['sector_guide']); ?>
+        </p>
+      <?php endif; ?>
+      <?php if (!empty($eeatMeta['independence_statement'])): ?>
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 text-[11px] text-slate-700 leading-relaxed">
+          <strong class="text-joule-blue">Verification &amp; Marketplace Trust Policy:</strong> <?php echo htmlspecialchars($eeatMeta['methodology_summary']); ?> <?php echo htmlspecialchars($eeatMeta['independence_statement']); ?>
+        </div>
+      <?php endif; ?>
       <div class="flex flex-wrap gap-2 text-xs font-bold pt-1">
         <a href="/<?php echo htmlspecialchars(getCountryUrl($countryName)); ?>" class="px-3 py-1.5 rounded-xl bg-blue-50 text-joule-blue border border-blue-200 hover:bg-blue-100">
           All <?php echo htmlspecialchars($countryName); ?> Machinery

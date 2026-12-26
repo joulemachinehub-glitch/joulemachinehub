@@ -1,7 +1,9 @@
 User-agent: *
 Allow: /
+Allow: /assets/
 Allow: /product/
 Allow: /category/
+Allow: /category
 Allow: /manufacturer/
 Allow: /blog/
 Allow: /blog
@@ -10,9 +12,15 @@ Allow: /city/
 Allow: /collections/
 Allow: /sitemap.php
 Allow: /sitemap.xml
+Allow: /product-sitemap.xml
+Allow: /category-sitemap.xml
+Allow: /city-sitemap.xml
+Allow: /country-sitemap.xml
+Allow: /manufacturer-sitemap.xml
+Allow: /blog-sitemap.xml
+Allow: /page-sitemap.xml
 Allow: /sitemap
 Allow: /about
-Disallow: /index.php
 Disallow: /*?brand=
 Disallow: /*?price=
 Disallow: /*?category=
@@ -45,6 +53,10 @@ Disallow: /thank-you
 Disallow: /thank-you.php
 Disallow: /logout
 Disallow: /logout.php
+Disallow: /clear-cache
+Disallow: /clear-cache.php
+Disallow: /deploy
+Disallow: /deploy.php
 Disallow: /api/
 
 Sitemap: https://joulemachinehub.com/sitemap.xml

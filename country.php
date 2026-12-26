@@ -79,7 +79,12 @@ $pageRobots = $isCountryFiltered
     ? 'noindex, follow'
     : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-$countryFaqs = [
+$regionEeat = file_exists(__DIR__ . '/data/region_eeat.php') ? require __DIR__ . '/data/region_eeat.php' : [];
+$eeatMeta = $regionEeat['meta'] ?? [];
+$countryEeat = $regionEeat['countries'][$currentHub['name']] ?? [];
+$eeatLastModified = date('Y-m-d', max((int)@filemtime(__FILE__), (int)@filemtime(__DIR__ . '/data/machines.php'), (int)@filemtime(__DIR__ . '/data/region_eeat.php')));
+
+$countryFaqs = !empty($countryEeat['custom_faqs']) ? $countryEeat['custom_faqs'] : [
     [
         'q' => "How can I inspect a machine listed in " . $currentHub['name'] . "?",
         'a' => "Once an enquiry is submitted, you can request operating videos, maintenance records, and coordinate on-site physical inspection directly with the listing seller in " . $currentHub['name'] . "."
@@ -102,7 +107,7 @@ $countryFaqs = [
     ]
 ];
 
-// JSON-LD Breadcrumbs, CollectionPage, ItemList and FAQPage Schema
+// JSON-LD Breadcrumbs, CollectionPage (E-E-A-T metadata), ItemList and FAQPage Schema
 $jsonLd = [
     '@context' => 'https://schema.org/',
     '@graph' => [
@@ -111,6 +116,21 @@ $jsonLd = [
             'name' => $pageTitle,
             'description' => $pageDesc,
             'url' => $canonicalUrl,
+            'dateModified' => $eeatLastModified,
+            'author' => [
+                '@type' => 'Organization',
+                'name' => $countryEeat['authority_role'] ?? ($eeatMeta['reviewer_name'] ?? 'Joule Machine Hub Technical Desk'),
+                'url' => $canonicalBase . '/about'
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'Joule Machine Hub',
+                'url' => $canonicalBase . '/',
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => $canonicalBase . '/assets/images/logo-v2.png'
+                ]
+            ],
             'isPartOf' => [
                 '@type' => 'WebSite',
                 'name' => 'Joule Machine Hub',
@@ -324,30 +344,70 @@ require_once __DIR__ . '/includes/header.php';
       <?php endif; ?>
     </div>
 
-    <!-- Visual City Grid with User-Provided Landmark Place Images -->
+    <!-- Visual City Grid with City-Identifying Landmark Images -->
+    <?php
+      $cityLandmarkLabels = [
+        'Coimbatore'   => 'Marudhamalai & Western Ghats',
+        'Mumbai'       => 'Gateway of India & Marine Drive',
+        'Rajkot'       => 'Jubilee Garden Clock Tower',
+        'Faridabad'    => 'Surajkund Amphitheater & NCR',
+        'Osaka'        => 'Osaka Castle & Kansai Port',
+        'Tokyo'        => 'Tokyo Tower & Mt. Fuji Skyline',
+        'Yokohama'     => 'Minato Mirai Harbor & Bay',
+        'Okayama'      => 'Okayama Crow Castle & Garden',
+        'Ishikawa'     => 'Kenroku-en & Kanazawa Castle',
+        'Aichi'        => 'Inuyama Castle & Kiso River',
+        'Kyoto'        => 'Yasaka Pagoda & Higashiyama',
+        'Shijiazhuang' => 'Zhaozhou Ancient Stone Bridge',
+        'Kaohsiung'    => 'Dragon & Tiger Pagodas Harbor',
+        'Taichung'     => 'National Taichung Theater',
+        'Incheon'      => 'Incheon Grand Cable Bridge',
+        'Düsseldorf'   => 'Rheinturm & MedienHafen',
+        'Mulfingen'    => 'Jagst Valley Hohenlohe Hills',
+        'Moutier'      => 'Swiss Jura Gorge & Valley',
+        'Como'         => 'Lake Como & Duomo Cathedral',
+      ];
+    ?>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
       <?php foreach ($currentHub['cities'] as $city): 
         $isCityActive = strtolower($selectedCity) === strtolower($city['name']);
-        $cityMachinesCount = count(array_filter($machines, function($m) use ($city) {
-            return isset($m['city']) && strtolower(trim($m['city'])) === strtolower(trim($city['name']));
-        }));
+        $hasCityLandmarkImg = str_contains((string)($city['image'] ?? ''), '/assets/images/cities/');
+        $landmarkHint = $cityLandmarkLabels[$city['name']] ?? ($city['subzone'] ?? $currentHub['name']);
       ?>
         <a 
           href="<?php echo htmlspecialchars(getCityUrl($city['name'])); ?>" 
           class="bg-white p-2.5 sm:p-3.5 rounded-2xl border-2 <?php echo $isCityActive ? 'border-joule-blue ring-4 ring-blue-100 shadow-xl' : 'border-slate-200 hover:border-joule-brightblue hover:shadow-xl'; ?> transition-all group flex flex-col justify-between overflow-hidden"
         >
           <div>
-            <!-- Landmark Place Image -->
-            <div class="w-full aspect-[4/3] bg-amber-50/40 rounded-xl overflow-hidden mb-2.5 border border-amber-100 flex items-center justify-center p-1 group-hover:scale-105 transition-transform duration-300">
-              <img 
-                src="<?php echo htmlspecialchars('/' . ltrim($city['image'], '/')); ?>" 
-                alt="<?php echo htmlspecialchars($city['name']); ?> Landmark" 
-                class="w-full h-full object-contain"
-                width="480"
-                height="360"
-                loading="lazy"
-                decoding="async"
-              >
+            <!-- City-Identifying Landmark Thumbnail -->
+            <div class="w-full aspect-[4/3] rounded-xl overflow-hidden mb-2.5 border border-slate-200 bg-slate-900 flex items-center justify-center relative">
+              <?php if ($hasCityLandmarkImg): ?>
+                <img 
+                  src="<?php echo htmlspecialchars('/' . ltrim($city['image'], '/')); ?>" 
+                  alt="<?php echo htmlspecialchars($city['name'] . ', ' . $currentHub['name'] . ' Landmark'); ?>" 
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  width="480"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
+                >
+              <?php else: ?>
+                <div class="w-full h-full bg-gradient-to-br from-[#071626] via-[#0B2545] to-[#133362] p-3 flex flex-col items-center justify-center text-center gap-1.5 group-hover:scale-105 transition-transform duration-300">
+                  <div class="flex items-center gap-1.5">
+                    <?php echo getCountryFlagHtml($currentHub['code'] ?? 'JP', 'w-5 h-3.5'); ?>
+                    <span class="text-[9px] font-black uppercase tracking-wider text-amber-300"><?php echo htmlspecialchars($currentHub['code'] ?? ''); ?></span>
+                  </div>
+                  <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 text-joule-yellow flex items-center justify-center text-base">
+                    <i class="fa-solid fa-landmark"></i>
+                  </div>
+                  <div class="font-black text-white text-xs sm:text-sm leading-tight truncate max-w-full">
+                    <?php echo htmlspecialchars($city['name']); ?>
+                  </div>
+                  <div class="text-[9px] font-semibold text-blue-200 leading-tight line-clamp-2">
+                    <?php echo htmlspecialchars($landmarkHint); ?>
+                  </div>
+                </div>
+              <?php endif; ?>
             </div>
 
             <!-- City Title & Tag -->
@@ -369,11 +429,11 @@ require_once __DIR__ . '/includes/header.php';
             </p>
           </div>
 
-          <!-- Bottom Live Status & Direct Arrow -->
+          <!-- Bottom Hub Link & Direct Arrow -->
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
             <span class="font-black text-emerald-700 flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span><?php echo $cityMachinesCount; ?> Machines Live</span>
+              <span>Explore Hub</span>
             </span>
             <span class="text-slate-400 group-hover:text-joule-brightblue group-hover:translate-x-1 transition-all">
               <i class="fa-solid fa-arrow-right"></i>
@@ -588,64 +648,98 @@ require_once __DIR__ . '/includes/header.php';
 
   </section>
 
-  <!-- 3. SEO-OPTIMIZED COUNTRY LOCATION GUIDE (User Requested) -->
-  <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-8">
-    <div>
-      <div class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-joule-brightblue bg-blue-100/80 border border-blue-200 px-3 py-1 rounded-full mb-1">
-        <i class="fa-solid fa-earth-americas"></i>
-        <span>Manufacturing Industry Overview</span>
+  <!-- 3. E-E-A-T COUNTRY ENGINEERING, INSPECTION & MARKETPLACE TRANSPARENCY GUIDE -->
+  <section id="country-eeat-guide" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-6">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-joule-brightblue bg-blue-100/80 border border-blue-200 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-earth-americas"></i>
+          <span><?php echo htmlspecialchars($currentHub['name']); ?> Industrial Sourcing &amp; Inspection Guide</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-950">
+          Buying Used &amp; New Industrial Machinery in <?php echo htmlspecialchars($currentHub['name']); ?>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+          <?php echo htmlspecialchars($currentHub['description']); ?>
+        </p>
       </div>
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-950">
-        Buying Used &amp; New Industrial Machinery in <?php echo htmlspecialchars($currentHub['name']); ?>
-      </h2>
-      <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-        Essential guide for equipment buyers looking to inspect, acquire, and transport verified CNC machining centers, lathes, moulding machines, and heavy fabrication machinery across <?php echo htmlspecialchars($currentHub['name']); ?>.
-      </p>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-xs shrink-0 space-y-1 w-full lg:w-72">
+        <div class="font-black text-joule-blue flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+          <span>Technical Desk Review</span>
+        </div>
+        <div class="font-bold text-slate-800"><?php echo htmlspecialchars($countryEeat['authority_role'] ?? ($eeatMeta['reviewer_name'] ?? 'Joule Machine Hub Technical Desk')); ?></div>
+        <div class="text-[11px] text-slate-500">Updated <?php echo htmlspecialchars($eeatLastModified); ?> &bull; Stamped Nameplate Protocol</div>
+      </div>
     </div>
 
-    <!-- Country Pillars -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+    <!-- Expertise & Authoritativeness Matrix: Clusters, Power Grid & Documentation -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2 h-full">
         <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg font-bold">
           <i class="fa-solid fa-city"></i>
         </div>
-        <h3 class="font-black text-slate-900 text-sm"><?php echo count($currentHub['cities']); ?> Key Manufacturing Clusters</h3>
+        <h3 class="font-black text-slate-900 text-sm"><?php echo count($currentHub['cities']); ?> Verified Regional Clusters</h3>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Surplus and new machinery is located in established industrial zones across <?php echo htmlspecialchars($currentHub['tagline']); ?> with direct factory owner and supplier access.
+          Direct sourcing across <strong><?php echo htmlspecialchars($currentHub['name']); ?></strong> hubs specializing in <?php echo htmlspecialchars($currentHub['tagline']); ?>. Click any city card above to view cluster power feeds and seaport dispatch options.
         </p>
       </div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2 h-full">
         <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold">
-          <i class="fa-solid fa-clipboard-check"></i>
+          <i class="fa-solid fa-plug-circle-bolt"></i>
         </div>
-        <h3 class="font-black text-slate-900 text-sm">Direct Factory Floor Equipment Inspection</h3>
+        <h3 class="font-black text-slate-900 text-sm">Electrical Power &amp; Grid Compatibility</h3>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Every machine is located in verified industrial plants. Buyers and technical inspectors can perform physical checks, nameplate verification, and review maintenance logs before purchase.
+          <?php echo htmlspecialchars($countryEeat['electrical_std'] ?? 'Verify motor voltage and frequency on original OEM cabinet nameplates before transformer sizing.'); ?>
         </p>
       </div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2 h-full">
         <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold">
-          <i class="fa-solid fa-truck-ramp-box"></i>
+          <i class="fa-solid fa-file-contract"></i>
         </div>
-        <h3 class="font-black text-slate-900 text-sm">Domestic & Global Transport</h3>
+        <h3 class="font-black text-slate-900 text-sm">Nameplate &amp; Commercial Documentation</h3>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Overhead crane loading, multi-axle low-bed trailer logistics, sea-worthy wooden crating, and export container packing assistance available.
+          <?php echo htmlspecialchars($countryEeat['export_docs'] ?? 'Stamped OEM builder plates, commercial invoices, and coordinated heavy container or trailer dispatch.'); ?>
         </p>
       </div>
     </div>
 
-    <div class="prose max-w-none text-xs sm:text-sm text-slate-700 space-y-4 leading-relaxed border-t border-slate-100 pt-6">
-      <h3 class="text-base sm:text-lg font-black text-slate-950">
-        Industrial Manufacturing Ecosystem in <?php echo htmlspecialchars($currentHub['name']); ?>
-      </h3>
-      <p>
-        <?php echo htmlspecialchars($currentHub['description']); ?>
-      </p>
-      <p>
-        Whether you are expanding workshop capacity, upgrading to high-speed multi-axis CNC centers, or securing heavy plant utilities, sourcing pre-owned or new machines in <strong><?php echo htmlspecialchars($currentHub['name']); ?></strong> through Joule Machine Hub provides verified equipment listings with authentic maintenance records through our dedicated B2B mediator desk.
-      </p>
+    <!-- Experience & Technical Deep Dive -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 border-t border-slate-100 pt-6">
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-black text-slate-950 flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-check text-emerald-600"></i>
+          <span>First-Hand Shop-Floor Verification in <?php echo htmlspecialchars($currentHub['name']); ?></span>
+        </h3>
+        <?php if (!empty($countryEeat['experience_checks'])): ?>
+          <ul class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+            <?php foreach ($countryEeat['experience_checks'] as $chkIdx => $chkText): ?>
+              <li class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-joule-blue text-joule-yellow text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5"><?php echo $chkIdx + 1; ?></span>
+                <span><?php echo htmlspecialchars($chkText); ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-base sm:text-lg font-black text-slate-950 flex items-center gap-2">
+          <i class="fa-solid fa-industry text-joule-brightblue"></i>
+          <span><?php echo htmlspecialchars($currentHub['name']); ?> Manufacturing &amp; Import Ecosystem</span>
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <?php echo htmlspecialchars($countryEeat['ecosystem_deep_dive'] ?? $currentHub['description']); ?>
+        </p>
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 text-[11px] text-slate-700 leading-relaxed space-y-1">
+          <div class="font-black text-joule-blue uppercase tracking-wider text-[10px]">
+            Trustworthiness &amp; Marketplace Transparency Disclosure
+          </div>
+          <p><?php echo htmlspecialchars($eeatMeta['methodology_summary'] ?? ''); ?> <?php echo htmlspecialchars($eeatMeta['independence_statement'] ?? ''); ?></p>
+        </div>
+      </div>
     </div>
   </section>
 
