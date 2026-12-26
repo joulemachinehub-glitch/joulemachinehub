@@ -681,7 +681,7 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
                 'publisher' => ['@id' => $base . '/#organization'],
                 'potentialAction' => [
                     '@type' => 'SearchAction',
-                    'target' => $base . '/?search={search_term_string}#catalog',
+                    'target' => $base . '/?search={search_term_string}',
                     'query-input' => 'required name=search_term_string'
                 ]
             ]
@@ -710,7 +710,7 @@ if (!function_exists('getJmhMarketplaceServiceNode')) {
             ],
             'availableChannel' => [
                 '@type' => 'ServiceChannel',
-                'serviceUrl' => $base . '/#catalog'
+                'serviceUrl' => $base . '/'
             ]
         ];
     }

@@ -197,7 +197,7 @@ require_once __DIR__ . '/includes/header.php';
       <span>Home</span>
     </a>
     <span class="text-slate-300">/</span>
-    <a href="/#catalog" class="hover:text-joule-brightblue font-medium">Categories</a>
+    <a href="/category" class="hover:text-joule-brightblue font-medium">Categories</a>
     <span class="text-slate-300">/</span>
     <span class="text-slate-900 font-black flex items-center gap-1.5">
       <i class="fa-solid <?php echo htmlspecialchars($categoryInfo['icon']); ?> text-joule-brightblue"></i>
@@ -653,7 +653,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="text-slate-600 text-[11px] mt-0.5">Browse verified machine listings and click Enquire Now on the unit you need to connect directly with its seller.</div>
         </div>
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
-          <a href="/#catalog" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
+          <a href="/" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
             <i class="fa-solid fa-boxes-stacked"></i>
             <span>Browse All Machines</span>
           </a>

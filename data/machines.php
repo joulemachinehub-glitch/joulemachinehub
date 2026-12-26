@@ -4657,6 +4657,17 @@ function getCountryUrl($country) {
     return 'country/' . $slug;
 }
 
+function getManufacturerUrl($brandName) {
+    $b = strtolower(trim((string)$brandName));
+    foreach (['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'] as $knownSlug) {
+        if ($b !== '' && str_contains($b, $knownSlug)) {
+            return 'manufacturer/' . $knownSlug;
+        }
+    }
+    $slug = trim((string)preg_replace('/[^a-zA-Z0-9]+/', '-', $b), '-');
+    return 'manufacturer/' . ($slug !== '' ? $slug : 'komatsu');
+}
+
 function getCityUrl($city) {
     $c = trim($city);
     $c = str_replace(

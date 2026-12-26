@@ -175,15 +175,15 @@ require_once __DIR__ . '/includes/header.php';
 
           <!-- Action Links (2 buttons in a row on mobile, flex on desktop) -->
           <div class="pt-3 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 max-w-xl sm:max-w-none jmh-mobile-grid-2">
-            <a href="#how-it-works" class="col-span-2 span-full w-full sm:w-auto px-4 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.02] min-h-[46px]">
+            <button type="button" onclick="document.getElementById('how-it-works')?.scrollIntoView({behavior:'smooth'});" class="col-span-2 span-full w-full sm:w-auto px-4 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.02] min-h-[46px] cursor-pointer">
               <i class="fa-solid fa-diagram-project text-xs sm:text-sm shrink-0"></i>
               <span>See How It Works (5 Steps)</span>
-            </a>
+            </button>
             <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px] hover:scale-105">
               <i class="fa-solid fa-store text-amber-400 text-xs shrink-0"></i>
               <span class="leading-tight">Become a Verified Seller</span>
             </a>
-            <a href="/#catalog" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px] hover:scale-105">
+            <a href="/" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px] hover:scale-105">
               <i class="fa-solid fa-boxes-stacked text-amber-400 text-xs shrink-0"></i>
               <span class="leading-tight">Explore Machinery</span>
             </a>
@@ -316,7 +316,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </a>
 
-          <a href="/#catalog" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+          <a href="/" class="bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">4</div>
             <div class="min-w-0">
               <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Buyer Enquiry</div>
@@ -324,13 +324,13 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </a>
 
-          <a href="#who-we-serve" class="sm:col-span-2 bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors">
+          <button type="button" onclick="document.getElementById('who-we-serve')?.scrollIntoView({behavior:'smooth'});" class="w-full text-left sm:col-span-2 bg-white text-slate-900 rounded-2xl p-4 border-2 border-amber-400/60 shadow-lg flex items-start gap-3 hover:border-amber-400 transition-colors cursor-pointer">
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-sm shrink-0">5</div>
             <div class="min-w-0">
               <div class="text-xs font-black text-[#071d38] uppercase tracking-tight">Direct Connection</div>
               <p class="text-xs text-slate-600 leading-snug mt-0.5">We share buyer leads with seller. Both parties discuss details and finalize transaction.</p>
             </div>
-          </a>
+          </button>
         </div>
       </div>
 
@@ -515,7 +515,7 @@ require_once __DIR__ . '/includes/header.php';
         </a>
 
         <!-- CARD 4: BUYER ENQUIRY -->
-        <a href="/#catalog" 
+        <a href="/" 
            title="Step 4: Buyer Enquiry - Browse Catalog & Submit RFQs"
            class="absolute z-20 bg-gradient-to-b from-white to-slate-50 text-slate-900 rounded-3xl p-3.5 shadow-[0_16px_32px_-4px_rgba(0,0,0,0.5)] border border-slate-200/80 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/60 hover:-translate-y-1 transition-all duration-300 block group"
            style="left: 36.3%; top: 69.6%; width: 27.3%; min-height: 115px;">
@@ -538,9 +538,10 @@ require_once __DIR__ . '/includes/header.php';
         </a>
 
         <!-- CARD 5: DIRECT CONNECTION -->
-        <a href="#who-we-serve" 
+        <button type="button"
+           onclick="document.getElementById('who-we-serve')?.scrollIntoView({behavior:'smooth'});"
            title="Step 5: Direct Connection - Direct Buyer-Seller Deal Execution"
-           class="absolute z-20 bg-gradient-to-b from-white to-slate-50 text-slate-900 rounded-3xl p-3.5 shadow-[0_16px_32px_-4px_rgba(0,0,0,0.5)] border border-slate-200/80 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/60 hover:-translate-y-1 transition-all duration-300 block group"
+           class="text-left cursor-pointer absolute z-20 bg-gradient-to-b from-white to-slate-50 text-slate-900 rounded-3xl p-3.5 shadow-[0_16px_32px_-4px_rgba(0,0,0,0.5)] border border-slate-200/80 hover:border-amber-400 hover:ring-2 hover:ring-amber-400/60 hover:-translate-y-1 transition-all duration-300 block group"
            style="left: 11.1%; top: 47.6%; width: 22.5%; min-height: 115px;">
           <div class="flex items-center gap-2 mb-1.5">
             <div class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-md shrink-0">
@@ -558,7 +559,7 @@ require_once __DIR__ . '/includes/header.php';
               We share buyer leads with seller. Both parties discuss details and finalize transaction.
             </p>
           </div>
-        </a>
+        </button>
 
         <!-- FLANKING MACHINERY ON FLOOR -->
         <!-- Left Flank: CNC Machine + Yellow Forklift -->
@@ -612,7 +613,7 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-store text-xs shrink-0"></i>
           <span class="leading-tight">Register as Seller</span>
         </a>
-        <a href="/#catalog" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 hover:scale-105 min-h-[46px]">
+        <a href="/" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 hover:scale-105 min-h-[46px]">
           <i class="fa-solid fa-boxes-stacked text-amber-400 text-xs shrink-0"></i>
           <span class="leading-tight">Explore Machinery</span>
         </a>
@@ -620,10 +621,10 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-shapes text-emerald-400 text-xs shrink-0"></i>
           <span class="leading-tight">Browse Categories</span>
         </a>
-        <a href="#who-we-serve" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-blue-400/30 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 hover:scale-105 min-h-[46px]">
+        <button type="button" onclick="document.getElementById('who-we-serve')?.scrollIntoView({behavior:'smooth'});" class="col-span-1 col-1 w-full sm:w-auto px-2.5 sm:px-6 py-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-blue-400/30 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 hover:scale-105 min-h-[46px] cursor-pointer">
           <i class="fa-solid fa-users text-amber-400 text-xs shrink-0"></i>
           <span class="leading-tight">Who We Serve</span>
-        </a>
+        </button>
       </div>
 
     </div>
@@ -783,7 +784,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
 
           <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-center">
-            <a href="/#catalog" class="text-xs font-black text-white bg-[#051833] hover:bg-slate-800 px-5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
+            <a href="/" class="text-xs font-black text-white bg-[#051833] hover:bg-slate-800 px-5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
               <i class="fa-solid fa-magnifying-glass text-amber-400"></i>
               <span>Browse 5,000+ Machinery Listings</span>
             </a>
@@ -1057,7 +1058,7 @@ require_once __DIR__ . '/includes/header.php';
       </p>
 
       <div class="pt-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-4 max-w-xl sm:max-w-none mx-auto jmh-mobile-grid-2">
-        <a href="/#catalog" class="col-span-2 span-full w-full sm:w-auto px-4 sm:px-7 py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-400/25 transition-all hover:scale-105 flex items-center justify-center text-center gap-2 min-h-[46px]">
+        <a href="/" class="col-span-2 span-full w-full sm:w-auto px-4 sm:px-7 py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-400/25 transition-all hover:scale-105 flex items-center justify-center text-center gap-2 min-h-[46px]">
           <i class="fa-solid fa-boxes-stacked text-xs sm:text-sm shrink-0"></i>
           <span>Explore Machinery</span>
         </a>

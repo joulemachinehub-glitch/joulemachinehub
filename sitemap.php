@@ -132,7 +132,7 @@ arsort($uniqueBrands);
       </div>
 
       <div class="flex items-center gap-2">
-        <a href="/#catalog" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
+        <a href="/" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition-all cursor-pointer">
           <i class="fa-solid fa-boxes-stacked"></i>
           <span>Browse &amp; Enquire Machines</span>
         </a>
@@ -153,42 +153,42 @@ arsort($uniqueBrands);
       ];
     ?>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2">
-      <a href="#catalog-directory" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
+      <button type="button" onclick="document.getElementById('catalog-directory')?.scrollIntoView({behavior:'smooth'});" class="w-full text-left bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group cursor-pointer">
         <span class="min-w-0">
           <span class="block text-base font-black text-joule-blue leading-none"><?php echo count($machines); ?></span>
           <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">Machines</span>
         </span>
         <i class="fa-solid fa-boxes-stacked text-sm text-emerald-600 shrink-0"></i>
-      </a>
-      <a href="#collections" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
+      </button>
+      <a href="/category" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
         <span class="min-w-0">
           <span class="block text-base font-black text-joule-blue leading-none"><?php echo count($categories); ?></span>
           <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">Categories</span>
         </span>
         <i class="fa-solid fa-gears text-sm text-joule-brightblue shrink-0"></i>
       </a>
-      <a href="#country-hubs" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
+      <button type="button" onclick="document.getElementById('country-hubs')?.scrollIntoView({behavior:'smooth'});" class="w-full text-left bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group cursor-pointer">
         <span class="min-w-0">
           <span class="block text-base font-black text-joule-blue leading-none"><?php echo count($countryHubs); ?></span>
           <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">Countries</span>
         </span>
         <i class="fa-solid fa-earth-americas text-sm text-blue-600 shrink-0"></i>
-      </a>
-      <a href="#city-hubs" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
+      </button>
+      <button type="button" onclick="document.getElementById('city-hubs')?.scrollIntoView({behavior:'smooth'});" class="w-full text-left bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group cursor-pointer">
         <span class="min-w-0">
           <span class="block text-base font-black text-joule-blue leading-none"><?php echo count($cityHubs); ?></span>
           <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">City Hubs</span>
         </span>
         <i class="fa-solid fa-city text-sm text-indigo-600 shrink-0"></i>
-      </a>
-      <a href="#manufacturers" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
+      </button>
+      <button type="button" onclick="document.getElementById('manufacturers')?.scrollIntoView({behavior:'smooth'});" class="w-full text-left bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group cursor-pointer">
         <span class="min-w-0">
           <span class="block text-base font-black text-joule-blue leading-none">5</span>
           <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">OEM Hubs</span>
         </span>
         <i class="fa-solid fa-industry text-sm text-amber-500 shrink-0"></i>
-      </a>
-      <a href="#blog-guides" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
+      </button>
+      <a href="/blog" class="bg-white border border-slate-200 hover:border-joule-brightblue rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition-all shadow-2xs group">
         <span class="min-w-0">
           <span class="block text-base font-black text-joule-blue leading-none"><?php echo count($articles ?? []); ?></span>
           <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-1">Guides</span>
@@ -216,7 +216,7 @@ arsort($uniqueBrands);
             </a>
           </li>
           <li>
-            <a href="/#catalog" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
+            <a href="/" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
               <span class="min-w-0">Browse All Machinery (<?php echo count($machines); ?> Units)</span>
               <span class="text-[10px] bg-blue-100 text-blue-900 font-bold px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">Catalog</span>
             </a>
@@ -240,9 +240,9 @@ arsort($uniqueBrands);
             </a>
           </li>
           <li>
-            <a href="/#faqs" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
-              <span class="min-w-0">Buyer &amp; Seller FAQ Guide</span>
-              <span class="text-[10px] text-slate-400 shrink-0 whitespace-nowrap">6 Questions</span>
+            <a href="/about" class="hover:text-joule-brightblue flex items-center justify-between gap-2">
+              <span class="min-w-0">Buyer &amp; Seller Guide &amp; Terms</span>
+              <span class="text-[10px] text-slate-400 shrink-0 whitespace-nowrap">Overview</span>
             </a>
           </li>
         </ul>
@@ -268,7 +268,7 @@ arsort($uniqueBrands);
             </button>
           </li>
           <li>
-            <a href="/#catalog" class="w-full text-left hover:text-joule-brightblue flex items-center justify-between gap-2 cursor-pointer">
+            <a href="/" class="w-full text-left hover:text-joule-brightblue flex items-center justify-between gap-2 cursor-pointer">
               <span class="min-w-0">Browse &amp; Enquire on Listed Machines</span>
               <span class="text-[10px] bg-emerald-100 text-emerald-950 font-bold px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">Direct Match</span>
             </a>
@@ -303,7 +303,7 @@ arsort($uniqueBrands);
         <div class="space-y-2.5 text-xs text-blue-100">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-boxes-stacked text-joule-yellow shrink-0"></i>
-            <span>Browse Machinery: <a href="/#catalog" class="font-bold text-joule-yellow hover:underline ml-1 cursor-pointer">Select &amp; Enquire &rarr;</a></span>
+            <span>Browse Machinery: <a href="/" class="font-bold text-joule-yellow hover:underline ml-1 cursor-pointer">Select &amp; Enquire &rarr;</a></span>
           </div>
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-envelope text-joule-yellow shrink-0"></i>

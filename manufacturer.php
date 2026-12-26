@@ -348,7 +348,7 @@ require_once __DIR__ . '/includes/header.php';
       <span>Home</span>
     </a>
     <span class="text-slate-300">/</span>
-    <a href="/#catalog" class="hover:text-joule-brightblue font-medium">Manufacturers</a>
+    <a href="/sitemap.php" class="hover:text-joule-brightblue font-medium">Manufacturers</a>
     <span class="text-slate-300">/</span>
     <span class="text-slate-900 font-black flex items-center gap-1.5">
       <span><?php echo htmlspecialchars($mfgName); ?></span>
@@ -421,7 +421,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <div>
-      <a href="/#catalog" class="inline-block px-4 py-2 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-xs border border-amber-300 cursor-pointer">
+      <a href="/" class="inline-block px-4 py-2 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-xs border border-amber-300 cursor-pointer">
         <i class="fa-solid fa-boxes-stacked mr-1"></i> Browse All Machinery
       </a>
     </div>
@@ -491,7 +491,7 @@ require_once __DIR__ . '/includes/header.php';
       <p class="text-xs text-slate-500 max-w-md mx-auto">
         We frequently receive surplus equipment from manufacturing plant liquidations. Browse our full catalog to enquire on available machines.
       </p>
-      <a href="/#catalog" class="inline-block px-5 py-2.5 bg-joule-yellow text-slate-950 font-black text-xs rounded-xl shadow-xs">
+      <a href="/" class="inline-block px-5 py-2.5 bg-joule-yellow text-slate-950 font-black text-xs rounded-xl shadow-xs">
         Browse All Machinery
       </a>
     </div>
@@ -557,7 +557,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="text-slate-600 text-[11px] mt-0.5">Browse verified machine listings and click Enquire Now on any machine to connect directly with its seller.</div>
         </div>
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
-          <a href="/#catalog" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
+          <a href="/" class="w-full sm:w-auto justify-center px-4 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow-sm border border-amber-300 cursor-pointer">
             <i class="fa-solid fa-boxes-stacked"></i>
             <span>Browse All Machines</span>
           </a>

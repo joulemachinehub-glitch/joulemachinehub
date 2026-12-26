@@ -747,7 +747,7 @@ require_once __DIR__ . '/includes/header.php';
               <i class="fa-solid fa-list-check text-joule-yellow"></i>
               <span>Machine Specifications</span>
             </span>
-            <a href="#machine-specifications" class="text-[11px] font-bold text-joule-yellow hover:underline shrink-0">Full Specs &darr;</a>
+            <button type="button" onclick="document.getElementById('machine-specifications')?.scrollIntoView({behavior:'smooth'});" class="text-[11px] font-bold text-joule-yellow hover:underline shrink-0 cursor-pointer">Full Specs &darr;</button>
           </div>
           <div class="divide-y divide-slate-100 text-xs">
             <div class="flex items-start justify-between gap-3 px-3.5 py-2 bg-slate-50/70">
@@ -768,14 +768,14 @@ require_once __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
           </div>
           <div class="px-3.5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-            <a href="#machine-specifications" class="text-xs font-black text-joule-brightblue hover:underline">
+            <button type="button" onclick="document.getElementById('machine-specifications')?.scrollIntoView({behavior:'smooth'});" class="text-xs font-black text-joule-brightblue hover:underline cursor-pointer">
               View All <?php echo count($machine['specs']); ?> Specifications &darr;
-            </a>
+            </button>
             <?php if (!empty($machine['video']) && file_exists(__DIR__ . '/' . ltrim((string)$machine['video'], '/'))): ?>
-              <a href="#runningVideoShowcase" class="text-xs font-black text-rose-600 hover:underline flex items-center gap-1">
+              <button type="button" onclick="document.getElementById('runningVideoShowcase')?.scrollIntoView({behavior:'smooth'});" class="text-xs font-black text-rose-600 hover:underline flex items-center gap-1 cursor-pointer">
                 <i class="fa-solid fa-video text-[10px]"></i>
                 <span>Running Video</span>
-              </a>
+              </button>
             <?php endif; ?>
           </div>
         </div>
@@ -1152,7 +1152,7 @@ require_once __DIR__ . '/includes/header.php';
         <h2 class="text-lg sm:text-xl font-black text-slate-950">Similar Verified Machinery</h2>
         <p class="text-xs text-slate-500">Explore other available equipment in <?php echo htmlspecialchars($machine['category']); ?> and <?php echo htmlspecialchars($machine['country']); ?>.</p>
       </div>
-      <a href="/#catalog" class="text-xs font-bold text-joule-brightblue hover:underline hidden sm:inline">
+      <a href="/" class="text-xs font-bold text-joule-brightblue hover:underline hidden sm:inline">
         View All Equipment &rarr;
       </a>
     </div>

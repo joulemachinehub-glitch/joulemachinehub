@@ -477,7 +477,7 @@ require_once __DIR__ . '/includes/header.php';
             Browse verified machinery listings and click Enquire Now on any machine to connect directly with its seller.
           </p>
           <a 
-            href="/#catalog" 
+            href="/" 
             class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:scale-[1.02] transition-transform cursor-pointer"
           >
             <i class="fa-solid fa-boxes-stacked text-xs"></i>
@@ -531,15 +531,16 @@ require_once __DIR__ . '/includes/header.php';
             </summary>
             <div class="pt-3 mt-3 border-t border-blue-100 space-y-1 text-xs">
               <?php foreach ($toc as $idx => $tItem): ?>
-                <a 
-                  href="#<?php echo htmlspecialchars($tItem['id']); ?>" 
-                  class="flex items-start gap-2 text-slate-700 hover:text-joule-brightblue font-semibold py-1.5 hover:translate-x-1 transition-all"
+                <button 
+                  type="button"
+                  onclick="document.getElementById('<?php echo htmlspecialchars($tItem['id'], ENT_QUOTES, 'UTF-8'); ?>')?.scrollIntoView({behavior:'smooth'});"
+                  class="w-full text-left flex items-start gap-2 text-slate-700 hover:text-joule-brightblue font-semibold py-1.5 hover:translate-x-1 transition-all cursor-pointer"
                 >
                   <span class="w-5 h-5 rounded-full bg-blue-100 text-joule-blue font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                     <?php echo ($idx + 1); ?>
                   </span>
                   <span class="leading-tight"><?php echo htmlspecialchars($tItem['title']); ?></span>
-                </a>
+                </button>
               <?php endforeach; ?>
             </div>
           </details>
@@ -563,7 +564,7 @@ require_once __DIR__ . '/includes/header.php';
               <p class="text-xs text-slate-300 leading-relaxed max-w-xl">Browse our verified machine catalog and click Enquire Now on any listing to connect directly with its seller.</p>
             </div>
             <a 
-              href="/#catalog" 
+              href="/" 
               class="w-full sm:w-auto bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black py-3 px-6 rounded-xl text-xs uppercase tracking-wider whitespace-nowrap shadow-lg shadow-amber-400/20 transition-all hover:scale-105 cursor-pointer border border-amber-300 text-center"
             >
               Browse Machines &amp; Enquire
@@ -735,7 +736,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="text-[11px] text-slate-600">Browse all verified listings in our catalog and enquire directly on the model you need.</div>
               </div>
             </div>
-            <a href="/#catalog" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-joule-blue text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0 cursor-pointer text-center">
+            <a href="/" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-joule-blue text-white font-bold text-xs uppercase tracking-wider transition-colors shrink-0 cursor-pointer text-center">
               Browse All Machines &rarr;
             </a>
           </div>
@@ -839,13 +840,14 @@ require_once __DIR__ . '/includes/header.php';
           </h4>
           <nav class="space-y-1.5 text-xs max-h-72 overflow-y-auto pr-1">
             <?php foreach ($toc as $idx => $tItem): ?>
-              <a 
-                href="#<?php echo htmlspecialchars($tItem['id']); ?>" 
-                class="flex items-start gap-2 py-1.5 px-2 rounded-lg text-slate-600 hover:text-joule-brightblue hover:bg-blue-50/70 font-semibold transition-colors"
+              <button 
+                type="button"
+                onclick="document.getElementById('<?php echo htmlspecialchars($tItem['id'], ENT_QUOTES, 'UTF-8'); ?>')?.scrollIntoView({behavior:'smooth'});"
+                class="w-full text-left flex items-start gap-2 py-1.5 px-2 rounded-lg text-slate-600 hover:text-joule-brightblue hover:bg-blue-50/70 font-semibold transition-colors cursor-pointer"
               >
                 <span class="text-[10px] font-black text-slate-400 mt-0.5 shrink-0"><?php echo ($idx + 1); ?>.</span>
                 <span class="leading-tight"><?php echo htmlspecialchars($tItem['title']); ?></span>
-              </a>
+              </button>
             <?php endforeach; ?>
           </nav>
         </div>
@@ -864,7 +866,7 @@ require_once __DIR__ . '/includes/header.php';
             Explore verified machine listings across every category and submit a direct enquiry on the exact model you want.
           </p>
           <a 
-            href="/#catalog" 
+            href="/" 
             class="w-full bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300"
           >
             <i class="fa-solid fa-boxes-stacked"></i>

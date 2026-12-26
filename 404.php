@@ -52,7 +52,7 @@ require_once __DIR__ . '/includes/header.php';
       </a>
 
       <a 
-        href="/#catalog" 
+        href="/" 
         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-6 py-3 rounded-xl border border-slate-200 transition-all"
       >
         <i class="fa-solid fa-boxes-stacked text-blue-600"></i>

@@ -470,7 +470,7 @@ require_once __DIR__ . '/includes/header.php';
 
       <div class="lg:col-span-4 grid grid-cols-2 lg:flex lg:flex-col gap-2 sm:gap-3 justify-end jmh-mobile-grid-2">
         <a 
-          href="/#catalog" 
+          href="/" 
           class="col-span-1 col-1 w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-3 px-2 sm:px-6 rounded-xl text-[11px] sm:text-xs shadow-md transition-all flex items-center justify-center text-center gap-1.5 cursor-pointer border border-amber-300 min-h-[46px]"
         >
           <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>

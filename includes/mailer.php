@@ -526,7 +526,7 @@ class JmhMailer {
                 <span style='font-size: 12px; color: #475569;'>Reply directly to this email if you are looking for a specific machine model.</span>
             </div>
             <div style='text-align: center; margin-top: 22px;'>
-                <a href='https://joulemachinehub.com/#catalog' style='display: inline-block; background: #0B2545; color: #F4C430; font-weight: 900; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-size: 13px;'>
+                <a href='https://joulemachinehub.com/' style='display: inline-block; background: #0B2545; color: #F4C430; font-weight: 900; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-size: 13px;'>
                     Browse Verified Machinery Catalog &rarr;
                 </a>
             </div>
@@ -545,7 +545,7 @@ class JmhMailer {
             . "Thank you for subscribing ({$toEmail}).\n"
             . "You will receive verified machinery updates from Joule Machine Hub.\n\n"
             . "Official Desk Email / Reply-To: joulemachinehub@gmail.com\n"
-            . "Browse Machinery: https://joulemachinehub.com/#catalog\n";
+            . "Browse Machinery: https://joulemachinehub.com/\n";
 
         return self::sendDirect($toEmail, $subject, $htmlBody, $plainText, 'joulemachinehub@gmail.com', 'Joule Machine Hub');
     }

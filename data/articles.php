@@ -79,7 +79,7 @@ $articles = [
     Explore our verified catalog of used and new industrial machinery and enquire directly on the model you need.
   </p>
   <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-    <a href="/#catalog" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 transition-colors">
+    <a href="/" class="px-5 py-2.5 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-sm border border-amber-300 transition-colors">
       Browse Machinery Catalog →
     </a>
   </div>

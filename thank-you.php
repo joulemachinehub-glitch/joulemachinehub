@@ -133,11 +133,11 @@ require_once __DIR__ . '/includes/header.php';
           </a>
 
           <a 
-            href="/#catalog" 
+            href="/category" 
             class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3.5 px-6 rounded-xl text-sm flex items-center justify-center gap-2 border border-slate-300 transition-colors"
           >
-            <i class="fa-solid fa-arrow-left text-xs"></i>
-            <span>Back to Catalog</span>
+            <i class="fa-solid fa-shapes text-xs"></i>
+            <span>Browse Categories</span>
           </a>
         </div>
 
@@ -151,14 +151,14 @@ require_once __DIR__ . '/includes/header.php';
           <h3 class="text-lg font-black text-slate-950">Explore Other Verified Industrial Equipment</h3>
           <p class="text-xs text-slate-500">Verified industrial equipment through our mediated B2B desk</p>
         </div>
-        <a href="/#catalog" class="text-xs font-black text-joule-brightblue hover:underline">
-          View All 42 Machines →
+        <a href="/" class="text-xs font-black text-joule-brightblue hover:underline">
+          View All <?php echo count($machines); ?> Machines →
         </a>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <?php foreach ($suggestedMachines as $sm): ?>
-        <a href="<?php echo htmlspecialchars($sm['slug']); ?>" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:shadow-md transition-all group flex flex-col justify-between min-w-0">
+        <a href="<?php echo htmlspecialchars('/' . ltrim(getMachineUrl($sm), '/')); ?>" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs hover:shadow-md transition-all group flex flex-col justify-between min-w-0">
           <div>
             <div class="aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden mb-2.5">
               <img src="<?php echo htmlspecialchars($sm['images'][0]); ?>" alt="<?php echo htmlspecialchars($sm['title']); ?>" width="400" height="250" class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform" loading="lazy" decoding="async">

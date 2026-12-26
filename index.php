@@ -62,13 +62,55 @@ function buildFilterUrl($overrides = []) {
     if (!empty($merged['sort']) && $merged['sort'] !== 'featured') $query['sort'] = $merged['sort'];
     
     $qs = http_build_query($query);
-    return '/' . ($qs ? '?' . $qs : '') . '#catalog';
+    return '/' . ($qs ? '?' . $qs : '');
 }
 }
 
-// Catalog inventory for live client-side filtering (Separated & Grouped cleanly by Country & City)
-$filteredMachines = $machines;
-usort($filteredMachines, function($a, $b) {
+// Catalog inventory with clean server-side URL filtering & sorting (no # hash filters)
+$filteredMachines = array_values(array_filter($machines, function($m) use ($catFilter, $countryFilter, $cityFilter, $brandFilter, $yearFilter, $searchQuery) {
+    if ($catFilter !== '' && $catFilter !== 'All Categories') {
+        if (strtolower(trim($m['category'] ?? '')) !== strtolower(trim($catFilter))) {
+            return false;
+        }
+    }
+    if ($countryFilter !== '' && $countryFilter !== 'All Countries') {
+        if (strtolower(trim($m['country'] ?? '')) !== strtolower(trim($countryFilter))) {
+            return false;
+        }
+    }
+    if ($cityFilter !== '' && $cityFilter !== 'All Cities') {
+        if (strtolower(trim($m['city'] ?? '')) !== strtolower(trim($cityFilter))) {
+            return false;
+        }
+    }
+    if ($brandFilter !== '' && $brandFilter !== 'All Brands') {
+        $bMatch = (stripos($m['brand'] ?? '', $brandFilter) !== false) || (stripos($m['title'] ?? '', $brandFilter) !== false);
+        if (!$bMatch) {
+            return false;
+        }
+    }
+    if ($yearFilter !== '' && $yearFilter !== 'all') {
+        $yr = (int)($m['year'] ?? 0);
+        if ($yearFilter === '2010plus' && $yr < 2010) return false;
+        if ($yearFilter === '2000to2009' && ($yr < 2000 || $yr > 2009)) return false;
+        if ($yearFilter === '1990to1999' && ($yr < 1990 || $yr > 1999)) return false;
+        if ($yearFilter === 'pre1990' && $yr >= 1990) return false;
+    }
+    if ($searchQuery !== '') {
+        $specsBlob = !empty($m['specs']) && is_array($m['specs']) ? implode(' ', $m['specs']) : '';
+        $haystack = ($m['title'] ?? '') . ' ' . ($m['brand'] ?? '') . ' ' . ($m['model'] ?? '') . ' ' . ($m['category'] ?? '') . ' ' . ($m['city'] ?? '') . ' ' . ($m['country'] ?? '') . ' ' . $specsBlob;
+        if (stripos($haystack, $searchQuery) === false) {
+            return false;
+        }
+    }
+    return true;
+}));
+
+usort($filteredMachines, function($a, $b) use ($sortBy) {
+    if ($sortBy === 'yearNew') {
+        $yDiff = (int)($b['year'] ?? 0) - (int)($a['year'] ?? 0);
+        if ($yDiff !== 0) return $yDiff;
+    }
     $pA = (int)($a['home_priority'] ?? 0);
     $pB = (int)($b['home_priority'] ?? 0);
     if ($pA !== $pB) return $pB - $pA;
@@ -266,9 +308,9 @@ require_once __DIR__ . '/includes/header.php';
         <strong>Joule Machine Hub</strong> is a premier <strong>global machinery marketplace</strong> connecting qualified buyers with verified machine sellers worldwide. Find <strong>used industrial machinery for sale</strong>, verified <strong>new industrial machinery</strong>, and surplus <strong>used manufacturing equipment</strong> directly from factory floors and certified equipment sellers.
       </p>
 
-      <!-- Clear Hero CTAs (2 buttons in a row on mobile, flex row on desktop) -->
+      <!-- Clear Hero CTAs (Every button navigates directly to a clean URL with zero # links) -->
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1 max-w-lg sm:max-w-none mx-auto jmh-mobile-grid-2">
-        <a href="#catalog" onclick="scrollToCatalog();" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-5 py-2.5 rounded-xl bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 border border-amber-300 min-h-[44px]">
+        <a href="/sitemap.php" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-5 py-2.5 rounded-xl bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 border border-amber-300 min-h-[44px]">
           <i class="fa-solid fa-boxes-stacked"></i>
           <span>Browse Machinery</span>
         </a>
@@ -283,12 +325,12 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
 
-    <!-- MAIN SEARCH ENGINE & MULTI-FILTER BAR (Placed prominently in Hero Section) -->
+    <!-- MAIN SEARCH ENGINE & PAGE NAVIGATOR BAR (Placed prominently in Hero Section) -->
     <div class="max-w-5xl mx-auto">
       <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xl border-2 border-joule-yellow">
         
-        <form id="heroFilterForm" onsubmit="event.preventDefault(); applyCatalogFilters(); scrollToCatalog();" class="space-y-2.5 sm:space-y-3">
-          <input type="hidden" name="sort" value="<?php echo htmlspecialchars($sortBy); ?>">
+        <form id="heroFilterForm" method="GET" action="/" onsubmit="return submitHeroSearch(event);" class="space-y-2.5 sm:space-y-3">
+          <?php if ($sortBy !== 'featured'): ?><input type="hidden" name="sort" value="<?php echo htmlspecialchars($sortBy); ?>"><?php endif; ?>
 
           <!-- Top Input Row: Responsive 2-Col Mobile / 12-Col Desktop Layout -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-2.5 items-center">
@@ -298,22 +340,25 @@ require_once __DIR__ . '/includes/header.php';
               <i class="fa-solid fa-magnifying-glass text-slate-400 mr-2.5 text-sm shrink-0"></i>
               <input 
                 type="text" 
-                id="heroSearchInput" 
-                oninput="syncLiveSearch(this.value)" 
+                id="heroSearchInput"
+                name="search"
+                value="<?php echo htmlspecialchars($searchQuery); ?>"
                 placeholder="Search machines, CNC, presses..." 
                 class="w-full text-[11px] sm:text-sm text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none font-semibold"
               >
             </div>
 
-            <!-- 2 & 3. Category & Country Selectors (Stacked on mobile to show full text, side-by-side on tablet/desktop) -->
+            <!-- 2 & 3. Category & Country Selectors (Navigate straight to clean category/country URLs) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 md:col-span-5 md:gap-2.5">
               
               <!-- Category Selector -->
               <div class="h-11 sm:h-12 flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl sm:rounded-2xl px-3 focus-within:border-joule-brightblue focus-within:bg-white transition-colors min-w-0">
                 <i class="fa-solid fa-gears text-slate-400 mr-2 text-xs sm:text-sm shrink-0"></i>
-                <select id="heroCategorySelect" onchange="setLiveCategory(this.value)" class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
-                  <?php foreach ($categories as $cat): ?>
-                    <option value="<?php echo htmlspecialchars($cat); ?>" <?php echo $catFilter === $cat ? 'selected' : ''; ?>>
+                <select id="heroCategorySelect" onchange="if (this.value) window.location.href = this.value;" class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                  <?php foreach ($categories as $cat):
+                    $catNavUrl = ($cat === 'All Categories') ? '/category' : ('/' . getCategoryUrl($cat));
+                  ?>
+                    <option value="<?php echo htmlspecialchars($catNavUrl); ?>" <?php echo $catFilter === $cat ? 'selected' : ''; ?>>
                       <?php echo htmlspecialchars($cat); ?>
                     </option>
                   <?php endforeach; ?>
@@ -323,9 +368,11 @@ require_once __DIR__ . '/includes/header.php';
               <!-- Country Selector -->
               <div class="h-11 sm:h-12 flex items-center bg-slate-50 border-2 border-slate-200 rounded-xl sm:rounded-2xl px-3 focus-within:border-joule-brightblue focus-within:bg-white transition-colors min-w-0">
                 <i class="fa-solid fa-earth-americas text-slate-400 mr-2 text-xs sm:text-sm shrink-0"></i>
-                <select id="heroCountrySelect" onchange="setLiveCountry(this.value)" class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
-                  <?php foreach ($countries as $c): ?>
-                    <option value="<?php echo htmlspecialchars($c); ?>" <?php echo $countryFilter === $c ? 'selected' : ''; ?>>
+                <select id="heroCountrySelect" onchange="if (this.value) window.location.href = this.value;" class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer">
+                  <?php foreach ($countries as $c):
+                    $cNavUrl = ($c === 'All Countries') ? '/' : ('/' . getCountryUrl($c));
+                  ?>
+                    <option value="<?php echo htmlspecialchars($cNavUrl); ?>" <?php echo $countryFilter === $c ? 'selected' : ''; ?>>
                       <?php echo htmlspecialchars($c); ?>
                     </option>
                   <?php endforeach; ?>
@@ -337,8 +384,7 @@ require_once __DIR__ . '/includes/header.php';
             <!-- 4. Big Search Button (Full width on mobile, 2 cols on desktop) -->
             <div class="md:col-span-2">
               <button 
-                type="button" 
-                onclick="applyCatalogFilters(); scrollToCatalog();" 
+                type="submit" 
                 class="w-full h-11 sm:h-12 bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black px-4 rounded-xl sm:rounded-2xl text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-300"
               >
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -443,32 +489,32 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       <span class="text-slate-500 font-bold">Sort By:</span>
       <select 
         id="desktopSortSelect" 
-        onchange="setLiveSort(this.value);" 
+        onchange="if (this.value) window.location.href = this.value;" 
         class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-joule-blue cursor-pointer"
       >
-        <option value="featured">Featured / Recommended</option>
-        <option value="yearNew">Mfg Year: Newest First</option>
+        <option value="<?php echo htmlspecialchars(buildFilterUrl(['sort' => 'featured'])); ?>" <?php echo $sortBy !== 'yearNew' ? 'selected' : ''; ?>>Featured / Recommended</option>
+        <option value="<?php echo htmlspecialchars(buildFilterUrl(['sort' => 'yearNew'])); ?>" <?php echo $sortBy === 'yearNew' ? 'selected' : ''; ?>>Mfg Year: Newest First</option>
       </select>
     </div>
   </div>
 
-  <!-- MODERN EASY-USAGE MOBILE FILTER TOOLBAR (< 1024px) -->
+  <!-- MODERN EASY-USAGE MOBILE HUB & NAVIGATION TOOLBAR (< 1024px) -->
   <div class="lg:hidden mb-5 space-y-2.5">
     
-    <!-- Top Modern Filter Matrix: Clean, Fast, 1-Tap Access -->
+    <!-- Top Modern Navigation Matrix: Clean, Fast, 1-Tap Page Access -->
     <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-xs space-y-2">
       
-      <!-- Primary Controls Row: Filter Drawer + Sort (Stacked <380px, Side-by-Side >=380px) -->
+      <!-- Primary Controls Row: Directory Drawer + Sort -->
       <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
-        <!-- 1. All Filters Drawer Trigger -->
+        <!-- 1. Quick Hubs Drawer Trigger -->
         <button 
           type="button" 
           onclick="openMobileFilterDrawer()" 
           class="h-10 px-2.5 sm:px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-between gap-1.5 shadow-xs transition-colors cursor-pointer min-w-0"
         >
           <span class="flex items-center gap-1.5 font-bold whitespace-nowrap min-w-0">
-            <i class="fa-solid fa-sliders text-joule-yellow text-xs shrink-0"></i>
-            <span class="truncate">All Filters</span>
+            <i class="fa-solid fa-compass text-joule-yellow text-xs shrink-0"></i>
+            <span class="truncate">Browse Hubs</span>
             <?php if ($hasActiveFilters): ?>
               <span class="w-2 h-2 rounded-full bg-joule-yellow animate-pulse shrink-0"></span>
             <?php endif; ?>
@@ -478,21 +524,21 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           </span>
         </button>
 
-        <!-- 2. Sort Dropdown (Instant Live Filtering) -->
+        <!-- 2. Sort Dropdown (Navigates directly to clean URL) -->
         <div class="h-10 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2 hover:border-slate-300 focus-within:border-joule-brightblue transition-colors min-w-0">
           <i class="fa-solid fa-arrow-down-wide-short text-slate-400 mr-1.5 text-[11px] shrink-0"></i>
           <select 
             id="mobileSortSelect"
-            onchange="setLiveSort(this.value);" 
+            onchange="if (this.value) window.location.href = this.value;" 
             class="w-full min-w-0 text-[11px] sm:text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer whitespace-nowrap"
           >
-            <option value="featured" <?php echo $sortBy === 'featured' ? 'selected' : ''; ?>>Sort: Featured</option>
-            <option value="yearNew" <?php echo $sortBy === 'yearNew' ? 'selected' : ''; ?>>Sort: Newest</option>
+            <option value="<?php echo htmlspecialchars(buildFilterUrl(['sort' => 'featured'])); ?>" <?php echo $sortBy !== 'yearNew' ? 'selected' : ''; ?>>Sort: Featured</option>
+            <option value="<?php echo htmlspecialchars(buildFilterUrl(['sort' => 'yearNew'])); ?>" <?php echo $sortBy === 'yearNew' ? 'selected' : ''; ?>>Sort: Newest</option>
           </select>
         </div>
       </div>
 
-      <!-- Quick Category & Country Selectors (Instant Live Filtering) -->
+      <!-- Quick Category & Country Selectors (Move straight to dedicated Category / Country URLs) -->
       <div class="space-y-2">
         
         <!-- 3. Category Selector -->
@@ -500,13 +546,14 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           <i class="fa-solid fa-gears text-joule-brightblue mr-2.5 text-xs shrink-0"></i>
           <select 
             id="mobileCategorySelect"
-            onchange="setLiveCategory(this.value);" 
+            onchange="if (this.value) window.location.href = this.value;" 
             class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <?php foreach ($categories as $cat): 
               $catCount = ($cat === 'All Categories') ? count($machines) : count(array_filter($machines, fn($m) => $m['category'] === $cat));
+              $catOptUrl = ($cat === 'All Categories') ? '/category' : ('/' . getCategoryUrl($cat));
             ?>
-              <option value="<?php echo htmlspecialchars($cat); ?>" <?php echo $catFilter === $cat ? 'selected' : ''; ?>>
+              <option value="<?php echo htmlspecialchars($catOptUrl); ?>" <?php echo $catFilter === $cat ? 'selected' : ''; ?>>
                 <?php echo ($cat === 'All Categories') ? 'Category: All Categories' : 'Category: ' . htmlspecialchars($cat); ?> (<?php echo $catCount; ?>)
               </option>
             <?php endforeach; ?>
@@ -518,13 +565,14 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           <span class="text-xs mr-2.5 shrink-0"><?php echo ($countryFilter === 'All Countries') ? '🌐' : getCountryFlagHtml($countryFilter, 'w-3.5 h-2.5 inline'); ?></span>
           <select 
             id="mobileCountrySelect"
-            onchange="setLiveCountry(this.value);" 
+            onchange="if (this.value) window.location.href = this.value;" 
             class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <?php foreach ($countries as $c): 
               $cCount = ($c === 'All Countries') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['country']) && $m['country'] === $c));
+              $cOptUrl = ($c === 'All Countries') ? '/' : ('/' . getCountryUrl($c));
             ?>
-              <option value="<?php echo htmlspecialchars($c); ?>" <?php echo $countryFilter === $c ? 'selected' : ''; ?>>
+              <option value="<?php echo htmlspecialchars($cOptUrl); ?>" <?php echo $countryFilter === $c ? 'selected' : ''; ?>>
                 <?php echo ($c === 'All Countries') ? 'Country: All Countries' : 'Country: ' . htmlspecialchars($c); ?> (<?php echo $cCount; ?>)
               </option>
             <?php endforeach; ?>
@@ -535,33 +583,39 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
     </div>
 
-    <!-- Active Filter Tags (Appears when any filter is selected) -->
+    <!-- Active Search/Query Tags (Appears only when GET search/query active) -->
     <?php if ($hasActiveFilters): ?>
       <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-[10px] font-black uppercase text-blue-900 tracking-wider flex items-center gap-1">
-            <i class="fa-solid fa-filter text-joule-brightblue"></i> Active:
+            <i class="fa-solid fa-magnifying-glass text-joule-brightblue"></i> Active:
           </span>
           <?php if ($countryFilter !== 'All Countries'): ?>
-            <a rel="nofollow" href="<?php echo buildFilterUrl(['country' => 'All Countries']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+            <a href="/" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
               <span><?php echo htmlspecialchars($countryFilter); ?></span>
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
           <?php if ($catFilter !== 'All Categories'): ?>
-            <a rel="nofollow" href="<?php echo buildFilterUrl(['category' => 'All Categories']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+            <a href="/" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
               <span><?php echo htmlspecialchars($catFilter); ?></span>
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
           <?php if ($brandFilter !== 'All Brands'): ?>
-            <a rel="nofollow" href="<?php echo buildFilterUrl(['brand' => 'All Brands']); ?>" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+            <a href="/" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
               <span><?php echo htmlspecialchars($brandFilter); ?></span>
               <i class="fa-solid fa-xmark text-[10px]"></i>
             </a>
           <?php endif; ?>
+          <?php if (!empty($searchQuery)): ?>
+            <a href="/" class="inline-flex items-center gap-1 bg-white border border-blue-300 text-blue-900 font-bold px-2 py-0.5 rounded-lg text-[11px] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors">
+              <span>"<?php echo htmlspecialchars($searchQuery); ?>"</span>
+              <i class="fa-solid fa-xmark text-[10px]"></i>
+            </a>
+          <?php endif; ?>
         </div>
-        <a rel="nofollow" href="/#catalog" class="text-rose-700 font-bold text-[11px] hover:underline shrink-0">
+        <a href="/" class="text-rose-700 font-bold text-[11px] hover:underline shrink-0">
           Clear All
         </a>
       </div>
@@ -571,27 +625,27 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
   <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
     
-    <!-- LEFT FILTER SIDEBAR (Fixed/Sticky on Desktop - Screen-fitting High-Density Layout) -->
+    <!-- LEFT DIRECTORY SIDEBAR (Clean Dedicated Hub Navigation - Zero # Hash URLs) -->
     <div class="hidden lg:block lg:col-span-1">
       <aside id="filterSidebar" class="bg-white rounded-2xl border border-slate-200/90 p-3.5 space-y-3.5 shadow-xs sticky top-36 max-h-[calc(100vh-9.5rem)] overflow-y-auto sidebar-sticky-scroll">
       
-      <!-- 1. Sidebar Header & In-Sidebar Search & Active Filters -->
+      <!-- 1. Sidebar Header & Search -->
       <div>
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center gap-1.5 font-black text-slate-900 text-xs">
-            <i class="fa-solid fa-sliders text-joule-brightblue"></i>
-            <span class="tracking-wide">FILTER EQUIPMENT</span>
+            <i class="fa-solid fa-compass text-joule-brightblue"></i>
+            <span class="tracking-wide">BROWSE HUBS</span>
             <span class="bg-slate-100 text-slate-600 font-mono text-[10px] px-1.5 py-0.5 rounded-full font-bold"><?php echo count($filteredMachines); ?></span>
           </div>
           <?php if ($hasActiveFilters): ?>
-            <a href="/#catalog" class="text-[11px] text-rose-600 hover:text-rose-700 hover:underline font-bold flex items-center gap-1">
+            <a href="/" class="text-[11px] text-rose-600 hover:text-rose-700 hover:underline font-bold flex items-center gap-1">
               <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset
             </a>
           <?php endif; ?>
         </div>
 
-        <!-- Compact Search -->
-        <form method="GET" action="/#catalog" class="relative">
+        <!-- Compact Search (Submits clean GET URL without #) -->
+        <form method="GET" action="/" class="relative">
           <?php if ($catFilter !== 'All Categories'): ?><input type="hidden" name="category" value="<?php echo htmlspecialchars($catFilter); ?>"><?php endif; ?>
           <?php if ($countryFilter !== 'All Countries'): ?><input type="hidden" name="country" value="<?php echo htmlspecialchars($countryFilter); ?>"><?php endif; ?>
           <?php if ($cityFilter !== 'All Cities'): ?><input type="hidden" name="city" value="<?php echo htmlspecialchars($cityFilter); ?>"><?php endif; ?>
@@ -645,7 +699,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         <?php endif; ?>
       </div>
 
-      <!-- 2. Origin Countries (2-Column Compact Grid) -->
+      <!-- 2. Origin Countries (2-Column Grid Linking Directly to Dedicated Country Pages) -->
       <div class="border-t border-slate-100 pt-2.5">
         <label class="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
           <span>ORIGIN COUNTRY</span>
@@ -656,10 +710,10 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             $cCount = ($c === 'All Countries') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['country']) && $m['country'] === $c));
             $cMeta = $countrySidebarCodes[$c] ?? ['code' => '🌍', 'flag' => '', 'short' => $c];
             $isActive = ($countryFilter === $c);
+            $cHref = ($c === 'All Countries') ? '/' : ('/' . getCountryUrl($c));
           ?>
             <a 
-              rel="nofollow"
-              href="<?php echo buildFilterUrl(['country' => $c]); ?>" 
+              href="<?php echo htmlspecialchars($cHref); ?>" 
               class="px-2 py-1 rounded-lg font-semibold transition-all flex items-center justify-between <?php echo $isActive ? 'bg-[#071626] text-white font-bold shadow-xs ring-1 ring-[#071626]' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-950 border border-slate-200/60'; ?>"
               title="<?php echo htmlspecialchars($c); ?>"
             >
@@ -675,7 +729,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
       </div>
 
-      <!-- 2.5 Manufacturing Cities (2-Column Compact Grid) -->
+      <!-- 2.5 Manufacturing Cities (2-Column Grid Linking Directly to Dedicated City Hub Pages) -->
       <div class="border-t border-slate-100 pt-2.5">
         <label class="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
           <span class="flex items-center gap-1">
@@ -690,12 +744,10 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             $isCtActive = ($cityFilter === $ct);
             $ctMachine = array_values(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct))[0] ?? null;
             $ctCountry = $ctMachine['country'] ?? 'Japan';
+            $ctHref = ($ct === 'All Cities') ? '/sitemap.php' : ('/' . getCityUrl($ct));
           ?>
             <a 
-              rel="nofollow"
-              href="<?php echo buildFilterUrl(['city' => $ct]); ?>" 
-              onclick="event.preventDefault(); setLiveCity('<?php echo addslashes($ct); ?>');"
-              data-city="<?php echo htmlspecialchars($ct); ?>"
+              href="<?php echo htmlspecialchars($ctHref); ?>" 
               class="sidebar-city-btn px-2 py-1 rounded-lg font-semibold transition-all flex items-center justify-between <?php echo $isCtActive ? 'bg-[#071626] text-white font-bold shadow-xs ring-1 ring-[#071626]' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-950 border border-slate-200/60'; ?>"
               title="<?php echo htmlspecialchars($ct); ?>"
             >
@@ -711,7 +763,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
       </div>
 
-      <!-- 3. Machinery Category (Compact List) -->
+      <!-- 3. Machinery Category (Links Directly to Dedicated Category Hub Pages) -->
       <div class="border-t border-slate-100 pt-2.5">
         <label class="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
           <span>CATEGORY</span>
@@ -730,10 +782,10 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             foreach ($categories as $cat): 
               $catCount = ($cat === 'All Categories') ? count($machines) : count(array_filter($machines, fn($m) => $m['category'] === $cat));
               $isCatActive = ($catFilter === $cat);
+              $catHref = ($cat === 'All Categories') ? '/category' : ('/' . getCategoryUrl($cat));
             ?>
             <a 
-              rel="nofollow"
-              href="<?php echo buildFilterUrl(['category' => $cat]); ?>" 
+              href="<?php echo htmlspecialchars($catHref); ?>" 
               class="w-full text-left px-2 py-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-between <?php echo $isCatActive ? 'bg-[#071626] text-white font-bold shadow-xs' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'; ?>"
             >
               <span class="truncate"><?php echo htmlspecialchars($catCompactLabels[$cat] ?? $cat); ?></span>
@@ -745,7 +797,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
       </div>
 
-      <!-- 4. Top Brands (Pill Badges) -->
+      <!-- 4. Top Brands (Links Directly to Dedicated OEM Manufacturer Pages) -->
       <div class="border-t border-slate-100 pt-2.5">
         <label class="block text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1.5 flex items-center justify-between">
           <span>POPULAR OEMS</span>
@@ -753,14 +805,14 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </label>
         <div class="flex flex-wrap gap-1">
           <?php 
-            $keyBrands = ['All Brands', 'Amada', 'Komatsu', 'Yamada Dobby', 'Daido', 'Naitoh', 'Jyoto', 'Tornos', 'Dingli', 'Xiaojin'];
+            $keyBrands = ['All Brands', 'Sakamura', 'Amada', 'Komatsu', 'Yamada Dobby', 'Daido', 'Naitoh', 'Jyoto', 'Tornos', 'Dingli', 'Xiaojin'];
             foreach ($keyBrands as $bKey):
               $isBActive = ($brandFilter === $bKey);
               $bLabel = ($bKey === 'All Brands') ? 'All OEMs' : $bKey;
+              $bHref = ($bKey === 'All Brands') ? '/category' : ('/' . getManufacturerUrl($bKey));
           ?>
             <a 
-              rel="nofollow"
-              href="<?php echo buildFilterUrl(['brand' => $bKey]); ?>" 
+              href="<?php echo htmlspecialchars($bHref); ?>" 
               class="px-2 py-0.5 rounded text-[10px] font-bold transition-all <?php echo $isBActive ? 'bg-[#071626] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'; ?>"
             >
               <?php echo htmlspecialchars($bLabel); ?>
@@ -769,7 +821,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
       </div>
 
-      <!-- 5. Budget, Year & City Hub (Compact Dropdowns / Selectors) -->
+      <!-- 5. Year & City Hub Selectors (Clean URL Navigation - Zero #) -->
       <div class="border-t border-slate-100 pt-2.5 space-y-2">
         <div class="grid grid-cols-2 gap-2">
           <!-- Year Selector -->
@@ -778,11 +830,12 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               Mfg Year
             </label>
             <select 
-              onchange="location.href = this.value;" 
+              id="sidebarYearSelect"
+              onchange="if (this.value) window.location.href = this.value;" 
               class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-joule-brightblue cursor-pointer"
             >
               <?php foreach ($yearRangesList as $yKey => $yLabel): ?>
-                <option value="<?php echo buildFilterUrl(['year_range' => $yKey]); ?>" <?php echo $yearFilter === $yKey ? 'selected' : ''; ?>>
+                <option value="<?php echo htmlspecialchars(buildFilterUrl(['year_range' => $yKey])); ?>" <?php echo $yearFilter === $yKey ? 'selected' : ''; ?>>
                   <?php echo htmlspecialchars($yLabel); ?>
                 </option>
               <?php endforeach; ?>
@@ -796,13 +849,14 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             </label>
             <select 
               id="sidebarCitySelect"
-              onchange="setLiveCity(this.value);" 
+              onchange="if (this.value) window.location.href = this.value;" 
               class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-joule-brightblue cursor-pointer"
             >
               <?php foreach ($cities as $ct): 
                 $ctCount = ($ct === 'All Cities') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct));
+                $ctOptUrl = ($ct === 'All Cities') ? '/sitemap.php' : ('/' . getCityUrl($ct));
               ?>
-                <option value="<?php echo htmlspecialchars($ct); ?>" <?php echo $cityFilter === $ct ? 'selected' : ''; ?>>
+                <option value="<?php echo htmlspecialchars($ctOptUrl); ?>" <?php echo $cityFilter === $ct ? 'selected' : ''; ?>>
                   <?php echo htmlspecialchars($ct); ?> (<?php echo $ctCount; ?>)
                 </option>
               <?php endforeach; ?>
@@ -864,12 +918,10 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             $isCtActive = ($cityFilter === $ct);
             $ctMachine = array_values(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct))[0] ?? null;
             $ctCountry = $ctMachine['country'] ?? 'Japan';
+            $ctTabHref = ($ct === 'All Cities') ? '/sitemap.php' : ('/' . getCityUrl($ct));
           ?>
             <a 
-              rel="nofollow"
-              href="<?php echo buildFilterUrl(['city' => $ct]); ?>" 
-              onclick="event.preventDefault(); setLiveCity('<?php echo addslashes($ct); ?>');"
-              data-city="<?php echo htmlspecialchars($ct); ?>"
+              href="<?php echo htmlspecialchars($ctTabHref); ?>" 
               class="quick-city-tab shrink-0 px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 border <?php echo $isCtActive ? 'bg-[#071626] text-white border-[#071626] shadow-xs ring-1 ring-amber-400' : 'bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-slate-950 border-slate-200'; ?>"
             >
               <span class="flex items-center"><?php echo ($ct === 'All Cities') ? '🌐' : getCountryFlagHtml($ctCountry, 'w-3.5 h-2.5'); ?></span>
@@ -884,12 +936,12 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl font-bold">
             <i class="fa-solid fa-magnifying-glass"></i>
           </div>
-          <h3 class="text-xl font-black text-slate-900">No Machines Found Matching Filters</h3>
+          <h3 class="text-xl font-black text-slate-900">No Machines Found Matching Criteria</h3>
           <p class="text-xs text-slate-500 max-w-sm mx-auto">
-            Try resetting your search query or view all 10 available machinery listings.
+            Try resetting your search query or explore all verified machinery listings.
           </p>
-          <a href="/#catalog" class="inline-block bg-joule-blue text-joule-yellow font-black text-xs py-2.5 px-6 rounded-xl">
-            Reset Filters
+          <a href="/" class="inline-block bg-joule-blue text-joule-yellow font-black text-xs py-2.5 px-6 rounded-xl">
+            Browse All Equipment
           </a>
         </div>
       <?php else: ?>
@@ -1231,41 +1283,40 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       <div class="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-lg bg-joule-blue text-joule-yellow flex items-center justify-center font-bold text-sm">
-            <i class="fa-solid fa-sliders"></i>
+            <i class="fa-solid fa-compass"></i>
           </div>
           <div>
-            <h3 class="text-sm font-black text-slate-900 leading-tight">Filter Machines</h3>
+            <h3 class="text-sm font-black text-slate-900 leading-tight">Browse Machinery Hubs</h3>
             <p class="text-[10px] text-slate-500 font-bold"><?php echo count($filteredMachines); ?> of <?php echo count($machines); ?> Verified Machines</p>
           </div>
         </div>
         
         <div class="flex items-center gap-2">
-          <button type="button" onclick="resetAllFilters()" class="text-xs text-rose-600 font-bold px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 cursor-pointer hover:bg-rose-100">
+          <a href="/" class="text-xs text-rose-600 font-bold px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100">
             Reset
-          </button>
+          </a>
           <button type="button" onclick="closeMobileFilterDrawer()" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center font-bold text-sm cursor-pointer">
             ✕
           </button>
         </div>
       </div>
 
-      <!-- Drawer Body -->
+      <!-- Drawer Body (Every click moves directly to clean dedicated URL - zero #) -->
       <div class="p-4 overflow-y-auto space-y-4 flex-1">
         
         <!-- Search Input in Drawer -->
-        <div>
-          <div class="relative">
-            <input 
-              type="text" 
-              id="drawerSearchInput" 
-              value="<?php echo htmlspecialchars($searchQuery); ?>" 
-              oninput="syncLiveSearch(this.value)" 
-              placeholder="Search machinery, model, brand..." 
-              class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-joule-brightblue"
-            >
-            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-2.5 top-3 text-xs"></i>
-          </div>
-        </div>
+        <form method="GET" action="/" class="relative">
+          <input 
+            type="text" 
+            id="drawerSearchInput" 
+            name="search"
+            value="<?php echo htmlspecialchars($searchQuery); ?>" 
+            placeholder="Search machinery, model, brand..." 
+            class="w-full pl-8 pr-16 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-joule-brightblue"
+          >
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-2.5 top-3 text-xs"></i>
+          <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 px-2.5 rounded-lg bg-joule-blue text-joule-yellow text-[10px] font-black cursor-pointer">Go</button>
+        </form>
 
         <!-- Country (Worldwide) -->
         <div>
@@ -1276,21 +1327,19 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           <div class="grid grid-cols-2 gap-1.5">
             <?php foreach ($countries as $c): 
               $cCount = ($c === 'All Countries') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['country']) && $m['country'] === $c));
-              $cMeta = $countrySidebarCodes[$c] ?? ['code' => '🌍', 'flag' => ''];
               $isActive = ($countryFilter === $c);
+              $cHref = ($c === 'All Countries') ? '/' : ('/' . getCountryUrl($c));
             ?>
-              <button 
-                type="button" 
-                onclick="setLiveCountry('<?php echo addslashes($c); ?>')" 
-                data-country="<?php echo htmlspecialchars($c); ?>"
-                class="drawer-country-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between cursor-pointer transition-all <?php echo $isActive ? 'bg-[#071626] text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700'; ?>"
+              <a 
+                href="<?php echo htmlspecialchars($cHref); ?>" 
+                class="px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all <?php echo $isActive ? 'bg-[#071626] text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700 hover:bg-blue-50'; ?>"
               >
                 <span class="flex items-center gap-1.5 truncate">
                   <span><?php echo ($c === 'All Countries') ? '🌐' : getCountryFlagHtml($c, 'w-4 h-3'); ?></span>
                   <span class="truncate"><?php echo htmlspecialchars($c); ?></span>
                 </span>
                 <span class="text-[10px] font-mono opacity-80">(<?php echo $cCount; ?>)</span>
-              </button>
+              </a>
             <?php endforeach; ?>
           </div>
         </div>
@@ -1304,16 +1353,15 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             <?php foreach ($categories as $cat): 
               $catCount = ($cat === 'All Categories') ? count($machines) : count(array_filter($machines, fn($m) => $m['category'] === $cat));
               $isCatActive = ($catFilter === $cat);
+              $catHref = ($cat === 'All Categories') ? '/category' : ('/' . getCategoryUrl($cat));
             ?>
-              <button 
-                type="button" 
-                onclick="setLiveCategory('<?php echo addslashes($cat); ?>')" 
-                data-category="<?php echo htmlspecialchars($cat); ?>"
-                class="drawer-category-btn w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between cursor-pointer transition-all <?php echo $isCatActive ? 'bg-[#071626] text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700'; ?>"
+              <a 
+                href="<?php echo htmlspecialchars($catHref); ?>" 
+                class="w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all <?php echo $isCatActive ? 'bg-[#071626] text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700 hover:bg-blue-50'; ?>"
               >
                 <span class="truncate"><?php echo htmlspecialchars($cat); ?></span>
                 <span class="text-[10px] font-mono opacity-80">(<?php echo $catCount; ?>)</span>
-              </button>
+              </a>
             <?php endforeach; ?>
           </div>
         </div>
@@ -1328,16 +1376,15 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             <?php foreach ($topBrandsList as $bKey => $bLabel): 
               $bCount = ($bKey === 'All Brands') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['brand']) && str_contains(strtolower($m['brand']), strtolower($bKey))));
               $isBActive = ($brandFilter === $bKey);
+              $bHref = ($bKey === 'All Brands') ? '/category' : ('/' . getManufacturerUrl($bKey));
             ?>
-              <button 
-                type="button" 
-                onclick="setLiveBrand('<?php echo addslashes($bKey); ?>')" 
-                data-brand="<?php echo htmlspecialchars($bKey); ?>"
-                class="drawer-brand-btn px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between cursor-pointer transition-all <?php echo $isBActive ? 'bg-[#071626] text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700'; ?>"
+              <a 
+                href="<?php echo htmlspecialchars($bHref); ?>" 
+                class="px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between transition-all <?php echo $isBActive ? 'bg-[#071626] text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700 hover:bg-blue-50'; ?>"
               >
                 <span class="truncate text-[11px]"><?php echo htmlspecialchars($bLabel); ?></span>
                 <span class="text-[10px] font-mono opacity-80">(<?php echo $bCount; ?>)</span>
-              </button>
+              </a>
             <?php endforeach; ?>
           </div>
         </div>
@@ -1350,15 +1397,14 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           <div class="grid grid-cols-2 gap-1.5">
             <?php foreach ($yearRangesList as $yKey => $yLabel): 
               $isYActive = ($yearFilter === $yKey);
+              $yHref = buildFilterUrl(['year_range' => $yKey]);
             ?>
-              <button 
-                type="button" 
-                onclick="setLiveYear('<?php echo addslashes($yKey); ?>')" 
-                data-year="<?php echo htmlspecialchars($yKey); ?>"
-                class="drawer-year-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center text-center cursor-pointer transition-all <?php echo $isYActive ? 'bg-slate-900 text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700'; ?>"
+              <a 
+                href="<?php echo htmlspecialchars($yHref); ?>" 
+                class="px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center text-center transition-all <?php echo $isYActive ? 'bg-slate-900 text-white font-black' : 'bg-slate-50 border border-slate-200 text-slate-700 hover:bg-blue-50'; ?>"
               >
                 <span><?php echo $yLabel; ?></span>
-              </button>
+              </a>
             <?php endforeach; ?>
           </div>
         </div>
@@ -1372,16 +1418,15 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             <?php foreach ($cities as $ct): 
               $ctCount = ($ct === 'All Cities') ? count($machines) : count(array_filter($machines, fn($m) => $m['city'] === $ct));
               $isCtActive = ($cityFilter === $ct);
+              $ctHref = ($ct === 'All Cities') ? '/sitemap.php' : ('/' . getCityUrl($ct));
             ?>
-              <button 
-                type="button" 
-                onclick="setLiveCity('<?php echo addslashes($ct); ?>')" 
-                data-city="<?php echo htmlspecialchars($ct); ?>"
-                class="drawer-city-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between cursor-pointer transition-all <?php echo $isCtActive ? 'bg-slate-900 text-white font-bold' : 'bg-slate-50 border border-slate-200 text-slate-700'; ?>"
+              <a 
+                href="<?php echo htmlspecialchars($ctHref); ?>" 
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between transition-all <?php echo $isCtActive ? 'bg-slate-900 text-white font-bold' : 'bg-slate-50 border border-slate-200 text-slate-700 hover:bg-blue-50'; ?>"
               >
                 <span class="truncate"><?php echo htmlspecialchars($ct); ?></span>
                 <span class="text-[10px] font-mono opacity-80">(<?php echo $ctCount; ?>)</span>
-              </button>
+              </a>
             <?php endforeach; ?>
           </div>
         </div>
@@ -1390,21 +1435,19 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
       <!-- Drawer Footer -->
       <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center gap-2 shrink-0">
-        <button 
-          type="button" 
-          onclick="resetAllFilters()" 
-          class="w-1/3 text-center py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+        <a 
+          href="/" 
+          class="w-1/3 text-center py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50"
         >
-          Reset All
-        </button>
-        <button 
-          type="button" 
-          onclick="closeMobileFilterDrawer(); scrollToCatalog();" 
-          class="w-2/3 py-2.5 bg-joule-yellow text-slate-950 font-black rounded-xl text-xs shadow-md flex items-center justify-center gap-1.5 cursor-pointer hover:bg-amber-400"
+          Home Catalog
+        </a>
+        <a 
+          href="/sitemap.php" 
+          class="w-2/3 py-2.5 bg-joule-yellow text-slate-950 font-black rounded-xl text-xs shadow-md flex items-center justify-center gap-1.5 hover:bg-amber-400"
         >
-          <span>Show <span id="drawerCountSpan"><?php echo count($filteredMachines); ?></span> Machines</span>
+          <span>Full Directory (<?php echo count($machines); ?> Units)</span>
           <i class="fa-solid fa-arrow-right text-[10px]"></i>
-        </button>
+        </a>
       </div>
 
     </div>
@@ -1601,11 +1644,11 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         <i class="fa-solid fa-store"></i>
         <span><?php echo $holidayOfferLiveSection ? 'Upload Machinery Free' : 'Register as Seller'; ?></span>
       </a>
-      <a href="<?php echo $holidayOfferLiveSection ? 'dashboard/add-machine.php' : 'register.php?role=seller#plans'; ?>" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
+      <a href="<?php echo $holidayOfferLiveSection ? 'dashboard/add-machine.php' : 'register.php?role=seller'; ?>" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
         <i class="fa-solid <?php echo $holidayOfferLiveSection ? 'fa-gift text-emerald-400' : 'fa-layer-group text-amber-400'; ?>"></i>
         <span><?php echo $holidayOfferLiveSection ? '3-Month Free Offer' : 'View Paid Plans'; ?></span>
       </a>
-      <a href="#catalog" onclick="scrollToCatalog();" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-4 sm:px-6 py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 border border-emerald-400/30 transition-all hover:scale-105 cursor-pointer min-h-[44px]">
+      <a href="/category" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-4 sm:px-6 py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center gap-2 border border-emerald-400/30 transition-all hover:scale-105 cursor-pointer min-h-[44px]">
         <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
         <span>Browse Verified Machines</span>
       </a>
@@ -1659,14 +1702,14 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:gap-3">
       <div class="text-[11px] font-black uppercase tracking-wider text-slate-500 whitespace-nowrap flex items-center gap-1.5 shrink-0 pl-0.5">
         <span class="w-6 h-6 rounded-lg bg-blue-50 text-joule-brightblue flex items-center justify-center border border-blue-100">
-          <i class="fa-solid fa-filter text-[10px]"></i>
+          <i class="fa-solid fa-earth-americas text-[10px]"></i>
         </span>
-        <span>Filter by Country:</span>
+        <span>Explore by Country:</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <?php foreach ($countries as $c): 
-          $cVal = ($c === 'All Countries') ? '' : $c;
-          $isActive = ($c === 'All Countries' && empty($countryFilter)) || ($countryFilter === $c);
+          $cHref = ($c === 'All Countries') ? '/sitemap.php' : ('/' . getCountryUrl($c));
+          $isActive = ($countryFilter === $c);
           $pillCount = ($c === 'All Countries')
             ? $totalLiveUnits
             : count(array_filter($machines, function($m) use ($c) {
@@ -1674,8 +1717,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               }));
         ?>
           <a 
-            rel="nofollow"
-            href="/<?php echo $cVal ? ('?country=' . urlencode($cVal)) : ''; ?>#catalog" 
+            href="<?php echo htmlspecialchars($cHref); ?>" 
             class="text-xs sm:text-[13px] font-extrabold px-3 sm:px-3.5 py-2 rounded-xl border transition-all inline-flex items-center gap-2 <?php echo $isActive ? 'bg-joule-blue text-joule-yellow border-joule-blue shadow-md' : 'bg-slate-50 hover:bg-blue-50 text-slate-900 border-slate-200 hover:border-joule-brightblue/70'; ?>"
           >
             <?php if ($c === 'All Countries'): ?>
@@ -1916,7 +1958,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         Browse our verified inventory and click <strong>Enquire Now</strong> on the specific machine you are interested in.
       </p>
       <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-center gap-2 sm:gap-3 pt-1 max-w-sm sm:max-w-none mx-auto jmh-mobile-grid-2">
-        <a href="#catalog" onclick="scrollToCatalog();" class="col-span-1 col-1 w-full sm:w-auto bg-joule-blue text-joule-yellow hover:bg-blue-900 font-black text-xs px-2 sm:px-4 py-2.5 rounded-xl flex items-center justify-center text-center gap-1.5 shadow-sm transition-colors cursor-pointer min-h-[40px]">
+        <a href="/sitemap.php" class="col-span-1 col-1 w-full sm:w-auto bg-joule-blue text-joule-yellow hover:bg-blue-900 font-black text-xs px-2 sm:px-4 py-2.5 rounded-xl flex items-center justify-center text-center gap-1.5 shadow-sm transition-colors cursor-pointer min-h-[40px]">
           <i class="fa-solid fa-boxes-stacked"></i>
           <span>Browse Catalog</span>
         </a>
@@ -2275,6 +2317,28 @@ window.JMH_EXTRA_CARDS = <?php echo json_encode($extraCardsData ?? [], JSON_UNES
     const sMob = document.getElementById("mobileSortSelect"); if (sMob) sMob.value = "featured";
 
     applyCatalogFilters();
+  };
+
+  window.submitHeroSearch = function(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const qInput = document.getElementById("heroSearchInput");
+    const cSelect = document.getElementById("heroCategorySelect");
+    const coSelect = document.getElementById("heroCountrySelect");
+    const q = qInput ? qInput.value.trim() : "";
+    if (q) {
+      window.location.href = "/?search=" + encodeURIComponent(q);
+      return false;
+    }
+    if (cSelect && cSelect.value && cSelect.value !== "/category") {
+      window.location.href = cSelect.value;
+      return false;
+    }
+    if (coSelect && coSelect.value && coSelect.value !== "/") {
+      window.location.href = coSelect.value;
+      return false;
+    }
+    window.location.href = "/category";
+    return false;
   };
 
   window.scrollToCatalog = function() {

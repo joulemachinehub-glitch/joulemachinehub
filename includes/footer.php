@@ -112,7 +112,7 @@
             <li><a href="/city/incheon" class="hover:text-white transition-colors block">Incheon</a></li>
           </ul>
           <div class="pt-1">
-            <a href="/sitemap.php#city-hubs" class="text-joule-yellow hover:text-amber-300 font-bold inline-flex items-center gap-1 transition-colors text-xs">
+            <a href="/sitemap.php" class="text-joule-yellow hover:text-amber-300 font-bold inline-flex items-center gap-1 transition-colors text-xs">
               <span>All <?php echo !empty($cityHubs) ? count($cityHubs) : 23; ?> City Hubs</span>
               <span>→</span>
             </a>
@@ -130,7 +130,7 @@
               <a href="/about" class="hover:text-white transition-colors block">About Us</a>
             </li>
             <li>
-              <a href="/about#how-it-works" class="hover:text-white transition-colors block">How It Works</a>
+              <a href="/about" class="hover:text-white transition-colors block">How It Works</a>
             </li>
             <li>
               <a href="/blog" class="hover:text-joule-yellow transition-colors flex items-center gap-1.5 font-bold text-slate-300">
@@ -139,13 +139,13 @@
               </a>
             </li>
             <li>
-              <a href="/#catalog" class="hover:text-white transition-colors block">Browse Machinery</a>
+              <a href="/" class="hover:text-white transition-colors block">Browse Machinery</a>
             </li>
             <li>
-              <a href="/#faqs" class="hover:text-white transition-colors block">Privacy Policy</a>
+              <a href="/about" class="hover:text-white transition-colors block">Privacy Policy</a>
             </li>
             <li>
-              <a href="/#faqs" class="hover:text-white transition-colors block">Terms &amp; Conditions</a>
+              <a href="/about" class="hover:text-white transition-colors block">Terms &amp; Conditions</a>
             </li>
           </ul>
         </div>
@@ -655,7 +655,7 @@
       </button>
     <?php elseif (str_contains($_SERVER['REQUEST_URI'] ?? '', 'blog') || str_contains($_SERVER['SCRIPT_NAME'] ?? '', 'blog')): ?>
       <!-- Blog & Article Reading Mode: Browse Machines & Categories -->
-      <a href="/#catalog" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+      <a href="/" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
         <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
         <span>Machines</span>
       </a>
@@ -671,7 +671,7 @@
       </a>
     <?php elseif (!empty($hasMobileFilterDrawer) || in_array(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), ['/', '/index.php'], true)): ?>
       <!-- Homepage Mobile Bar: Browse Machines, Categories & Live Filters -->
-      <a href="/#catalog" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+      <a href="/" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
         <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
         <span>Machines</span>
       </a>
@@ -681,13 +681,13 @@
         <span>Categories</span>
       </a>
 
-      <button type="button" onclick="if (document.getElementById('mobileFilterDrawerModal')) { openMobileFilterDrawer(); } else { window.location.href = '/#catalog'; }" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
+      <button type="button" onclick="if (document.getElementById('mobileFilterDrawerModal')) { openMobileFilterDrawer(); } else { window.location.href = '/category'; }" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 cursor-pointer shadow-sm whitespace-nowrap">
         <i class="fa-solid fa-sliders text-xs shrink-0"></i>
         <span>Filters</span>
       </button>
     <?php else: ?>
       <!-- Hub / Utility Page Mobile Bar: Browse Machines, Categories & Free Upload -->
-      <a href="/#catalog" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
+      <a href="/" class="flex-1 min-w-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 px-2 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/30 cursor-pointer whitespace-nowrap">
         <i class="fa-solid fa-boxes-stacked text-xs shrink-0"></i>
         <span>Machines</span>
       </a>
@@ -866,7 +866,7 @@ $showHolidayOfferRegPopups = (
 
           <label class="flex items-start gap-2 cursor-pointer text-xs text-slate-600">
             <input type="checkbox" name="terms" value="1" required class="w-4 h-4 rounded text-blue-600 border-slate-300 mt-0.5 shrink-0">
-            <span>I agree to the <a href="/#faqs" class="text-blue-600 underline font-bold">Terms &amp; Conditions</a> and <a href="/#faqs" class="text-blue-600 underline font-bold">Privacy Policy</a> of Joule Machine Hub.</span>
+            <span>I agree to the <a href="/about" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-bold">Terms &amp; Conditions</a> and <a href="/about" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-bold">Privacy Policy</a> of Joule Machine Hub.</span>
           </label>
 
           <button type="submit" class="w-full bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-sm py-3.5 px-6 rounded-2xl shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer">

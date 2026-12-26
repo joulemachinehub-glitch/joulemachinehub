@@ -143,7 +143,7 @@ $countryGraphNodes = [
                 '@type' => 'ListItem',
                 'position' => 2,
                 'name' => 'Global Hubs',
-                'item' => $canonicalBase . '/#cities'
+                'item' => $canonicalBase . '/sitemap.php'
             ],
             [
                 '@type' => 'ListItem',
@@ -202,7 +202,7 @@ require_once __DIR__ . '/includes/header.php';
       <span>Home</span>
     </a>
     <span class="text-slate-300">/</span>
-    <a href="/#cities" class="hover:text-joule-brightblue font-medium flex items-center gap-1">
+    <a href="/sitemap.php" class="hover:text-joule-brightblue font-medium flex items-center gap-1">
       <i class="fa-solid fa-earth-americas text-blue-600"></i>
       <span>Global Hubs</span>
     </a>
@@ -459,7 +459,7 @@ require_once __DIR__ . '/includes/header.php';
         <p class="text-xs text-slate-500 mt-1">
           <?php if ($selectedCity !== 'All Cities'): ?>
             Filtering equipment in <strong><?php echo htmlspecialchars($selectedCity); ?></strong>. 
-            <a href="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>#catalog" class="text-blue-600 hover:underline font-bold">Clear city filter</a>
+            <a href="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>" class="text-blue-600 hover:underline font-bold">Clear city filter</a>
           <?php else: ?>
             Click on <strong>"Enquire Now"</strong> to submit your inquiry directly to the machine owner in <?php echo htmlspecialchars($currentHub['name']); ?>.
           <?php endif; ?>
@@ -473,7 +473,7 @@ require_once __DIR__ . '/includes/header.php';
           onchange="location = this.value;" 
           class="bg-white border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-joule-blue cursor-pointer"
         >
-          <option value="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>#catalog" selected>Featured / Recommended</option>
+          <option value="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>" selected>Featured / Recommended</option>
         </select>
       </div>
     </div>
@@ -489,10 +489,10 @@ require_once __DIR__ . '/includes/header.php';
           We are adding verified listings from this cluster daily. Explore our global catalog to enquire on available machines.
         </p>
         <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-2">
-          <a href="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>#catalog" class="w-full sm:w-auto text-center bg-joule-blue text-joule-yellow font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm">
+          <a href="<?php echo htmlspecialchars(getCountryUrl($currentHub['name'])); ?>" class="w-full sm:w-auto text-center bg-joule-blue text-joule-yellow font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm">
             View All in <?php echo htmlspecialchars($currentHub['name']); ?>
           </a>
-          <a href="/#catalog" class="w-full sm:w-auto text-center bg-joule-yellow text-slate-950 font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm cursor-pointer">
+          <a href="/" class="w-full sm:w-auto text-center bg-joule-yellow text-slate-950 font-black text-xs py-2.5 px-5 sm:px-6 rounded-xl shadow-sm cursor-pointer">
             Browse Global Catalog
           </a>
         </div>

@@ -339,7 +339,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
 
         <!-- CENTER NAVIGATION LINKS (Visible on lg screens only) -->
         <nav id="desktopMainNav" class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13px] xl:text-[14px] font-bold text-slate-700 min-w-0">
-          <a href="/#catalog" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <a href="/" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-boxes-stacked text-amber-500 text-xs xl:text-sm"></i>
             <span><span class="hidden xl:inline">Browse </span>Machines</span>
           </a>
@@ -474,7 +474,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
 
       <!-- Mobile Navigation Links Grid -->
       <nav class="grid grid-cols-2 gap-2.5 text-sm font-bold text-slate-700 pt-1">
-        <a href="/#catalog" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+        <a href="/" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-boxes-stacked text-amber-500"></i>
           <span>Browse Machines</span>
         </a>
@@ -486,7 +486,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
           <i class="fa-solid fa-circle-info text-amber-500"></i>
           <span>About Us</span>
         </a>
-        <a href="/about#how-it-works" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
+        <a href="/about" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-diagram-project text-blue-600"></i>
           <span>How It Works</span>
         </a>
@@ -501,7 +501,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
       </nav>
 
       <!-- Browse Machinery Button in Drawer -->
-      <a href="/#catalog" onclick="toggleMobileMenu()" class="block w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm text-center border border-emerald-600 shadow-sm cursor-pointer">
+      <a href="/category" onclick="toggleMobileMenu()" class="block w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm text-center border border-emerald-600 shadow-sm cursor-pointer">
         <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Browse Machinery &amp; Enquire
       </a>
     </div>

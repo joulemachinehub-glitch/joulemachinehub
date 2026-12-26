@@ -462,7 +462,7 @@ $cityGraphNodes = [
                 '@type' => 'ListItem',
                 'position' => 2,
                 'name' => 'Cities',
-                'item' => $canonicalBase . '/#cities'
+                'item' => $canonicalBase . '/sitemap.php'
             ],
             [
                 '@type' => 'ListItem',
@@ -521,7 +521,7 @@ require_once __DIR__ . '/includes/header.php';
       <span>Home</span>
     </a>
     <span class="text-slate-300">/</span>
-    <a href="/#cities" class="hover:text-joule-brightblue font-medium">Manufacturing Hubs</a>
+    <a href="/sitemap.php" class="hover:text-joule-brightblue font-medium">Manufacturing Hubs</a>
     <span class="text-slate-300">/</span>
     <span class="text-slate-900 font-black flex items-center gap-1.5">
       <?php echo getCountryFlagHtml($countryName, 'w-5 h-3.5'); ?>

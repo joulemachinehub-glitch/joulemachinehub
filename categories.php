@@ -355,7 +355,7 @@ require_once __DIR__ . '/includes/header.php';
       We couldn't find a machinery category matching your search. Explore our live industrial machine catalog directly.
     </p>
     <a 
-      href="/#catalog" 
+      href="/" 
       class="inline-block bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black py-2.5 px-6 rounded-xl text-xs cursor-pointer shadow-md"
     >
       Browse All Machinery
@@ -379,7 +379,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
       <a 
-        href="/#catalog" 
+        href="/" 
         class="w-full sm:w-auto bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm py-3.5 px-6 rounded-xl shadow-lg cursor-pointer transition-transform hover:scale-105 border border-amber-300 flex items-center justify-center gap-2"
       >
         <i class="fa-solid fa-boxes-stacked"></i>
