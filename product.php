@@ -456,7 +456,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php endif; ?>
           </div>
           <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-lg border border-white/20 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span>Genuine Photos</span>
           </div>
         </div>
@@ -496,7 +496,7 @@ require_once __DIR__ . '/includes/header.php';
                 class="thumb-btn aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-slate-950 relative group <?php echo $idx === 0 ? 'border-joule-blue ring-2 ring-joule-blue opacity-100' : 'border-slate-300 opacity-80 hover:opacity-100 hover:border-joule-brightblue'; ?>"
                 title="Photo <?php echo $idx + 1; ?> of <?php echo count($machine['images']); ?> - <?php echo htmlspecialchars($tpl['h1']); ?>"
               >
-                <img src="<?php echo $imgSrcWithV; ?>" alt="<?php echo htmlspecialchars($tpl['h1']); ?> - Photo <?php echo $idx + 1; ?>" width="160" height="120" loading="<?php echo $idx < 5 ? 'eager' : 'lazy'; ?>" decoding="async" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform">
+                <img src="<?php echo $imgSrcWithV; ?>" alt="<?php echo htmlspecialchars($tpl['h1']); ?> - Photo <?php echo $idx + 1; ?>" width="160" height="120" loading="<?php echo $idx === 0 ? 'eager' : 'lazy'; ?>" decoding="async" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform">
                 <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[9px] font-bold px-1 rounded"><?php echo $idx + 1; ?></span>
               </button>
             <?php endforeach; ?>
@@ -517,7 +517,7 @@ require_once __DIR__ . '/includes/header.php';
               <span>Actual Machine Running Video (Under Power)</span>
             </span>
             <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black px-2.5 py-0.5 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               <span>Live Operation Verified</span>
             </span>
           </div>
@@ -1165,7 +1165,7 @@ require_once __DIR__ . '/includes/header.php';
         >
           <div>
             <div class="aspect-[16/10] bg-slate-900 rounded-xl overflow-hidden mb-3 relative">
-              <img src="<?php echo htmlspecialchars('/' . ltrim($rm['images'][0], '/')); ?>" alt="<?php echo htmlspecialchars('Used ' . ($rm['brand'] ?? '') . ' ' . ($rm['model'] ?? '') . ' ' . ($rm['equipment_type'] ?? $rm['category'])); ?>" width="480" height="300" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+              <?php echo getMachineThumbPictureHtml($rm['images'][0], 'Used ' . ($rm['brand'] ?? '') . ' ' . ($rm['model'] ?? '') . ' ' . ($rm['equipment_type'] ?? $rm['category']), 'w-full h-full object-cover group-hover:scale-105 transition-transform', 480, 300, 'lazy'); ?>
               <span class="absolute top-2 left-2 bg-slate-950/80 text-white text-[9px] font-bold px-2 py-0.5 rounded">
                 <?php echo htmlspecialchars($rm['year']); ?>
               </span>

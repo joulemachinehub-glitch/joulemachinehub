@@ -61,9 +61,72 @@ function endSimulatedCall() {
   if (screen) screen.classList.add('hidden');
 }
 
+let __jmhLocLoading = null;
+function initAllLocationCascades() {
+  if (!window.JmhLocationCascade) return;
+  [
+    { countryId: 'inqCountry', stateId: 'inqState', cityId: 'inqCity' },
+    { countryId: 'postCountry', stateId: 'postState', cityId: 'postCity' },
+    { countryId: 'regModalCountry', stateId: 'regModalState', cityId: 'regModalCity' }
+  ].forEach(function(cfg) {
+    const el = document.getElementById(cfg.countryId);
+    if (el && !el.dataset.locInit) {
+      el.dataset.locInit = '1';
+      window.JmhLocationCascade.init({
+        countryId: cfg.countryId,
+        stateId: cfg.stateId,
+        cityId: cfg.cityId,
+        countryPlaceholder: 'Select Country *',
+        statePlaceholder: 'Select State *',
+        cityPlaceholder: 'Select City *'
+      });
+    }
+  });
+}
+function ensureLocationsLoaded(cb) {
+  if (window.JmhLocationCascade) {
+    initAllLocationCascades();
+    if (cb) cb();
+    return;
+  }
+  if (!__jmhLocLoading && window.JMH_LOCATIONS_URL) {
+    __jmhLocLoading = new Promise(function(resolve) {
+      const s = document.createElement('script');
+      s.src = window.JMH_LOCATIONS_URL;
+      s.async = true;
+      s.onload = function() { initAllLocationCascades(); resolve(); };
+      s.onerror = function() { resolve(); };
+      document.head.appendChild(s);
+    });
+  }
+  if (__jmhLocLoading && cb) __jmhLocLoading.then(cb);
+  else if (cb) cb();
+}
+
+let __jmhMachLoading = null;
+function ensureMachinesData(cb) {
+  if (window.JMH_MACHINES && typeof window.JMH_MACHINES === 'object') {
+    if (cb) cb();
+    return;
+  }
+  if (!__jmhMachLoading && window.JMH_MACHINES_URL) {
+    __jmhMachLoading = fetch(window.JMH_MACHINES_URL)
+      .then(function(r) { return r.json(); })
+      .then(function(data) { if (data && typeof data === 'object') window.JMH_MACHINES = data; })
+      .catch(function() {});
+  }
+  if (__jmhMachLoading && cb) __jmhMachLoading.then(cb);
+  else if (cb) cb();
+}
+
 // Open Inquiry / Get Best Price Modal
 function openInquiryModal(machine) {
   if (typeof machine === 'string') {
+    if (!window.JMH_MACHINES && window.JMH_MACHINES_URL) {
+      const targetId = machine;
+      ensureMachinesData(function() { openInquiryModal(targetId); });
+      return;
+    }
     if (window.JMH_MACHINES && window.JMH_MACHINES[machine]) {
       machine = window.JMH_MACHINES[machine];
     } else {
@@ -76,6 +139,7 @@ function openInquiryModal(machine) {
       }
     }
   }
+  ensureLocationsLoaded();
   if (!machine || typeof machine !== 'object' || !machine.title) {
     if (typeof showToast === 'function') {
       showToast('Please select a machine listing and click Enquire Now.', 'fa-circle-info');
@@ -227,6 +291,7 @@ function submitInquiry(e) {
 
 // Post Machine Modal
 function openPostModal() {
+  ensureLocationsLoaded();
   document.getElementById('postForm').classList.remove('hidden');
   document.getElementById('postSuccess').classList.add('hidden');
   document.getElementById('postModal').classList.remove('hidden');
@@ -254,23 +319,10 @@ function submitPostMachine(e) {
   });
 }
 
-// Initialize cascading Country -> State -> City dropdowns across inquiry, sell, and registration forms
+// Initialize cascading Country -> State -> City dropdowns if locations.js is already present
 document.addEventListener('DOMContentLoaded', function() {
   if (window.JmhLocationCascade) {
-    [
-      { countryId: 'inqCountry', stateId: 'inqState', cityId: 'inqCity' },
-      { countryId: 'postCountry', stateId: 'postState', cityId: 'postCity' },
-      { countryId: 'regModalCountry', stateId: 'regModalState', cityId: 'regModalCity' }
-    ].forEach(function(cfg) {
-      window.JmhLocationCascade.init({
-        countryId: cfg.countryId,
-        stateId: cfg.stateId,
-        cityId: cfg.cityId,
-        countryPlaceholder: 'Select Country *',
-        statePlaceholder: 'Select State *',
-        cityPlaceholder: 'Select City *'
-      });
-    });
+    initAllLocationCascades();
   }
 });
 
@@ -333,6 +385,7 @@ function acknowledgeHolidayOfferAndContinue() {
 }
 
 function openRegisterPopupModal() {
+  ensureLocationsLoaded();
   const modal = document.getElementById('registerPopupModal');
   if (!modal) {
     window.location.href = '/register.php?offer_ack=1';
@@ -450,8 +503,11 @@ window.closeHomeHolidayBannerModal = closeHomeHolidayBannerModal;
 window.handleHomeHolidayBannerClick = handleHomeHolidayBannerClick;
 
 document.addEventListener('DOMContentLoaded', function() {
-  if (document.getElementById('homeHolidayImageModal') && !isHomeHolidayBannerDismissed()) {
-    setTimeout(openHomeHolidayBannerModal, 250);
+  const holidayModal = document.getElementById('homeHolidayImageModal');
+  if (holidayModal && isHomeHolidayBannerDismissed()) {
+    holidayModal.classList.add('hidden');
+  } else if (holidayModal) {
+    openHomeHolidayBannerModal();
   }
 });
 
@@ -661,8 +717,20 @@ function filterHubs(type) {
   }
 }
 
-// Mobile Bottom-Sheet Filter Drawer
+// Mobile Bottom-Sheet Filter Drawer (hydrates lazily from SSR #filterSidebar)
 function openMobileFilterDrawer() {
+  const body = document.getElementById('mobileFilterDrawerBody');
+  if (body && !body.dataset.hydrated) {
+    body.dataset.hydrated = '1';
+    const sidebar = document.getElementById('filterSidebar');
+    if (sidebar) {
+      Array.from(sidebar.children).slice(1, 6).forEach(function(sec) {
+        const clone = sec.cloneNode(true);
+        clone.querySelectorAll('[id]').forEach(function(n) { n.removeAttribute('id'); });
+        body.appendChild(clone);
+      });
+    }
+  }
   const modal = document.getElementById('mobileFilterDrawerModal');
   if (modal) {
     modal.classList.remove('hidden');
@@ -793,35 +861,10 @@ function setCurrency(curr, silent = false) {
   }
 }
 
-// Auto-detect location & set appropriate currency
+// Initialize currency display silently using stored preference or timezone (no third-party blocking API call)
 function initLocationCurrency() {
   const saved = localStorage.getItem('jmh_currency') || getCookie('jmh_currency');
-  if (saved) {
-    setCurrency(saved, true);
-    return;
-  }
-
-  // Detect via ultra-fast CORS IP endpoint if available
-  fetch('https://api.country.is/')
-    .then(res => res.json())
-    .then(data => {
-      if (data && data.country) {
-        const c = data.country.toUpperCase();
-        let targetCurr = 'USD';
-        if (c === 'IN') {
-          targetCurr = 'INR';
-        } else if (EUR_COUNTRY_CODES.includes(c)) {
-          targetCurr = 'EUR';
-        } else {
-          targetCurr = 'USD';
-        }
-        setCurrency(targetCurr, true);
-      }
-    })
-    .catch(() => {
-      // Fallback to timezone heuristics
-      setCurrency(getActiveCurrency(), true);
-    });
+  setCurrency(saved || getActiveCurrency(), true);
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -836,7 +879,7 @@ function showToast(msg, icon = 'fa-circle-check') {
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'jmhToast';
-    toast.className = 'fixed top-5 right-5 z-50 transform -translate-y-16 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white border-2 border-joule-yellow px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-bold';
+    toast.className = 'fixed top-5 right-5 z-50 transform -translate-y-16 opacity-0 transition-transform transition-opacity duration-300 pointer-events-none bg-slate-900 text-white border-2 border-joule-yellow px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-bold';
     document.body.appendChild(toast);
   }
 
@@ -904,6 +947,11 @@ let comparedMachines = [];
 
 function toggleCompareMachine(machine) {
   if (typeof machine === 'string') {
+    if (!window.JMH_MACHINES && window.JMH_MACHINES_URL) {
+      const targetId = machine;
+      ensureMachinesData(function() { toggleCompareMachine(targetId); });
+      return;
+    }
     if (window.JMH_MACHINES && window.JMH_MACHINES[machine]) {
       machine = window.JMH_MACHINES[machine];
     } else {
@@ -1208,7 +1256,7 @@ window.submitFooterSubscribe = submitFooterSubscribe;
 document.addEventListener('DOMContentLoaded', function() {
   const savedCurrency = getActiveCurrency();
   if (savedCurrency && savedCurrency !== 'INR') {
-    setCurrency(savedCurrency);
+    setCurrency(savedCurrency, true);
   }
   initMetricCounters();
   initJmhReviewSliders();

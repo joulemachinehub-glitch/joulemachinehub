@@ -196,7 +196,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="bg-gradient-to-b from-[#061833] to-[#020b18] border-2 border-amber-400/40 p-5 rounded-3xl shadow-2xl overflow-hidden group">
             <div class="flex items-center justify-between pb-3 border-b border-white/10">
               <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
                 <span class="text-xs font-bold text-slate-300 uppercase tracking-wide">Live B2B Network</span>
               </div>
               <span class="text-xs font-black text-amber-400 tracking-wider uppercase">JMH Verified Model</span>

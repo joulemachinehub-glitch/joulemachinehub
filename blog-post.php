@@ -138,7 +138,7 @@ if ($spotlightMachine) {
           <i class="fa-solid fa-bolt text-xs"></i> Verified Equipment Spotlight
         </span>
         <span class="inline-flex items-center gap-1.5 text-emerald-400 text-xs font-bold bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-500/30">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
           Ready for Plant Floor Inspection
         </span>
       </div>
@@ -465,7 +465,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 text-left space-y-3 shadow-lg">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
               <span class="text-xs font-black text-amber-400 uppercase tracking-wider">Direct Machinery Desk</span>
             </div>
             <span class="text-[10px] text-slate-300 font-bold bg-white/10 px-2 py-0.5 rounded">B2B Portal</span>
@@ -879,7 +879,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs space-y-3.5">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider">
                 Live Machinery Inventory
               </h4>

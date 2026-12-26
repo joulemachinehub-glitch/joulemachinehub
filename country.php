@@ -239,7 +239,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php echo count($currentHub['cities']); ?> Industrial Cities
           </span>
           <span class="bg-emerald-500 text-white font-bold text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
             <span><?php echo count($countryMachines); ?> Verified Machines Live</span>
           </span>
         </div>
@@ -433,7 +433,7 @@ require_once __DIR__ . '/includes/header.php';
           <!-- Bottom Hub Link & Direct Arrow -->
           <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
             <span class="font-black text-emerald-700 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               <span>Explore Hub</span>
             </span>
             <span class="text-slate-400 group-hover:text-joule-brightblue group-hover:translate-x-1 transition-all">
@@ -507,15 +507,7 @@ require_once __DIR__ . '/includes/header.php';
             <!-- Image Banner -->
             <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden">
               <a href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>" class="block w-full h-full" title="View Full Specs for <?php echo htmlspecialchars($machine['title']); ?>">
-                <img 
-                  src="<?php echo htmlspecialchars('/' . ltrim($machine['images'][0], '/')); ?>" 
-                  alt="<?php echo htmlspecialchars($machine['year'] . ' ' . $machine['brand'] . ' ' . $machine['model'] . ' ' . $machine['category'] . ' - Verified in ' . $currentHub['name']); ?>" 
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  width="480"
-                  height="300"
-                  loading="lazy"
-                  decoding="async"
-                >
+                <?php echo getMachineThumbPictureHtml($machine['images'][0], $machine['year'] . ' ' . $machine['brand'] . ' ' . $machine['model'] . ' ' . $machine['category'] . ' - Verified in ' . $currentHub['name'], 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500', 480, 300, 'lazy'); ?>
               </a>
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/30 pointer-events-none"></div>
 

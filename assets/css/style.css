@@ -16,27 +16,19 @@ html, body {
   max-width: 100%;
   width: 100%;
   overflow-x: clip;
+  scrollbar-gutter: stable;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Call Pulsing Animation */
+/* Call Pulsing Animation (GPU-composited transform only) */
 @keyframes ringPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    transform: scale(0.98);
-  }
-  70% {
-    box-shadow: 0 0 0 14px rgba(16, 185, 129, 0);
-    transform: scale(1);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-    transform: scale(0.98);
-  }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
 }
 
 .call-pulse-btn {
-  animation: ringPulse 2.2s infinite;
+  animation: ringPulse 2.2s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* Yellow Badge Glow */
@@ -529,18 +521,17 @@ a, button, input, select, textarea, label {
 @keyframes sunburstPulse {
   0%, 100% {
     transform: scale(0.98);
-    opacity: 0.85;
-    filter: drop-shadow(0 0 25px rgba(250, 204, 21, 0.6));
+    opacity: 0.88;
   }
   50% {
     transform: scale(1.03);
     opacity: 1;
-    filter: drop-shadow(0 0 45px rgba(250, 204, 21, 0.95));
   }
 }
 
 .sunburst-pulse {
   animation: sunburstPulse 3.5s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes orbitSpinSlow {
@@ -553,14 +544,8 @@ a, button, input, select, textarea, label {
   transform-origin: center center;
 }
 
-@keyframes flowDash {
-  from { stroke-dashoffset: 64; }
-  to { stroke-dashoffset: 0; }
-}
-
 .flow-arrow-animated {
   stroke-dasharray: 8 6;
-  animation: flowDash 1.2s linear infinite;
 }
 
 .node-float-1,

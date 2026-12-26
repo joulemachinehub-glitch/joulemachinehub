@@ -94,7 +94,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs text-slate-500 font-bold uppercase tracking-wider">Expected Response:</span>
             <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-xl sm:rounded-full border border-emerald-200 inline-flex items-center gap-1.5 max-w-full">
-              <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-500"></span>
               <span>Under 15 Minutes (During Business Hours)</span>
             </span>
           </div>

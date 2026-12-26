@@ -10,15 +10,19 @@
         <div class="col-span-2 md:col-span-1 lg:col-span-4 space-y-3.5 min-w-0">
           <!-- Logo matching Joule Machine Hub brand -->
           <a href="/" class="inline-block bg-white/95 px-3.5 py-2 rounded-xl shadow-sm group" title="Joule Machine Hub">
-            <img 
-              src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>" 
-              alt="Joule Machine Hub" 
-              class="h-14 sm:h-16 w-auto max-w-full object-contain rounded-none transition-transform group-hover:scale-105"
-              width="178"
-              height="64"
-              loading="lazy"
-              decoding="async"
-            >
+            <?php $footerLogoWebpVer = @filemtime(__DIR__ . '/../assets/images/logo-v2.webp') ?: ($logoVer ?? $assetVer ?? time()); ?>
+            <picture class="block">
+              <source srcset="/assets/images/logo-v2.webp?v=<?php echo $footerLogoWebpVer; ?>" type="image/webp">
+              <img 
+                src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>" 
+                alt="Joule Machine Hub" 
+                class="h-14 sm:h-16 w-auto max-w-full object-contain rounded-none transition-transform group-hover:scale-105"
+                width="178"
+                height="64"
+                loading="lazy"
+                decoding="async"
+              >
+            </picture>
           </a>
 
           <!-- Brand Bio -->
@@ -884,9 +888,16 @@ $showHolidayOfferRegPopups = (
   </div>
 <?php endif; ?>
 
-  <!-- Pre-indexed Lightweight Machine Dataset for Ultra-Fast Modal Execution -->
-  <script>
-    window.JMH_MACHINES = <?php 
+  <!-- Pre-indexed Lightweight Machine Dataset Externalized & Cached (Zero HTML Bloat) -->
+  <?php
+    $jmhMiniJsonFile = __DIR__ . '/../assets/data/machines-mini.json';
+    $jmhSrcLatest = max(
+      (int)@filemtime(__DIR__ . '/../data/machines.php'),
+      (int)@filemtime(__DIR__ . '/../data/machines_custom.json'),
+      (int)@filemtime(__DIR__ . '/../data/seller_products.json')
+    );
+    if (!is_file($jmhMiniJsonFile) || (int)@filemtime($jmhMiniJsonFile) < $jmhSrcLatest) {
+      @mkdir(dirname($jmhMiniJsonFile), 0775, true);
       $minMachines = [];
       if (!empty($machines)) {
         foreach ($machines as $m) {
@@ -910,16 +921,24 @@ $showHolidayOfferRegPopups = (
           }
         }
       }
-      echo json_encode($minMachines, JSON_UNESCAPED_SLASHES);
-    ?>;
-  </script>
-
-  <!-- JavaScript for Cascading Locations, Modals & Direct Calling -->
-  <?php
-    $locJsVer = @filemtime(__DIR__ . '/../assets/js/locations.js') ?: ($assetVer ?? time());
-    $mainJsVer = @filemtime(__DIR__ . '/../assets/js/main.js') ?: ($assetVer ?? time());
+      @file_put_contents($jmhMiniJsonFile, json_encode($minMachines, JSON_UNESCAPED_SLASHES));
+    }
+    $jmhMiniVer = @filemtime($jmhMiniJsonFile) ?: ($assetVer ?? time());
+    $locMinExists = is_file(__DIR__ . '/../assets/js/locations.min.js');
+    $locFileRel = $locMinExists ? '/assets/js/locations.min.js' : '/assets/js/locations.js';
+    $locJsVer = @filemtime(__DIR__ . '/..' . $locFileRel) ?: ($assetVer ?? time());
+    $mainMinExists = is_file(__DIR__ . '/../assets/js/main.min.js');
+    $mainFileRel = $mainMinExists ? '/assets/js/main.min.js' : '/assets/js/main.js';
+    $mainJsVer = @filemtime(__DIR__ . '/..' . $mainFileRel) ?: ($assetVer ?? time());
+    $needLocImmediately = in_array(basename($_SERVER['PHP_SELF'] ?? ''), ['register.php', 'dashboard.php', 'admin.php'], true);
   ?>
-  <script defer src="/assets/js/locations.js?v=<?php echo $locJsVer; ?>"></script>
-  <script defer src="/assets/js/main.js?v=<?php echo $mainJsVer; ?>"></script>
+  <script>
+    window.JMH_MACHINES_URL = "/assets/data/machines-mini.json?v=<?php echo $jmhMiniVer; ?>";
+    window.JMH_LOCATIONS_URL = "<?php echo $locFileRel; ?>?v=<?php echo $locJsVer; ?>";
+  </script>
+  <?php if ($needLocImmediately): ?>
+  <script defer src="<?php echo $locFileRel; ?>?v=<?php echo $locJsVer; ?>"></script>
+  <?php endif; ?>
+  <script defer src="<?php echo $mainFileRel; ?>?v=<?php echo $mainJsVer; ?>"></script>
 </body>
 </html>

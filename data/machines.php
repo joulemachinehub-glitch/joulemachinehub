@@ -4263,7 +4263,20 @@ function getCountryFlagHtml($countryOrCode, $class = 'w-5 h-3.5') {
     ];
     $code = $map[$c] ?? 'jp';
     $fitClass = ($code === 'ch') ? 'object-contain bg-[#d52b1e]' : 'object-cover bg-white';
-    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" width="20" height="15" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="eager" decoding="async">';
+    return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" width="20" height="15" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="lazy" decoding="async">';
+}
+
+function getMachineThumbPictureHtml($imgPath, $alt, $class = 'w-full h-full object-cover', $width = 480, $height = 300, $loading = 'lazy', $fetchPriority = '') {
+    $cleanRel = '/' . ltrim((string)$imgPath, '/');
+    $dot = strrpos($cleanRel, '.');
+    $webpRel = ($dot !== false) ? (substr($cleanRel, 0, $dot) . '-thumb.webp') : '';
+    $rootDir = dirname(__DIR__);
+    $fpAttr = $fetchPriority !== '' ? ' fetchpriority="' . htmlspecialchars($fetchPriority) . '"' : '';
+    $imgHtml = '<img src="' . htmlspecialchars($cleanRel) . '" alt="' . htmlspecialchars($alt) . '" class="' . htmlspecialchars($class) . '" width="' . (int)$width . '" height="' . (int)$height . '" loading="' . htmlspecialchars($loading) . '"' . $fpAttr . ' decoding="async">';
+    if ($webpRel !== '' && is_file($rootDir . $webpRel)) {
+        return '<picture class="block w-full h-full"><source srcset="' . htmlspecialchars($webpRel) . '" type="image/webp">' . $imgHtml . '</picture>';
+    }
+    return $imgHtml;
 }
 
 function getCountrySymbolBadge($countryOrCode) {

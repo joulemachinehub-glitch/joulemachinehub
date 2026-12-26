@@ -103,6 +103,30 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <meta name="google-site-verification" content="s4yWBUBnQA5wFlplKFSFbehGoD5_SbOx37a3y9p7YyM" />
   <base href="<?php echo htmlspecialchars($baseHref); ?>">
 
+  <!-- Earliest Resource Preloads (Above GTM, JSON-LD, & CSS for immediate Font + LCP Image discovery) -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/plus-jakarta-sans-latin.woff2?v=12">
+  <?php
+  $isHomeCssRoute = (basename($_SERVER['PHP_SELF'] ?? '') === 'index.php');
+  $isCleanHomeBannerLcp = (
+    $isHomeCssRoute
+    && empty($_GET['search'])
+    && (empty($_GET['country']) || $_GET['country'] === 'All Countries')
+    && (empty($_GET['category']) || $_GET['category'] === 'All Categories')
+    && (empty($_GET['city']) || $_GET['city'] === 'All Cities')
+    && (empty($_GET['brand']) || $_GET['brand'] === 'All Brands')
+    && (empty($_GET['year_range']) || $_GET['year_range'] === 'all')
+    && empty($_COOKIE['jmh_home_offer_closed'])
+    && empty($_SESSION['user_id'])
+    && function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive()
+  );
+  if ($isCleanHomeBannerLcp):
+    $hbMobVer = @filemtime(__DIR__ . '/../assets/images/holiday-offer-mobile.webp') ?: ($assetVer ?? time());
+    $hbDeskVer = @filemtime(__DIR__ . '/../assets/images/holiday-offer-desktop.webp') ?: ($assetVer ?? time());
+  ?>
+  <link rel="preload" as="image" type="image/webp" media="(max-width: 767.98px)" fetchpriority="high" href="/assets/images/holiday-offer-mobile.webp?v=<?php echo $hbMobVer; ?>">
+  <link rel="preload" as="image" type="image/webp" media="(min-width: 768px)" fetchpriority="high" href="/assets/images/holiday-offer-desktop.webp?v=<?php echo $hbDeskVer; ?>">
+  <?php endif; ?>
+
   <!-- Google Tag Manager / Google tag (Deferred until first user gesture or post-load for zero LCP blocking) -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -121,8 +145,8 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
       ['pointerdown','keydown','touchstart','scroll'].forEach(function(ev){
         window.addEventListener(ev, loadGtm, { once: true, passive: true });
       });
-      if (document.readyState === 'complete') { setTimeout(loadGtm, 1200); }
-      else { window.addEventListener('load', function(){ setTimeout(loadGtm, 1200); }, { once: true }); }
+      if (document.readyState === 'complete') { setTimeout(loadGtm, 5000); }
+      else { window.addEventListener('load', function(){ setTimeout(loadGtm, 5000); }, { once: true }); }
     })();
   </script>
   
@@ -204,6 +228,26 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
       ];
   }
   ?>
+
+  <!-- Favicon & Touch Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">
+  <link rel="shortcut icon" href="/favicon.ico?v=<?php echo $assetVer; ?>">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">
+
+  <!-- Inline Critical + Site CSS Bundle (0 ms Render-Blocking CSS, Self-Hosted FontAwesome Subset) -->
+  <?php
+  $bundleCssFile = __DIR__ . '/../assets/css/' . ($isHomeCssRoute ? 'site-home.min.css' : 'site-bundle.min.css');
+  if (is_file($bundleCssFile)):
+  ?>
+  <style id="jmhSiteCss"><?php echo file_get_contents($bundleCssFile); ?></style>
+  <?php else:
+    $twVer = @filemtime(__DIR__ . '/../assets/css/tailwind-site.min.css') ?: ($assetVer ?? time());
+  ?>
+  <link rel="stylesheet" href="/assets/css/tailwind-site.min.css?v=<?php echo $twVer; ?>">
+  <link rel="stylesheet" href="/assets/css/style.css?v=<?php echo $assetVer; ?>">
+  <?php endif; ?>
+
   <?php if (!empty($jsonLd)): ?>
     <?php
     if (is_array($jsonLd)) {
@@ -218,28 +262,6 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
 <?php echo is_array($jsonLd) ? json_encode($jsonLd, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : $jsonLd; ?>
     </script>
   <?php endif; ?>
-  
-  <!-- Preconnect & Non-Blocking Font Loading for Speed -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
-
-  <!-- Self-Hosted Compiled Tailwind CSS (Zero Render-Blocking Runtime JS) -->
-  <?php $twVer = @filemtime(__DIR__ . '/../assets/css/tailwind-site.min.css') ?: ($assetVer ?? time()); ?>
-  <link rel="stylesheet" href="/assets/css/tailwind-site.min.css?v=<?php echo $twVer; ?>">
-  
-  <!-- Favicon & Touch Icons -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">
-  <link rel="shortcut icon" href="/favicon.ico?v=<?php echo $assetVer; ?>">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">
-  
-  <!-- FontAwesome Icons for Industrial Icons (Non-blocking Asynchronous Load) -->
-  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
-  <link rel="stylesheet" href="/assets/css/style.css?v=<?php echo $assetVer; ?>">
 
   <!-- Universal 2-in-a-row Mobile Alignment Guarantee -->
   <style>
@@ -325,16 +347,20 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
         
         <!-- Logo (Top navigation left) -->
         <a href="/" class="flex items-center group shrink-0 min-w-0 leading-none" title="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network">
-          <img 
-            id="mainSiteLogo"
-            src="/assets/images/logo-v2.png?v=<?php echo $logoVer; ?>" 
-            alt="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network" 
-            class="block h-[58px] min-[380px]:h-[64px] sm:h-[72px] md:h-[83px] lg:h-[89px] xl:h-[106px] w-auto <?php echo $logged ? 'max-w-[36vw] min-[390px]:max-w-[42vw]' : 'max-w-[46vw]'; ?> sm:max-w-[260px] md:max-w-none object-contain transition-transform group-hover:scale-[1.02] rounded-none"
-            width="298"
-            height="106"
-            fetchpriority="high"
-            decoding="sync"
-          >
+          <?php $logoWebpVer = @filemtime(__DIR__ . '/../assets/images/logo-v2.webp') ?: $logoVer; ?>
+          <picture class="block">
+            <source srcset="/assets/images/logo-v2.webp?v=<?php echo $logoWebpVer; ?>" type="image/webp">
+            <img 
+              id="mainSiteLogo"
+              src="/assets/images/logo-v2.png?v=<?php echo $logoVer; ?>" 
+              alt="Joule Machine Hub - Worldwide Used / New Industrial Machinery Network" 
+              class="block h-[58px] min-[380px]:h-[64px] sm:h-[72px] md:h-[83px] lg:h-[89px] xl:h-[106px] w-auto <?php echo $logged ? 'max-w-[36vw] min-[390px]:max-w-[42vw]' : 'max-w-[46vw]'; ?> sm:max-w-[260px] md:max-w-none object-contain transition-transform group-hover:scale-[1.02] rounded-none"
+              width="298"
+              height="106"
+              fetchpriority="high"
+              decoding="async"
+            >
+          </picture>
         </a>
 
         <!-- CENTER NAVIGATION LINKS (Visible on lg screens only) -->

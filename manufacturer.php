@@ -437,7 +437,7 @@ require_once __DIR__ . '/includes/header.php';
       ?>
         <div class="bg-white rounded-2xl border-2 border-slate-200 hover:border-joule-brightblue transition-all overflow-hidden flex flex-col shadow-xs hover:shadow-lg group">
           <a href="<?php echo htmlspecialchars($url); ?>" class="relative block aspect-[4/3] overflow-hidden bg-slate-950">
-            <img src="<?php echo htmlspecialchars($img); ?>" alt="<?php echo htmlspecialchars($m['title']); ?>" width="480" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <?php echo getMachineThumbPictureHtml($img, $m['title'], 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300', 480, 360, 'lazy'); ?>
             <div class="absolute top-2.5 left-2.5 bg-slate-950/80 backdrop-blur-md text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-white/20">
               <?php echo htmlspecialchars($m['brand']); ?>
             </div>

@@ -345,15 +345,7 @@ require_once __DIR__ . '/includes/header.php';
           <!-- Image Section -->
           <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden">
             <a href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>" class="block w-full h-full">
-              <img 
-                src="<?php echo htmlspecialchars('/' . ltrim($machine['images'][0], '/')); ?>" 
-                alt="<?php echo htmlspecialchars($machine['year'] . ' ' . $machine['brand'] . ' ' . $machine['model'] . ' ' . $categoryName . ' - Verified in ' . $machine['city'] . ', ' . $machine['country']); ?>" 
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                width="480"
-                height="300"
-                loading="lazy"
-                decoding="async"
-              >
+              <?php echo getMachineThumbPictureHtml($machine['images'][0], $machine['year'] . ' ' . $machine['brand'] . ' ' . $machine['model'] . ' ' . $categoryName . ' - Verified in ' . $machine['city'] . ', ' . $machine['country'], 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500', 480, 300, $idx === 0 ? 'eager' : 'lazy'); ?>
             </a>
             
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none"></div>
