@@ -133,140 +133,111 @@ foreach (array_slice($filteredMachines, 0, 8) as $pos => $m) {
     ];
 }
 
-$jsonLd = [
-    '@context' => 'https://schema.org',
-    '@graph' => [
-        [
-            '@type' => 'Organization',
-            '@id' => $canonicalBase . '/#organization',
-            'name' => 'Joule Machine Hub',
-            'url' => $canonicalBase . '/',
-            'logo' => $canonicalBase . '/assets/images/logo-v2.png',
-            'image' => $canonicalBase . '/assets/images/haas-vmc-1.jpg',
-            'description' => 'Worldwide B2B marketplace for verified used and new industrial machinery directly from plant floors and OEMs worldwide.',
-            'foundingDate' => '2018',
-            'areaServed' => ['Worldwide', 'Japan', 'China', 'Germany', 'Switzerland', 'Singapore', 'Taiwan', 'India'],
-            'sameAs' => [
-                'https://www.facebook.com/joulemachinehub',
-                'https://www.instagram.com/joulemachinehub/'
-            ],
-            'knowsAbout' => [
-                'Used & New Industrial Machinery',
-                'Mechanical Power Presses',
-                'Cold Formers & Headers',
-                'CNC Machining Centers',
-                'Multi-Spindle Lathes',
-                'Plastic Injection Molding Machines'
-            ],
-            'contactPoint' => [
-                '@type' => 'ContactPoint',
-                'email' => 'joulemachinehub@gmail.com',
-                'contactType' => 'customer service',
-                'availableLanguage' => ['English', 'German', 'Japanese']
-            ]
+$homeSpotlightMachine = $filteredMachines[0] ?? ($machines[0] ?? null);
+$homeReviewBundle = $homeSpotlightMachine
+    ? buildReviewedMachineProductBundle($homeSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
+    : null;
+
+$homeGraphNodes = array_merge(getJmhOrganizationGraphNodes($canonicalBase), [
+    getJmhMarketplaceServiceNode($canonicalBase),
+    [
+        '@type' => 'WebPage',
+        '@id' => $canonicalBase . '/#webpage',
+        'url' => $canonicalBase . '/',
+        'name' => 'Joule Machine Hub | Verified Used & New Industrial Machinery Marketplace',
+        'description' => 'Buy and sell verified used and new industrial machinery worldwide across CNC machining centers, stamping presses, cold formers, Swiss lathes, and plastics machinery.',
+        'inLanguage' => 'en',
+        'dateModified' => date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time()),
+        'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+        'about' => ['@id' => $canonicalBase . '/#organization'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'mainEntity' => ['@id' => $canonicalBase . '/#itemlist'],
+        'breadcrumb' => ['@id' => $canonicalBase . '/#breadcrumb'],
+        'primaryImageOfPage' => [
+            '@type' => 'ImageObject',
+            '@id' => $canonicalBase . '/#primaryimage',
+            'url' => $canonicalBase . '/assets/images/logo-v2.png'
         ],
-        [
-            '@type' => 'WebSite',
-            '@id' => $canonicalBase . '/#website',
-            'url' => $canonicalBase . '/',
-            'name' => 'Joule Machine Hub',
-            'publisher' => ['@id' => $canonicalBase . '/#organization'],
-            'potentialAction' => [
-                '@type' => 'SearchAction',
-                'target' => $canonicalBase . '/?search={search_term_string}#catalog',
-                'query-input' => 'required name=search_term_string'
+        'speakable' => [
+            '@type' => 'SpeakableSpecification',
+            'cssSelector' => ['h1']
+        ]
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        '@id' => $canonicalBase . '/#breadcrumb',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
             ]
-        ],
-        [
-            '@type' => 'WebPage',
-            '@id' => $canonicalBase . '/#webpage',
-            'url' => $canonicalBase . '/',
-            'name' => 'Joule Machine Hub | Verified Used & New Industrial Machinery Marketplace',
-            'description' => 'Buy and sell verified used and new industrial machinery worldwide across CNC machining centers, stamping presses, cold formers, Swiss lathes, and plastics machinery.',
-            'inLanguage' => 'en',
-            'dateModified' => date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time()),
-            'isPartOf' => ['@id' => $canonicalBase . '/#website'],
-            'about' => ['@id' => $canonicalBase . '/#organization'],
-            'publisher' => ['@id' => $canonicalBase . '/#organization'],
-            'mainEntity' => ['@id' => $canonicalBase . '/#itemlist'],
-            'breadcrumb' => ['@id' => $canonicalBase . '/#breadcrumb'],
-            'primaryImageOfPage' => [
-                '@type' => 'ImageObject',
-                '@id' => $canonicalBase . '/#primaryimage',
-                'url' => $canonicalBase . '/assets/images/logo-v2.png'
-            ],
-            'speakable' => [
-                '@type' => 'SpeakableSpecification',
-                'cssSelector' => ['h1']
-            ]
-        ],
-        [
-            '@type' => 'BreadcrumbList',
-            '@id' => $canonicalBase . '/#breadcrumb',
-            'itemListElement' => [
-                [
-                    '@type' => 'ListItem',
-                    'position' => 1,
-                    'name' => 'Home',
-                    'item' => $canonicalBase . '/'
+        ]
+    ],
+    [
+        '@type' => 'ItemList',
+        '@id' => $canonicalBase . '/#itemlist',
+        'name' => 'Featured Used / New Industrial Machinery for Sale',
+        'itemListOrder' => 'https://schema.org/ItemListOrderDescending',
+        'numberOfItems' => count($homeItemListElements),
+        'itemListElement' => $homeItemListElements
+    ],
+    [
+        '@type' => 'FAQPage',
+        '@id' => $canonicalBase . '/#faq',
+        'mainEntity' => [
+            [
+                '@type' => 'Question',
+                'name' => 'How do I submit an enquiry for a machine?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'When you click "Enquire Now" or "Get Best Price", enter your contact details and machine requirements. Your enquiry is forwarded directly to the listing seller so you can discuss machine availability, pricing, and purchase arrangements.'
                 ]
-            ]
-        ],
-        [
-            '@type' => 'ItemList',
-            '@id' => $canonicalBase . '/#itemlist',
-            'name' => 'Featured Used / New Industrial Machinery for Sale',
-            'itemListOrder' => 'https://schema.org/ItemListOrderDescending',
-            'numberOfItems' => count($homeItemListElements),
-            'itemListElement' => $homeItemListElements
-        ],
-        [
-            '@type' => 'FAQPage',
-            '@id' => $canonicalBase . '/#faq',
-            'mainEntity' => [
-                [
-                    '@type' => 'Question',
-                    'name' => 'How do I submit an enquiry for a machine?',
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text' => 'When you click "Enquire Now" or "Get Best Price", enter your contact details and machine requirements. Your enquiry is forwarded directly to the listing seller so you can discuss machine availability, pricing, and purchase arrangements.'
-                    ]
-                ],
-                [
-                    '@type' => 'Question',
-                    'name' => 'Can I inspect the machine before making a purchase?',
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text' => 'Yes. Once an enquiry is submitted, you can connect directly with the listing seller to request operating videos, maintenance logs, and coordinate an on-site physical inspection at the machine location before completing your purchase.'
-                    ]
-                ],
-                [
-                    '@type' => 'Question',
-                    'name' => 'What is Joule Machine Hub and how does it work?',
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text' => 'Joule Machine Hub is an online B2B industrial machinery portal that acts as a mediator connecting machinery buyers with machine owners and sellers worldwide. Sellers list their surplus or new machinery on our portal, and interested buyers connect directly with sellers for pricing and purchase terms.'
-                    ]
-                ],
-                [
-                    '@type' => 'Question',
-                    'name' => 'Does Joule Machine Hub provide machine rigging, transportation, or delivery?',
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text' => 'No. Joule Machine Hub is an online marketplace connecting machinery buyers and sellers. Physical inspection, machinery rigging, transportation, delivery, and payment arrangements are handled independently and directly between the buyer and seller.'
-                    ]
-                ],
-                [
-                    '@type' => 'Question',
-                    'name' => 'Does Joule Machine Hub own or physically inspect the listed equipment?',
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text' => 'No. Machine specifications, photographs, pricing, availability, and location details are provided by the respective listing sellers. Joule Machine Hub operates as an online marketplace connecting machinery buyers and sellers and does not own or physically inspect the listed equipment. Buyers are responsible for independently verifying all machine details with the seller before purchasing.'
-                    ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Can I inspect the machine before making a purchase?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Yes. Once an enquiry is submitted, you can connect directly with the listing seller to request operating videos, maintenance logs, and coordinate an on-site physical inspection at the machine location before completing your purchase.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'What is Joule Machine Hub and how does it work?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Joule Machine Hub is an online B2B industrial machinery portal that acts as a mediator connecting machinery buyers with machine owners and sellers worldwide. Sellers list their surplus or new machinery on our portal, and interested buyers connect directly with sellers for pricing and purchase terms.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Does Joule Machine Hub provide machine rigging, transportation, or delivery?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'No. Joule Machine Hub is an online marketplace connecting machinery buyers and sellers. Physical inspection, machinery rigging, transportation, delivery, and payment arrangements are handled independently and directly between the buyer and seller.'
+                ]
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Does Joule Machine Hub own or physically inspect the listed equipment?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'No. Machine specifications, photographs, pricing, availability, and location details are provided by the respective listing sellers. Joule Machine Hub operates as an online marketplace connecting machinery buyers and sellers and does not own or physically inspect the listed equipment. Buyers are responsible for independently verifying all machine details with the seller before purchasing.'
                 ]
             ]
         ]
     ]
+]);
+
+if ($homeReviewBundle) {
+    $homeGraphNodes[] = $homeReviewBundle['schema'];
+}
+
+$jsonLd = [
+    '@context' => 'https://schema.org',
+    '@graph' => $homeGraphNodes
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -1873,6 +1844,18 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     </div>
   </div>
 </section>
+
+<?php if ($homeReviewBundle && $homeSpotlightMachine): ?>
+<!-- 4B. VERIFIED EQUIPMENT & PLANT ENGINEER REVIEWS -->
+<section id="verified-reviews" class="bg-slate-50 pt-10 sm:pt-12 pb-2 border-t border-slate-200 scroll-mt-36">
+  <div class="max-w-7xl mx-auto px-4">
+    <?php echo renderVerifiedEquipmentReviewsSection($homeSpotlightMachine, $homeReviewBundle['reviews'], $homeReviewBundle['tpl'], [
+        'kicker' => 'Verified Marketplace Inspection Reviews',
+        'heading' => 'Plant Engineer &amp; Buyer Verification Feedback'
+    ]); ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <!-- 5. FREQUENTLY ASKED QUESTIONS (Simple Accordion Design) -->
 <section id="faqs" class="bg-slate-50 py-12 sm:py-16 border-t border-slate-200 scroll-mt-36">

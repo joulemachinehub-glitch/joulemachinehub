@@ -23,6 +23,28 @@ if ($formType === 'post_machine') {
 // 4 suggested machines for continued browsing
 $suggestedMachines = array_slice($machines, 0, 4);
 
+if (!function_exists('getJmhOrganizationGraphNodes')) {
+    require_once __DIR__ . '/includes/machine_template.php';
+}
+$jsonLd = [
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        ...getJmhOrganizationGraphNodes('https://joulemachinehub.com'),
+        getJmhMarketplaceServiceNode('https://joulemachinehub.com'),
+        [
+            '@type' => 'ContactPage',
+            '@id' => 'https://joulemachinehub.com/thank-you#webpage',
+            'url' => 'https://joulemachinehub.com/thank-you',
+            'name' => $pageTitle,
+            'description' => $pageDesc,
+            'inLanguage' => 'en',
+            'isPartOf' => ['@id' => 'https://joulemachinehub.com/#website'],
+            'publisher' => ['@id' => 'https://joulemachinehub.com/#organization'],
+            'about' => ['@id' => 'https://joulemachinehub.com/#organization']
+        ]
+    ]
+];
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 

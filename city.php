@@ -426,87 +426,88 @@ $cityFaqs = !empty($profile['custom_faqs']) ? $profile['custom_faqs'] : [
 
 $schemaList = $isLocalStock ? $cityMachines : $displayMachines;
 
-// JSON-LD Schema (with E-E-A-T Organization Author/Publisher & dateModified)
+// JSON-LD Schema (Organization + WebSite + CollectionPage + BreadcrumbList + ItemList + Product Reviews + FAQPage)
+if (!function_exists('getJmhOrganizationGraphNodes')) {
+    require_once __DIR__ . '/includes/machine_template.php';
+}
+$citySpotlightMachine = !empty($schemaList) ? reset($schemaList) : ($machines[0] ?? null);
+$cityReviewBundle = $citySpotlightMachine
+    ? buildReviewedMachineProductBundle($citySpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
+    : null;
+
+$cityGraphNodes = [
+    ...getJmhOrganizationGraphNodes($canonicalBase),
+    [
+        '@type' => 'CollectionPage',
+        '@id' => $canonicalUrl . '#webpage',
+        'name' => $pageTitle,
+        'description' => $pageDesc,
+        'url' => $canonicalUrl,
+        'inLanguage' => 'en',
+        'dateModified' => $eeatLastModified,
+        'author' => ['@id' => $canonicalBase . '/#organization'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'isPartOf' => ['@id' => $canonicalBase . '/#website']
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Cities',
+                'item' => $canonicalBase . '/#cities'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => $cityName . ' Hub',
+                'item' => $canonicalUrl
+            ]
+        ]
+    ],
+    [
+        '@type' => 'ItemList',
+        'name' => $isLocalStock ? ('Available Machinery in ' . $cityName) : ('Verified Machinery Dispatchable to ' . $cityName . ', ' . $countryName),
+        'numberOfItems' => count($schemaList),
+        'itemListElement' => array_values(array_map(function($m, $pos) use ($canonicalBase) {
+            return [
+                '@type' => 'ListItem',
+                'position' => $pos + 1,
+                'name' => ($m['year'] ? $m['year'] . ' ' : '') . ($m['title'] ?? ''),
+                'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
+                'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
+            ];
+        }, array_slice($schemaList, 0, 10), array_keys(array_slice($schemaList, 0, 10))))
+    ],
+    [
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(function($f) {
+            return [
+                '@type' => 'Question',
+                'name' => $f['q'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $f['a']
+                ]
+            ];
+        }, $cityFaqs)
+    ]
+];
+
+if ($cityReviewBundle) {
+    $cityGraphNodes[] = $cityReviewBundle['schema'];
+}
+
 $jsonLd = [
     '@context' => 'https://schema.org/',
-    '@graph' => [
-        [
-            '@type' => 'CollectionPage',
-            'name' => $pageTitle,
-            'description' => $pageDesc,
-            'url' => $canonicalUrl,
-            'dateModified' => $eeatLastModified,
-            'author' => [
-                '@type' => 'Organization',
-                'name' => $cityEeat['authority'] ?? ($eeatMeta['reviewer_name'] ?? 'Joule Machine Hub Technical Desk'),
-                'url' => $canonicalBase . '/about'
-            ],
-            'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/',
-                'logo' => [
-                    '@type' => 'ImageObject',
-                    'url' => $canonicalBase . '/assets/images/logo-v2.png'
-                ]
-            ],
-            'isPartOf' => [
-                '@type' => 'WebSite',
-                'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/'
-            ]
-        ],
-        [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                [
-                    '@type' => 'ListItem',
-                    'position' => 1,
-                    'name' => 'Home',
-                    'item' => $canonicalBase . '/'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 2,
-                    'name' => 'Cities',
-                    'item' => $canonicalBase . '/#cities'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 3,
-                    'name' => $cityName . ' Hub',
-                    'item' => $canonicalUrl
-                ]
-            ]
-        ],
-        [
-            '@type' => 'ItemList',
-            'name' => $isLocalStock ? ('Available Machinery in ' . $cityName) : ('Verified Machinery Dispatchable to ' . $cityName . ', ' . $countryName),
-            'numberOfItems' => count($schemaList),
-            'itemListElement' => array_values(array_map(function($m, $pos) use ($canonicalBase) {
-                return [
-                    '@type' => 'ListItem',
-                    'position' => $pos + 1,
-                    'name' => ($m['year'] ? $m['year'] . ' ' : '') . ($m['title'] ?? ''),
-                    'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
-                    'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
-                ];
-            }, array_slice($schemaList, 0, 10), array_keys(array_slice($schemaList, 0, 10))))
-        ],
-        [
-            '@type' => 'FAQPage',
-            'mainEntity' => array_map(function($f) {
-                return [
-                    '@type' => 'Question',
-                    'name' => $f['q'],
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text' => $f['a']
-                    ]
-                ];
-            }, $cityFaqs)
-        ]
-    ]
+    '@graph' => $cityGraphNodes
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -1042,6 +1043,14 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
   </div>
+
+  <?php if ($cityReviewBundle && $citySpotlightMachine): ?>
+  <!-- Verified City Equipment & Buyer Reviews Carousel -->
+  <?php echo renderVerifiedEquipmentReviewsSection($citySpotlightMachine, $cityReviewBundle['reviews'], $cityReviewBundle['tpl'], [
+      'kicker' => 'Verified Hub Equipment Reviews',
+      'heading' => 'Buyer &amp; Inspection Reviews: ' . htmlspecialchars($cityName)
+  ]); ?>
+  <?php endif; ?>
 
   <!-- Frequently Asked Questions -->
   <section class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs">

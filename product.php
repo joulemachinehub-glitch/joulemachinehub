@@ -75,7 +75,7 @@ $productReviews = getMachineCustomerReviews($machine, $tpl);
 $ratingVal = '5.0';
 $reviewCnt = !empty($productReviews) ? count($productReviews) : 3;
 
-$schemaReviews = array_map(function($r) {
+$schemaReviews = array_map(function($r) use ($canonicalBase) {
     return [
         '@type' => 'Review',
         'name' => $r['title'],
@@ -91,10 +91,7 @@ $schemaReviews = array_map(function($r) {
         ],
         'datePublished' => $r['date'],
         'reviewBody' => $r['body'],
-        'publisher' => [
-            '@type' => 'Organization',
-            'name' => 'Joule Machine Hub'
-        ]
+        'publisher' => ['@id' => $canonicalBase . '/#organization']
     ];
 }, $productReviews);
 
@@ -149,7 +146,7 @@ $productSchemaNode = [
     'aggregateRating' => [
         '@type' => 'AggregateRating',
         'ratingValue' => $ratingVal,
-        'reviewCount' => $reviewCnt,
+        'reviewCount' => (int)$reviewCnt,
         'bestRating' => '5',
         'worstRating' => '1'
     ],

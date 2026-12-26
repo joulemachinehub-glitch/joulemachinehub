@@ -175,6 +175,35 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <meta name="robots" content="<?php echo htmlspecialchars($pageRobots); ?>">
   <meta name="googlebot" content="<?php echo htmlspecialchars($pageRobots); ?>">
   
+  <?php
+  if (empty($jsonLd)) {
+      if (!function_exists('getJmhOrganizationGraphNodes')) {
+          require_once __DIR__ . '/machine_template.php';
+      }
+      $fallbackReqPath = strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '?') ?: '/';
+      $fallbackPageUrl = !empty($canonicalUrl)
+          ? (string)$canonicalUrl
+          : ('https://joulemachinehub.com/' . ltrim($fallbackReqPath, '/'));
+      $jsonLd = [
+          '@context' => 'https://schema.org',
+          '@graph' => [
+              ...getJmhOrganizationGraphNodes('https://joulemachinehub.com'),
+              [
+                  '@type' => 'WebPage',
+                  '@id' => $fallbackPageUrl . '#webpage',
+                  'url' => $fallbackPageUrl,
+                  'name' => $pageTitle,
+                  'description' => $pageDesc,
+                  'inLanguage' => 'en',
+                  'isPartOf' => ['@id' => 'https://joulemachinehub.com/#website'],
+                  'publisher' => ['@id' => 'https://joulemachinehub.com/#organization'],
+                  'about' => ['@id' => 'https://joulemachinehub.com/#organization'],
+                  'primaryImageOfPage' => ['@id' => 'https://joulemachinehub.com/#logo']
+              ]
+          ]
+      ];
+  }
+  ?>
   <?php if (!empty($jsonLd)): ?>
     <?php
     if (is_array($jsonLd)) {
@@ -184,7 +213,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
         $jsonLd = normalizeJmhJsonLd($jsonLd, $canonicalUrl ?? '', 'https://joulemachinehub.com');
     }
     ?>
-    <!-- Structured JSON-LD Schema Markup (Google Product & Rich Results) -->
+    <!-- Structured JSON-LD Schema Markup (Organization, WebSite, WebPage & Rich Results) -->
     <script type="application/ld+json">
 <?php echo is_array($jsonLd) ? json_encode($jsonLd, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : $jsonLd; ?>
     </script>

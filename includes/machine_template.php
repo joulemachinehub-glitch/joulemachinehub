@@ -625,17 +625,22 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
                 '@type' => 'Organization',
                 '@id' => $base . '/#organization',
                 'name' => 'Joule Machine Hub',
+                'legalName' => 'Joule Machine Hub',
+                'alternateName' => 'JMH Industrial Machinery Marketplace',
                 'url' => $base . '/',
                 'logo' => [
                     '@type' => 'ImageObject',
                     '@id' => $base . '/#logo',
                     'url' => $base . '/assets/images/logo-v2.png',
+                    'contentUrl' => $base . '/assets/images/logo-v2.png',
+                    'width' => 596,
+                    'height' => 212,
                     'caption' => 'Joule Machine Hub'
                 ],
                 'image' => $base . '/assets/images/logo-v2.png',
                 'description' => 'Global online B2B industrial machinery marketplace connecting machinery sellers and buyers worldwide across CNC machining centers, stamping presses, cold formers, Swiss lathes, and plastics machinery.',
                 'foundingDate' => '2020',
-                'areaServed' => 'Worldwide',
+                'areaServed' => ['Worldwide', 'India', 'Japan', 'China', 'Germany', 'Switzerland', 'Singapore', 'Taiwan', 'Malaysia', 'South Korea', 'Italy'],
                 'email' => 'joulemachinehub@gmail.com',
                 'sameAs' => [
                     'https://www.facebook.com/joulemachinehub',
@@ -679,6 +684,33 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
                     'target' => $base . '/?search={search_term_string}#catalog',
                     'query-input' => 'required name=search_term_string'
                 ]
+            ]
+        ];
+    }
+}
+
+if (!function_exists('getJmhMarketplaceServiceNode')) {
+    /**
+     * Build shared B2B Industrial Machinery Marketplace Service schema node.
+     */
+    function getJmhMarketplaceServiceNode(string $canonicalBase = 'https://joulemachinehub.com'): array {
+        $base = rtrim($canonicalBase, '/');
+        return [
+            '@type' => 'Service',
+            '@id' => $base . '/#service',
+            'name' => 'Joule Machine Hub B2B Industrial Machinery Marketplace',
+            'serviceType' => 'Used & New Industrial Machinery Marketplace and Direct Buyer-Seller Mediation',
+            'description' => 'Verified B2B industrial machinery discovery, technical specification publishing, under-power video verification, and direct buyer-seller enquiry routing worldwide.',
+            'url' => $base . '/',
+            'provider' => ['@id' => $base . '/#organization'],
+            'areaServed' => ['Worldwide', 'India', 'Japan', 'China', 'Germany', 'Switzerland', 'Singapore', 'Taiwan', 'Malaysia', 'South Korea', 'Italy'],
+            'audience' => [
+                '@type' => 'BusinessAudience',
+                'audienceType' => 'Manufacturing Plants, Machine Dealers, CNC Machine Shops & Plant Procurement Teams'
+            ],
+            'availableChannel' => [
+                '@type' => 'ServiceChannel',
+                'serviceUrl' => $base . '/#catalog'
             ]
         ];
     }
@@ -822,12 +854,28 @@ if (!function_exists('normalizeJmhJsonLd')) {
                 $node = ['@id' => $pageUrl . '#itemlist'] + $node;
             } elseif (in_array('FAQPage', $types, true) && empty($node['@id']) && $pageUrl !== '') {
                 $node = ['@id' => $pageUrl . '#faq'] + $node;
-            } elseif (in_array('CollectionPage', $types, true)) {
+            } elseif (in_array('HowTo', $types, true) && empty($node['@id']) && $pageUrl !== '') {
+                $node = ['@id' => $pageUrl . '#howto'] + $node;
+            } elseif (in_array('Service', $types, true) && empty($node['@id'])) {
+                $node = ['@id' => $base . '/#service'] + $node;
+            } elseif (
+                in_array('CollectionPage', $types, true)
+                || in_array('WebPage', $types, true)
+                || in_array('AboutPage', $types, true)
+                || in_array('ContactPage', $types, true)
+            ) {
+                $isCollection = in_array('CollectionPage', $types, true);
                 if (empty($node['@id']) && $pageUrl !== '') {
                     $node = ['@id' => $pageUrl . '#webpage'] + $node;
                 }
+                if (empty($node['url']) && $pageUrl !== '') {
+                    $node['url'] = $pageUrl;
+                }
                 if (empty($node['inLanguage'])) {
                     $node['inLanguage'] = 'en';
+                }
+                if (empty($node['isPartOf'])) {
+                    $node['isPartOf'] = ['@id' => $base . '/#website'];
                 }
                 if (empty($node['publisher'])) {
                     $node['publisher'] = ['@id' => $base . '/#organization'];
@@ -835,10 +883,19 @@ if (!function_exists('normalizeJmhJsonLd')) {
                 if ($breadcrumbId && empty($node['breadcrumb'])) {
                     $node['breadcrumb'] = ['@id' => $breadcrumbId];
                 }
-                if ($itemListId && empty($node['mainEntity'])) {
+                if ($isCollection && $itemListId && empty($node['mainEntity'])) {
                     $node['mainEntity'] = ['@id' => $itemListId];
                 }
-                if (empty($node['spatialCoverage']) && $pageUrl !== '') {
+                if (empty($node['primaryImageOfPage'])) {
+                    $node['primaryImageOfPage'] = ['@id' => $base . '/#logo'];
+                }
+                if (empty($node['speakable'])) {
+                    $node['speakable'] = [
+                        '@type' => 'SpeakableSpecification',
+                        'cssSelector' => ['h1']
+                    ];
+                }
+                if ($isCollection && empty($node['spatialCoverage']) && $pageUrl !== '') {
                     $lastCrumbName = '';
                     if (!empty($breadcrumbItems)) {
                         $lastCrumb = end($breadcrumbItems);
@@ -854,10 +911,18 @@ if (!function_exists('normalizeJmhJsonLd')) {
                             $cName = ucwords(str_replace('-', ' ', $cm[1]));
                         }
                         if ($cName !== '') {
-                            $node['spatialCoverage'] = [
+                            $placeNode = [
                                 '@type' => 'Place',
                                 'name' => trim($cName . ($coName !== '' ? ', ' . $coName : ''), ', ')
                             ];
+                            if ($coName !== '') {
+                                $placeNode['address'] = [
+                                    '@type' => 'PostalAddress',
+                                    'addressLocality' => $cName,
+                                    'addressCountry' => $coName
+                                ];
+                            }
+                            $node['spatialCoverage'] = $placeNode;
                         }
                     } elseif (str_contains($pageUrl, '/country/')) {
                         $coName = trim((string)($GLOBALS['countryName'] ?? ''));
@@ -899,7 +964,8 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
 
         $machineUrl = rtrim($canonicalBase, '/') . '/' . ltrim(getMachineUrl($machine), '/');
 
-        $schemaReviews = array_map(function(array $r): array {
+        $orgRef = rtrim($canonicalBase, '/') . '/#organization';
+        $schemaReviews = array_map(function(array $r) use ($orgRef): array {
             return [
                 '@type' => 'Review',
                 'name' => $r['title'],
@@ -915,10 +981,7 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
                 ],
                 'datePublished' => $r['date'],
                 'reviewBody' => $r['body'],
-                'publisher' => [
-                    '@type' => 'Organization',
-                    'name' => 'Joule Machine Hub'
-                ]
+                'publisher' => ['@id' => $orgRef]
             ];
         }, $reviews);
 
@@ -954,7 +1017,7 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
             'aggregateRating' => [
                 '@type' => 'AggregateRating',
                 'ratingValue' => '5.0',
-                'reviewCount' => (string)count($schemaReviews),
+                'reviewCount' => count($schemaReviews),
                 'bestRating' => '5',
                 'worstRating' => '1'
             ],
@@ -1011,7 +1074,7 @@ if (!function_exists('renderVerifiedEquipmentReviewsSection')) {
         <section
           id="<?php echo htmlspecialchars($sliderId); ?>"
           data-review-slider
-          class="jmh-review-slider bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-5"
+          class="jmh-review-slider w-full min-w-0 overflow-hidden bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-5"
           aria-label="Verified Equipment Reviews"
         >
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">

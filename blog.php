@@ -85,7 +85,10 @@ $hubGraph = array_merge(getJmhOrganizationGraphNodes($canonicalBase), [
         'description' => $pageDesc,
         'inLanguage' => 'en',
         'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'mainEntity' => ['@id' => $canonicalUrl . '#blog'],
         'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
+        'primaryImageOfPage' => ['@id' => $canonicalBase . '/#logo'],
         'speakable' => [
             '@type' => 'SpeakableSpecification',
             'cssSelector' => ['h1']

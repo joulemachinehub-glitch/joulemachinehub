@@ -14,87 +14,99 @@ $canonicalUrl = 'https://joulemachinehub.com/about';
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
 
-// Structured JSON-LD for AboutPage & Organization
+// Structured JSON-LD for Organization, WebSite, Service, AboutPage, HowTo, BreadcrumbList & Verified Equipment Reviews
+require_once __DIR__ . '/data/machines.php';
 if (!function_exists('getJmhOrganizationGraphNodes')) {
     require_once __DIR__ . '/includes/machine_template.php';
 }
-$aboutLastModIso = date('c', (int)@filemtime(__FILE__) ?: time());
+$aboutLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
+$aboutSpotlightMachine = $machines[0] ?? null;
+$aboutReviewBundle = $aboutSpotlightMachine
+    ? buildReviewedMachineProductBundle($aboutSpotlightMachine, "https://joulemachinehub.com", "https://joulemachinehub.com/about#featured-equipment-reviews")
+    : null;
 
-$jsonLd = [
-    "@context" => "https://schema.org",
-    "@graph" => [
-        ...getJmhOrganizationGraphNodes("https://joulemachinehub.com"),
-        [
-            "@type" => "AboutPage",
-            "@id" => "https://joulemachinehub.com/about#webpage",
-            "url" => "https://joulemachinehub.com/about",
-            "name" => $pageTitle,
-            "description" => $pageDesc,
-            "inLanguage" => "en",
-            "dateModified" => $aboutLastModIso,
-            "about" => ["@id" => "https://joulemachinehub.com/#organization"],
-            "mainEntity" => ["@id" => "https://joulemachinehub.com/#organization"],
-            "publisher" => ["@id" => "https://joulemachinehub.com/#organization"],
-            "breadcrumb" => ["@id" => "https://joulemachinehub.com/about#breadcrumb"],
-            "isPartOf" => ["@id" => "https://joulemachinehub.com/#website"]
-        ],
-        [
-            "@type" => "BreadcrumbList",
-            "@id" => "https://joulemachinehub.com/about#breadcrumb",
-            "itemListElement" => [
-                [
-                    "@type" => "ListItem",
-                    "position" => 1,
-                    "name" => "Home",
-                    "item" => "https://joulemachinehub.com/"
-                ],
-                [
-                    "@type" => "ListItem",
-                    "position" => 2,
-                    "name" => "About Joule Machine Hub",
-                    "item" => "https://joulemachinehub.com/about"
-                ]
+$aboutGraphNodes = [
+    ...getJmhOrganizationGraphNodes("https://joulemachinehub.com"),
+    getJmhMarketplaceServiceNode("https://joulemachinehub.com"),
+    [
+        "@type" => "AboutPage",
+        "@id" => "https://joulemachinehub.com/about#webpage",
+        "url" => "https://joulemachinehub.com/about",
+        "name" => $pageTitle,
+        "description" => $pageDesc,
+        "inLanguage" => "en",
+        "dateModified" => $aboutLastModIso,
+        "about" => ["@id" => "https://joulemachinehub.com/#organization"],
+        "mainEntity" => ["@id" => "https://joulemachinehub.com/#organization"],
+        "publisher" => ["@id" => "https://joulemachinehub.com/#organization"],
+        "breadcrumb" => ["@id" => "https://joulemachinehub.com/about#breadcrumb"],
+        "isPartOf" => ["@id" => "https://joulemachinehub.com/#website"]
+    ],
+    [
+        "@type" => "BreadcrumbList",
+        "@id" => "https://joulemachinehub.com/about#breadcrumb",
+        "itemListElement" => [
+            [
+                "@type" => "ListItem",
+                "position" => 1,
+                "name" => "Home",
+                "item" => "https://joulemachinehub.com/"
+            ],
+            [
+                "@type" => "ListItem",
+                "position" => 2,
+                "name" => "About Joule Machine Hub",
+                "item" => "https://joulemachinehub.com/about"
             ]
-        ],
-        [
-            "@type" => "HowTo",
-            "@id" => "https://joulemachinehub.com/about#howto",
-            "name" => "How to Buy & Sell Used Industrial Machinery on Joule Machine Hub",
-            "description" => "Step-by-step online marketplace workflow connecting manufacturing sellers and verified global machinery buyers.",
-            "step" => [
-                [
-                    "@type" => "HowToStep",
-                    "position" => 1,
-                    "name" => "Seller Account Registration",
-                    "text" => "Create a seller or company account and verify email credentials on Joule Machine Hub."
-                ],
-                [
-                    "@type" => "HowToStep",
-                    "position" => 2,
-                    "name" => "Plan Selection",
-                    "text" => "Activate a promotional free period or select an industrial machinery listing plan."
-                ],
-                [
-                    "@type" => "HowToStep",
-                    "position" => 3,
-                    "name" => "List Machinery Details & Media",
-                    "text" => "Upload machine photographs, technical specifications, and condition details for admin moderation."
-                ],
-                [
-                    "@type" => "HowToStep",
-                    "position" => 4,
-                    "name" => "Buyer Discovery & Direct Enquiry",
-                    "text" => "Global plant buyers browse category, city, and OEM hubs and submit direct equipment enquiries."
-                ],
-                [
-                    "@type" => "HowToStep",
-                    "position" => 5,
-                    "name" => "Direct Buyer-Seller Connection",
-                    "text" => "Seller and buyer connect directly to arrange technical inspection, price negotiation, and logistics."
-                ]
+        ]
+    ],
+    [
+        "@type" => "HowTo",
+        "@id" => "https://joulemachinehub.com/about#howto",
+        "name" => "How to Buy & Sell Used Industrial Machinery on Joule Machine Hub",
+        "description" => "Step-by-step online marketplace workflow connecting manufacturing sellers and verified global machinery buyers.",
+        "step" => [
+            [
+                "@type" => "HowToStep",
+                "position" => 1,
+                "name" => "Seller Account Registration",
+                "text" => "Create a seller or company account and verify email credentials on Joule Machine Hub."
+            ],
+            [
+                "@type" => "HowToStep",
+                "position" => 2,
+                "name" => "Plan Selection",
+                "text" => "Activate a promotional free period or select an industrial machinery listing plan."
+            ],
+            [
+                "@type" => "HowToStep",
+                "position" => 3,
+                "name" => "List Machinery Details & Media",
+                "text" => "Upload machine photographs, technical specifications, and condition details for admin moderation."
+            ],
+            [
+                "@type" => "HowToStep",
+                "position" => 4,
+                "name" => "Buyer Discovery & Direct Enquiry",
+                "text" => "Global plant buyers browse category, city, and OEM hubs and submit direct equipment enquiries."
+            ],
+            [
+                "@type" => "HowToStep",
+                "position" => 5,
+                "name" => "Direct Buyer-Seller Connection",
+                "text" => "Seller and buyer connect directly to arrange technical inspection, price negotiation, and logistics."
             ]
         ]
     ]
+];
+
+if ($aboutReviewBundle) {
+    $aboutGraphNodes[] = $aboutReviewBundle['schema'];
+}
+
+$jsonLd = [
+    "@context" => "https://schema.org",
+    "@graph" => $aboutGraphNodes
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -1011,6 +1023,19 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 
+  <?php if ($aboutReviewBundle && $aboutSpotlightMachine): ?>
+  <!-- ========================================================
+       SECTION 6B: VERIFIED INSPECTION & EQUIPMENT REVIEWS
+       ======================================================== -->
+  <section id="verified-reviews" class="py-12 sm:py-16 px-4 bg-slate-50 border-y border-slate-200">
+    <div class="max-w-7xl mx-auto">
+      <?php echo renderVerifiedEquipmentReviewsSection($aboutSpotlightMachine, $aboutReviewBundle['reviews'], $aboutReviewBundle['tpl'], [
+          'kicker' => 'Verified Marketplace Reviews',
+          'heading' => 'Buyer &amp; Plant Engineer Equipment Reviews'
+      ]); ?>
+    </div>
+  </section>
+  <?php endif; ?>
 
   <!-- ========================================================
        SECTION 7: CLOSING BANNER & DUAL CONVERSION CTAS

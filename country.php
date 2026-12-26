@@ -107,87 +107,88 @@ $countryFaqs = !empty($countryEeat['custom_faqs']) ? $countryEeat['custom_faqs']
     ]
 ];
 
-// JSON-LD Breadcrumbs, CollectionPage (E-E-A-T metadata), ItemList and FAQPage Schema
+// JSON-LD Organization, WebSite, CollectionPage (regional metadata), Breadcrumbs, ItemList, Product Reviews and FAQPage Schema
+if (!function_exists('getJmhOrganizationGraphNodes')) {
+    require_once __DIR__ . '/includes/machine_template.php';
+}
+$countrySpotlightMachine = !empty($countryMachines) ? reset($countryMachines) : ($machines[0] ?? null);
+$countryReviewBundle = $countrySpotlightMachine
+    ? buildReviewedMachineProductBundle($countrySpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
+    : null;
+
+$countryGraphNodes = [
+    ...getJmhOrganizationGraphNodes($canonicalBase),
+    [
+        '@type' => 'CollectionPage',
+        '@id' => $canonicalUrl . '#webpage',
+        'name' => $pageTitle,
+        'description' => $pageDesc,
+        'url' => $canonicalUrl,
+        'inLanguage' => 'en',
+        'dateModified' => $eeatLastModified,
+        'author' => ['@id' => $canonicalBase . '/#organization'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'isPartOf' => ['@id' => $canonicalBase . '/#website']
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Global Hubs',
+                'item' => $canonicalBase . '/#cities'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => $currentHub['name'] . ' Hub',
+                'item' => $canonicalUrl
+            ]
+        ]
+    ],
+    [
+        '@type' => 'ItemList',
+        'name' => 'Available Machinery in ' . $currentHub['name'],
+        'numberOfItems' => count($countryMachines),
+        'itemListElement' => array_values(array_map(function($m, $pos) use ($canonicalBase) {
+            return [
+                '@type' => 'ListItem',
+                'position' => $pos + 1,
+                'name' => ($m['year'] ? $m['year'] . ' ' : '') . ($m['title'] ?? ''),
+                'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
+                'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
+            ];
+        }, array_slice($countryMachines, 0, 10), array_keys(array_slice($countryMachines, 0, 10))))
+    ],
+    [
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(function($f) {
+            return [
+                '@type' => 'Question',
+                'name' => $f['q'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $f['a']
+                ]
+            ];
+        }, $countryFaqs)
+    ]
+];
+
+if ($countryReviewBundle) {
+    $countryGraphNodes[] = $countryReviewBundle['schema'];
+}
+
 $jsonLd = [
     '@context' => 'https://schema.org/',
-    '@graph' => [
-        [
-            '@type' => 'CollectionPage',
-            'name' => $pageTitle,
-            'description' => $pageDesc,
-            'url' => $canonicalUrl,
-            'dateModified' => $eeatLastModified,
-            'author' => [
-                '@type' => 'Organization',
-                'name' => $countryEeat['authority_role'] ?? ($eeatMeta['reviewer_name'] ?? 'Joule Machine Hub Technical Desk'),
-                'url' => $canonicalBase . '/about'
-            ],
-            'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/',
-                'logo' => [
-                    '@type' => 'ImageObject',
-                    'url' => $canonicalBase . '/assets/images/logo-v2.png'
-                ]
-            ],
-            'isPartOf' => [
-                '@type' => 'WebSite',
-                'name' => 'Joule Machine Hub',
-                'url' => $canonicalBase . '/'
-            ]
-        ],
-        [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                [
-                    '@type' => 'ListItem',
-                    'position' => 1,
-                    'name' => 'Home',
-                    'item' => $canonicalBase . '/'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 2,
-                    'name' => 'Global Hubs',
-                    'item' => $canonicalBase . '/#cities'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 3,
-                    'name' => $currentHub['name'] . ' Hub',
-                    'item' => $canonicalUrl
-                ]
-            ]
-        ],
-        [
-            '@type' => 'ItemList',
-            'name' => 'Available Machinery in ' . $currentHub['name'],
-            'numberOfItems' => count($countryMachines),
-            'itemListElement' => array_values(array_map(function($m, $pos) use ($canonicalBase) {
-                return [
-                    '@type' => 'ListItem',
-                    'position' => $pos + 1,
-                    'name' => ($m['year'] ? $m['year'] . ' ' : '') . ($m['title'] ?? ''),
-                    'url' => $canonicalBase . '/' . ltrim(getMachineUrl($m), '/'),
-                    'image' => !empty($m['images'][0]) ? ($canonicalBase . '/' . ltrim($m['images'][0], '/')) : null
-                ];
-            }, array_slice($countryMachines, 0, 10), array_keys(array_slice($countryMachines, 0, 10))))
-        ],
-        [
-            '@type' => 'FAQPage',
-            'mainEntity' => array_map(function($f) {
-                return [
-                    '@type' => 'Question',
-                    'name' => $f['q'],
-                    'acceptedAnswer' => [
-                        '@type' => 'Answer',
-                        'text' => $f['a']
-                    ]
-                ];
-            }, $countryFaqs)
-        ]
-    ]
+    '@graph' => $countryGraphNodes
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -217,7 +218,7 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </div>
 
-<main class="max-w-7xl mx-auto px-4 py-8 space-y-10">
+<main class="max-w-7xl mx-auto px-4 py-8 space-y-10 flex-1 w-full min-w-0">
 
   <!-- 1. COUNTRY HERO BANNER -->
   <div class="bg-gradient-to-br from-joule-blue via-blue-900 to-joule-navy text-white rounded-2xl p-4 sm:p-6 lg:p-8 border-2 border-joule-yellow shadow-2xl relative overflow-hidden">
@@ -742,6 +743,14 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
   </section>
+
+  <?php if ($countryReviewBundle && $countrySpotlightMachine): ?>
+  <!-- 3B. VERIFIED REGIONAL EQUIPMENT & INSPECTION REVIEWS -->
+  <?php echo renderVerifiedEquipmentReviewsSection($countrySpotlightMachine, $countryReviewBundle['reviews'], $countryReviewBundle['tpl'], [
+      'kicker' => 'Verified Regional Equipment Reviews',
+      'heading' => 'Buyer &amp; Plant Inspection Reviews in ' . htmlspecialchars($currentHub['name'])
+  ]); ?>
+  <?php endif; ?>
 
   <!-- 4. LOCATION FAQS (Interactive Accordion - User Requested) -->
   <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-6">

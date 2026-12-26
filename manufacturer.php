@@ -267,64 +267,74 @@ $schemaMfgName = isset($mfgName) ? (string)$mfgName : trim(explode(' Used', (str
 $schemaMfgSpec = (isset($currentMfg) && is_array($currentMfg) && !empty($currentMfg['specialty']))
     ? (string)$currentMfg['specialty']
     : ($schemaMfgName . ' Industrial Machinery');
+$mfgSpotlightMachine = !empty($mfgMachines) ? reset($mfgMachines) : ($machines[0] ?? null);
+$mfgReviewBundle = $mfgSpotlightMachine
+    ? buildReviewedMachineProductBundle($mfgSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
+    : null;
+
+$mfgGraphNodes = [
+    ...getJmhOrganizationGraphNodes($canonicalBase),
+    [
+        '@type' => 'Brand',
+        '@id' => $canonicalUrl . '#brand',
+        'name' => $schemaMfgName,
+        'description' => $schemaMfgSpec
+    ],
+    [
+        '@type' => 'CollectionPage',
+        '@id' => $canonicalUrl . '#webpage',
+        'name' => $pageTitle,
+        'description' => $pageDesc,
+        'url' => $canonicalUrl,
+        'inLanguage' => 'en',
+        'dateModified' => $mfgLastModIso,
+        'author' => ['@id' => $canonicalBase . '/#organization'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'about' => ['@id' => $canonicalUrl . '#brand'],
+        'isPartOf' => ['@id' => $canonicalBase . '/#website']
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Manufacturers',
+                'item' => $canonicalBase . '/category'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => $mfgName,
+                'item' => $canonicalUrl
+            ]
+        ]
+    ],
+    [
+        '@type' => 'ItemList',
+        'name' => 'Available Used ' . $mfgName . ' Machinery for Sale',
+        'numberOfItems' => count($mfgMachines),
+        'itemListElement' => $itemListElements
+    ],
+    [
+        '@type' => 'FAQPage',
+        'mainEntity' => $faqEntities
+    ]
+];
+
+if ($mfgReviewBundle) {
+    $mfgGraphNodes[] = $mfgReviewBundle['schema'];
+}
 
 $jsonLd = [
     '@context' => 'https://schema.org',
-    '@graph' => [
-        ...getJmhOrganizationGraphNodes($canonicalBase),
-        [
-            '@type' => 'Brand',
-            '@id' => $canonicalUrl . '#brand',
-            'name' => $schemaMfgName,
-            'description' => $schemaMfgSpec
-        ],
-        [
-            '@type' => 'CollectionPage',
-            '@id' => $canonicalUrl . '#webpage',
-            'name' => $pageTitle,
-            'description' => $pageDesc,
-            'url' => $canonicalUrl,
-            'inLanguage' => 'en',
-            'dateModified' => $mfgLastModIso,
-            'author' => ['@id' => $canonicalBase . '/#organization'],
-            'publisher' => ['@id' => $canonicalBase . '/#organization'],
-            'about' => ['@id' => $canonicalUrl . '#brand'],
-            'isPartOf' => ['@id' => $canonicalBase . '/#website']
-        ],
-        [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                [
-                    '@type' => 'ListItem',
-                    'position' => 1,
-                    'name' => 'Home',
-                    'item' => $canonicalBase . '/'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 2,
-                    'name' => 'Manufacturers',
-                    'item' => $canonicalBase . '/category'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 3,
-                    'name' => $mfgName,
-                    'item' => $canonicalUrl
-                ]
-            ]
-        ],
-        [
-            '@type' => 'ItemList',
-            'name' => 'Available Used ' . $mfgName . ' Machinery for Sale',
-            'numberOfItems' => count($mfgMachines),
-            'itemListElement' => $itemListElements
-        ],
-        [
-            '@type' => 'FAQPage',
-            'mainEntity' => $faqEntities
-        ]
-    ]
+    '@graph' => $mfgGraphNodes
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -394,7 +404,7 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <!-- MAIN CONTENT CONTAINER -->
-<main class="max-w-7xl mx-auto px-4 py-8 sm:py-12 space-y-10">
+<main class="max-w-7xl mx-auto px-4 py-8 sm:py-12 space-y-10 flex-1 w-full min-w-0">
 
   <!-- Machine Listings Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
@@ -513,6 +523,14 @@ require_once __DIR__ . '/includes/header.php';
       $mfgName . ' Technical Verification Desk',
       'Verify genuine stamped ' . $mfgName . ' builder plates, serial numbers, electrical cabinet voltage, and under-power operating videos before scheduling factory trials or heavy rigging.'
   ); ?>
+
+  <?php if ($mfgReviewBundle && $mfgSpotlightMachine): ?>
+  <!-- Verified Equipment & Buyer Reviews Carousel -->
+  <?php echo renderVerifiedEquipmentReviewsSection($mfgSpotlightMachine, $mfgReviewBundle['reviews'], $mfgReviewBundle['tpl'], [
+      'kicker' => 'Verified OEM Equipment Reviews',
+      'heading' => 'Buyer &amp; Plant Inspection Reviews: ' . htmlspecialchars($mfgName)
+  ]); ?>
+  <?php endif; ?>
 
   <!-- FAQs Section -->
   <?php if (!empty($currentMfg['faqs'])): ?>

@@ -17,62 +17,73 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
     require_once __DIR__ . '/includes/machine_template.php';
 }
 $sitemapLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
+$sitemapSpotlightMachine = $machines[0] ?? null;
+$sitemapReviewBundle = $sitemapSpotlightMachine
+    ? buildReviewedMachineProductBundle($sitemapSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
+    : null;
 
-$jsonLd = [
-    '@context' => 'https://schema.org',
-    '@graph' => [
-        ...getJmhOrganizationGraphNodes($canonicalBase),
-        [
-            '@type' => 'CollectionPage',
-            '@id' => $canonicalUrl . '#webpage',
-            'name' => $pageTitle,
-            'description' => $pageDesc,
-            'url' => $canonicalUrl,
-            'inLanguage' => 'en',
-            'dateModified' => $sitemapLastModIso,
-            'author' => ['@id' => $canonicalBase . '/#organization'],
-            'publisher' => ['@id' => $canonicalBase . '/#organization'],
-            'isPartOf' => ['@id' => $canonicalBase . '/#website'],
-            'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
-            'mainEntity' => ['@id' => $canonicalUrl . '#directory']
-        ],
-        [
-            '@type' => 'ItemList',
-            '@id' => $canonicalUrl . '#directory',
-            'name' => 'Joule Machine Hub Complete Directory Hubs',
-            'numberOfItems' => 10,
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home Marketplace', 'url' => $canonicalBase . '/'],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Machinery Categories Directory', 'url' => $canonicalBase . '/category'],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => 'Used Machinery Blog & Guides', 'url' => $canonicalBase . '/blog'],
-                ['@type' => 'ListItem', 'position' => 4, 'name' => 'About Joule Machine Hub', 'url' => $canonicalBase . '/about'],
-                ['@type' => 'ListItem', 'position' => 5, 'name' => 'Used Machinery in India', 'url' => $canonicalBase . '/country/india'],
-                ['@type' => 'ListItem', 'position' => 6, 'name' => 'Used Machinery in Chennai', 'url' => $canonicalBase . '/city/chennai'],
-                ['@type' => 'ListItem', 'position' => 7, 'name' => 'Sakamura Forging Machinery', 'url' => $canonicalBase . '/manufacturer/sakamura'],
-                ['@type' => 'ListItem', 'position' => 8, 'name' => 'Product XML Sitemap', 'url' => $canonicalBase . '/product-sitemap.xml'],
-                ['@type' => 'ListItem', 'position' => 9, 'name' => 'Manufacturer XML Sitemap', 'url' => $canonicalBase . '/manufacturer-sitemap.xml'],
-                ['@type' => 'ListItem', 'position' => 10, 'name' => 'Blog & Guides XML Sitemap', 'url' => $canonicalBase . '/blog-sitemap.xml']
-            ]
-        ],
-        [
-            '@type' => 'BreadcrumbList',
-            '@id' => $canonicalUrl . '#breadcrumb',
-            'itemListElement' => [
-                [
-                    '@type' => 'ListItem',
-                    'position' => 1,
-                    'name' => 'Home',
-                    'item' => $canonicalBase . '/'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 2,
-                    'name' => 'Industrial Machinery Sitemap',
-                    'item' => $canonicalUrl
-                ]
+$sitemapGraphNodes = [
+    ...getJmhOrganizationGraphNodes($canonicalBase),
+    getJmhMarketplaceServiceNode($canonicalBase),
+    [
+        '@type' => 'CollectionPage',
+        '@id' => $canonicalUrl . '#webpage',
+        'name' => $pageTitle,
+        'description' => $pageDesc,
+        'url' => $canonicalUrl,
+        'inLanguage' => 'en',
+        'dateModified' => $sitemapLastModIso,
+        'author' => ['@id' => $canonicalBase . '/#organization'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+        'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
+        'mainEntity' => ['@id' => $canonicalUrl . '#directory']
+    ],
+    [
+        '@type' => 'ItemList',
+        '@id' => $canonicalUrl . '#directory',
+        'name' => 'Joule Machine Hub Complete Directory Hubs',
+        'numberOfItems' => 10,
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home Marketplace', 'url' => $canonicalBase . '/'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Machinery Categories Directory', 'url' => $canonicalBase . '/category'],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => 'Used Machinery Blog & Guides', 'url' => $canonicalBase . '/blog'],
+            ['@type' => 'ListItem', 'position' => 4, 'name' => 'About Joule Machine Hub', 'url' => $canonicalBase . '/about'],
+            ['@type' => 'ListItem', 'position' => 5, 'name' => 'Used Machinery in India', 'url' => $canonicalBase . '/country/india'],
+            ['@type' => 'ListItem', 'position' => 6, 'name' => 'Used Machinery in Chennai', 'url' => $canonicalBase . '/city/chennai'],
+            ['@type' => 'ListItem', 'position' => 7, 'name' => 'Sakamura Forging Machinery', 'url' => $canonicalBase . '/manufacturer/sakamura'],
+            ['@type' => 'ListItem', 'position' => 8, 'name' => 'Product XML Sitemap', 'url' => $canonicalBase . '/product-sitemap.xml'],
+            ['@type' => 'ListItem', 'position' => 9, 'name' => 'Manufacturer XML Sitemap', 'url' => $canonicalBase . '/manufacturer-sitemap.xml'],
+            ['@type' => 'ListItem', 'position' => 10, 'name' => 'Blog & Guides XML Sitemap', 'url' => $canonicalBase . '/blog-sitemap.xml']
+        ]
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        '@id' => $canonicalUrl . '#breadcrumb',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Industrial Machinery Sitemap',
+                'item' => $canonicalUrl
             ]
         ]
     ]
+];
+
+if ($sitemapReviewBundle) {
+    $sitemapGraphNodes[] = $sitemapReviewBundle['schema'];
+}
+
+$jsonLd = [
+    '@context' => 'https://schema.org',
+    '@graph' => $sitemapGraphNodes
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -583,6 +594,14 @@ arsort($uniqueBrands);
       </div>
     <?php endforeach; ?>
   </div>
+
+  <?php if ($sitemapReviewBundle && $sitemapSpotlightMachine): ?>
+  <!-- 4B. Verified Equipment & Buyer Reviews Carousel -->
+  <?php echo renderVerifiedEquipmentReviewsSection($sitemapSpotlightMachine, $sitemapReviewBundle['reviews'], $sitemapReviewBundle['tpl'], [
+      'kicker' => 'Verified Marketplace Equipment Reviews',
+      'heading' => 'Plant Engineer &amp; Inspection Reviews'
+  ]); ?>
+  <?php endif; ?>
 
   <!-- 5. Popular Brands Directory -->
   <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">

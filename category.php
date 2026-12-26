@@ -117,62 +117,73 @@ foreach ($categoryFaqs as $cf) {
     ];
 }
 
-// JSON-LD Schema (CollectionPage + BreadcrumbList + ItemList + FAQPage)
+// JSON-LD Schema (Organization + WebSite + CollectionPage + BreadcrumbList + ItemList + Product Reviews + FAQPage)
 $categoryLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
+$catSpotlightMachine = !empty($catMachines) ? reset($catMachines) : ($machines[0] ?? null);
+$catReviewBundle = $catSpotlightMachine
+    ? buildReviewedMachineProductBundle($catSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
+    : null;
+
+$categoryGraphNodes = [
+    ...getJmhOrganizationGraphNodes($canonicalBase),
+    [
+        '@type' => 'CollectionPage',
+        '@id' => $canonicalUrl . '#webpage',
+        'name' => $pageTitle,
+        'description' => $pageDesc,
+        'url' => $canonicalUrl,
+        'inLanguage' => 'en',
+        'dateModified' => $categoryLastModIso,
+        'author' => ['@id' => $canonicalBase . '/#organization'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'about' => [
+            '@type' => 'Thing',
+            'name' => $categoryName
+        ],
+        'isPartOf' => ['@id' => $canonicalBase . '/#website']
+    ],
+    [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => 'Home',
+                'item' => $canonicalBase . '/'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => 'Categories',
+                'item' => $canonicalBase . '/category'
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 3,
+                'name' => $categoryName,
+                'item' => $canonicalUrl
+            ]
+        ]
+    ],
+    [
+        '@type' => 'ItemList',
+        'name' => 'Available Used & New ' . $categoryName . ' for Sale',
+        'numberOfItems' => count($catMachines),
+        'itemListElement' => $categoryItemListElements
+    ],
+    [
+        '@type' => 'FAQPage',
+        'mainEntity' => $faqEntities
+    ]
+];
+
+if ($catReviewBundle) {
+    $categoryGraphNodes[] = $catReviewBundle['schema'];
+}
+
 $jsonLd = [
     '@context' => 'https://schema.org',
-    '@graph' => [
-        ...getJmhOrganizationGraphNodes($canonicalBase),
-        [
-            '@type' => 'CollectionPage',
-            '@id' => $canonicalUrl . '#webpage',
-            'name' => $pageTitle,
-            'description' => $pageDesc,
-            'url' => $canonicalUrl,
-            'inLanguage' => 'en',
-            'dateModified' => $categoryLastModIso,
-            'author' => ['@id' => $canonicalBase . '/#organization'],
-            'publisher' => ['@id' => $canonicalBase . '/#organization'],
-            'about' => [
-                '@type' => 'Thing',
-                'name' => $categoryName
-            ],
-            'isPartOf' => ['@id' => $canonicalBase . '/#website']
-        ],
-        [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                [
-                    '@type' => 'ListItem',
-                    'position' => 1,
-                    'name' => 'Home',
-                    'item' => $canonicalBase . '/'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 2,
-                    'name' => 'Categories',
-                    'item' => $canonicalBase . '/category'
-                ],
-                [
-                    '@type' => 'ListItem',
-                    'position' => 3,
-                    'name' => $categoryName,
-                    'item' => $canonicalUrl
-                ]
-            ]
-        ],
-        [
-            '@type' => 'ItemList',
-            'name' => 'Available Used & New ' . $categoryName . ' for Sale',
-            'numberOfItems' => count($catMachines),
-            'itemListElement' => $categoryItemListElements
-        ],
-        [
-            '@type' => 'FAQPage',
-            'mainEntity' => $faqEntities
-        ]
-    ]
+    '@graph' => $categoryGraphNodes
 ];
 
 require_once __DIR__ . '/includes/header.php';
@@ -608,6 +619,14 @@ require_once __DIR__ . '/includes/header.php';
       $categoryName . ' Technical Desk',
       'Inspect stamped capacity plates, electrical cabinet drawings, drive hours, and under-power test footage directly with the listing plant before finalizing ' . strtolower($categoryName) . ' procurement.'
   ); ?>
+
+  <?php if ($catReviewBundle && $catSpotlightMachine): ?>
+  <!-- Verified Equipment & Buyer Reviews Carousel -->
+  <?php echo renderVerifiedEquipmentReviewsSection($catSpotlightMachine, $catReviewBundle['reviews'], $catReviewBundle['tpl'], [
+      'kicker' => 'Verified Category Equipment Reviews',
+      'heading' => 'Buyer &amp; Plant Inspection Reviews: ' . htmlspecialchars($categoryName)
+  ]); ?>
+  <?php endif; ?>
 
   <!-- Category FAQs Accordion -->
   <?php if (!empty($categoryFaqs)): ?>

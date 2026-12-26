@@ -251,13 +251,15 @@ $graphNodes = array_merge(getJmhOrganizationGraphNodes($canonicalBase), [
         'description' => $pageDesc,
         'inLanguage' => 'en',
         'isPartOf' => ['@id' => $canonicalBase . '/#website'],
+        'publisher' => ['@id' => $canonicalBase . '/#organization'],
+        'mainEntity' => ['@id' => $canonicalUrl . '#article'],
         'primaryImageOfPage' => ['@id' => $canonicalUrl . '#primaryimage'],
         'datePublished' => $article['iso_date'],
         'dateModified' => $article['iso_date'],
         'breadcrumb' => ['@id' => $canonicalUrl . '#breadcrumb'],
         'speakable' => [
             '@type' => 'SpeakableSpecification',
-            'cssSelector' => ['h1', '.lead']
+            'cssSelector' => ['h1']
         ]
     ],
     [
