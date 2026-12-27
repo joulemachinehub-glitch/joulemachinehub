@@ -921,7 +921,7 @@ require_once __DIR__ . '/includes/header.php';
   <?php endif; ?>
 
   <!-- City Industrial Profile, E-E-A-T Technical Review & Rigging Guide -->
-  <div id="city-eeat-guide" class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-36">
+  <div id="city-eeat-guide" class="jmh-lazy-section bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-36">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-joule-blue text-joule-yellow flex items-center justify-center text-lg font-bold shrink-0">

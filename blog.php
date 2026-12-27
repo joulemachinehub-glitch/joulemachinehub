@@ -146,6 +146,9 @@ $jsonLd = [
     '@graph' => $hubGraph
 ];
 
+if (!empty($featuredArticle['featured_image'])) {
+    $lcpPreloadWebp = getJmhWebpUrl($featuredArticle['featured_image']);
+}
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -258,17 +261,7 @@ require_once __DIR__ . '/includes/header.php';
       <!-- Image Column (5 cols) -->
       <div class="lg:col-span-5 relative w-full bg-slate-950 overflow-hidden shrink-0 blog-featured-img-container h-48 sm:h-64 lg:h-full lg:min-h-[320px]">
         <a href="/blog/<?php echo htmlspecialchars($featuredArticle['slug']); ?>" class="block w-full h-full">
-          <img 
-            src="<?php echo htmlspecialchars($featuredArticle['featured_image']); ?>" 
-            alt="<?php echo htmlspecialchars($featuredArticle['title']); ?>" 
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-            style="height: 100%; width: 100%; object-fit: cover; display: block;"
-            width="800"
-            height="500"
-            fetchpriority="high"
-            decoding="async"
-            loading="eager"
-          >
+          <?php echo getJmhPictureHtml($featuredArticle['featured_image'], $featuredArticle['title'], 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-700', 800, 500, 'eager', 'high', false, '', '', 'block w-full h-full', 'height: 100%; width: 100%; object-fit: cover; display: block;'); ?>
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/30 pointer-events-none"></div>
           <span class="absolute top-3 left-3 bg-amber-400 text-slate-950 text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md shadow-md flex items-center gap-1">
             <i class="fa-solid fa-star text-[10px]"></i>
@@ -285,9 +278,9 @@ require_once __DIR__ . '/includes/header.php';
               <?php echo htmlspecialchars($featuredArticle['category']); ?>
             </span>
             <span>&bull;</span>
-            <span class="shrink-0"><i class="fa-regular fa-clock mr-1 text-slate-400"></i><?php echo htmlspecialchars($featuredArticle['read_time']); ?></span>
+            <span class="shrink-0"><i class="fa-solid fa-clock mr-1 text-slate-400"></i><?php echo htmlspecialchars($featuredArticle['read_time']); ?></span>
             <span>&bull;</span>
-            <span class="shrink-0"><i class="fa-regular fa-calendar mr-1 text-slate-400"></i><?php echo htmlspecialchars($featuredArticle['published_date']); ?></span>
+            <span class="shrink-0"><i class="fa-solid fa-calendar mr-1 text-slate-400"></i><?php echo htmlspecialchars($featuredArticle['published_date']); ?></span>
           </div>
 
           <h2 class="text-base sm:text-xl lg:text-2xl font-black text-slate-900 tracking-tight leading-snug hover:text-joule-brightblue transition-colors break-words">
@@ -355,16 +348,7 @@ require_once __DIR__ . '/includes/header.php';
             <!-- Image Container -->
             <div class="relative w-full bg-slate-950 overflow-hidden shrink-0 blog-card-img-container h-44 sm:h-48">
               <a href="/blog/<?php echo htmlspecialchars($a['slug']); ?>" class="block w-full h-full">
-                <img 
-                  src="<?php echo htmlspecialchars($a['featured_image']); ?>" 
-                  alt="<?php echo htmlspecialchars($a['title']); ?>" 
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  style="height: 100%; width: 100%; object-fit: cover; display: block;"
-                  width="480"
-                  height="300"
-                  loading="lazy"
-                  decoding="async"
-                >
+                <?php echo getJmhPictureHtml($a['featured_image'], $a['title'], 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500', 480, 300, 'lazy', '', false, '', '', 'block w-full h-full', 'height: 100%; width: 100%; object-fit: cover; display: block;'); ?>
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/30 pointer-events-none"></div>
                 
                 <!-- Category Badge -->
@@ -376,7 +360,7 @@ require_once __DIR__ . '/includes/header.php';
 
                 <!-- Reading Time -->
                 <div class="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 bg-slate-950/80 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md border border-white/20 flex items-center gap-1">
-                  <i class="fa-regular fa-clock text-joule-yellow"></i>
+                  <i class="fa-solid fa-clock text-joule-yellow"></i>
                   <span><?php echo htmlspecialchars($a['read_time']); ?></span>
                 </div>
               </a>
@@ -385,7 +369,7 @@ require_once __DIR__ . '/includes/header.php';
             <!-- Card Body -->
             <div class="p-3.5 sm:p-5 space-y-2 sm:space-y-3 min-w-0 w-full">
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
-                <i class="fa-regular fa-calendar text-slate-400"></i>
+                <i class="fa-solid fa-calendar text-slate-400"></i>
                 <span><?php echo htmlspecialchars($a['published_date']); ?></span>
               </div>
 

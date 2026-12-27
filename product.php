@@ -278,6 +278,10 @@ if (count($relatedMachines) < 4) {
     }
 }
 
+$mainImgRawLcp = $machine['images'][0] ?? '';
+if ($mainImgRawLcp !== '') {
+    $lcpPreloadWebp = getJmhWebpUrl('/' . ltrim((string)$mainImgRawLcp, '/'));
+}
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -428,17 +432,7 @@ require_once __DIR__ . '/includes/header.php';
           $mainImgUrl = '/' . $cleanMainPath;
         ?>
         <div class="relative aspect-[16/10] bg-slate-950 rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner group flex items-center justify-center">
-          <img 
-            id="mainDetailImg"
-            src="<?php echo htmlspecialchars($mainImgUrl . '?v=' . $mainImgV); ?>" 
-            alt="<?php echo htmlspecialchars($tpl['h1']); ?>" 
-            title="<?php echo htmlspecialchars($tpl['h1']); ?>"
-            fetchpriority="high"
-            decoding="async"
-            width="800"
-            height="500"
-            class="w-full h-full object-contain mx-auto"
-          >
+          <?php echo getJmhPictureHtml($mainImgUrl, $tpl['h1'], 'w-full h-full object-contain mx-auto', 800, 500, 'eager', 'high', false, 'mainDetailImg', 'mainDetailWebpSource', 'w-full h-full flex items-center justify-center'); ?>
           <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-start justify-between gap-2 pointer-events-none">
             <div class="bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-white/20 font-bold flex items-center gap-1.5 min-w-0">
               <i class="fa-solid fa-location-dot text-joule-yellow shrink-0"></i>
@@ -489,14 +483,16 @@ require_once __DIR__ . '/includes/header.php';
               $cleanImg = ltrim($img, '/');
               $imgV = file_exists(__DIR__ . '/' . $cleanImg) ? filemtime(__DIR__ . '/' . $cleanImg) : '1';
               $imgSrcWithV = htmlspecialchars('/' . $cleanImg . '?v=' . $imgV);
+              $fullWebpUrl = getJmhWebpUrl('/' . $cleanImg);
+              $fullWebpWithV = htmlspecialchars($fullWebpUrl . (is_file(__DIR__ . $fullWebpUrl) ? ('?v=' . (@filemtime(__DIR__ . $fullWebpUrl) ?: $imgV)) : ('?v=' . $imgV)));
             ?>
               <button 
                 type="button" 
-                onclick="document.getElementById('mainDetailImg').src = '<?php echo $imgSrcWithV; ?>'; document.querySelectorAll('.thumb-btn').forEach(b => { b.classList.remove('border-joule-blue', 'ring-2', 'ring-joule-blue', 'opacity-100'); b.classList.add('opacity-75'); }); this.classList.add('border-joule-blue', 'ring-2', 'ring-joule-blue', 'opacity-100'); this.classList.remove('opacity-75');"
+                onclick="var ws=document.getElementById('mainDetailWebpSource'); if(ws){ws.srcset='<?php echo $fullWebpWithV; ?>';} document.getElementById('mainDetailImg').src = '<?php echo $imgSrcWithV; ?>'; document.querySelectorAll('.thumb-btn').forEach(b => { b.classList.remove('border-joule-blue', 'ring-2', 'ring-joule-blue', 'opacity-100'); b.classList.add('opacity-75'); }); this.classList.add('border-joule-blue', 'ring-2', 'ring-joule-blue', 'opacity-100'); this.classList.remove('opacity-75');"
                 class="thumb-btn aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-slate-950 relative group <?php echo $idx === 0 ? 'border-joule-blue ring-2 ring-joule-blue opacity-100' : 'border-slate-300 opacity-80 hover:opacity-100 hover:border-joule-brightblue'; ?>"
                 title="Photo <?php echo $idx + 1; ?> of <?php echo count($machine['images']); ?> - <?php echo htmlspecialchars($tpl['h1']); ?>"
               >
-                <img src="<?php echo $imgSrcWithV; ?>" alt="<?php echo htmlspecialchars($tpl['h1']); ?> - Photo <?php echo $idx + 1; ?>" width="160" height="120" loading="<?php echo $idx === 0 ? 'eager' : 'lazy'; ?>" decoding="async" class="w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform">
+                <?php echo getJmhPictureHtml('/' . $cleanImg, $tpl['h1'] . ' - Photo ' . ($idx + 1), 'w-full h-full object-contain p-0.5 group-hover:scale-105 transition-transform', 160, 120, $idx === 0 ? 'eager' : 'lazy', '', true); ?>
                 <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[9px] font-bold px-1 rounded"><?php echo $idx + 1; ?></span>
               </button>
             <?php endforeach; ?>
@@ -527,7 +523,8 @@ require_once __DIR__ . '/includes/header.php';
               controls
               preload="metadata"
               playsinline
-              poster="<?php echo htmlspecialchars($mainImgUrl . '?v=' . $mainImgV); ?>"
+              <?php $videoPosterWebp = getJmhWebpUrl($mainImgUrl); $videoPosterV = is_file(__DIR__ . $videoPosterWebp) ? (@filemtime(__DIR__ . $videoPosterWebp) ?: $mainImgV) : $mainImgV; ?>
+              poster="<?php echo htmlspecialchars($videoPosterWebp . '?v=' . $videoPosterV); ?>"
               aria-label="<?php echo htmlspecialchars((string)($machine['video_title'] ?? $tpl['h1'])); ?>"
               class="w-full max-h-[440px] rounded-xl bg-black outline-none"
             >
@@ -1146,7 +1143,7 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 
   <!-- SECTION 9: Similar Verified Machinery (SEO INTERNAL LINKING) -->
-  <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6">
+  <div class="jmh-lazy-section bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6">
     <div class="flex items-center justify-between">
       <div>
         <h2 class="text-lg sm:text-xl font-black text-slate-950">Similar Verified Machinery</h2>

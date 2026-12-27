@@ -271,7 +271,7 @@ if (!$isAdmin) {
               </div>
 
               <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-4 rounded-xl text-xs shadow-md flex items-center justify-center gap-2 cursor-pointer">
-                <i class="fa-solid fa-shield-check"></i>
+                <i class="fa-solid fa-shield-halved"></i>
                 <span>Save Master Password &amp; Open Admin Portal</span>
               </button>
             </form>

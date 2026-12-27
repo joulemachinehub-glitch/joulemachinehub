@@ -106,7 +106,8 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <!-- Earliest Resource Preloads (Above GTM, JSON-LD, & CSS for immediate Font + LCP Image discovery) -->
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/plus-jakarta-sans-latin.woff2?v=12">
   <?php
-  $isHomeCssRoute = (basename($_SERVER['PHP_SELF'] ?? '') === 'index.php');
+  $curRouteFile = basename($_SERVER['PHP_SELF'] ?? '');
+  $isHomeCssRoute = ($curRouteFile === 'index.php');
   $isCleanHomeBannerLcp = (
     $isHomeCssRoute
     && empty($_GET['search'])
@@ -125,6 +126,8 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   ?>
   <link rel="preload" as="image" type="image/webp" media="(max-width: 767.98px)" fetchpriority="high" href="/assets/images/holiday-offer-mobile.webp?v=<?php echo $hbMobVer; ?>">
   <link rel="preload" as="image" type="image/webp" media="(min-width: 768px)" fetchpriority="high" href="/assets/images/holiday-offer-desktop.webp?v=<?php echo $hbDeskVer; ?>">
+  <?php elseif (!empty($lcpPreloadWebp)): ?>
+  <link rel="preload" as="image"<?php echo str_contains($lcpPreloadWebp, '.webp') ? ' type="image/webp"' : ''; ?> fetchpriority="high" href="<?php echo htmlspecialchars($lcpPreloadWebp); ?>">
   <?php endif; ?>
 
   <!-- Google Tag Manager / Google tag (Deferred until first user gesture or post-load for zero LCP blocking) -->
@@ -235,9 +238,26 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <link rel="shortcut icon" href="/favicon.ico?v=<?php echo $assetVer; ?>">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon-v2.png?v=<?php echo $assetVer; ?>">
 
-  <!-- Inline Critical + Site CSS Bundle (0 ms Render-Blocking CSS, Self-Hosted FontAwesome Subset) -->
+  <!-- Inline Route-Pruned CSS Bundle (0 ms Render-Blocking CSS, Minimal Used FontAwesome Solid) -->
   <?php
-  $bundleCssFile = __DIR__ . '/../assets/css/' . ($isHomeCssRoute ? 'site-home.min.css' : 'site-bundle.min.css');
+  $routeCssMap = [
+    'index.php'        => 'site-home.min.css',
+    'city.php'         => 'site-city.min.css',
+    'country.php'      => 'site-country.min.css',
+    'category.php'     => 'site-category.min.css',
+    'categories.php'   => 'site-categories.min.css',
+    'manufacturer.php' => 'site-manufacturer.min.css',
+    'product.php'      => 'site-product.min.css',
+    'blog.php'         => 'site-blog.min.css',
+    'blog-post.php'    => 'site-blog-post.min.css',
+    'about.php'        => 'site-about.min.css',
+    'sitemap.php'      => 'site-sitemap.min.css',
+  ];
+  $bundleName = $routeCssMap[$curRouteFile] ?? 'site-bundle.min.css';
+  $bundleCssFile = __DIR__ . '/../assets/css/' . $bundleName;
+  if (!is_file($bundleCssFile)) {
+    $bundleCssFile = __DIR__ . '/../assets/css/site-bundle.min.css';
+  }
   if (is_file($bundleCssFile)):
   ?>
   <style id="jmhSiteCss"><?php echo file_get_contents($bundleCssFile); ?></style>
@@ -257,10 +277,8 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
         $jsonLd = normalizeJmhJsonLd($jsonLd, $canonicalUrl ?? '', 'https://joulemachinehub.com');
     }
     ?>
-    <!-- Structured JSON-LD Schema Markup (Organization, WebSite, WebPage & Rich Results) -->
-    <script type="application/ld+json">
-<?php echo is_array($jsonLd) ? json_encode($jsonLd, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) : $jsonLd; ?>
-    </script>
+    <!-- Structured JSON-LD Schema Markup (Organization, WebSite, Service, WebPage & Rich Results) -->
+    <script type="application/ld+json"><?php echo is_array($jsonLd) ? json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : $jsonLd; ?></script>
   <?php endif; ?>
 
   <!-- Universal 2-in-a-row Mobile Alignment Guarantee -->

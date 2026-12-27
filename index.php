@@ -1909,7 +1909,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         <article class="bg-slate-50/70 rounded-2xl border border-slate-200 hover:border-joule-brightblue overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group min-w-0">
           <div>
             <a href="/blog/<?php echo htmlspecialchars($homeArt['slug']); ?>" class="block relative h-40 bg-slate-900 overflow-hidden">
-              <img src="/<?php echo htmlspecialchars(ltrim($homeArt['featured_image'], '/')); ?>" alt="<?php echo htmlspecialchars($homeArt['title']); ?>" width="640" height="360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <?php echo getJmhPictureHtml($homeArt['featured_image'], $homeArt['title'], 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500', 640, 360, 'lazy'); ?>
               <span class="absolute top-2.5 left-2.5 bg-joule-blue text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm">
                 <?php echo htmlspecialchars($homeArt['category']); ?>
               </span>

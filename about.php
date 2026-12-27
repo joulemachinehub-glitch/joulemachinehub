@@ -279,15 +279,7 @@ require_once __DIR__ . '/includes/header.php';
       <div class="md:hidden space-y-3">
         <div class="flex justify-center pb-1">
           <a href="/" title="Joule Machine Hub" class="inline-block bg-white/95 px-4 py-2 rounded-2xl shadow-lg border border-amber-400/50">
-            <img
-              src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>"
-              alt="Joule Machine Hub"
-              class="w-[195px] h-auto object-contain"
-              width="195"
-              height="70"
-              loading="lazy"
-              decoding="async"
-            >
+            <?php echo getJmhPictureHtml('/assets/images/logo-v2.png', 'Joule Machine Hub', 'w-[195px] h-auto object-contain', 195, 70, 'lazy', '', false, '', '', 'inline-block'); ?>
           </a>
         </div>
 
@@ -363,7 +355,7 @@ require_once __DIR__ . '/includes/header.php';
       <div id="workflowCanvasWrap" class="hidden md:block circular-scaler-wrap w-full max-w-5xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] bg-[#031024] relative">
         
         <div id="workflowCanvasInner" class="circular-scaler-inner relative" 
-             style="width: 1024px; height: 682px; transform-origin: top left; background: url('/assets/images/about-warehouse-bg.jpg') center top / cover no-repeat;">
+             style="width: 1024px; height: 682px; transform-origin: top left; background: url('/assets/images/about-warehouse-bg.webp') center top / cover no-repeat;">
         
         <!-- SVG LAYER: GOLDEN GLOWING RING & ANIMATED 3D ARROWS -->
         <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 1024 682" fill="none">
@@ -431,15 +423,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="absolute z-20 flex items-center justify-center -translate-x-1/2 -translate-y-1/2" 
              style="left: 50%; top: 48%;">
           <a href="/" title="Joule Machine Hub - Online Industrial Machinery Marketplace" class="block group bg-white/95 px-4 py-2 rounded-2xl shadow-lg">
-            <img 
-              src="/assets/images/logo-v2.png?v=<?php echo $logoVer ?? $assetVer ?? time(); ?>" 
-              alt="Joule Machine Hub - Online Industrial Machinery Marketplace" 
-              class="w-[255px] h-auto object-contain drop-shadow-[0_0_24px_rgba(250,204,21,0.55)] group-hover:scale-105 transition-all duration-300"
-              width="255"
-              height="92"
-              loading="lazy"
-              decoding="async"
-            >
+            <?php echo getJmhPictureHtml('/assets/images/logo-v2.png', 'Joule Machine Hub - Online Industrial Machinery Marketplace', 'w-[255px] h-auto object-contain drop-shadow-[0_0_24px_rgba(250,204,21,0.55)] group-hover:scale-105 transition-all duration-300', 255, 92, 'lazy', '', false, '', '', 'block'); ?>
           </a>
         </div>
 
@@ -564,12 +548,12 @@ require_once __DIR__ . '/includes/header.php';
         <!-- FLANKING MACHINERY ON FLOOR -->
         <!-- Left Flank: CNC Machine + Yellow Forklift -->
         <div class="absolute bottom-1 left-2 z-10 pointer-events-none w-[30%] max-w-[320px]">
-          <img src="/assets/images/machines-flank-left.png" alt="CNC Machine and Forklift" width="320" height="122" loading="lazy" decoding="async" class="w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]">
+          <?php echo getJmhPictureHtml('/assets/images/machines-flank-left.png', 'CNC Machine and Forklift', 'w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]', 320, 122, 'lazy', '', false, '', '', 'block w-full'); ?>
         </div>
 
         <!-- Right Flank: Excavator + Power Press -->
         <div class="absolute bottom-1 right-2 z-10 pointer-events-none w-[30%] max-w-[320px]">
-          <img src="/assets/images/machines-flank-right.png" alt="Excavator and Hydraulic Press" width="320" height="122" loading="lazy" decoding="async" class="w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]">
+          <?php echo getJmhPictureHtml('/assets/images/machines-flank-right.png', 'Excavator and Hydraulic Press', 'w-full h-auto drop-shadow-[0_12px_12px_rgba(0,0,0,0.7)]', 320, 122, 'lazy', '', false, '', '', 'block w-full'); ?>
         </div>
 
       </div>
@@ -1028,7 +1012,7 @@ require_once __DIR__ . '/includes/header.php';
   <!-- ========================================================
        SECTION 6B: VERIFIED INSPECTION & EQUIPMENT REVIEWS
        ======================================================== -->
-  <section id="verified-reviews" class="py-12 sm:py-16 px-4 bg-slate-50 border-y border-slate-200">
+  <section id="verified-reviews" class="jmh-lazy-section py-12 sm:py-16 px-4 bg-slate-50 border-y border-slate-200">
     <div class="max-w-7xl mx-auto">
       <?php echo renderVerifiedEquipmentReviewsSection($aboutSpotlightMachine, $aboutReviewBundle['reviews'], $aboutReviewBundle['tpl'], [
           'kicker' => 'Verified Marketplace Reviews',

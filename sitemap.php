@@ -565,15 +565,7 @@ arsort($uniqueBrands);
               href="<?php echo htmlspecialchars($mUrl); ?>" 
               class="p-3 rounded-2xl border border-slate-200 hover:border-joule-brightblue hover:bg-blue-50/40 transition-all flex items-center gap-3 group min-w-0 h-full"
             >
-              <img 
-                src="<?php echo htmlspecialchars($m['images'][0]); ?>" 
-                alt="<?php echo htmlspecialchars($m['year'] . ' ' . $m['brand'] . ' ' . $m['model'] . ' ' . $m['category']); ?>" 
-                class="w-16 h-16 rounded-xl object-cover bg-slate-900 border border-slate-200 shrink-0 group-hover:scale-105 transition-transform"
-                width="64"
-                height="64"
-                loading="lazy"
-                decoding="async"
-              >
+              <?php echo getMachineThumbPictureHtml($m['images'][0], $m['year'] . ' ' . $m['brand'] . ' ' . $m['model'] . ' ' . $m['category'], 'w-16 h-16 rounded-xl object-cover bg-slate-900 border border-slate-200 shrink-0 group-hover:scale-105 transition-transform', 64, 64, 'lazy'); ?>
               <div class="min-w-0 flex-1 text-xs">
                 <div class="flex items-center gap-1.5 text-[10px] text-slate-500">
                   <span class="font-bold text-blue-700 truncate"><?php echo htmlspecialchars($m['brand'] ?? 'Industrial'); ?></span>

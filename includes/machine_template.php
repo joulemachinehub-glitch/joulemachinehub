@@ -779,6 +779,8 @@ if (!function_exists('normalizeJmhJsonLd')) {
         $graph = $jsonLd['@graph'];
         $hasOrg = false;
         $hasWebSite = false;
+        $hasService = false;
+        $hasPrimaryImageObj = false;
         $breadcrumbId = null;
         $breadcrumbItems = [];
         $itemListId = null;
@@ -793,6 +795,12 @@ if (!function_exists('normalizeJmhJsonLd')) {
             }
             if (in_array('WebSite', $types, true)) {
                 $hasWebSite = true;
+            }
+            if (in_array('Service', $types, true)) {
+                $hasService = true;
+            }
+            if (in_array('ImageObject', $types, true) && str_contains((string)($node['@id'] ?? ''), '#primaryimage')) {
+                $hasPrimaryImageObj = true;
             }
             if (in_array('BreadcrumbList', $types, true)) {
                 $breadcrumbId = $node['@id'] ?? ($pageUrl !== '' ? $pageUrl . '#breadcrumb' : null);
@@ -816,6 +824,60 @@ if (!function_exists('normalizeJmhJsonLd')) {
             }
             if (!empty($toPrepend)) {
                 $graph = array_merge($toPrepend, $graph);
+            }
+        }
+
+        // Auto-attach scoped B2B Marketplace Service node & City landmark ImageObject where appropriate
+        $cityPrimaryImgId = null;
+        if (!$hasService && $pageUrl !== '' && preg_match('#/(city|country|category|manufacturer|product|blog)/?#', $pageUrl)) {
+            $svc = getJmhMarketplaceServiceNode($base);
+            $svc['@id'] = $pageUrl . '#service';
+            $svc['url'] = $pageUrl;
+            if (str_contains($pageUrl, '/city/')) {
+                $cNameSvc = trim((string)($GLOBALS['cityName'] ?? ''));
+                $coNameSvc = trim((string)($GLOBALS['countryName'] ?? ''));
+                if ($cNameSvc !== '') {
+                    $svc['name'] = 'Industrial Machinery Sourcing & Listing in ' . $cNameSvc;
+                    $svc['areaServed'] = [
+                        '@type' => 'City',
+                        'name' => $cNameSvc,
+                        'containedInPlace' => ['@type' => 'Country', 'name' => ($coNameSvc ?: 'Global')]
+                    ];
+                }
+            } elseif (str_contains($pageUrl, '/country/')) {
+                $coNameSvc = trim((string)($GLOBALS['countryName'] ?? ''));
+                if ($coNameSvc !== '') {
+                    $svc['name'] = 'Used & New Industrial Machinery Marketplace in ' . $coNameSvc;
+                    $svc['areaServed'] = ['@type' => 'Country', 'name' => $coNameSvc];
+                }
+            } elseif (str_contains($pageUrl, '/category/')) {
+                $catNameSvc = trim((string)($GLOBALS['categoryName'] ?? ''));
+                if ($catNameSvc !== '') {
+                    $svc['serviceType'] = $catNameSvc . ' Procurement & Plant Floor Verification';
+                }
+            } elseif (str_contains($pageUrl, '/manufacturer/')) {
+                $mfgNameSvc = trim((string)($GLOBALS['mfgName'] ?? ''));
+                if ($mfgNameSvc !== '') {
+                    $svc['serviceType'] = 'Used ' . $mfgNameSvc . ' Machinery Verification & Buyer Connection';
+                }
+            }
+            $graph[] = $svc;
+        }
+        if (!$hasPrimaryImageObj && str_contains($pageUrl, '/city/') && preg_match('~/city/([^/?#]+)~', $pageUrl, $citySlugMatch)) {
+            $cityImgSlug = strtolower($citySlugMatch[1]);
+            $cityImgRel = '/assets/images/cities/' . $cityImgSlug . '.jpg';
+            $cityImgWebpRel = '/assets/images/cities/' . $cityImgSlug . '.webp';
+            $cityImgDisk = is_file(dirname(__DIR__) . $cityImgWebpRel) ? $cityImgWebpRel : (is_file(dirname(__DIR__) . $cityImgRel) ? $cityImgRel : '');
+            if ($cityImgDisk !== '') {
+                $cityPrimaryImgId = $pageUrl . '#primaryimage';
+                $cLabel = trim((string)($GLOBALS['cityName'] ?? ucwords(str_replace('-', ' ', $cityImgSlug))));
+                $graph[] = [
+                    '@type' => 'ImageObject',
+                    '@id' => $cityPrimaryImgId,
+                    'url' => $base . $cityImgDisk,
+                    'contentUrl' => $base . $cityImgDisk,
+                    'caption' => $cLabel . ' Industrial Machinery Hub'
+                ];
             }
         }
 
@@ -886,7 +948,9 @@ if (!function_exists('normalizeJmhJsonLd')) {
                 if ($isCollection && $itemListId && empty($node['mainEntity'])) {
                     $node['mainEntity'] = ['@id' => $itemListId];
                 }
-                if (empty($node['primaryImageOfPage'])) {
+                if (!empty($cityPrimaryImgId) && (empty($node['primaryImageOfPage']) || ($node['primaryImageOfPage']['@id'] ?? '') === ($base . '/#logo'))) {
+                    $node['primaryImageOfPage'] = ['@id' => $cityPrimaryImgId];
+                } elseif (empty($node['primaryImageOfPage'])) {
                     $node['primaryImageOfPage'] = ['@id' => $base . '/#logo'];
                 }
                 if (empty($node['speakable'])) {

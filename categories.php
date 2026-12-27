@@ -202,7 +202,7 @@ require_once __DIR__ . '/includes/header.php';
         <span><strong>9+</strong> Manufacturing Hubs</span>
       </span>
       <span class="bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5">
-        <i class="fa-solid fa-shield-check"></i>
+        <i class="fa-solid fa-shield-halved"></i>
         <span>0% Buyer Commission</span>
       </span>
     </div>
@@ -257,15 +257,7 @@ require_once __DIR__ . '/includes/header.php';
         <div>
           <!-- Card Header / Image Container -->
           <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-900">
-            <img 
-              src="<?php echo htmlspecialchars('/' . ltrim($cat['image'], '/')); ?>" 
-              alt="<?php echo htmlspecialchars($cat['name']); ?> - Second Hand / Used / Old / Imported & New Industrial Machinery" 
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              width="480"
-              height="320"
-              loading="lazy"
-              decoding="async"
-            >
+            <?php echo getJmhPictureHtml($cat['image'], $cat['name'] . ' - Second Hand / Used / Old / Imported & New Industrial Machinery', 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500', 480, 320, 'lazy'); ?>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
             
             <!-- Category Icon & Badge -->

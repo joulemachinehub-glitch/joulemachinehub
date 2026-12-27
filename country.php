@@ -383,15 +383,7 @@ require_once __DIR__ . '/includes/header.php';
             <!-- City-Identifying Landmark Thumbnail -->
             <div class="w-full aspect-[4/3] rounded-xl overflow-hidden mb-2.5 border border-slate-200 bg-slate-900 flex items-center justify-center relative">
               <?php if ($hasCityLandmarkImg): ?>
-                <img 
-                  src="<?php echo htmlspecialchars('/' . ltrim($city['image'], '/')); ?>" 
-                  alt="<?php echo htmlspecialchars($city['name'] . ', ' . $currentHub['name'] . ' Landmark'); ?>" 
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  width="480"
-                  height="360"
-                  loading="lazy"
-                  decoding="async"
-                >
+                <?php echo getJmhPictureHtml($city['image'], $city['name'] . ', ' . $currentHub['name'] . ' Landmark', 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300', 480, 360, 'lazy'); ?>
               <?php else: ?>
                 <div class="w-full h-full bg-gradient-to-br from-[#071626] via-[#0B2545] to-[#133362] p-3 flex flex-col items-center justify-center text-center gap-1.5 group-hover:scale-105 transition-transform duration-300">
                   <div class="flex items-center gap-1.5">

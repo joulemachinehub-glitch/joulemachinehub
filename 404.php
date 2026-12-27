@@ -4,6 +4,7 @@ http_response_code(404);
 
 $pageTitle = "404 - Page Not Found | Redirecting to Home Page";
 $pageDesc = "The requested URL or machinery listing could not be found on our marketplace. Redirecting you to the home page.";
+$canonicalUrl = "https://joulemachinehub.com/404";
 $pageRobots = "noindex, nofollow, noarchive, nosnippet";
 
 require_once __DIR__ . '/includes/header.php';

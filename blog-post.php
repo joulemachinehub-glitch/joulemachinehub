@@ -145,7 +145,7 @@ if ($spotlightMachine) {
 
       <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         <div class="md:col-span-5 relative rounded-2xl overflow-hidden bg-slate-950 border border-white/20 aspect-[4/3] group shadow-inner">
-          <img src="' . $spotlightImg . '" alt="' . $spotlightTitle . '" width="480" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+          ' . getMachineThumbPictureHtml($spotlightImg, (string)($spotlightMachine['title'] ?? ''), 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300', 480, 360, 'lazy') . '
           <div class="absolute bottom-2 left-2 bg-slate-950/85 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-lg border border-white/20 flex items-center gap-1.5 pointer-events-none">
             <span>' . $spotlightFlag . '</span>
             <span>' . $spotlightLoc . '</span>
@@ -334,6 +334,9 @@ $jsonLd = [
 
 $shareTitle = urlencode($article['title'] . " - Joule Machine Hub");
 $shareUrl = urlencode($canonicalUrl);
+if (!empty($article['featured_image'])) {
+    $lcpPreloadWebp = getJmhWebpUrl($article['featured_image']);
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -382,17 +385,17 @@ require_once __DIR__ . '/includes/header.php';
           </span>
           <span class="text-slate-500">&bull;</span>
           <span class="inline-flex items-center gap-1.5 text-slate-200">
-            <i class="fa-regular fa-clock text-amber-400"></i>
+            <i class="fa-solid fa-clock text-amber-400"></i>
             <span><?php echo htmlspecialchars($article['read_time']); ?></span>
           </span>
           <span class="text-slate-500">&bull;</span>
           <span class="inline-flex items-center gap-1.5 text-slate-300">
-            <i class="fa-regular fa-calendar text-slate-400"></i>
+            <i class="fa-solid fa-calendar text-slate-400"></i>
             <span><?php echo htmlspecialchars($article['published_date']); ?></span>
           </span>
           <span class="hidden sm:inline text-slate-500">&bull;</span>
           <span class="inline-flex items-center gap-1.5 text-emerald-400 bg-emerald-950/70 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[11px]">
-            <i class="fa-solid fa-shield-check"></i>
+            <i class="fa-solid fa-shield-halved"></i>
             <span>Verified Engineering Desk</span>
           </span>
         </div>
@@ -432,7 +435,7 @@ require_once __DIR__ . '/includes/header.php';
               class="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-1.5 text-xs font-bold transition-transform hover:scale-105 shadow-sm"
               title="Share on WhatsApp"
             >
-              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
               <span>WhatsApp</span>
             </a>
             <a 
@@ -442,7 +445,7 @@ require_once __DIR__ . '/includes/header.php';
               class="h-9 px-3.5 rounded-xl bg-[#0077b5] hover:bg-blue-600 text-white flex items-center justify-center gap-1.5 text-xs font-bold transition-transform hover:scale-105 shadow-sm"
               title="Share on LinkedIn"
             >
-              <i class="fa-brands fa-linkedin-in text-sm"></i>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 448 512" aria-hidden="true"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg>
               <span>LinkedIn</span>
             </a>
             <button 
@@ -452,7 +455,7 @@ require_once __DIR__ . '/includes/header.php';
               class="h-9 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors border border-white/20 cursor-pointer"
               title="Copy Link to Clipboard"
             >
-              <i class="fa-regular fa-copy text-xs"></i>
+              <i class="fa-solid fa-copy text-xs"></i>
               <span class="copyText">Copy Link</span>
             </button>
           </div>
@@ -500,16 +503,7 @@ require_once __DIR__ . '/includes/header.php';
         
         <!-- 1. Featured Image Banner (16:9 Responsive Ratio, Full 8-col Width) -->
         <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200 shadow-md bg-slate-950 aspect-[16/9] sm:aspect-[21/9] max-h-[440px]">
-          <img 
-            src="<?php echo htmlspecialchars($article['featured_image']); ?>" 
-            alt="<?php echo htmlspecialchars($article['title']); ?>" 
-            class="w-full h-full object-cover"
-            width="1200"
-            height="520"
-            fetchpriority="high"
-            decoding="async"
-            loading="eager"
-          >
+          <?php echo getJmhPictureHtml($article['featured_image'], $article['title'], 'w-full h-full object-cover', 1200, 520, 'eager', 'high'); ?>
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/20 pointer-events-none"></div>
           <div class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 bg-slate-950/85 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-xl border border-white/20 flex items-center gap-2 shadow-lg">
             <i class="fa-solid fa-camera text-amber-400 text-xs"></i>
@@ -594,7 +588,7 @@ require_once __DIR__ . '/includes/header.php';
                 rel="noopener noreferrer" 
                 class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
               >
-                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
                 <span>WhatsApp</span>
               </a>
               <a 
@@ -603,7 +597,7 @@ require_once __DIR__ . '/includes/header.php';
                 rel="noopener noreferrer" 
                 class="px-3.5 py-2 rounded-xl bg-[#0077b5] hover:bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
               >
-                <i class="fa-brands fa-linkedin-in text-sm"></i>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 448 512" aria-hidden="true"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg>
                 <span>LinkedIn</span>
               </a>
               <button 
@@ -611,7 +605,7 @@ require_once __DIR__ . '/includes/header.php';
                 onclick="copyGuideLink('<?php echo $canonicalUrl; ?>')" 
                 class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors border border-slate-300 cursor-pointer"
               >
-                <i class="fa-regular fa-copy text-xs"></i>
+                <i class="fa-solid fa-copy text-xs"></i>
                 <span class="copyText">Copy Link</span>
               </button>
             </div>
@@ -655,12 +649,12 @@ require_once __DIR__ . '/includes/header.php';
                   <!-- Image container with badges -->
                   <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 mb-3.5">
                     <a href="<?php echo $mUrl; ?>" class="block w-full h-full">
-                      <img src="<?php echo htmlspecialchars($mImg); ?>" alt="<?php echo htmlspecialchars($m['title']); ?>" width="480" height="360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                      <?php echo getMachineThumbPictureHtml($mImg, $m['title'], 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300', 480, 360, 'lazy'); ?>
                     </a>
                     <!-- Verified Pill -->
                     <div class="absolute top-2 left-2 flex items-center gap-1.5 flex-wrap pointer-events-none">
                       <span class="bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded shadow-sm flex items-center gap-1">
-                        <i class="fa-solid fa-shield-check"></i> Verified
+                        <i class="fa-solid fa-shield-halved"></i> Verified
                       </span>
                       <span class="bg-slate-950/80 backdrop-blur-xs text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-400/30">
                         <?php echo htmlspecialchars($m['condition']); ?>
@@ -807,7 +801,7 @@ require_once __DIR__ . '/includes/header.php';
               >
                 <div>
                   <div class="h-28 sm:h-32 w-full bg-slate-900 rounded-lg overflow-hidden mb-2.5 relative">
-                    <img src="<?php echo htmlspecialchars($ra['featured_image']); ?>" alt="<?php echo htmlspecialchars($ra['title']); ?>" width="400" height="240" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" decoding="async">
+                    <?php echo getJmhPictureHtml($ra['featured_image'], $ra['title'], 'w-full h-full object-cover group-hover:scale-105 transition-transform', 400, 240, 'lazy'); ?>
                     <span class="absolute top-1.5 left-1.5 bg-slate-950/80 text-white text-[9px] font-bold px-2 py-0.5 rounded">
                       <?php echo htmlspecialchars($ra['category']); ?>
                     </span>
@@ -897,7 +891,7 @@ require_once __DIR__ . '/includes/header.php';
                 class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200 group"
               >
                 <div class="w-20 h-16 rounded-xl bg-slate-900 overflow-hidden shrink-0 relative shadow-inner">
-                  <img src="<?php echo htmlspecialchars($rmImg); ?>" alt="<?php echo htmlspecialchars($rm['title']); ?>" width="80" height="64" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" decoding="async">
+                  <?php echo getMachineThumbPictureHtml($rmImg, $rm['title'], 'w-full h-full object-cover group-hover:scale-105 transition-transform', 80, 64, 'lazy'); ?>
                   <span class="absolute bottom-1 right-1 text-[9px]"><?php echo $rm['flag']; ?></span>
                 </div>
                 <div class="min-w-0 flex-1">

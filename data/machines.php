@@ -4266,17 +4266,50 @@ function getCountryFlagHtml($countryOrCode, $class = 'w-5 h-3.5') {
     return '<img src="/assets/images/flags/' . $code . '.svg" alt="' . htmlspecialchars($countryOrCode ?? '') . ' Flag" width="20" height="15" class="' . $class . ' ' . $fitClass . ' rounded-[3px] border border-slate-300/80 ring-1 ring-slate-900/10 inline-block align-middle shrink-0 shadow-2xs" loading="lazy" decoding="async">';
 }
 
-function getMachineThumbPictureHtml($imgPath, $alt, $class = 'w-full h-full object-cover', $width = 480, $height = 300, $loading = 'lazy', $fetchPriority = '') {
+function getJmhWebpUrl($imgPath) {
     $cleanRel = '/' . ltrim((string)$imgPath, '/');
     $dot = strrpos($cleanRel, '.');
-    $webpRel = ($dot !== false) ? (substr($cleanRel, 0, $dot) . '-thumb.webp') : '';
+    if ($dot === false) return $cleanRel;
+    $webpRel = substr($cleanRel, 0, $dot) . '.webp';
+    return is_file(dirname(__DIR__) . $webpRel) ? $webpRel : $cleanRel;
+}
+
+function getJmhPictureHtml($imgPath, $alt, $class = 'w-full h-full object-cover', $width = 480, $height = 300, $loading = 'lazy', $fetchPriority = '', $preferThumb = false, $imgId = '', $sourceId = '', $picClass = 'block w-full h-full', $style = '') {
+    $cleanRel = '/' . ltrim((string)$imgPath, '/');
+    $dot = strrpos($cleanRel, '.');
+    $webpRel = '';
     $rootDir = dirname(__DIR__);
+    if ($dot !== false) {
+        if ($preferThumb) {
+            $cand = substr($cleanRel, 0, $dot) . '-thumb.webp';
+            if (is_file($rootDir . $cand)) $webpRel = $cand;
+        }
+        if ($webpRel === '') {
+            $cand = substr($cleanRel, 0, $dot) . '.webp';
+            if (is_file($rootDir . $cand)) $webpRel = $cand;
+        }
+    }
+    $vSrc = is_file($rootDir . $cleanRel) ? (int)@filemtime($rootDir . $cleanRel) : 1;
+    $srcWithV = $cleanRel . ($vSrc > 1 ? '?v=' . $vSrc : '');
+    $webpWithV = $webpRel;
+    if ($webpRel !== '') {
+        $vWebp = (int)@filemtime($rootDir . $webpRel);
+        if ($vWebp > 1) $webpWithV .= '?v=' . $vWebp;
+    }
+    $idAttr = $imgId !== '' ? ' id="' . htmlspecialchars($imgId) . '"' : '';
+    $srcIdAttr = $sourceId !== '' ? ' id="' . htmlspecialchars($sourceId) . '"' : '';
     $fpAttr = $fetchPriority !== '' ? ' fetchpriority="' . htmlspecialchars($fetchPriority) . '"' : '';
-    $imgHtml = '<img src="' . htmlspecialchars($cleanRel) . '" alt="' . htmlspecialchars($alt) . '" class="' . htmlspecialchars($class) . '" width="' . (int)$width . '" height="' . (int)$height . '" loading="' . htmlspecialchars($loading) . '"' . $fpAttr . ' decoding="async">';
-    if ($webpRel !== '' && is_file($rootDir . $webpRel)) {
-        return '<picture class="block w-full h-full"><source srcset="' . htmlspecialchars($webpRel) . '" type="image/webp">' . $imgHtml . '</picture>';
+    $stAttr = $style !== '' ? ' style="' . htmlspecialchars($style) . '"' : '';
+    $picClsAttr = $picClass !== '' ? ' class="' . htmlspecialchars($picClass) . '"' : '';
+    $imgHtml = '<img' . $idAttr . ' src="' . htmlspecialchars($srcWithV) . '" alt="' . htmlspecialchars($alt) . '" class="' . htmlspecialchars($class) . '"' . $stAttr . ' width="' . (int)$width . '" height="' . (int)$height . '" loading="' . htmlspecialchars($loading) . '"' . $fpAttr . ' decoding="async">';
+    if ($webpWithV !== '') {
+        return '<picture' . $picClsAttr . '><source' . $srcIdAttr . ' srcset="' . htmlspecialchars($webpWithV) . '" type="image/webp">' . $imgHtml . '</picture>';
     }
     return $imgHtml;
+}
+
+function getMachineThumbPictureHtml($imgPath, $alt, $class = 'w-full h-full object-cover', $width = 480, $height = 300, $loading = 'lazy', $fetchPriority = '') {
+    return getJmhPictureHtml($imgPath, $alt, $class, $width, $height, $loading, $fetchPriority, true);
 }
 
 function getCountrySymbolBadge($countryOrCode) {

@@ -186,7 +186,7 @@ require_once __DIR__ . '/includes/header.php';
           <?php echo $submitDisabled ? 'disabled' : ''; ?>
           class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-400/20 transition-all hover:scale-[1.01] cursor-pointer flex items-center justify-center gap-2 border border-amber-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
-          <i class="fa-solid fa-shield-check text-base"></i>
+          <i class="fa-solid fa-shield-halved text-base"></i>
           <span>Verify Email &amp; Open Dashboard</span>
         </button>
 
