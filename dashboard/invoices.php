@@ -10,6 +10,11 @@ if (!isLoggedIn()) {
 
 $currentUser = getCurrentUser();
 $userId = $currentUser['id'] ?? $currentUser['user_id'] ?? '';
+$userSubCheck = getUserSubscription($userId);
+if (function_exists('shouldHideDashboardPaymentsSection') && shouldHideDashboardPaymentsSection($userSubCheck)) {
+    header('Location: membership.php');
+    exit;
+}
 $invoiceId = trim($_GET['id'] ?? '');
 
 $invoice = getInvoiceDetails($invoiceId, $userId);

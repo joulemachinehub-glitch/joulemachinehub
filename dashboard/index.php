@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
     class="bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs py-3 px-3 sm:py-3.5 sm:px-4 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 shadow-xs transition-all text-center min-w-0"
   >
     <i class="fa-solid <?php echo !empty($hidePaymentsSection) ? 'fa-gift text-emerald-600' : 'fa-crown text-amber-500'; ?> text-sm shrink-0"></i>
-    <span><?php echo !empty($hidePaymentsSection) ? 'Free Till Dec 31 (₹0)' : 'Upgrade Plan'; ?></span>
+    <span><?php echo !empty($hidePaymentsSection) ? 'Free Membership' : 'Upgrade Plan'; ?></span>
   </a>
 </div>
 

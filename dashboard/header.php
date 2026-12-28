@@ -229,7 +229,7 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
 
         <!-- Divider -->
         <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-          Billing &amp; Promotion
+          <?php echo empty($hidePaymentsSection) ? 'Billing &amp; Promotion' : 'Plan &amp; Access'; ?>
         </div>
 
         <!-- 5. My Membership -->
@@ -238,7 +238,7 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors <?php echo $currentScript === 'membership.php' ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-600/30' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'; ?>"
         >
           <i class="fa-solid fa-crown w-4 text-center text-yellow-400"></i>
-          <span>My Membership</span>
+          <span><?php echo empty($hidePaymentsSection) ? 'My Membership' : 'Free Membership'; ?></span>
         </a>
 
         <?php if (empty($hidePaymentsSection)): ?>

@@ -41,12 +41,13 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
     <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
       <a href="/dashboard" class="hover:text-blue-600">Dashboard</a>
       <span>/</span>
-      <span class="text-slate-800 font-bold">My Membership</span>
+      <span class="text-slate-800 font-bold"><?php echo $holidayActive ? 'Free Membership' : 'My Membership'; ?></span>
     </div>
-    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Seller Membership Plans</h1>
-    <p class="text-xs text-slate-500">Upgrade your account to list more industrial machinery and unlock premium promotion tools.</p>
+    <h1 class="text-2xl font-black text-slate-900 tracking-tight"><?php echo $holidayActive ? 'Free Seller Access &amp; Benefits' : 'Seller Membership Plans'; ?></h1>
+    <p class="text-xs text-slate-500"><?php echo $holidayActive ? 'Your account currently includes free product listing &amp; upload access — no paid plans or charges apply.' : 'Upgrade your account to list more industrial machinery and unlock premium promotion tools.'; ?></p>
   </div>
 
+  <?php if (!$holidayActive): ?>
   <!-- Currency Switcher (INR / USD) -->
   <div class="bg-white rounded-xl p-1 border border-slate-200 inline-flex flex-wrap sm:flex-nowrap w-fit shadow-xs text-xs font-bold">
     <a 
@@ -62,6 +63,7 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
       $ USD (International)
     </a>
   </div>
+  <?php endif; ?>
 </div>
 
 <!-- CURRENT PLAN CALLOUT -->
@@ -95,6 +97,7 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
   <?php endif; ?>
 </div>
 
+<?php if (empty($hidePaymentsSection)): ?>
 <!-- MEMBERSHIP PRICING CARDS (Section 3 & 4 Specification) -->
 <div>
   <div class="mb-4">
@@ -197,6 +200,34 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
     <?php endforeach; ?>
   </div>
 </div>
+<?php else: ?>
+<!-- INCLUDED FREE ACCESS FEATURES (Pricing cost cards hidden while Free Offer is active) -->
+<div class="bg-white rounded-2xl border border-emerald-200 p-5 sm:p-6 shadow-xs space-y-4">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 mb-1.5">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Included Free &mdash; No Payment Required</span>
+      </span>
+      <h2 class="text-lg font-black text-slate-900">What&rsquo;s Included in Your Free Seller Account</h2>
+      <p class="text-xs text-slate-500 mt-0.5">All product listing features are enabled for free during your 3-month offer period &mdash; paid plans apply only to registrations starting Jan 1, 2027.</p>
+    </div>
+    <a href="add-machine.php" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap">
+      <i class="fa-solid fa-plus text-[10px]"></i>
+      <span>Add New Machine</span>
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
+    <?php foreach ($plans['free']['features'] as $feat): ?>
+      <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <i class="fa-solid fa-circle-check text-emerald-600 text-sm shrink-0 mt-0.5"></i>
+        <span class="font-semibold"><?php echo htmlspecialchars($feat); ?></span>
+      </div>
+    <?php endforeach; ?>
+  </div>
+</div>
+<?php endif; ?>
 
 <?php if (empty($hidePaymentsSection)): ?>
 <!-- SECTION 7: FEATURED MACHINE PROMOTION PACKAGES -->

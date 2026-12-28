@@ -28,7 +28,10 @@ $formValues = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$canUpload && empty($_POST['is_draft'])) {
-        $error = "Listing Quota Reached: Your {$userSub['plan_name']} allows up to {$userSub['listing_limit']} machines. Please upgrade your membership to list additional machinery.";
+        $quotaMsg = !empty($hidePaymentsSection)
+            ? "Listing Quota Reached: Your {$userSub['plan_name']} allows up to {$userSub['listing_limit']} machines."
+            : "Listing Quota Reached: Your {$userSub['plan_name']} allows up to {$userSub['listing_limit']} machines. Please upgrade your membership to list additional machinery.";
+        $error = $quotaMsg;
         $formValues = array_merge($formValues, $_POST);
     } else {
         $submissionStatus = !empty($_POST['is_draft']) ? 'draft' : 'pending_approval';
@@ -149,13 +152,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="min-w-0">
         <h4 class="font-bold text-sm text-amber-950">Listing Limit Reached (<?php echo $userStats['listing_limit']; ?> Machines)</h4>
         <p class="text-xs text-amber-800 mt-0.5">
-          Your current <?php echo htmlspecialchars($userSub['plan_name']); ?> allows up to <?php echo $userStats['listing_limit']; ?> machine listings. Upgrade to list more!
+          Your current <?php echo htmlspecialchars($userSub['plan_name']); ?> allows up to <?php echo $userStats['listing_limit']; ?> machine listings.<?php echo empty($hidePaymentsSection) ? ' Upgrade to list more!' : ''; ?>
         </p>
       </div>
     </div>
     <a href="membership.php" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs py-2.5 px-5 rounded-xl shadow-md transition-all shrink-0 inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
-      <i class="fa-solid fa-bolt text-[10px]"></i>
-      <span>Upgrade Plan</span>
+      <i class="fa-solid <?php echo empty($hidePaymentsSection) ? 'fa-bolt' : 'fa-gift'; ?> text-[10px]"></i>
+      <span><?php echo empty($hidePaymentsSection) ? 'Upgrade Plan' : 'View Free Plan'; ?></span>
     </a>
   </div>
 <?php endif; ?>

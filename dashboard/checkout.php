@@ -1,5 +1,8 @@
 <?php
-$pageTitle = "Checkout & Payment";
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/membership.php';
+$tmpSub = isLoggedIn() ? getUserSubscription((string)($_SESSION['user']['id'] ?? $_SESSION['user']['user_id'] ?? '')) : [];
+$pageTitle = (!empty($tmpSub) && shouldHideDashboardPaymentsSection($tmpSub)) ? "Free Plan Status" : "Checkout & Payment";
 require_once __DIR__ . '/header.php';
 
 if (!empty($hidePaymentsSection)):
