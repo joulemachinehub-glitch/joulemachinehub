@@ -3,7 +3,7 @@
       <!-- DASHBOARD BOTTOM FOOTER -->
       <footer class="mt-auto bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-center lg:text-left text-xs text-slate-500 flex flex-col lg:flex-row items-center justify-between gap-2.5">
         <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-1 sm:gap-2">
-          <span>&copy; <?php echo date('Y'); ?> Joule Machine Hub. All rights reserved.</span>
+          <span>Joule Machine Hub Private Limited</span>
           <span class="hidden sm:inline text-slate-300" aria-hidden="true">&bull;</span>
           <span class="inline-flex flex-wrap items-center justify-center gap-1">
             <span>SEO, Website Design &amp; Development by</span>

@@ -30,7 +30,7 @@
             India's and worldwide trusted B2B portal for buying and selling second hand, used, and new industrial machinery.
           </p>
 
-          <!-- Social Media Links (Official Facebook & Instagram) -->
+          <!-- Social Media Links (Official Facebook, Instagram & YouTube) -->
           <div class="flex items-center gap-2.5 pt-1 flex-wrap">
             <a 
               href="https://www.facebook.com/joulemachinehub" 
@@ -54,6 +54,18 @@
             >
               <svg class="w-3.5 h-3.5 text-rose-400 shrink-0" fill="currentColor" viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>
               <span>Instagram</span>
+            </a>
+
+            <a 
+              href="https://www.youtube.com/@JouleMachinehub" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#132238] hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 hover:border-joule-yellow/60 text-xs font-bold transition-all shrink-0"
+              aria-label="Subscribe to Joule Machine Hub on YouTube"
+              title="Joule Machine Hub on YouTube"
+            >
+              <svg class="w-3.5 h-3.5 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 576 512" aria-hidden="true"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg>
+              <span>YouTube</span>
             </a>
           </div>
         </div>
@@ -251,7 +263,7 @@
     <div class="border-t border-slate-800/80 bg-[#070d1f]/60 py-5 sm:py-6 px-4 sm:px-6 lg:px-8">
       <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3.5 lg:gap-4 text-xs text-slate-400 text-center lg:text-left">
         <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-1.5 sm:gap-2.5 text-slate-400">
-          <span class="text-slate-300 font-medium">&copy; <?php echo date('Y'); ?> Joule Machine Hub. All rights reserved.</span>
+          <span class="text-slate-300 font-medium">Joule Machine Hub Private Limited</span>
           <span class="hidden sm:inline text-slate-700" aria-hidden="true">&bull;</span>
           <span class="inline-flex items-center gap-1.5">
             <span>Made with</span>

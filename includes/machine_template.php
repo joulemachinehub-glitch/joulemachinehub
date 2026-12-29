@@ -625,7 +625,7 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
                 '@type' => 'Organization',
                 '@id' => $base . '/#organization',
                 'name' => 'Joule Machine Hub',
-                'legalName' => 'Joule Machine Hub',
+                'legalName' => 'Joule Machine Hub Private Limited',
                 'alternateName' => 'JMH Industrial Machinery Marketplace',
                 'url' => $base . '/',
                 'logo' => [
@@ -644,7 +644,8 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
                 'email' => 'joulemachinehub@gmail.com',
                 'sameAs' => [
                     'https://www.facebook.com/joulemachinehub',
-                    'https://www.instagram.com/joulemachinehub/'
+                    'https://www.instagram.com/joulemachinehub/',
+                    'https://www.youtube.com/@JouleMachinehub'
                 ],
                 'address' => [
                     '@type' => 'PostalAddress',
