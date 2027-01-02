@@ -21,8 +21,12 @@ $requestedPath = trim(parse_url($requestUri, PHP_URL_PATH), '/');
 $hasRawSpace = str_contains($requestUri, ' ') || str_contains($requestUri, '%20') || str_contains($requestUri, '+');
 
 if (str_contains($requestUri, 'country.php') || $hasRawSpace || ($requestedPath !== $canonicalCountryPath && !empty($countryParam))) {
-    $qs = parse_url($requestUri, PHP_URL_QUERY);
-    $targetUrl = '/' . $canonicalCountryPath . ($qs ? ('?' . $qs) : '');
+    $extraParams = [];
+    if (!empty($_GET['city']) && $_GET['city'] !== 'All Cities') $extraParams['city'] = $_GET['city'];
+    if (!empty($_GET['category']) && $_GET['category'] !== 'All Categories') $extraParams['category'] = $_GET['category'];
+    if (!empty($_GET['sort']) && $_GET['sort'] !== 'featured') $extraParams['sort'] = $_GET['sort'];
+    $qs = !empty($extraParams) ? ('?' . http_build_query($extraParams)) : '';
+    $targetUrl = 'https://joulemachinehub.com/' . $canonicalCountryPath . $qs;
     header("HTTP/1.1 301 Moved Permanently");
     header("Location: " . $targetUrl);
     exit;
@@ -265,7 +269,7 @@ require_once __DIR__ . '/includes/header.php';
       <!-- Main Headline & Description -->
       <div class="max-w-3xl space-y-3">
         <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
-          Second Hand / Used / Old / Imported &amp; New Industrial Machinery in <span class="text-joule-yellow"><?php echo htmlspecialchars($currentHub['name']); ?></span>
+          Used &amp; New Industrial Machinery in <span class="text-joule-yellow"><?php echo htmlspecialchars($currentHub['name']); ?></span>
         </h1>
         <p class="text-blue-100 text-xs sm:text-sm sm:leading-relaxed font-medium">
           <?php echo htmlspecialchars($currentHub['description']); ?>
@@ -376,7 +380,7 @@ require_once __DIR__ . '/includes/header.php';
         $landmarkHint = $cityLandmarkLabels[$city['name']] ?? ($city['subzone'] ?? $currentHub['name']);
       ?>
         <a 
-          href="<?php echo htmlspecialchars(getCityUrl($city['name'])); ?>" 
+          href="/<?php echo htmlspecialchars(getCityUrl($city['name'])); ?>" 
           class="bg-white p-2.5 sm:p-3.5 rounded-2xl border-2 <?php echo $isCityActive ? 'border-joule-blue ring-4 ring-blue-100 shadow-xl' : 'border-slate-200 hover:border-joule-brightblue hover:shadow-xl'; ?> transition-all group flex flex-col justify-between overflow-hidden"
         >
           <div>

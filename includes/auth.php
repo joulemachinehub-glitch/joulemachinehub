@@ -13,7 +13,17 @@ if (!defined('JMH_ADMIN_PASSWORD_HASH')) {
 }
 
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    $jmhReqMethod = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $jmhScript = strtolower(basename($_SERVER['SCRIPT_NAME'] ?? ($_SERVER['PHP_SELF'] ?? '')));
+    $jmhUri = strtolower($_SERVER['REQUEST_URI'] ?? '');
+    $jmhNeedsSession = ($jmhReqMethod !== 'GET' && $jmhReqMethod !== 'HEAD')
+        || !empty($_COOKIE[session_name()])
+        || (bool)preg_match('/^(admin|login|register|verify-otp|verify-email|forgot-password|dashboard|thank-you|logout|add-machine|edit-machine|my-machines|enquiries|membership|payments|checkout|invoices|profile|change-password)\.php$/', $jmhScript)
+        || (bool)preg_match('#^/(admin|login|register|verify-otp|verify-email|forgot-password|dashboard|thank-you|logout|api|clear-cache)\b#', $jmhUri);
+
+    if ($jmhNeedsSession) {
+        session_start();
+    }
 }
 
 $usersFile = __DIR__ . '/../data/users.json';

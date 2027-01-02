@@ -141,7 +141,7 @@ if (!function_exists('jmhBuildSitemapXml')) {
                             'title' => 'Used Industrial Machinery in ' . $cName . ', ' . ($ci['country'] ?? '')
                         ];
                     }
-                    $appendUrl($out, $baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.9', 'daily', null, $ciImgs);
+                    $appendUrl($out, $baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.8', 'weekly', null, $ciImgs);
                 }
             }
         }
@@ -157,7 +157,7 @@ if (!function_exists('jmhBuildSitemapXml')) {
                             'title' => $cName . ' Industrial Machinery Sourcing Hub'
                         ];
                     }
-                    $appendUrl($out, $baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.9', 'daily', null, $cImgs);
+                    $appendUrl($out, $baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.8', 'weekly', null, $cImgs);
                 }
             }
         }

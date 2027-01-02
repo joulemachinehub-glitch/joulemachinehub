@@ -22,6 +22,10 @@ Options -MultiViews
     RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /(?:index\.php|index\.html)[?\s] [NC]
     RewriteRule ^index\.(?:php|html)$ https://joulemachinehub.com/ [L,R=301]
 
+    # 2b. Canonical 301: Remove trailing slash from SEO routes (prevents /city/chennai/ duplicate 200 OK)
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteRule ^((?:product|machine|category|categories|blog|blogs|country|city|manufacturer|about|about-us)(?:/[^/]+)?)/+$ https://joulemachinehub.com/$1 [L,R=301]
+
     # 3. Canonical 301 Permanent Redirects for Legacy Category Slugs (Flagged in Google Search Console)
     RewriteRule ^category/used-wire-strip-forming-machinery/?$ https://joulemachinehub.com/category/used-wire-strip-forming [L,R=301]
     RewriteRule ^category/wire-strip-forming-machinery/?$ https://joulemachinehub.com/category/used-wire-strip-forming [L,R=301]

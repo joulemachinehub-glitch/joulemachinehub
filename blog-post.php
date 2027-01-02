@@ -21,7 +21,7 @@ $canonicalBlogPath = '/blog/' . $article['slug'];
 $reqPostPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
 if (str_contains($reqPostPath, 'blog-post.php') || ($reqPostPath !== '' && $reqPostPath !== $canonicalBlogPath)) {
     header("HTTP/1.1 301 Moved Permanently");
-    header("Location: " . $canonicalBlogPath);
+    header("Location: https://joulemachinehub.com" . $canonicalBlogPath);
     exit;
 }
 

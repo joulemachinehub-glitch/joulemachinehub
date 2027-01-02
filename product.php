@@ -32,7 +32,7 @@ $requestedPath = parse_url($requestUri, PHP_URL_PATH);
 
 if ($hasQuerySymbols || $isDirectPhpScript || ($requestedPath && $requestedPath !== $canonicalProductPath && !str_starts_with($requestedPath, '/assets'))) {
     header("HTTP/1.1 301 Moved Permanently");
-    header("Location: " . $canonicalProductPath);
+    header("Location: https://joulemachinehub.com" . $canonicalProductPath);
     exit;
 }
 
@@ -297,12 +297,12 @@ require_once __DIR__ . '/includes/header.php';
       <?php echo htmlspecialchars($machine['category']); ?>
     </a>
     <span class="text-slate-300">/</span>
-    <a href="<?php echo htmlspecialchars(getCountryUrl($machine['country'])); ?>" class="hover:text-joule-brightblue font-medium flex items-center gap-1">
+    <a href="/<?php echo htmlspecialchars(getCountryUrl($machine['country'])); ?>" class="hover:text-joule-brightblue font-medium flex items-center gap-1">
       <?php echo getCountryFlagHtml($machine['country'] ?? 'Worldwide', 'w-4 h-3'); ?>
       <span><?php echo htmlspecialchars($machine['country'] ?? 'Worldwide'); ?></span>
     </a>
     <span class="text-slate-300">/</span>
-    <a href="<?php echo htmlspecialchars(getCityUrl($machine['city'])); ?>" class="hover:text-joule-brightblue font-medium">
+    <a href="/<?php echo htmlspecialchars(getCityUrl($machine['city'])); ?>" class="hover:text-joule-brightblue font-medium">
       <?php echo htmlspecialchars($machine['city']); ?>
     </a>
     <span class="text-slate-300">/</span>

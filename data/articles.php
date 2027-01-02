@@ -144,7 +144,7 @@ HTML
 
 <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-8 mb-4">2. Plant Floor Upgrades &amp; Toolroom Liquidations</h2>
 <p class="text-slate-700 leading-relaxed mb-4">
-  Another prime source for a <strong>second hand CNC machine for sale</strong> is toolroom liquidation and plant upgrades. High-precision mold and die facilities often decommission ultra-accurate machines—such as the <a href="/product/used-yasda-ybm-640v2-cnc-jig-borer" class="text-joule-brightblue underline font-bold">Yasda YBM-640V2 CNC jig borer</a> or rapid tapping centers like the <a href="/product/used-taide-t500-cnc-drilling-tapping-machining-center" class="text-joule-brightblue underline font-bold">Taide T-500</a>—to transition to larger envelope machines.
+  Another prime source for a <strong>second hand CNC machine for sale</strong> is toolroom liquidation and plant upgrades. High-precision mold and die facilities often decommission ultra-accurate machines—such as the <a href="/product/used-yasda-ybm-640v2-cnc-jig-borer-machining-center" class="text-joule-brightblue underline font-bold">Yasda YBM-640V2 CNC jig borer</a> or rapid tapping centers like the <a href="/product/used-taide-t500-cnc-drilling-tapping-machining-center" class="text-joule-brightblue underline font-bold">Taide T-500</a>—to transition to larger envelope machines.
 </p>
 <p class="text-slate-700 leading-relaxed mb-4">
   Purchasing from plant floors often allows buyers to acquire complete tooling packages, angle heads, high-pressure through-spindle coolant pumps, and chip conveyors at bundled pricing.

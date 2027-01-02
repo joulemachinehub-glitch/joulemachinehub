@@ -34,7 +34,7 @@ if (str_contains($requestUri, 'category.php') || (!empty($slugOrName) && $slugOr
     $qs = !empty($extraParams) ? ('?' . http_build_query($extraParams)) : '';
 
     header("HTTP/1.1 301 Moved Permanently");
-    header("Location: /category/" . $categorySlug . $qs);
+    header("Location: https://joulemachinehub.com/category/" . $categorySlug . $qs);
     exit;
 }
 

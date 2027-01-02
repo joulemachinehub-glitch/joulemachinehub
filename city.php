@@ -20,8 +20,11 @@ $hasRawSpace = str_contains($requestUri, ' ') || str_contains($requestUri, '%20'
 $isLegacyUmlaut = str_contains($requestUri, 'd-sseldorf') || str_contains($requestUri, 'duesseldorf');
 
 if (str_contains($requestUri, 'city.php') || $isLegacyUmlaut || $hasRawSpace || ($requestedPath !== $canonicalCityPath && !empty($cityParam))) {
-    $qs = parse_url($requestUri, PHP_URL_QUERY);
-    $targetUrl = '/' . $canonicalCityPath . ($qs ? ('?' . $qs) : '');
+    $extraParams = [];
+    if (!empty($_GET['category']) && $_GET['category'] !== 'All Categories') $extraParams['category'] = $_GET['category'];
+    if (!empty($_GET['sort']) && $_GET['sort'] !== 'featured') $extraParams['sort'] = $_GET['sort'];
+    $qs = !empty($extraParams) ? ('?' . http_build_query($extraParams)) : '';
+    $targetUrl = 'https://joulemachinehub.com/' . $canonicalCityPath . $qs;
     header("HTTP/1.1 301 Moved Permanently");
     header("Location: " . $targetUrl);
     exit;
@@ -67,17 +70,29 @@ $cityProfiles = [
     ],
     'Tokyo' => [
         'state' => 'Kanto Region, Japan',
-        'estates' => 'Keihin Industrial Zone, Ota & Kawasaki Heavy Equipment Districts',
-        'overview' => 'Tokyo metropolitan industrial corridor houses heavy mechanical power presses from Komatsu Ltd. Equipment is maintained under rigorous preventive maintenance guidelines.',
-        'power_info' => '200V 50Hz clean industrial power with dedicated switchgear for 200-ton press stroke and clutch trials.',
-        'logistics' => 'Direct links to Port of Tokyo, Port of Yokohama, and Shuto Expressway for breakbulk and flat-rack shipping.',
+        'estates' => 'Keihin Industrial Zone, Ota-ku Precision Workshops, Kawasaki & Edogawa Districts',
+        'overview' => 'Tokyo\'s Keihin belt concentrates Japan\'s heavy Komatsu straight-side stamping presses and precision sheet metal fabrication equipment, maintained under ISO/JIS preventive inspection schedules.',
+        'power_info' => '200V 50Hz Eastern Japan industrial grid with dedicated switchgear for 200-ton mechanical press stroke, hydraulic overload, and wet-clutch stop-time trials.',
+        'logistics' => 'Direct links to Port of Tokyo, Port of Yokohama, and Shuto Expressway for flat-rack and 40ft open-top container ocean dispatch.',
+        'sector_guide' => 'Metal stampers across Ota-ku, Shinagawa, and neighboring Kawasaki run progressive dies on Komatsu E2M/H1F/LIC presses and specialized forming units, preparing retired machines with riveted Japanese builder plates (Meiban) and transformer specifications for export to India, ASEAN, and Europe.',
+        'custom_faqs' => [
+            ['q' => 'What industrial machinery is stationed in Tokyo and the Keihin corridor?', 'a' => 'Tokyo listings focus on heavy Japanese Komatsu mechanical power presses and sheet metal stamping equipment maintained in Ota-ku, Edogawa, and Greater Keihin plants.'],
+            ['q' => 'Does Tokyo machinery run on 50Hz power?', 'a' => 'Yes. Eastern Japan (Tokyo and Yokohama) operates on 200V 50Hz 3-phase power, matching 50Hz grids in India, Singapore, Germany, and Malaysia cleanly via a step-down isolation transformer.'],
+            ['q' => 'Which port ships heavy presses purchased in Tokyo?', 'a' => 'Verified Tokyo machines load through Port of Tokyo (Oi/Aomi container piers) or neighboring Port of Yokohama for breakbulk and flat-rack ocean freight.'],
+        ],
     ],
     'Yokohama' => [
         'state' => 'Kanagawa Prefecture, Japan',
-        'estates' => 'Kanagawa Precision Machinery Cluster, Tsurumi & Kanazawa Industrial Estates',
-        'overview' => 'Yokohama is a strategic maritime engineering hub hosting precision cold headers and parts formers from Naitoh Machinery Co., Ltd.',
-        'power_info' => 'Industrial power grid supporting 37 kW 4-pole high-torque main drive motors.',
-        'logistics' => 'Direct access to Port of Yokohama container terminals for rapid worldwide sea freight.',
+        'estates' => 'Kanagawa Precision Machinery Cluster, Tsurumi, Kanazawa & Yokohama Bayfront Industrial Estates',
+        'overview' => 'Yokohama is Japan\'s premier deepwater maritime engineering port hosting Naitoh precision multi-station cold headers and parts formers engineered for continuous automotive fastener production.',
+        'power_info' => '200V 50Hz 3-phase Kanagawa industrial grid supporting 37 kW 4-pole high-torque cold heading main drive motors and forced oil lubrication panels.',
+        'logistics' => 'Immediate proximity to Honmoku and Daikoku piers at Port of Yokohama for direct container stuffing without long inland low-bed hauls.',
+        'sector_guide' => 'Fastener plants along Tsurumi and Kanazawa Bay benefit from minimal inland rigging cost—retired Naitoh cold headers and parts formers move directly from shop floor to Yokohama Port piers in VCI moisture-barrier export crating for worldwide ocean transit.',
+        'custom_faqs' => [
+            ['q' => 'Why source cold headers and parts formers from Yokohama?', 'a' => 'Yokohama sits directly beside Honmoku and Daikoku deepwater piers, reducing inland freight cost on heavy 15–30 ton Naitoh cold formers compared to inland prefectures.'],
+            ['q' => 'What electrical specs apply to Yokohama-based cold headers?', 'a' => 'Yokohama operates on 200V 50Hz 3-phase power; international plants on 415V 50Hz pair the 37 kW main motor circuit with an appropriately rated step-down transformer.'],
+            ['q' => 'Can buyers verify cut-off quill and PKO condition before export from Yokohama?', 'a' => 'Yes. After enquiry, sellers share stamped builder plates, tooling station images, and operating videos prior to container lashing at Port of Yokohama.'],
+        ],
     ],
     'Shanghai' => [
         'state' => 'East China Hub, China',
@@ -354,29 +369,50 @@ $cityProfiles = [
 $profile = $cityProfiles[$cityName] ?? $cityProfiles['Nagoya'];
 
 // Fallback recommendations when a newer industrial city hub currently has 0 local on-site stock
+// Strictly tailored per city preferred categories with deterministic city-hash ordering (zero identical grids across cities)
 $isLocalStock = !empty($cityMachines);
 $displayMachines = $cityMachines;
 if (!$isLocalStock) {
-    $countryMatches = array_values(array_filter($machines, function ($m) use ($countryName, $selectedCategory) {
-        if (strtolower(trim($m['country'] ?? '')) !== strtolower(trim($countryName))) return false;
+    $prefCats = array_map('strtolower', $profile['preferred_categories'] ?? []);
+    $citySeed = crc32(strtolower($cityName));
+    $candidatePool = array_values(array_filter($machines, function ($m) use ($selectedCategory) {
         if ($selectedCategory !== 'All Categories' && (!isset($m['category']) || strtolower($m['category']) !== strtolower($selectedCategory))) return false;
         return true;
     }));
-    $prefCats = $profile['preferred_categories'] ?? [];
-    $globalPool = array_values(array_filter($machines, function ($m) use ($countryMatches, $selectedCategory) {
-        foreach ($countryMatches as $cm) {
-            if (($cm['id'] ?? '') === ($m['id'] ?? '')) return false;
-        }
-        if ($selectedCategory !== 'All Categories' && (!isset($m['category']) || strtolower($m['category']) !== strtolower($selectedCategory))) return false;
-        return true;
-    }));
-    usort($globalPool, function ($a, $b) use ($prefCats) {
-        $aPref = in_array($a['category'] ?? '', $prefCats, true) ? 1 : 0;
-        $bPref = in_array($b['category'] ?? '', $prefCats, true) ? 1 : 0;
-        if ($aPref !== $bPref) return $bPref <=> $aPref;
-        return (!empty($b['is_featured']) ? 1 : 0) <=> (!empty($a['is_featured']) ? 1 : 0);
+    usort($candidatePool, function ($a, $b) use ($prefCats, $citySeed, $countryName) {
+        $aCatIdx = array_search(strtolower($a['category'] ?? ''), $prefCats, true);
+        $bCatIdx = array_search(strtolower($b['category'] ?? ''), $prefCats, true);
+        $aTier = ($aCatIdx === false) ? 99 : $aCatIdx;
+        $bTier = ($bCatIdx === false) ? 99 : $bCatIdx;
+        // Prioritize primary preferred category match first, then city-unique spread across matches
+        if ($aTier !== $bTier) return $aTier <=> $bTier;
+        $aDom = (strtolower(trim($a['country'] ?? '')) === strtolower(trim($countryName))) ? 1 : 0;
+        $bDom = (strtolower(trim($b['country'] ?? '')) === strtolower(trim($countryName))) ? 1 : 0;
+        if ($aTier === 0 && $aDom !== $bDom) return $bDom <=> $aDom;
+        $ha = crc32(($a['id'] ?? '') . ':' . $citySeed);
+        $hb = crc32(($b['id'] ?? '') . ':' . $citySeed);
+        return $ha <=> $hb;
     });
-    $displayMachines = array_slice(array_merge($countryMatches, $globalPool), 0, 6);
+    // Pick up to 3 diverse category matches so every zero-stock city presents a unique curated selection
+    $picked = [];
+    $seenCats = [];
+    foreach ($candidatePool as $cand) {
+        $ck = strtolower($cand['category'] ?? '');
+        if (!isset($seenCats[$ck])) {
+            $picked[] = $cand;
+            $seenCats[$ck] = true;
+            if (count($picked) >= 3) break;
+        }
+    }
+    if (count($picked) < 3) {
+        foreach ($candidatePool as $cand) {
+            if (!in_array($cand, $picked, true)) {
+                $picked[] = $cand;
+                if (count($picked) >= 3) break;
+            }
+        }
+    }
+    $displayMachines = $picked;
 }
 
 // SEO Setup
@@ -430,7 +466,8 @@ $schemaList = $isLocalStock ? $cityMachines : $displayMachines;
 if (!function_exists('getJmhOrganizationGraphNodes')) {
     require_once __DIR__ . '/includes/machine_template.php';
 }
-$citySpotlightMachine = !empty($schemaList) ? reset($schemaList) : ($machines[0] ?? null);
+// Only emit Product Review JSON-LD + carousel for cities with actual local on-site stock (prevents duplicate review schema across zero-stock cities)
+$citySpotlightMachine = $isLocalStock ? reset($cityMachines) : null;
 $cityReviewBundle = $citySpotlightMachine
     ? buildReviewedMachineProductBundle($citySpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
     : null;
@@ -542,7 +579,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
-        Second Hand / Used / Old / Imported &amp; New Industrial Machinery in <span class="text-joule-yellow"><?php echo htmlspecialchars($cityName); ?></span>
+        Used &amp; New Industrial Machinery in <span class="text-joule-yellow"><?php echo htmlspecialchars($cityName); ?></span><?php if (strtolower($cityName) === strtolower($countryName)): ?> <span class="text-blue-200 font-bold text-xl sm:text-3xl">&mdash; Industrial Estates Hub</span><?php endif; ?>
       </h1>
 
       <p class="text-blue-100 text-xs sm:text-sm sm:leading-relaxed font-medium">
@@ -619,7 +656,7 @@ require_once __DIR__ . '/includes/header.php';
         $isActive = ($cKey === $cityName);
       ?>
         <a 
-          href="<?php echo htmlspecialchars(getCityUrl($cKey)); ?>"
+          href="/<?php echo htmlspecialchars(getCityUrl($cKey)); ?>"
           class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 <?php echo $isActive ? 'bg-[#071626] text-white shadow-sm ring-2 ring-joule-yellow' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'; ?>"
         >
           <?php echo getCountryFlagHtml($cMeta['country_code'] ?? 'JP', 'w-4 h-3'); ?>
@@ -693,7 +730,7 @@ require_once __DIR__ . '/includes/header.php';
         
         <!-- Image Section -->
         <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden">
-          <a href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>" class="block w-full h-full">
+          <a href="/<?php echo htmlspecialchars(getMachineUrl($machine)); ?>" class="block w-full h-full">
             <?php echo getMachineThumbPictureHtml($machine['images'][0], $machine['year'] . ' ' . $machine['brand'] . ' ' . $machine['model'] . ' ' . $machine['category'] . ' in ' . $cityName . ', ' . $countryName, 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500', 480, 300, 'lazy'); ?>
           </a>
           
@@ -724,7 +761,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
           <div>
             <div class="flex items-center justify-between gap-2 mb-1">
-              <a href="<?php echo htmlspecialchars(getCategoryUrl($machine['category'])); ?>" class="text-[10px] font-black uppercase tracking-wider text-joule-brightblue hover:underline min-w-0 truncate">
+              <a href="/<?php echo htmlspecialchars(getCategoryUrl($machine['category'])); ?>" class="text-[10px] font-black uppercase tracking-wider text-joule-brightblue hover:underline min-w-0 truncate">
                 <?php echo htmlspecialchars($machine['brand']); ?> • <?php echo htmlspecialchars($machine['category']); ?>
               </a>
               <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200 shrink-0 max-w-[48%] truncate">
@@ -734,7 +771,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <h3 class="text-base sm:text-lg font-black text-slate-950 group-hover:text-joule-brightblue transition-colors line-clamp-2 min-h-[2.75rem] max-h-[2.75rem] sm:min-h-[3.05rem] sm:max-h-[3.125rem] overflow-hidden leading-snug">
-              <a href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>">
+              <a href="/<?php echo htmlspecialchars(getMachineUrl($machine)); ?>">
                 <?php echo htmlspecialchars($machine['title']); ?>
               </a>
             </h3>
@@ -795,7 +832,7 @@ require_once __DIR__ . '/includes/header.php';
             </button>
 
             <a 
-              href="<?php echo htmlspecialchars(getMachineUrl($machine)); ?>" 
+              href="/<?php echo htmlspecialchars(getMachineUrl($machine)); ?>" 
               class="col-span-1 col-1 w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-2 rounded-xl text-xs flex items-center justify-center gap-1 transition-colors text-center min-h-[42px]"
             >
               <span class="truncate">Full Specs</span>
@@ -810,59 +847,52 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 
   <?php if (!$isLocalStock): ?>
-  <!-- Rich City-Specific SEO Procurement Guide (Shown when city has 0 on-site stock to eliminate thin pages and guide buyers/sellers) -->
-  <section id="city-seo-guide" class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs scroll-mt-36">
+  <!-- City-Specific Sourcing Profile (Unique data-driven copy per city — avoids boilerplate overlap) -->
+  <section id="city-seo-guide" class="bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs scroll-mt-36">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
       <div class="space-y-1">
-        <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-joule-brightblue bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-          <i class="fa-solid fa-book-open"></i>
-          <span><?php echo htmlspecialchars($cityName); ?> Industrial Machinery Sourcing Guide</span>
-        </div>
         <h3 class="text-lg sm:text-xl font-black text-slate-950">
-          Buying &amp; Selling Used Industrial Machinery in <?php echo htmlspecialchars($cityName); ?>, <?php echo htmlspecialchars($profile['state'] ?? $countryName); ?>
+          <?php echo htmlspecialchars($cityName); ?>, <?php echo htmlspecialchars($profile['state'] ?? $countryName); ?> Industrial Machinery Profile
         </h3>
         <p class="text-xs text-slate-500">
-          Practical equipment procurement notes, local industrial clusters, and technical verification standards for <?php echo htmlspecialchars($cityName); ?> factories.
+          Local manufacturing corridors, utility power ratings, and freight ports serving <?php echo htmlspecialchars($cityName); ?>.
         </p>
       </div>
       <a href="/register.php?role=seller" rel="nofollow" onclick="if (typeof openRegisterPopup === 'function') { openRegisterPopup('seller'); return false; }" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto">
         <i class="fa-solid fa-cloud-arrow-up"></i>
-        <span>Post <?php echo htmlspecialchars($cityName); ?> Machinery Free</span>
+        <span>List <?php echo htmlspecialchars($cityName); ?> Surplus</span>
       </a>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs leading-relaxed text-slate-600">
-      <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-2.5">
-        <div class="font-black text-slate-900 text-sm flex items-center gap-2">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs leading-relaxed text-slate-700">
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
+        <div class="font-black text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
           <i class="fa-solid fa-location-dot text-rose-500"></i>
-          <span>Manufacturing Estates &amp; Demand in <?php echo htmlspecialchars($cityName); ?></span>
+          <span><?php echo htmlspecialchars($cityName); ?> Zones</span>
         </div>
-        <p>
-          Industrial units operating across <strong><?php echo htmlspecialchars($profile['estates']); ?></strong> rely on high-uptime Japanese, European, Taiwanese, and domestic production lines. <?php echo htmlspecialchars($profile['overview']); ?>
-        </p>
-        <?php if (!empty($profile['sector_guide'])): ?>
-          <p><?php echo htmlspecialchars($profile['sector_guide']); ?></p>
-        <?php endif; ?>
-        <p>
-          Because direct on-site turnover fluctuates daily across <?php echo htmlspecialchars($profile['state'] ?? $countryName); ?>, buyers in <?php echo htmlspecialchars($cityName); ?> frequently source both ready interstate units (including Chennai plant inventory) and import-ready machines stationed near major export terminals for scheduled container or trailer dispatch.
-        </p>
+        <p><?php echo htmlspecialchars($profile['estates']); ?>.</p>
       </div>
-
-      <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3">
-        <div class="font-black text-slate-900 text-sm flex items-center gap-2">
-          <i class="fa-solid fa-clipboard-check text-emerald-600"></i>
-          <span>4-Step Inspection &amp; Delivery Workflow for <?php echo htmlspecialchars($cityName); ?></span>
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
+        <div class="font-black text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-plug-circle-bolt text-emerald-600"></i>
+          <span>Utility Grid</span>
         </div>
-        <ol class="list-decimal pl-5 space-y-2 text-slate-700 font-medium">
-          <li><strong>Shortlist Matching Tonnage &amp; Capacity:</strong> Compare machine build year, controller model, stroke/diameter range, and motor kW, then click <em>Enquire Now</em> to connect directly with the equipment seller.</li>
-          <li><strong>Verify Nameplate &amp; Running Video:</strong> Review original OEM builder plates, maintenance records, and live under-power video footage compatible with <?php echo htmlspecialchars($profile['power_info']); ?></li>
-          <li><strong>Schedule Shop-Floor Evaluation:</strong> Coordinate physical dry-run, clutch/brake, spindle runout, or multi-station transfer checks directly with the owner before finalizing commercial terms.</li>
-          <li><strong>Arrange Heavy Rigging &amp; Freight Dispatch:</strong> Execute crane dismantling, moisture-resistant export packing, and heavy transport using <?php echo htmlspecialchars($profile['logistics']); ?></li>
-        </ol>
+        <p><?php echo htmlspecialchars($profile['power_info']); ?></p>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
+        <div class="font-black text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+          <i class="fa-solid fa-truck-ramp-box text-blue-600"></i>
+          <span>Port &amp; ICD Routing</span>
+        </div>
+        <p><?php echo htmlspecialchars($profile['logistics']); ?></p>
       </div>
     </div>
 
-    <!-- High-Demand Machinery Sectors for this City -->
+    <?php if (!empty($profile['sector_guide'])): ?>
+      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"><?php echo htmlspecialchars($profile['sector_guide']); ?></p>
+    <?php endif; ?>
+
+    <!-- Tailored High-Demand Machinery Sectors for this City -->
     <?php
       global $categoryMap;
       $prefCatsList = !empty($profile['preferred_categories']) ? $profile['preferred_categories'] : ['CNC Machining Centers', 'Presses & Stamping', 'Cold Formers & Headers', 'Plastic Injection Molding'];
@@ -878,43 +908,14 @@ require_once __DIR__ . '/includes/header.php';
       }
     ?>
     <?php if (!empty($sectorCards)): ?>
-      <div class="space-y-3 pt-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-gears text-joule-brightblue"></i>
-            <span>Key Machinery Categories Sourced by <?php echo htmlspecialchars($cityName); ?> Plants</span>
-          </h4>
-          <a href="/category" class="text-xs font-bold text-joule-brightblue hover:underline">Explore All Categories &rarr;</a>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <?php foreach (array_slice($sectorCards, 0, 4) as $sc):
-            $scName = $sc['name'];
-            $scCount = count(array_filter($machines, fn($m) => isset($m['category']) && strtolower($m['category']) === strtolower($scName)));
-          ?>
-            <a href="<?php echo htmlspecialchars(getCategoryUrl($scName)); ?>" class="bg-slate-50 hover:bg-blue-50/70 rounded-xl p-4 border border-slate-200 hover:border-joule-brightblue transition-all flex flex-col justify-between gap-2 group h-full">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-joule-blue text-joule-yellow flex items-center justify-center text-xs shrink-0">
-                    <i class="fa-solid <?php echo htmlspecialchars($sc['icon'] ?? 'fa-gears'); ?>"></i>
-                  </span>
-                  <span class="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                    <?php echo $scCount; ?> Verified
-                  </span>
-                </div>
-                <div class="font-black text-xs text-slate-900 group-hover:text-joule-brightblue leading-snug">
-                  <?php echo htmlspecialchars($scName); ?>
-                </div>
-                <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                  <?php echo htmlspecialchars($sc['description'] ?? ($sc['meta_desc'] ?? ($sc['tagline'] ?? ''))); ?>
-                </p>
-              </div>
-              <div class="text-[10px] font-bold text-joule-brightblue pt-1 flex items-center gap-1">
-                <span>Browse <?php echo htmlspecialchars($scName); ?></span>
-                <i class="fa-solid fa-arrow-right text-[9px]"></i>
-              </div>
-            </a>
-          <?php endforeach; ?>
-        </div>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="text-xs font-black text-slate-800 mr-1"><?php echo htmlspecialchars($cityName); ?> Demand Sectors:</span>
+        <?php foreach (array_slice($sectorCards, 0, 4) as $sc): ?>
+          <a href="/<?php echo htmlspecialchars(getCategoryUrl($sc['name'])); ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-joule-brightblue text-xs font-bold text-slate-800 hover:text-joule-brightblue transition-colors">
+            <i class="fa-solid <?php echo htmlspecialchars($sc['icon'] ?? 'fa-gears'); ?> text-[10px]"></i>
+            <span><?php echo htmlspecialchars($sc['name']); ?></span>
+          </a>
+        <?php endforeach; ?>
       </div>
     <?php endif; ?>
   </section>
@@ -945,6 +946,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
 
+    <?php if ($isLocalStock): ?>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs leading-relaxed text-slate-600">
       <div class="space-y-2">
         <div class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -968,6 +970,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php endif; ?>
       </div>
     </div>
+    <?php endif; ?>
 
     <?php if (!empty($cityEeat)): ?>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 border-t border-slate-100 pt-5 text-xs leading-relaxed text-slate-700">
@@ -1000,17 +1003,19 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="border-t border-slate-100 pt-4 space-y-3">
       <div class="text-xs font-black uppercase tracking-wider text-slate-800">
-        Industrial Zones, Transparency Policy &amp; <?php echo htmlspecialchars($countryName); ?> Sourcing Network
+        <?php echo htmlspecialchars($countryName); ?> Sourcing Network
       </div>
+      <?php if ($isLocalStock): ?>
       <p class="text-xs text-slate-600 leading-relaxed">
-        <strong>Key Estates &amp; Corridors:</strong> <?php echo htmlspecialchars($profile['estates']); ?>. <?php echo htmlspecialchars($profile['overview']); ?>
+        <strong>Key Estates &amp; Corridors:</strong> <?php echo htmlspecialchars($profile['estates']); ?>.
       </p>
-      <?php if (!empty($profile['sector_guide'])): ?>
+      <?php endif; ?>
+      <?php if (!empty($profile['sector_guide']) && $isLocalStock): ?>
         <p class="text-xs text-slate-600 leading-relaxed">
           <?php echo htmlspecialchars($profile['sector_guide']); ?>
         </p>
       <?php endif; ?>
-      <?php if (!empty($eeatMeta['independence_statement'])): ?>
+      <?php if ($isLocalStock && !empty($eeatMeta['independence_statement'])): ?>
         <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 text-[11px] text-slate-700 leading-relaxed">
           <strong class="text-joule-blue">Verification &amp; Marketplace Trust Policy:</strong> <?php echo htmlspecialchars($eeatMeta['methodology_summary']); ?> <?php echo htmlspecialchars($eeatMeta['independence_statement']); ?>
         </div>
