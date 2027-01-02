@@ -4,7 +4,7 @@ $host = $_SERVER['HTTP_HOST'] ?? 'joulemachinehub.com';
 $pageTitle = "Register Company Account | Joule Machine Hub";
 $pageDesc = "Create your Joule Machine Hub account. Upload and manage industrial machinery, receive qualified buyer inquiries, and promote plant equipment worldwide.";
 $canonicalUrl = $protocol . $host . "/register";
-$pageRobots = "noindex, nofollow, noarchive, nosnippet";
+$pageRobots = "noindex, follow";
 
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/membership.php';
@@ -38,7 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $role            = 'seller';
 
     if ($holidayActive && !$offerAck) {
-        $error = 'Please acknowledge the 3-Month Free Offer terms before creating your account.';
+        $error = 'Please acknowledge the Free Registration offer terms before creating your account.';
     } elseif (empty($name) || empty($company) || empty($email) || empty($phone) || empty($country) || empty($password) || empty($confirmPassword)) {
         $error = 'Please fill in all required personal and company fields marked with (*).';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -113,14 +113,14 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <?php if (function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive()): ?>
-      <!-- Christmas & New Year 3 Months Free Product Upload Banner -->
+      <!-- Free Registration Till 1 April 2027 Banner -->
       <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-amber-50 border-2 border-emerald-300 text-emerald-950 text-xs flex items-start gap-3">
         <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">
-          <i class="fa-solid fa-gift"></i>
+          <i class="fa-solid fa-tag"></i>
         </div>
         <div class="leading-relaxed">
-          <span class="font-black text-emerald-900 block">Christmas &amp; New Year Offer — 3 Months Free Product Upload (Till Dec 31, 23:59):</span>
-          Register &amp; upload your industrial machinery <strong>FREE (No Payment Required)</strong> till <strong>Dec 31, 2026 (23:59)</strong> to get 3 months free from activation. Registrations from <strong>Jan 1, 2027</strong> follow the paid process.
+          <span class="font-black text-emerald-900 block">Free registration for all users till 1 April 2027.</span>
+          Create your account and submit machinery listings for approval. Target market: global, India first preference.
         </div>
       </div>
       <?php endif; ?>

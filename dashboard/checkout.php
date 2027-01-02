@@ -12,11 +12,11 @@ if (!empty($hidePaymentsSection)):
     <i class="fa-solid fa-gift"></i>
   </div>
   <span class="inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-    Free till Dec 31, 2026 (23:59) &bull; Paid Process Starts Jan 1, 2027
+    Free registration for all users till 1 April 2027.
   </span>
   <h1 class="text-xl sm:text-2xl font-black text-slate-900">No Payment Required!</h1>
   <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-    Seller product listing and upload are <strong>FREE</strong> for registrations completed till <strong>Dec 31, 2026 (23:59)</strong> (3 months free pass valid until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '+3 months')); ?></strong>). Registrations starting <strong>Jan 1, 2027</strong> will follow paid plans.
+    Free registration for all users till 1 April 2027. No payment or checkout is required to list your machinery during this period.
   </p>
   <div class="pt-2">
     <a href="add-machine.php" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-6 py-3 rounded-xl shadow-md">
@@ -45,9 +45,9 @@ $description = '';
 
 if ($type === 'plan') {
     if ($holidayFreePlanWaiver) {
-        $itemTitle = 'Christmas & New Year 3-Month Free Upload Pass';
+        $itemTitle = 'Free Registration (Till 1 April 2027)';
         $amount = 0;
-        $description = 'Up to 500 Machine Listings & 5 Photos Per Product FREE (Offer till Dec 31, 23:59)';
+        $description = 'Free registration for all users till 1 April 2027.';
     } elseif (isset($plans[$key])) {
         $p = $plans[$key];
         $itemTitle = $p['name'];
@@ -108,9 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <i class="fa-solid fa-gift"></i>
         </div>
         <div>
-          <h2 class="text-base font-black text-emerald-950">No Payment Required — 3 Months Free Upload Offer Active!</h2>
+          <h2 class="text-base font-black text-emerald-950">No Payment Required &mdash; Free Registration Till 1 April 2027</h2>
           <p class="text-xs text-emerald-800 mt-1">
-            Under our Christmas &amp; New Year offer, your seller account already includes up to 500 free machine uploads with zero payment or checkout needed.
+            Free registration for all users till 1 April 2027. No payment or checkout is required.
           </p>
         </div>
       </div>

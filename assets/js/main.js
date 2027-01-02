@@ -1,18 +1,47 @@
 // Joule Machine Hub - Core Client Logic for Direct Calling & Modals
 
-// GA4 & GTM Event Dispatcher Helper
-function dispatchGa4Event(eventName, params) {
-  params = params || {};
+// GA4 & GTM Event Dispatcher Helper (Fix Pack 1 Item 9 — strictly non-PII parameters)
+function jmhInferPageType() {
+  const p = (window.location.pathname || '/').toLowerCase();
+  if (p === '/' || p === '/index.php') return 'home';
+  if (p.indexOf('/sell-machinery') === 0) return 'sell_machinery';
+  if (p.indexOf('/product/') === 0 || p.indexOf('/machine/') === 0) return 'product';
+  if (p === '/category' || p === '/categories') return 'categories_hub';
+  if (p.indexOf('/category/') === 0) return 'category';
+  if (p.indexOf('/country/') === 0) return 'country';
+  if (p.indexOf('/city/') === 0) return 'city';
+  if (p.indexOf('/manufacturer/') === 0) return 'manufacturer';
+  if (p === '/blog' || p === '/blogs') return 'blog_hub';
+  if (p.indexOf('/blog/') === 0) return 'blog_post';
+  if (p.indexOf('/about') === 0) return 'about';
+  if (p.indexOf('/register') === 0) return 'register';
+  if (p.indexOf('/dashboard') === 0) return 'dashboard';
+  if (p.indexOf('/admin') === 0) return 'admin';
+  return 'page';
+}
+
+function jmhTrackEvent(eventName, extra) {
+  extra = extra || {};
+  const allowedKeys = ['page_type', 'category', 'brand', 'city', 'country', 'listing_id'];
+  const payload = { page_type: extra.page_type || jmhInferPageType() };
+  allowedKeys.forEach(function(k) {
+    if (extra[k] !== undefined && extra[k] !== null && String(extra[k]).trim() !== '') {
+      payload[k] = String(extra[k]).trim();
+    }
+  });
   try {
     if (typeof window.gtag === 'function') {
-      window.gtag('event', eventName, params);
+      window.gtag('event', eventName, payload);
     }
     if (window.dataLayer && Array.isArray(window.dataLayer)) {
-      window.dataLayer.push(Object.assign({ event: eventName }, params));
+      window.dataLayer.push(Object.assign({ event: eventName }, payload));
     }
-  } catch (e) {
-    // Graceful fallback
-  }
+  } catch (e) {}
+}
+window.jmhTrackEvent = jmhTrackEvent;
+
+function dispatchGa4Event(eventName, params) {
+  jmhTrackEvent(eventName, params || {});
 }
 
 let currentSimTimer = null;
@@ -149,6 +178,14 @@ function openInquiryModal(machine) {
 
   window.jmhCurrentMachine = machine;
 
+  jmhTrackEvent('buyer_enquiry_start', {
+    category: machine.category || '',
+    brand: machine.brand || '',
+    city: machine.city || '',
+    country: machine.country || '',
+    listing_id: machine.id || machine.product_ref || machine.slug || ''
+  });
+
   const machineId = machine.id || machine.product_ref || '';
   const machineTitle = machine.title || '';
   const machineBrand = machine.brand || '';
@@ -280,11 +317,17 @@ function submitInquiry(e) {
     loadingText: 'Sending Inquiry...',
     titleField: 'machine_title',
     leadType: 'inquiry',
-    onEvent: function(formData, machineTitle) {
-      dispatchGa4Event('machine_enquiry_submit', {
-        machine_title: machineTitle,
-        phone: formData.get('phone') || ''
-      });
+    onEvent: function(formData) {
+      const m = window.jmhCurrentMachine || {};
+      const evPayload = {
+        category: m.category || formData.get('category') || '',
+        brand: m.brand || formData.get('brand') || '',
+        city: m.city || '',
+        country: m.country || '',
+        listing_id: m.id || m.product_ref || m.slug || formData.get('machine_id') || ''
+      };
+      jmhTrackEvent('buyer_enquiry_submit', evPayload);
+      jmhTrackEvent('rfq_submit', evPayload);
     }
   });
 }
@@ -309,11 +352,10 @@ function submitPostMachine(e) {
     loadingText: 'Submitting for Approval...',
     titleField: 'machine_name',
     leadType: 'post_machine',
-    onEvent: function(formData, machineName) {
-      dispatchGa4Event('sell', {
-        machine_name: machineName,
-        brand: formData.get('brand') || '',
-        category: formData.get('category') || ''
+    onEvent: function(formData) {
+      jmhTrackEvent('listing_submit', {
+        category: formData.get('category') || '',
+        brand: formData.get('brand') || ''
       });
     }
   });
@@ -443,6 +485,7 @@ document.addEventListener('click', function(e) {
   const ackModal = document.getElementById('holidayOfferAckModal');
   if (!ackModal) return;
 
+  jmhTrackEvent('seller_register_start', {});
   e.preventDefault();
   const drawer = document.getElementById('mobileMenuDrawer');
   if (drawer && !drawer.classList.contains('hidden')) {
@@ -1234,6 +1277,7 @@ function submitFooterSubscribe(e) {
       msgEl.textContent = data.message || 'Subscribed successfully!';
       msgEl.className = 'mt-2 text-xs font-bold text-emerald-400';
     }
+    jmhTrackEvent('alert_signup', {});
     if (typeof showToast === 'function') {
       showToast(data.message || 'Subscribed successfully!');
     }
@@ -1251,6 +1295,20 @@ function submitFooterSubscribe(e) {
   return false;
 }
 window.submitFooterSubscribe = submitFooterSubscribe;
+
+// Delegated tracking for whatsapp_click, call_click, and sell_page_cta_click (zero PII)
+document.addEventListener('click', function(e) {
+  const el = e.target && e.target.closest ? e.target.closest('a[href], [data-jmh-event]') : null;
+  if (!el) return;
+  const href = (el.getAttribute('href') || '').toLowerCase();
+  if (href.indexOf('wa.me/') !== -1 || href.indexOf('api.whatsapp.com') !== -1) {
+    jmhTrackEvent('whatsapp_click', {});
+  } else if (href.indexOf('tel:') === 0) {
+    jmhTrackEvent('call_click', {});
+  } else if (el.getAttribute('data-jmh-event')) {
+    jmhTrackEvent(el.getAttribute('data-jmh-event'), {});
+  }
+});
 
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', function() {

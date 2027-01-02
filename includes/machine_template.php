@@ -115,16 +115,16 @@ if (!function_exists('getEnrichedMachineData')) {
         if (empty($manufacturer)) $manufacturer = $cleanBrand ?: 'Industrial OEM';
         if (empty($manufacturerCountry)) $manufacturerCountry = $country ?: 'International';
 
-        // 5. Seller & Location Details (Preserve Seller-provided privacy default unless machine enables direct location display)
+        // 5. Seller & Location Details (Never render "Seller-provided"; preserve seller name privacy while exposing real city/country)
+        $locPair = trim($city . (!empty($country) && $country !== 'Worldwide' ? ', ' . $country : ''), ', ');
         if (!empty($m['direct_location_display']) && !empty($city)) {
-            $locPair = trim($city . (!empty($country) && $country !== 'Worldwide' ? ', ' . $country : ''), ', ');
-            $sellerCompany = (string)($m['seller']['name'] ?? ($city . ' Plant Facility'));
-            $sellerLocation = !empty($specs['Current Location']) ? (string)$specs['Current Location'] : $locPair;
-            $machineLocation = $locPair;
+            $sellerCompany = (string)($m['seller']['name'] ?? 'Seller name shared after enquiry');
+            $sellerLocation = !empty($specs['Current Location']) ? (string)$specs['Current Location'] : ($locPair !== '' ? $locPair : 'Confirm on enquiry');
+            $machineLocation = $locPair !== '' ? $locPair : 'Confirm on enquiry';
         } else {
-            $sellerCompany = 'Seller-provided';
-            $sellerLocation = 'Seller-provided';
-            $machineLocation = 'Seller-provided';
+            $sellerCompany = 'Seller name shared after enquiry';
+            $sellerLocation = $locPair !== '' ? $locPair : 'Confirm on enquiry';
+            $machineLocation = $locPair !== '' ? $locPair : 'Confirm on enquiry';
         }
 
         $yearStr = (!empty($year) && is_numeric($year)) ? ($year . ' ') : '';
@@ -140,10 +140,11 @@ if (!function_exists('getEnrichedMachineData')) {
             $seoTitle = "Used " . $yearStr . $shortBrand . " " . $model . " " . $shortType . " for Sale";
         }
         if ($customShortDesc !== '' && ($prodRefTag !== '' || strlen($customShortDesc) > 40)) {
-            $shortSnippet = function_exists('mb_substr') ? mb_substr($customShortDesc, 0, 95) : substr($customShortDesc, 0, 95);
-            $metaDesc = "Used " . $yearStr . $shortBrand . " " . $model . " in " . $city . ", " . $country . ". " . $shortSnippet . " Inspect & enquire on Joule Machine Hub.";
+            $shortSnippet = rtrim((string)preg_replace('/\s+\S*$/u', '', (function_exists('mb_substr') ? mb_substr($customShortDesc, 0, 95) : substr($customShortDesc, 0, 95))), " ,;:-–");
+            if (strlen($customShortDesc) <= 95) $shortSnippet = rtrim($customShortDesc, " .");
+            $metaDesc = "Used " . $yearStr . $shortBrand . " " . $model . " in " . $city . ", " . $country . ". " . $shortSnippet . ". Price on enquiry.";
         } else {
-            $metaDesc = "Buy verified used " . $yearStr . $shortBrand . " " . $model . " " . strtolower($cleanType) . ". Review machine specs, condition, genuine photos & contact seller on Joule Machine Hub.";
+            $metaDesc = "Used " . $yearStr . $shortBrand . " " . $model . " " . strtolower($cleanType) . ($locPair !== '' ? " in " . $locPair : "") . ". Review specs, condition, photos & enquire on Joule Machine Hub.";
         }
         $focusKeyword = "Used " . $shortBrand . " " . $model . " " . $shortType;
 
@@ -186,7 +187,7 @@ if (!function_exists('getEnrichedMachineData')) {
         if ($isDingli) {
             $seoTitle = "Used 2016 Dingli JCPT1412HD Scissor Lift for Sale";
             $h1Title = "Used 2016 Dingli JCPT1412HD Self-Propelled Scissor Lift for Sale";
-            $metaDesc = "Buy verified used 2016 Dingli JCPT1412HD self-propelled scissor lift (14m). View technical specifications, machine details & contact seller on Joule Machine Hub.";
+            $metaDesc = "Used 2016 Dingli JCPT1412HD self-propelled scissor lift (14m). View technical specs, machine details & enquire directly on Joule Machine Hub.";
             $focusKeyword = "Used Dingli JCPT1412HD Scissor Lift";
             $secondaryKeywords = [
                 "Dingli scissor lift for sale",
@@ -701,7 +702,7 @@ if (!function_exists('getJmhMarketplaceServiceNode')) {
             '@id' => $base . '/#service',
             'name' => 'Joule Machine Hub B2B Industrial Machinery Marketplace',
             'serviceType' => 'Used & New Industrial Machinery Marketplace and Direct Buyer-Seller Mediation',
-            'description' => 'Verified B2B industrial machinery discovery, technical specification publishing, under-power video verification, and direct buyer-seller enquiry routing worldwide.',
+            'description' => 'B2B industrial machinery marketplace featuring technical specification listings and direct buyer-seller enquiry routing worldwide, with India first preference.',
             'url' => $base . '/',
             'provider' => ['@id' => $base . '/#organization'],
             'areaServed' => ['Worldwide', 'India', 'Japan', 'China', 'Germany', 'Switzerland', 'Singapore', 'Taiwan', 'Malaysia', 'South Korea', 'Italy'],
@@ -1017,9 +1018,25 @@ if (!function_exists('normalizeJmhJsonLd')) {
 
 if (!function_exists('buildReviewedMachineProductBundle')) {
     /**
-     * Build a complete Schema.org Product node with AggregateRating, Review, and PropertyValue specs.
+     * Disabled until owner supplies genuine verifiable review proof (Fix Pack 1 Item 1 & Item 8).
+     * Non-product pages must never emit single-machine Product / AggregateRating / Review schema.
      */
-    function buildReviewedMachineProductBundle(array $machine, string $canonicalBase = 'https://joulemachinehub.com', ?string $nodeId = null): array {
+    function buildReviewedMachineProductBundle(array $machine, string $canonicalBase = 'https://joulemachinehub.com', ?string $nodeId = null): ?array {
+        return null;
+    }
+}
+
+if (!function_exists('renderVerifiedEquipmentReviewsSection')) {
+    /**
+     * Disabled until owner supplies genuine verifiable review proof (Fix Pack 1 Item 1).
+     */
+    function renderVerifiedEquipmentReviewsSection(array $machine, array $reviews, array $tpl, $options = []): string {
+        return '';
+    }
+}
+
+if (!function_exists('_jmhDisabledLegacyReviewBundle')) {
+    function _jmhDisabledLegacyReviewBundle(array $machine, string $canonicalBase = 'https://joulemachinehub.com', ?string $nodeId = null): array {
         $tpl = getEnrichedMachineData($machine);
         $reviews = getMachineCustomerReviews($machine, $tpl);
 
@@ -1109,13 +1126,8 @@ if (!function_exists('buildReviewedMachineProductBundle')) {
     }
 }
 
-if (!function_exists('renderVerifiedEquipmentReviewsSection')) {
-    /**
-     * Render visible verified inspection & buyer review carousel (touch-swipe + slide controls) matching Review schema.
-     *
-     * @param array<string, mixed>|string $options Heading override or config array.
-     */
-    function renderVerifiedEquipmentReviewsSection(array $machine, array $reviews, array $tpl, $options = []): string {
+if (!function_exists('_jmhDisabledLegacyReviewSection')) {
+    function _jmhDisabledLegacyReviewSection(array $machine, array $reviews, array $tpl, $options = []): string {
         if (empty($reviews)) {
             return '';
         }

@@ -50,52 +50,37 @@ $pageDesc = $tpl['meta_desc'];
 $pageKeywords = $tpl['focus_keyword'] . ', ' . implode(', ', $tpl['secondary_keywords']);
 
 $sellerName = $tpl['seller_company'];
-$sellerResponse = $machine['seller']['response_time'] ?? 'Within 2–4 Hours';
+$sellerResponse = trim((string)($machine['seller']['response_time'] ?? ''));
 
-$pageAuthor = $sellerName . " via Joule Machine Hub";
+$pageAuthor = "Joule Machine Hub";
 $geoPlacename = $tpl['machine_location'];
-$geoRegion = $machine['country_code'] ?? 'CN';
+$geoRegion = $machine['country_code'] ?? '';
 $productPrice = null;
 $productCurrency = null;
 
 $canonicalBase = 'https://joulemachinehub.com';
-$canonicalUrl = $canonicalBase . '/' . ltrim(getMachineUrl($machine), '/');
+$isDuplicateListing = !empty($machine['duplicate_of']);
+$canonicalUrl = $isDuplicateListing
+    ? ($canonicalBase . '/product/' . ltrim((string)$machine['duplicate_of'], '/'))
+    : ($canonicalBase . '/' . ltrim(getMachineUrl($machine), '/'));
 
 $ogTitle = $tpl['h1'] . " | Joule Machine Hub";
 $ogDesc = $tpl['meta_desc'];
 $ogImage = $canonicalBase . '/' . ltrim($machine['images'][0], '/');
 $ogImageAlt = "Photo of " . $tpl['h1'];
 $ogType = "product";
-$pageRobots = !empty($machine['noindex'])
-    ? "noindex, nofollow, noarchive, nosnippet"
-    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+if (!empty($machine['noindex'])) {
+    $pageRobots = "noindex, nofollow, noarchive, nosnippet";
+} elseif ($isDuplicateListing) {
+    $pageRobots = "noindex, follow";
+} else {
+    $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+}
 
-// Customer Reviews & SERP AggregateRating Setup (Accurately matches visible page content)
-$productReviews = getMachineCustomerReviews($machine, $tpl);
-$ratingVal = '5.0';
-$reviewCnt = !empty($productReviews) ? count($productReviews) : 3;
+// Reviews & AggregateRating intentionally omitted until genuine owner-supplied review proof exists (Fix Pack 1 Item 1 & Item 8)
+$productReviews = [];
 
-$schemaReviews = array_map(function($r) use ($canonicalBase) {
-    return [
-        '@type' => 'Review',
-        'name' => $r['title'],
-        'reviewRating' => [
-            '@type' => 'Rating',
-            'ratingValue' => '5',
-            'bestRating' => '5',
-            'worstRating' => '1'
-        ],
-        'author' => [
-            '@type' => 'Person',
-            'name' => $r['author_name']
-        ],
-        'datePublished' => $r['date'],
-        'reviewBody' => $r['body'],
-        'publisher' => ['@id' => $canonicalBase . '/#organization']
-    ];
-}, $productReviews);
-
-// 2. ENRICHED GOOGLE JSON-LD SCHEMA: Product + Offer + AggregateRating + Review + Breadcrumbs + FAQPage
+// 2. ENRICHED GOOGLE JSON-LD SCHEMA: Product (no Offer price, no unverified rating/review) + Breadcrumbs + FAQPage
 $videoGraphNode = null;
 if (!empty($machine['video'])) {
     $vidPathClean = ltrim((string)$machine['video'], '/');
@@ -142,15 +127,7 @@ $productSchemaNode = [
     'productionDate' => (string)($machine['year'] ?? ''),
     'itemCondition' => $schemaCondition,
     'category' => (string)($machine['category'] ?? 'Industrial Machinery'),
-    'additionalProperty' => buildMachineAdditionalProperties($machine),
-    'aggregateRating' => [
-        '@type' => 'AggregateRating',
-        'ratingValue' => $ratingVal,
-        'reviewCount' => (int)$reviewCnt,
-        'bestRating' => '5',
-        'worstRating' => '1'
-    ],
-    'review' => $schemaReviews
+    'additionalProperty' => buildMachineAdditionalProperties($machine)
 ];
 if ($productOriginCountry !== '' && $productOriginCountry !== 'International') {
     $productSchemaNode['countryOfOrigin'] = [
@@ -334,9 +311,9 @@ require_once __DIR__ . '/includes/header.php';
         <span>Mfg: <?php echo htmlspecialchars($machine['year']); ?></span>
       </span>
 
-      <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-900 text-[11px] font-black px-3 py-1 rounded-full border border-emerald-300">
-        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-        <span>Verified Inventory</span>
+      <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-800 text-[11px] font-black px-3 py-1 rounded-full border border-slate-300">
+        <i class="fa-solid fa-circle-info text-slate-600"></i>
+        <span><?php echo !empty($machine['nameplate_checked']) ? 'Nameplate photo checked' : 'Seller-listed — confirm on enquiry'; ?></span>
       </span>
     </div>
 
@@ -374,7 +351,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="my-auto py-0.5 text-xs sm:text-sm font-black text-slate-900 leading-tight break-words">
           <?php echo htmlspecialchars($machine['model']); ?>
         </div>
-        <div class="text-[9px] text-slate-500 font-semibold">Plate Verified</div>
+        <div class="text-[9px] text-slate-500 font-semibold">Seller-listed</div>
       </div>
 
       <!-- 3. Year Built -->
@@ -383,7 +360,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="my-auto py-0.5 text-sm sm:text-base font-black text-joule-blue leading-tight">
           <?php echo htmlspecialchars($machine['year']); ?>
         </div>
-        <div class="text-[9px] text-emerald-700 font-semibold">Mfg Verified</div>
+        <div class="text-[9px] text-slate-500 font-semibold">Confirm on enquiry</div>
       </div>
 
       <!-- 4. Equipment Type -->
@@ -512,9 +489,9 @@ require_once __DIR__ . '/includes/header.php';
               <i class="fa-solid fa-circle-play text-joule-yellow"></i>
               <span>Actual Machine Running Video (Under Power)</span>
             </span>
-            <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-black px-2.5 py-0.5 rounded-full">
+            <span class="inline-flex items-center gap-1.5 bg-slate-700/80 text-slate-100 border border-slate-500/50 text-[10px] font-black px-2.5 py-0.5 rounded-full">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>Live Operation Verified</span>
+              <span>Seller-supplied video</span>
             </span>
           </div>
           <div class="bg-black flex items-center justify-center p-2 sm:p-3">
@@ -643,22 +620,22 @@ require_once __DIR__ . '/includes/header.php';
             <span class="text-[10px] sm:text-[11px] text-slate-500 font-black uppercase tracking-wider">
               COMMERCIAL PRICING:
             </span>
-            <span class="text-[10px] sm:text-xs font-bold text-blue-800 bg-blue-100 border border-blue-300 px-2 sm:px-2.5 py-0.5 rounded-full shrink-0">
-              Verified Machinery Listing
+            <span class="text-[10px] sm:text-xs font-bold text-slate-800 bg-slate-100 border border-slate-300 px-2 sm:px-2.5 py-0.5 rounded-full shrink-0">
+              Seller-listed
             </span>
           </div>
           
           <div class="mt-2 space-y-1.5">
             <button
               type="button"
-              onclick="openInquiryModal(<?php echo $machineJson; ?>)"
+              onclick="if(window.jmhTrackEvent){jmhTrackEvent('buyer_enquiry_start',{page_type:'product',category:<?php echo htmlspecialchars(json_encode((string)($machine['category'] ?? '')), ENT_QUOTES); ?>,brand:<?php echo htmlspecialchars(json_encode((string)($tpl['short_brand'] ?? '')), ENT_QUOTES); ?>,city:<?php echo htmlspecialchars(json_encode((string)($machine['city'] ?? '')), ENT_QUOTES); ?>,country:<?php echo htmlspecialchars(json_encode((string)($machine['country'] ?? '')), ENT_QUOTES); ?>,listing_id:<?php echo htmlspecialchars(json_encode((string)($machine['id'] ?? $machine['slug'] ?? '')), ENT_QUOTES); ?>});} openInquiryModal(<?php echo $machineJson; ?>)"
               class="text-left text-2xl sm:text-3xl font-black text-joule-blue hover:text-emerald-700 transition-colors flex items-center gap-2 cursor-pointer"
             >
               <span>Price on Enquiry</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-base text-emerald-600"></i>
             </button>
             <p class="text-xs sm:text-sm font-semibold text-slate-600">
-              Need pricing or best quote? Click Enquire below to receive direct Ex-Works / FOB pricing and availability.
+              Price on enquiry &mdash; Ex-Works / FOB to be confirmed directly with the seller.
             </p>
           </div>
 
@@ -691,15 +668,15 @@ require_once __DIR__ . '/includes/header.php';
 
             <button 
               type="button" 
-              onclick="openInquiryModal(<?php echo $machineJson; ?>)" 
+              onclick="if(window.jmhTrackEvent){jmhTrackEvent('buyer_enquiry_start',{page_type:'product',category:<?php echo htmlspecialchars(json_encode((string)($machine['category'] ?? '')), ENT_QUOTES); ?>,brand:<?php echo htmlspecialchars(json_encode((string)($tpl['short_brand'] ?? '')), ENT_QUOTES); ?>,city:<?php echo htmlspecialchars(json_encode((string)($machine['city'] ?? '')), ENT_QUOTES); ?>,country:<?php echo htmlspecialchars(json_encode((string)($machine['country'] ?? '')), ENT_QUOTES); ?>,listing_id:<?php echo htmlspecialchars(json_encode((string)($machine['id'] ?? $machine['slug'] ?? '')), ENT_QUOTES); ?>});} openInquiryModal(<?php echo $machineJson; ?>)" 
               class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-black py-3.5 px-4 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-emerald-600/30 transition-all text-sm cursor-pointer"
             >
               <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-file-signature text-white text-base"></i>
               </div>
               <div class="text-left">
-                <div class="text-[10px] uppercase text-emerald-200 leading-none">Instant Machine Enquiry</div>
-                <div class="text-sm font-black">Fill Enquiry Form (Get Best Price)</div>
+                <div class="text-[10px] uppercase text-emerald-200 leading-none">Get Price / RFQ</div>
+                <div class="text-sm font-black">Enquire for Price &amp; Availability</div>
               </div>
             </button>
 
@@ -730,7 +707,7 @@ require_once __DIR__ . '/includes/header.php';
               <span>Direct Seller Connection</span>
             </div>
             <p class="text-[11px] text-slate-500 leading-snug">
-              Joule Machine Hub holds verified manufacturer details. Submit an enquiry to connect directly with the machine seller for pricing, condition, and inspection.
+              Details are seller-supplied. Submit an enquiry to confirm pricing (Ex-Works / FOB), machine condition, and location directly with the seller. <a href="/about#verification" class="text-joule-brightblue font-bold hover:underline">How listings are handled &rarr;</a>
             </p>
           </div>
 
@@ -852,7 +829,7 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <span class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full border border-slate-200 hidden sm:inline shrink-0">
-        Verified Listing Parameters
+        Seller-supplied specs
       </span>
     </div>
 
@@ -952,7 +929,8 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="min-w-0">
           <h2 class="text-lg sm:text-xl font-black text-slate-950">Applications of <?php echo htmlspecialchars($tpl['short_brand'] . ' ' . $machine['model'] . ' ' . $tpl['clean_type']); ?></h2>
-          <p class="text-xs text-slate-500">Typical manufacturing operations, elevated access, and industrial processes.</p>
+          <?php $isLiftEquip = (stripos($tpl['clean_type'], 'scissor lift') !== false || stripos($machine['category'] ?? '', 'lift') !== false || stripos($machine['category'] ?? '', 'access') !== false); ?>
+          <p class="text-xs text-slate-500"><?php echo $isLiftEquip ? 'Typical elevated access, facility maintenance, and industrial work applications.' : 'Typical manufacturing operations, production tasks, and industrial processes.'; ?></p>
         </div>
       </div>
       <span class="text-xs bg-blue-50 text-joule-brightblue font-bold px-3 py-1 rounded-full border border-blue-200 hidden sm:inline shrink-0">
@@ -961,7 +939,9 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <p class="text-xs sm:text-sm text-slate-700">
-      <?php echo htmlspecialchars($tpl['clean_type']); ?> are commonly used for elevated access and manufacturing requirements across different industries.
+      <?php echo $isLiftEquip
+        ? htmlspecialchars($tpl['clean_type']) . ' are commonly used for elevated access, installation, and maintenance tasks across industrial and commercial facilities.'
+        : htmlspecialchars($tpl['clean_type']) . ' are commonly used in industrial manufacturing and production workflows where consistent capacity and repeatable performance are required.'; ?>
     </p>
 
     <div class="space-y-1">
@@ -1071,10 +1051,17 @@ require_once __DIR__ . '/includes/header.php';
         <span>Send an Enquiry Today to Connect with the Seller</span>
       </button>
 
+      <?php if ($sellerResponse !== ''): ?>
       <div class="text-xs text-blue-200 flex items-center gap-2">
         <i class="fa-solid fa-clock-rotate-left text-joule-yellow"></i>
         <span>Typical response time: <?php echo htmlspecialchars($sellerResponse); ?></span>
       </div>
+      <?php else: ?>
+      <div class="text-xs text-blue-200 flex items-center gap-2">
+        <i class="fa-solid fa-tag text-joule-yellow"></i>
+        <span>Price on enquiry &mdash; Ex-Works / FOB to be confirmed</span>
+      </div>
+      <?php endif; ?>
     </div>
   </div>
 
@@ -1090,8 +1077,8 @@ require_once __DIR__ . '/includes/header.php';
           <p class="text-xs text-slate-500">Essential answers regarding <?php echo htmlspecialchars($tpl['short_brand'] . ' ' . $machine['model']); ?>, specifications, location, and seller enquiry.</p>
         </div>
       </div>
-      <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full border border-emerald-200 hidden sm:inline shrink-0">
-        Google FAQ Schema Verified
+      <span class="bg-slate-100 text-slate-700 text-xs font-black px-2.5 py-1 rounded-full border border-slate-200 hidden sm:inline shrink-0">
+        Buyer FAQ
       </span>
     </div>
 
@@ -1139,14 +1126,20 @@ require_once __DIR__ . '/includes/header.php';
       <a href="/blog" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">
         Inspection &amp; Buying Guides
       </a>
+      <a href="/about#verification" class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 hover:bg-slate-100">
+        Listing Verification Info
+      </a>
+      <a href="/sell-machinery" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">
+        Sell used <?php echo htmlspecialchars(strtolower($machine['category'])); ?>
+      </a>
     </div>
   </div>
 
-  <!-- SECTION 9: Similar Verified Machinery (SEO INTERNAL LINKING) -->
+  <!-- SECTION 9: Similar Machinery Listings (SEO INTERNAL LINKING) -->
   <div class="jmh-lazy-section bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-7 shadow-xs space-y-6">
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-lg sm:text-xl font-black text-slate-950">Similar Verified Machinery</h2>
+        <h2 class="text-lg sm:text-xl font-black text-slate-950">Similar Machinery Listings</h2>
         <p class="text-xs text-slate-500">Explore other available equipment in <?php echo htmlspecialchars($machine['category']); ?> and <?php echo htmlspecialchars($machine['country']); ?>.</p>
       </div>
       <a href="/" class="text-xs font-bold text-joule-brightblue hover:underline hidden sm:inline">
@@ -1199,8 +1192,8 @@ require_once __DIR__ . '/includes/header.php';
           <p class="text-xs sm:text-sm text-slate-500">Key considerations for evaluating, testing, and acquiring <?php echo htmlspecialchars(strtolower($tpl['clean_type'])); ?>.</p>
         </div>
       </div>
-      <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full border border-emerald-300 hidden sm:inline shrink-0">
-        Verified Industry Standard
+      <span class="text-xs bg-slate-100 text-slate-700 font-bold px-3 py-1 rounded-full border border-slate-200 hidden sm:inline shrink-0">
+        Procurement Guide
       </span>
     </div>
 
@@ -1211,13 +1204,13 @@ require_once __DIR__ . '/includes/header.php';
       <div class="space-y-3">
         <h3 class="text-sm sm:text-base font-black text-slate-950 flex items-center gap-2">
           <i class="fa-solid fa-microscope text-joule-brightblue"></i>
-          <span>Mechanical Integrity &amp; Dynamic Run Testing</span>
+          <span>Mechanical Evaluation &amp; Run Testing</span>
         </h3>
         <p>
-          When acquiring high-performance equipment like the <strong><?php echo htmlspecialchars($tpl['h1']); ?></strong> by <strong><?php echo htmlspecialchars($tpl['manufacturer']); ?></strong>, physical inspection under active operational conditions is critical. Ensure that slide guideways, spindle bearings, bolster alignment, and hydraulic pressures meet original manufacturer tolerances.
+          When acquiring equipment like the <strong><?php echo htmlspecialchars($tpl['h1']); ?></strong> by <strong><?php echo htmlspecialchars($tpl['manufacturer']); ?></strong>, buyers should arrange an independent physical inspection under power wherever possible to check alignment, wear components, and electrical systems against OEM documentation.
         </p>
         <p>
-          At Joule Machine Hub, buyers have the right to request physical equipment inspections, structural dimension verifications, and component integrity checks before final commercial commitment.
+          Joule Machine Hub operates strictly as a marketplace connecting buyers and sellers and does not own, physically inspect, or certify listed equipment. See <a href="/about#verification" class="text-joule-brightblue font-bold hover:underline">Verification &amp; Transparency</a>.
         </p>
       </div>
 
@@ -1225,13 +1218,13 @@ require_once __DIR__ . '/includes/header.php';
       <div class="space-y-3">
         <h3 class="text-sm sm:text-base font-black text-slate-950 flex items-center gap-2">
           <i class="fa-solid fa-truck-ramp-box text-emerald-600"></i>
-          <span>Decommissioning, Rigging &amp; Ocean Export Logistics</span>
+          <span>Rigging, Freight &amp; Logistics</span>
         </h3>
         <p>
-          Surplus machinery located in <strong><?php echo htmlspecialchars($tpl['machine_location']); ?></strong> can be prepared for international ocean export through certified rigging specialists. This encompasses electrical isolation, fluid drain-down, heavy crane mobilization, and moisture-barrier VCI plastic heat-sealing.
+          Decommissioning, electrical isolation, rigging, export packing, freight, customs declarations, and delivery from <strong><?php echo htmlspecialchars($tpl['machine_location']); ?></strong> are arranged directly between the buyer and seller (or their independently appointed logistics provider).
         </p>
         <p>
-          Our verified network assists buyers with timber blocking, open-top or flat-rack container stuffing, customs export declarations, and terminal handling to deliver a seamless transition from the seller's factory to your production floor.
+          Always confirm Ex-Works or FOB handover terms, loading responsibility, and port documentation in writing directly with the seller before finalizing a purchase.
         </p>
       </div>
 

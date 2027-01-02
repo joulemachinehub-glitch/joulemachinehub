@@ -4,7 +4,7 @@
 if (!headers_sent()) {
     header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
     header("Pragma: no-cache");
-    header("X-Robots-Tag: noindex, nofollow, noarchive, nosnippet", true);
+    header("X-Robots-Tag: noindex, follow", true);
 }
 
 require_once __DIR__ . '/../includes/auth.php';
@@ -27,7 +27,7 @@ if (function_exists('logDashboardPageVisitIfNeeded')) {
     logDashboardPageVisitIfNeeded($currentUser, $currentScript);
 }
 
-$pageRobots = "noindex, nofollow, noarchive, nosnippet";
+$pageRobots = "noindex, follow";
 $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine Hub";
 ?>
 <!DOCTYPE html>
@@ -38,8 +38,8 @@ $pageTitle = isset($pageTitle) ? $pageTitle : "Seller Dashboard | Joule Machine 
   <title><?php echo htmlspecialchars($pageTitle); ?></title>
   
   <!-- Strict Google Non-Index Directives for All Dashboard Pages -->
-  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="robots" content="noindex, follow">
+  <meta name="googlebot" content="noindex, follow">
   
   <!-- Self-Hosted Compiled Dashboard Tailwind CSS & FontAwesome -->
   <?php $twDashVer = @filemtime(__DIR__ . '/../assets/css/tailwind-dashboard.min.css') ?: time(); ?>

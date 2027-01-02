@@ -62,7 +62,7 @@ $ogTitle = isset($ogTitle) ? $ogTitle : $pageTitle;
 $ogDesc = isset($ogDesc) ? $ogDesc : $pageDesc;
 $ogImage = isset($ogImage) ? $ogImage : '/assets/images/logo-v2.png';
 $ogType = isset($ogType) ? $ogType : 'website';
-$defaultRobots = $isPrivateSection ? 'noindex, nofollow, noarchive, nosnippet' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+$defaultRobots = $isPrivateSection ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 $pageRobots = isset($pageRobots) ? $pageRobots : $defaultRobots;
 
 if (!headers_sent()) {
@@ -108,18 +108,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
   <?php
   $curRouteFile = basename($_SERVER['PHP_SELF'] ?? '');
   $isHomeCssRoute = ($curRouteFile === 'index.php');
-  $isCleanHomeBannerLcp = (
-    $isHomeCssRoute
-    && empty($_GET['search'])
-    && (empty($_GET['country']) || $_GET['country'] === 'All Countries')
-    && (empty($_GET['category']) || $_GET['category'] === 'All Categories')
-    && (empty($_GET['city']) || $_GET['city'] === 'All Cities')
-    && (empty($_GET['brand']) || $_GET['brand'] === 'All Brands')
-    && (empty($_GET['year_range']) || $_GET['year_range'] === 'all')
-    && empty($_COOKIE['jmh_home_offer_closed'])
-    && empty($_SESSION['user_id'])
-    && function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive()
-  );
+  $isCleanHomeBannerLcp = false;
   if ($isCleanHomeBannerLcp):
     $hbMobVer = @filemtime(__DIR__ . '/../assets/images/holiday-offer-mobile.webp') ?: ($assetVer ?? time());
     $hbDeskVer = @filemtime(__DIR__ . '/../assets/images/holiday-offer-desktop.webp') ?: ($assetVer ?? time());
@@ -153,6 +142,70 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
     })();
   </script>
   
+<?php
+  // SERP-length optimizer: keep titles <= 60 chars and descriptions <= 158 chars on word/sentence boundaries for higher Google CTR (no URL changes)
+  $jmhFitTitle = static function (string $t): string {
+      $t = trim(preg_replace('/\s+/', ' ', html_entity_decode($t, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+      $len = preg_match_all('/./u', $t);
+      if ($len <= 60) return $t;
+      // 1. Strip trailing brand suffix first so full keyword title stays intact
+      $stripped = trim((string)preg_replace('/\s*\|\s*(?:Joule Machine Hub|Joule Hub(?:\s+[A-Z]{2})?|JM Hub(?:\s+[A-Z]{2})?)\s*$/iu', '', $t));
+      if ($stripped !== '' && preg_match_all('/./u', $stripped) <= 60) {
+          return $stripped;
+      }
+      // 2. Keep primary segment before pipe if meaningful; add brand suffix when concise
+      if (str_contains($stripped, '|')) {
+          $parts = array_map('trim', explode('|', $stripped));
+          if (!empty($parts[0]) && preg_match_all('/./u', $parts[0]) >= 20 && preg_match_all('/./u', $parts[0]) <= 60) {
+              $cand = $parts[0];
+              if (preg_match_all('/./u', $cand) <= 40) {
+                  $withBrand = $cand . ' | Joule Machine Hub';
+                  if (preg_match_all('/./u', $withBrand) <= 60) return $withBrand;
+              }
+              return $cand;
+          }
+          $base = $parts[0];
+      } else {
+          $base = $stripped !== '' ? $stripped : $t;
+      }
+      if (preg_match_all('/./u', $base) <= 60) return $base;
+      // 3. Word-boundary trim <= 60 chars (remove trailing dangling preposition/conjunction)
+      if (preg_match('/^(.{1,60})(?:\s|$)/u', $base, $m)) {
+          $cut = rtrim($m[1], " ,;:-–|&/");
+          $cut = (string)preg_replace('/\s+(?:for|and|or|in|on|of|to|with|&)$/iu', '', $cut);
+          return rtrim($cut, " ,;:-–|&/");
+      }
+      return $base;
+  };
+  $jmhFitDesc = static function (string $d): string {
+      $d = trim(preg_replace('/\s+/', ' ', html_entity_decode($d, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+      $len = preg_match_all('/./u', $d);
+      if ($len <= 158) return $d;
+      // Try dropping trailing "on Joule Machine Hub." or "through Joule Machine Hub."
+      $tight = trim((string)preg_replace('/\s+(?:on|through|via|at)\s+Joule Machine Hub\.?$/iu', '.', $d));
+      if (preg_match_all('/./u', $tight) >= 110 && preg_match_all('/./u', $tight) <= 158) {
+          return rtrim($tight, '.') . '.';
+      }
+      // Prefer ending cleanly at a sentence boundary between 118 and 158 chars
+      if (preg_match('/^(.{118,157}\.)\s/u', $d, $sm)) {
+          return trim($sm[1]);
+      }
+      // Word-boundary cut <= 155 chars + period
+      $src = (preg_match_all('/./u', $tight) >= 115) ? $tight : $d;
+      if (preg_match('/^(.{1,154})(?:\s|$)/u', $src, $wm)) {
+          $cut = rtrim($wm[1], " ,;:-–&/");
+          $cut = (string)preg_replace('/\s+(?:and|or|for|with|on|in|to|of|the|a|an|&)$/iu', '', $cut);
+          return rtrim($cut, " ,;:-–&/.") . '.';
+      }
+      return $d;
+  };
+  if (empty($isPrivateSection)) {
+      $pageTitle = $jmhFitTitle((string)$pageTitle);
+      $pageDesc  = $jmhFitDesc((string)$pageDesc);
+      $ogTitle   = $jmhFitTitle((string)$ogTitle);
+      $ogDesc    = $jmhFitDesc((string)$ogDesc);
+  }
+  ?>
   <title><?php echo htmlspecialchars($pageTitle); ?></title>
   <meta name="description" content="<?php echo htmlspecialchars($pageDesc); ?>">
   <?php if (!empty($pageKeywords)): ?>
@@ -251,6 +304,7 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
     'blog.php'         => 'site-blog.min.css',
     'blog-post.php'    => 'site-blog-post.min.css',
     'about.php'        => 'site-about.min.css',
+    'sell-machinery.php' => 'site-sell.min.css',
     'sitemap.php'      => 'site-sitemap.min.css',
   ];
   $bundleName = $routeCssMap[$curRouteFile] ?? 'site-bundle.min.css';
@@ -393,6 +447,11 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
             <span>Categories</span>
           </a>
 
+          <a href="/sell-machinery" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-store text-emerald-600 text-xs xl:text-sm"></i>
+            <span>Sell Machinery</span>
+          </a>
+
           <a href="/blog" class="px-2 xl:px-2.5 py-2 xl:py-2.5 rounded-xl hover:text-joule-blue hover:bg-slate-100 transition-colors flex items-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-newspaper text-emerald-600 text-xs xl:text-sm"></i>
             <span>Blog</span>
@@ -530,9 +589,9 @@ $currActiveSymbol = $currSymbols[$activeCurr] ?? '₹';
           <i class="fa-solid fa-circle-info text-amber-500"></i>
           <span>About Us</span>
         </a>
-        <a href="/about" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
-          <i class="fa-solid fa-diagram-project text-blue-600"></i>
-          <span>How It Works</span>
+        <a href="/sell-machinery" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 flex items-center gap-2 border border-emerald-200 text-emerald-900">
+          <i class="fa-solid fa-store text-emerald-600"></i>
+          <span>Sell Machinery</span>
         </a>
         <a href="/blog" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center gap-2 border border-slate-200">
           <i class="fa-solid fa-newspaper text-emerald-600"></i>

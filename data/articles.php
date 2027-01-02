@@ -161,9 +161,9 @@ HTML
   <li><strong>Guideway Condition:</strong> Inspect box ways or linear roller guideways for scoring, lubrication delivery, and gib tightness.</li>
 </ul>
 
-<h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-8 mb-4">4. Discover Verified CNC Machining Centers on Joule Machine Hub</h2>
+<h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-8 mb-4">4. Discover CNC Machining Centers on Joule Machine Hub</h2>
 <p class="text-slate-700 leading-relaxed mb-4">
-  Joule Machine Hub simplifies finding <strong>second hand CNC machines</strong> by providing direct access to verified sellers worldwide. Whether you need a Japanese high-rigidity CNC jig borer or a fast production drill-tap center, our mediator desk helps you review machine specifications, request dry-run operating videos, and coordinate physical inspections.
+  Joule Machine Hub simplifies finding <strong>second hand CNC machines</strong> by connecting buyers directly with machinery sellers worldwide. Review seller-supplied specifications, request dry-run operating videos, and arrange independent inspections before purchase. <a href="/sell-machinery" class="text-joule-brightblue underline font-bold">Sell used CNC machinery free till 1 April 2027</a>.
 </p>
 
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">
@@ -254,13 +254,13 @@ HTML
   <li><strong>Hydraulic Overload Protection (HOLP):</strong> Verify the overload relief valve trips and resets correctly under pressure.</li>
 </ul>
 
-<h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-8 mb-4">4. Source Inspected Stamping Presses on Joule Machine Hub</h2>
+<h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-8 mb-4">4. Source Stamping Presses on Joule Machine Hub</h2>
 <p class="text-slate-700 leading-relaxed mb-4">
-  Joule Machine Hub connects buyers directly with verified sellers of <strong>used power press machines</strong>. Whether you require a high-speed stamping press for electrical terminals or a heavy 300-ton straight-side press for automotive brackets, our mediator desk provides verified documentation, authentic builder plates, and direct communication with equipment owners.
+  Joule Machine Hub connects buyers directly with sellers of <strong>used power press machines</strong>. Review seller-supplied specifications and photographs, request nameplate and running video confirmation, and discuss Ex-Works/FOB pricing directly with the seller. <a href="/sell-machinery" class="text-joule-brightblue underline font-bold">Sell used power press machinery free till 1 April 2027</a>.
 </p>
 
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">
-  <h3 class="text-lg font-black text-slate-950">Looking for a Verified Used Power Press?</h3>
+  <h3 class="text-lg font-black text-slate-950">Looking for a Used Power Press?</h3>
   <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
     Explore available mechanical stamping presses and submit a direct enquiry on any machine listing.
   </p>
@@ -442,7 +442,7 @@ HTML
 
 <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-8 mb-4">4. Why Buy Your Next Molding Machine on Joule Machine Hub?</h2>
 <p class="text-slate-700 leading-relaxed mb-4">
-  Joule Machine Hub provides direct access to verified sellers of <strong>used injection moulding machines</strong>. You can compare technical specifications across top brands like <a href="/manufacturer/haitian" class="text-joule-brightblue underline font-bold">Haitian</a>, Ferromatik Milacron, and Engel, submit direct enquiries, and coordinate physical shop floor inspections.
+  Joule Machine Hub connects buyers with sellers of <strong>used injection moulding machines</strong>. Compare seller-supplied specifications across brands like <a href="/manufacturer/haitian" class="text-joule-brightblue underline font-bold">Haitian</a>, Ferromatik Milacron, and Engel, submit direct enquiries for price, and arrange independent inspections. <a href="/sell-machinery" class="text-joule-brightblue underline font-bold">Sell used machinery free till 1 April 2027</a>.
 </p>
 
 <div class="bg-gradient-to-r from-blue-50 to-slate-50 border-2 border-blue-200 rounded-2xl p-6 my-8 text-center space-y-3">

@@ -123,7 +123,7 @@ return [
     'used-lathes-turning' => [
         'h1' => 'Used Lathe Machines for Sale & Precision Turning Centers',
         'meta_title' => 'Used Lathe Machines for Sale | Multi-Spindle & Swiss Turning | Joule Machine Hub',
-        'meta_desc' => 'Explore used lathe machines for sale from verified sellers. Multi-spindle automatic lathes, CNC turning centers, and precision Swiss lathes from Tornos, Citizen, and Star on Joule Machine Hub.',
+        'meta_desc' => 'Explore used lathe machines for sale. Multi-spindle automatic lathes, CNC turning centers, and Swiss lathes from Tornos, Citizen, and Star on Joule Machine Hub.',
         'secondary_keywords' => [
             'used lathe machines for sale',
             'second hand industrial lathe',
@@ -427,7 +427,7 @@ return [
             ],
             [
                 'q' => 'How do I post a requirement for piling and drilling equipment?',
-                'a' => 'Click "Post Machinery RFQ" on Joule Machine Hub to broadcast your technical specifications to verified plant owners and machinery dealers across 50+ countries.'
+                'a' => 'Submit an enquiry on any listed piling or drilling rig on Joule Machine Hub to connect directly with its listing seller and request specs, photos, and Ex-Works/FOB pricing.'
             ]
         ]
     ],

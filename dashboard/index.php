@@ -15,11 +15,10 @@ $recentLeads = array_slice($leads, 0, 5);
 <?php if (!empty($_GET['registered'])): ?>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  if (typeof gtag === 'function') {
-    gtag('event', 'seller_registration', {
-      user_id: <?php echo json_encode((string)$userId); ?>,
-      role: 'seller'
-    });
+  if (typeof window.jmhTrackEvent === 'function') {
+    window.jmhTrackEvent('seller_register_complete', { page_type: 'dashboard' });
+  } else if (typeof gtag === 'function') {
+    gtag('event', 'seller_register_complete', { page_type: 'dashboard' });
   }
 });
 </script>
@@ -103,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       <div class="flex items-center justify-between gap-2">
         <span class="text-[11px] text-blue-200">
-          <?php echo $userStats['remaining']; ?> left<?php echo !empty($hidePaymentsSection) ? ' &bull; Free till Dec 31 (23:59) | Jan 1: Paid' : ''; ?>
+          <?php echo $userStats['remaining']; ?> left<?php echo !empty($hidePaymentsSection) ? ' &bull; Free registration till 1 April 2027' : ''; ?>
         </span>
         <?php if (!empty($hidePaymentsSection)): ?>
           <a 

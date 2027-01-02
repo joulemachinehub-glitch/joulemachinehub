@@ -189,8 +189,8 @@ if (isset($mfgProfiles[$mfgSlug])) {
                 'specialty' => $m['category'] ?? 'Industrial Machinery',
                 'h1' => 'Used ' . $brandName . ' Industrial Machinery for Sale',
                 'meta_title' => 'Used ' . $brandName . ' Machinery for Sale | Joule Machine Hub',
-                'meta_desc' => 'Explore verified used ' . $brandName . ' machinery for sale. Browse specifications, photos, and contact sellers directly on Joule Machine Hub.',
-                'intro' => $brandName . ' is an established industrial equipment builder. Browse verified machinery listings from verified sellers on our global marketplace.',
+                'meta_desc' => 'Explore used ' . $brandName . ' machinery for sale. Review specs, photos, and submit price enquiries on Joule Machine Hub.',
+                'intro' => $brandName . ' is an industrial equipment builder. Browse seller-listed machinery below on Joule Machine Hub.',
                 'tech_overview' => 'Equipment manufactured by ' . $brandName . ' is engineered for industrial duty cycles and reliable plant production.',
                 'faqs' => [
                     [
@@ -267,10 +267,8 @@ $schemaMfgName = isset($mfgName) ? (string)$mfgName : trim(explode(' Used', (str
 $schemaMfgSpec = (isset($currentMfg) && is_array($currentMfg) && !empty($currentMfg['specialty']))
     ? (string)$currentMfg['specialty']
     : ($schemaMfgName . ' Industrial Machinery');
-$mfgSpotlightMachine = !empty($mfgMachines) ? reset($mfgMachines) : ($machines[0] ?? null);
-$mfgReviewBundle = $mfgSpotlightMachine
-    ? buildReviewedMachineProductBundle($mfgSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
-    : null;
+$mfgSpotlightMachine = null;
+$mfgReviewBundle = null;
 
 $mfgGraphNodes = [
     ...getJmhOrganizationGraphNodes($canonicalBase),
@@ -392,7 +390,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="text-white font-black text-xs"><?php echo htmlspecialchars($currentMfg['headquarters']); ?></div>
       </div>
       <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">
-        <div class="text-[10px] text-blue-200 uppercase font-bold">Verified Units</div>
+        <div class="text-[10px] text-blue-200 uppercase font-bold">Published Listings</div>
         <div class="text-joule-yellow font-black text-xs"><?php echo count($mfgMachines); ?> Available Now</div>
       </div>
       <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10">

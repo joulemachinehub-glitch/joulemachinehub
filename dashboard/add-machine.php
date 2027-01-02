@@ -91,16 +91,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <i class="fa-solid fa-gift"></i>
       </div>
       <div class="text-xs leading-relaxed">
-        <strong class="text-emerald-900">Free Offer Active till Dec 31, 2026 (23:59) &mdash; Jan 1st Paid Process:</strong>
-        Accounts registered on or before <strong>Dec 31, 2026 (23:59)</strong> enjoy <strong>3 months free upload</strong> (active until <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '+3 months')); ?></strong> &bull; up to <?php echo intval($userStats['listing_limit']); ?> machines, 5 photos &amp; brochure PDF). New registrations from <strong>Jan 1, 2027</strong> will follow the paid process.
+        <strong class="text-emerald-900">Free registration for all users till 1 April 2027.</strong>
+        Upload your machine details and up to 5 photos for admin review before going live.
       </div>
     </div>
-    <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full shrink-0 self-start sm:self-center">Free Till Dec 31</span>
+    <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full shrink-0 self-start sm:self-center">Free Till 1 April 2027</span>
   </div>
 <?php endif; ?>
 
 <?php if (!empty($success)): ?>
   <?php $isNowLive = ($publishedStatus === 'active'); $isDraft = ($publishedStatus === 'draft'); ?>
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var evName = <?php echo json_encode($isDraft ? 'listing_draft_create' : 'listing_submit'); ?>;
+    var payload = {
+      page_type: 'dashboard_add_machine',
+      category: <?php echo json_encode((string)($result['product']['category'] ?? '')); ?>,
+      brand: <?php echo json_encode((string)($result['product']['brand'] ?? '')); ?>,
+      city: <?php echo json_encode((string)($result['product']['city'] ?? '')); ?>,
+      country: <?php echo json_encode((string)($result['product']['country'] ?? '')); ?>,
+      listing_id: <?php echo json_encode((string)$publishedRef); ?>
+    };
+    if (typeof window.jmhTrackEvent === 'function') { window.jmhTrackEvent(evName, payload); }
+    else if (typeof gtag === 'function') { gtag('event', evName, payload); }
+  });
+  </script>
   <div class="p-4 sm:p-5 rounded-2xl <?php echo $isNowLive ? 'bg-emerald-50 border-2 border-emerald-300 text-emerald-950' : ($isDraft ? 'bg-slate-50 border-2 border-slate-300 text-slate-900' : 'bg-amber-50 border-2 border-amber-300 text-amber-950'); ?> text-sm font-semibold flex items-start gap-3 sm:gap-3.5 shadow-sm">
     <div class="w-10 h-10 rounded-xl <?php echo $isNowLive ? 'bg-emerald-600' : ($isDraft ? 'bg-slate-600' : 'bg-amber-500'); ?> text-white flex items-center justify-center text-xl shrink-0">
       <i class="fa-solid <?php echo $isNowLive ? 'fa-circle-check' : ($isDraft ? 'fa-bookmark' : 'fa-hourglass-half'); ?>"></i>

@@ -75,7 +75,7 @@ $ogType = "website";
 $isCategoryFiltered = ($countryFilter !== 'All Countries' || $sortBy !== 'featured');
 $pageRobots = $isCategoryFiltered
     ? "noindex, follow"
-    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"; // Clean SEO indexable collections page
+    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 // Build Category ItemList & FAQPage for Google SERP Rich Results
 $categoryItemListElements = [];
@@ -119,10 +119,8 @@ foreach ($categoryFaqs as $cf) {
 
 // JSON-LD Schema (Organization + WebSite + CollectionPage + BreadcrumbList + ItemList + Product Reviews + FAQPage)
 $categoryLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
-$catSpotlightMachine = !empty($catMachines) ? reset($catMachines) : ($machines[0] ?? null);
-$catReviewBundle = $catSpotlightMachine
-    ? buildReviewedMachineProductBundle($catSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
-    : null;
+$catSpotlightMachine = null;
+$catReviewBundle = null;
 
 $categoryGraphNodes = [
     ...getJmhOrganizationGraphNodes($canonicalBase),
@@ -245,7 +243,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="min-w-0">
           <div class="text-white font-black text-xs leading-tight">Mediated B2B Desk</div>
-          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Verified inventory sourcing</div>
+          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Price on enquiry</div>
         </div>
       </div>
 
@@ -429,8 +427,8 @@ require_once __DIR__ . '/includes/header.php';
                     <i class="fa-solid fa-building text-emerald-600 text-xs shrink-0"></i>
                     <span class="font-bold text-slate-800 truncate"><?php echo htmlspecialchars($machine['seller']['name']); ?></span>
                   </div>
-                  <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded shrink-0">
-                    ★ <?php echo $machine['seller']['rating']; ?>
+                  <span class="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 font-bold px-1.5 py-0.5 rounded shrink-0">
+                    Seller-listed
                   </span>
                 </div>
               </div>
@@ -486,10 +484,10 @@ require_once __DIR__ . '/includes/header.php';
       </div>
       <div>
         <h3 class="text-base sm:text-lg font-black text-slate-950">
-          Direct Plant Verification & Factory Floor Inspection Guarantee
+          How Listings Work for <?php echo htmlspecialchars($categoryName); ?>
         </h3>
         <p class="text-xs text-slate-600">
-          How Joule Machine Hub ensures authentic machine conditions for <?php echo htmlspecialchars($categoryName); ?>.
+          Specifications, photos, and locations are seller-supplied. <a href="/about#verification" class="text-joule-brightblue font-bold hover:underline">Verification &amp; Transparency &rarr;</a> &bull; <a href="/sell-machinery" class="text-emerald-700 font-bold hover:underline">Sell used <?php echo htmlspecialchars(strtolower($categoryName)); ?> &rarr;</a>
         </p>
       </div>
     </div>

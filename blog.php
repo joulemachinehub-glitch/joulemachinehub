@@ -16,7 +16,7 @@ if (preg_match('#^/(blog\.php|blogs/?|blog/+)$#i', $reqBlogPath)) {
 
 $canonicalBase = "https://joulemachinehub.com";
 $pageTitle = "Used Machines Buying Guides & Technical Blog | Joule Machine Hub";
-$pageDesc = "Authoritative guides for buying verified used industrial machines, second hand machinery, and imported equipment. Step-by-step plant floor inspection checklists, CNC backlash tests, and pricing formulas.";
+$pageDesc = "Expert buying guides for used industrial machinery, CNCs, power presses, and lathes — plant inspection checklists, backlash tests & sourcing tips.";
 $canonicalUrl = $canonicalBase . "/blog";
 $pageKeywords = "used machines for sale, used industrial machinery, second hand machines, buy used cnc, used power press, used lathe machines, used machinery buying guide, used equipment inspection";
 $pageAuthor = "Machinery Sourcing Desk | Joule Machine Hub";
@@ -38,16 +38,8 @@ $featuredArticle = $articles[0];
 $gridArticles = array_slice($articles, 1);
 
 // Match a verified showcase unit for the hub's visible equipment review highlight + Product review schema
-$hubReviewedMachine = $machines[0] ?? null;
-foreach ($machines as $m) {
-    if (($m['slug'] ?? '') === 'used-aida-pmx-l2-400-stamping-press') {
-        $hubReviewedMachine = $m;
-        break;
-    }
-}
-$hubReviewBundle = $hubReviewedMachine
-    ? buildReviewedMachineProductBundle($hubReviewedMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
-    : null;
+$hubReviewedMachine = null;
+$hubReviewBundle = null;
 
 // Unified Schema.org @graph (Organization, WebSite, CollectionPage, BreadcrumbList, Blog + BlogPostings, ItemList, Product Reviews)
 $hubBlogPostings = array_map(function($a) use ($canonicalBase) {

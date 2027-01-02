@@ -2563,6 +2563,11 @@ function approveListing(ref, btnEl) {
   .then(res => res.json())
   .then(data => {
     if (data.success) {
+      try {
+        var pubPayload = { page_type: 'admin_approvals', listing_id: String(ref || '') };
+        if (typeof window.jmhTrackEvent === 'function') { window.jmhTrackEvent('listing_publish', pubPayload); }
+        else if (typeof gtag === 'function') { gtag('event', 'listing_publish', pubPayload); }
+      } catch (e) {}
       alert('✓ ' + (data.message || 'Listing approved and published to live website!'));
       window.location.href = '/admin?tab=approvals';
     } else {

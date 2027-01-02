@@ -24,7 +24,7 @@ Options -MultiViews
 
     # 2b. Canonical 301: Remove trailing slash from SEO routes (prevents /city/chennai/ duplicate 200 OK)
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-    RewriteRule ^((?:product|machine|category|categories|blog|blogs|country|city|manufacturer|about|about-us)(?:/[^/]+)?)/+$ https://joulemachinehub.com/$1 [L,R=301]
+    RewriteRule ^((?:product|machine|category|categories|blog|blogs|country|city|manufacturer|about|about-us|sell-machinery)(?:/[^/]+)?)/+$ https://joulemachinehub.com/$1 [L,R=301]
 
     # 3. Canonical 301 Permanent Redirects for Legacy Category Slugs (Flagged in Google Search Console)
     RewriteRule ^category/used-wire-strip-forming-machinery/?$ https://joulemachinehub.com/category/used-wire-strip-forming [L,R=301]
@@ -97,6 +97,9 @@ Options -MultiViews
     # About Us Page: /about or /about-us
     RewriteRule ^about/?$ about.php [L,QSA]
     RewriteRule ^about-us/?$ about.php [L,QSA]
+
+    # Seller Landing Page (Addition Only): /sell-machinery
+    RewriteRule ^sell-machinery/?$ sell-machinery.php [L,QSA]
 
     # Blog Directory Hub: /blog or /blogs
     RewriteRule ^blog/?$ blog.php [L,QSA]
@@ -233,6 +236,10 @@ Options -MultiViews
         Header set Cache-Control "public, max-age=300, must-revalidate"
     </FilesMatch>
 
-    # Security & Performance
+    # Security & Performance Headers
     Header always set X-Content-Type-Options "nosniff"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
 </IfModule>

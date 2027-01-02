@@ -12,19 +12,19 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
 ?>
 
 <?php if ($holidayActive): ?>
-<!-- CHRISTMAS & NEW YEAR FREE UPLOAD OFFER BANNER (FREE TILL DEC 31 23:59, JAN 1 PAID PROCESS) -->
-<div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-joule-blue rounded-2xl p-5 sm:p-6 text-white shadow-lg border-2 border-emerald-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<!-- FREE REGISTRATION OFFER BANNER (TILL 1 APRIL 2027) -->
+<div class="bg-joule-navy bg-gradient-to-r from-joule-navy to-joule-blue rounded-2xl p-5 sm:p-6 text-white shadow-lg border-2 border-emerald-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div class="flex items-start gap-3.5">
     <div class="w-11 h-11 rounded-2xl bg-emerald-400 text-slate-950 flex items-center justify-center font-black text-xl shrink-0 shadow-md">
-      <i class="fa-solid fa-gift"></i>
+      <i class="fa-solid fa-tag"></i>
     </div>
     <div class="space-y-1">
       <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 px-2.5 py-0.5 rounded-full">
-        <span>Free Offer till Dec 31, 2026 (23:59) &bull; Paid Process from Jan 1, 2027</span>
+        <span>Free Registration Till 1 April 2027</span>
       </div>
-      <h2 class="text-base sm:text-lg font-black text-white">3 Months Free Product Upload &mdash; No Payment Needed!</h2>
+      <h2 class="text-base sm:text-lg font-black text-white">Free registration for all users till 1 April 2027.</h2>
       <p class="text-xs text-emerald-100 leading-relaxed max-w-2xl">
-        Registration and machinery upload are <strong>FREE till Dec 31, 2026 (23:59)</strong> (3 months free from activation through <strong><?php echo date('M d, Y', strtotime($userSub['end_date'] ?? '+3 months')); ?></strong> &bull; up to 500 listings &amp; 5 photos per product). Starting <strong>Jan 1, 2027</strong>, new registrations will follow the paid process.
+        No payment is required in your seller dashboard during the free registration period. Submit your machines with photos and specs for admin review before publishing live.
       </p>
     </div>
   </div>
@@ -210,7 +210,7 @@ $currSym = ($curr === 'USD') ? '$' : '₹';
         <span>Included Free &mdash; No Payment Required</span>
       </span>
       <h2 class="text-lg font-black text-slate-900">What&rsquo;s Included in Your Free Seller Account</h2>
-      <p class="text-xs text-slate-500 mt-0.5">All product listing features are enabled for free during your 3-month offer period &mdash; paid plans apply only to registrations starting Jan 1, 2027.</p>
+      <p class="text-xs text-slate-500 mt-0.5">Free registration for all users till 1 April 2027. No payment is required during this period.</p>
     </div>
     <a href="add-machine.php" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap">
       <i class="fa-solid fa-plus text-[10px]"></i>

@@ -467,10 +467,8 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
     require_once __DIR__ . '/includes/machine_template.php';
 }
 // Only emit Product Review JSON-LD + carousel for cities with actual local on-site stock (prevents duplicate review schema across zero-stock cities)
-$citySpotlightMachine = $isLocalStock ? reset($cityMachines) : null;
-$cityReviewBundle = $citySpotlightMachine
-    ? buildReviewedMachineProductBundle($citySpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
-    : null;
+$citySpotlightMachine = null;
+$cityReviewBundle = null;
 
 $cityGraphNodes = [
     ...getJmhOrganizationGraphNodes($canonicalBase),
@@ -575,16 +573,26 @@ require_once __DIR__ . '/includes/header.php';
     <div class="max-w-3xl space-y-3">
       <div class="inline-flex items-center gap-2 bg-joule-yellow/20 border border-joule-yellow/50 text-joule-yellow px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider">
         <i class="fa-solid fa-city"></i>
-        <span>Verified Industrial Hub • <?php echo getCountryFlagHtml($countryName, 'w-4 h-3'); ?> <?php echo htmlspecialchars($countryName); ?></span>
+        <span>Industrial Hub • <?php echo getCountryFlagHtml($countryName, 'w-4 h-3'); ?> <?php echo htmlspecialchars($countryName); ?></span>
       </div>
 
       <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
-        Used &amp; New Industrial Machinery in <span class="text-joule-yellow"><?php echo htmlspecialchars($cityName); ?></span><?php if (strtolower($cityName) === strtolower($countryName)): ?> <span class="text-blue-200 font-bold text-xl sm:text-3xl">&mdash; Industrial Estates Hub</span><?php endif; ?>
+        <?php if ($isLocalStock): ?>
+          Used Industrial Machinery Located in <span class="text-joule-yellow"><?php echo htmlspecialchars($cityName); ?></span>
+        <?php else: ?>
+          Used Industrial Machinery for Buyers in <span class="text-joule-yellow"><?php echo htmlspecialchars($cityName); ?></span>
+        <?php endif; ?>
       </h1>
 
       <p class="text-blue-100 text-xs sm:text-sm sm:leading-relaxed font-medium">
         <?php echo htmlspecialchars($profile['overview']); ?>
       </p>
+      <div class="pt-1">
+        <a href="/sell-machinery" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition-colors">
+          <i class="fa-solid fa-upload"></i>
+          <span>Sell machinery in <?php echo htmlspecialchars($cityName); ?> &mdash; free registration for all users till 1 April 2027</span>
+        </a>
+      </div>
 
       <div class="flex flex-wrap gap-2 pt-2">
         <span class="bg-white/10 backdrop-blur-md border border-white/20 text-white px-3 py-1 rounded-lg text-xs font-bold">
@@ -604,7 +612,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="min-w-0">
           <div class="text-white font-black text-xs leading-tight">B2B Mediator Desk</div>
-          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Verified inventory</div>
+          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">Seller-listed stock</div>
         </div>
       </div>
 
@@ -623,8 +631,8 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-boxes-stacked"></i>
         </div>
         <div class="min-w-0">
-          <div class="text-white font-black text-xs leading-tight">Verified Hub</div>
-          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2">In <?php echo htmlspecialchars($cityName); ?></div>
+          <div class="text-white font-black text-xs leading-tight">Industrial Hub</div>
+          <div class="text-[10px] text-blue-200 leading-tight line-clamp-2"><?php echo htmlspecialchars($cityName); ?></div>
         </div>
       </div>
 
@@ -697,15 +705,15 @@ require_once __DIR__ . '/includes/header.php';
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
     <div class="min-w-0">
       <h2 class="text-xl sm:text-2xl font-black text-slate-950 flex flex-wrap items-center gap-2">
-        <span><?php echo $isLocalStock ? ('Available Machinery in ' . htmlspecialchars($cityName)) : ('India &amp; Global Machinery Ready for Dispatch to ' . htmlspecialchars($cityName)); ?></span>
+        <span><?php echo $isLocalStock ? ('Machines Located in ' . htmlspecialchars($cityName)) : ('Machines for Buyers in ' . htmlspecialchars($cityName) . ' (Dispatch from Actual Locations)'); ?></span>
         <span class="text-xs bg-joule-yellow text-slate-950 font-black px-2.5 py-0.5 rounded-full border border-amber-300 shrink-0">
-          <?php echo $isLocalStock ? 'Verified Local Stock' : 'Dispatch Ready'; ?>
+          <?php echo $isLocalStock ? ('Located in ' . htmlspecialchars($cityName)) : 'Actual location shown on each card'; ?>
         </span>
       </h2>
       <p class="text-xs text-slate-500 mt-0.5">
         <?php echo $isLocalStock
-          ? ('Verified machinery inventory in ' . htmlspecialchars($subzone) . ' available through our B2B sourcing desk.')
-          : ('Selected domestic India &amp; port-ready industrial machines matched for ' . htmlspecialchars($specialty) . ' in ' . htmlspecialchars($cityName) . '.'); ?>
+          ? ('Listings stating machine location in ' . htmlspecialchars($cityName) . ', ' . htmlspecialchars($countryName) . '. Seller-supplied details — confirm location directly on enquiry.')
+          : ('No machines are currently located directly in ' . htmlspecialchars($cityName) . '. Below are listings located elsewhere (each card shows its actual city &amp; country) matched for buyers in ' . htmlspecialchars($cityName) . '.'); ?>
       </p>
     </div>
 
@@ -766,7 +774,7 @@ require_once __DIR__ . '/includes/header.php';
               </a>
               <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200 shrink-0 max-w-[48%] truncate">
                 <span class="shrink-0"><?php echo getCountryFlagHtml($machine['country'] ?? 'Japan', 'w-4 h-3'); ?></span>
-                <span class="truncate"><?php echo htmlspecialchars($machine['city']); ?></span>
+                <span class="truncate"><?php echo htmlspecialchars(($machine['city'] ?? '') . (!empty($machine['country']) ? ', ' . $machine['country'] : '')); ?></span>
               </span>
             </div>
 
@@ -797,8 +805,8 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
               <?php endforeach; ?>
               <div class="min-w-0">
-                <span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Logistics</span>
-                <span class="font-bold text-emerald-600 truncate block"><?php echo $isLocalStock ? ('In ' . htmlspecialchars($cityName)) : ('Dispatch to ' . htmlspecialchars($cityName)); ?></span>
+                <span class="text-slate-400 block text-[9px] uppercase font-bold truncate">Machine Location</span>
+                <span class="font-bold text-slate-800 truncate block"><?php echo htmlspecialchars(($machine['city'] ?? '') . ', ' . ($machine['country'] ?? '')); ?></span>
               </div>
             </div>
 
@@ -806,15 +814,15 @@ require_once __DIR__ . '/includes/header.php';
             <div class="border-t border-slate-100 pt-3 mt-3 text-xs text-slate-600 space-y-1">
               <div class="flex items-center gap-1.5 truncate">
                 <i class="fa-solid fa-location-dot text-slate-400 text-xs shrink-0"></i>
-                <span class="truncate"><?php echo htmlspecialchars($machine['location']); ?></span>
+                <span class="truncate">Located in: <?php echo htmlspecialchars(($machine['city'] ?? '') . ', ' . ($machine['country'] ?? '')); ?></span>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0 truncate">
-                  <i class="fa-solid fa-building text-emerald-600 text-xs shrink-0"></i>
-                  <span class="font-bold text-slate-800 truncate"><?php echo htmlspecialchars($machine['seller']['name']); ?></span>
+                  <i class="fa-solid fa-building text-slate-500 text-xs shrink-0"></i>
+                  <span class="font-semibold text-slate-700 truncate">Seller name shared after enquiry</span>
                 </div>
-                <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded shrink-0">
-                  ★ <?php echo $machine['seller']['rating']; ?>
+                <span class="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 font-bold px-1.5 py-0.5 rounded shrink-0">
+                  Seller-listed
                 </span>
               </div>
             </div>

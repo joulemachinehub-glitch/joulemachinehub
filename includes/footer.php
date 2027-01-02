@@ -72,64 +72,41 @@
 
         <!-- Section 2 (Row 1 Right on Mobile, Col 2 on Desktop): CATEGORIES -->
         <div class="col-span-1 md:col-span-1 lg:col-span-2 space-y-3 min-w-0">
-          <h4 class="text-white font-bold text-xs uppercase tracking-wider">
+          <p class="text-white font-bold text-xs uppercase tracking-wider">
             CATEGORIES
-          </h4>
+          </p>
 
           <ul class="space-y-2 text-xs text-slate-400">
             <li>
-              <a href="/category/used-cnc-machining-centers" class="hover:text-white transition-colors block">CNC Machines</a>
+              <a href="/category/used-presses-stamping" class="hover:text-white transition-colors block">Power Presses &amp; Stamping</a>
             </li>
             <li>
-              <a href="/category/used-lathes-turning" class="hover:text-white transition-colors block">Lathe Machines</a>
-            </li>
-            <li>
-              <a href="/category/used-presses-stamping" class="hover:text-white transition-colors block">Power Presses</a>
-            </li>
-            <li>
-              <a href="/category/used-cold-formers-headers" class="hover:text-white transition-colors block">Cold Formers</a>
-            </li>
-            <li>
-              <a href="/category/used-plastic-injection-molding" class="hover:text-white transition-colors block">Injection Molding</a>
-            </li>
-            <li>
-              <a href="/category/used-heavy-piling-drilling" class="hover:text-white transition-colors block">Piling &amp; Drilling</a>
-            </li>
-            <li>
-              <a href="/category/used-filling-packaging-machinery" class="hover:text-white transition-colors block">Packaging Machines</a>
+              <a href="/category/used-cold-formers-headers" class="hover:text-white transition-colors block">Cold Formers &amp; Headers</a>
             </li>
             <li class="pt-1">
               <a href="/category" class="text-joule-yellow hover:text-amber-300 font-bold inline-flex items-center gap-1 transition-colors">
-                <span>All Categories (13 Hubs)</span>
+                <span>All Categories</span>
                 <span>→</span>
               </a>
             </li>
           </ul>
         </div>
 
-        <!-- Section 3 (Row 2 Left on Mobile, Col 3 on Desktop): POPULAR CITIES -->
+        <!-- Section 3 (Row 2 Left on Mobile, Col 3 on Desktop): INDEXED HUBS -->
         <div class="col-span-1 md:col-span-1 lg:col-span-3 space-y-3 min-w-0">
-          <h4 class="text-white font-bold text-xs uppercase tracking-wider">
-            POPULAR CITIES
-          </h4>
+          <p class="text-white font-bold text-xs uppercase tracking-wider">
+            FEATURED HUBS
+          </p>
 
-          <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-slate-400">
-            <li><a href="/city/nagoya" class="hover:text-white transition-colors block">Nagoya</a></li>
-            <li><a href="/city/osaka" class="hover:text-white transition-colors block">Osaka</a></li>
-            <li><a href="/city/tokyo" class="hover:text-white transition-colors block">Tokyo</a></li>
-            <li><a href="/city/yokohama" class="hover:text-white transition-colors block">Yokohama</a></li>
-            <li><a href="/city/shanghai" class="hover:text-white transition-colors block">Shanghai</a></li>
-            <li><a href="/city/shenzhen" class="hover:text-white transition-colors block">Shenzhen</a></li>
-            <li><a href="/city/ningbo" class="hover:text-white transition-colors block">Ningbo</a></li>
-            <li><a href="/city/singapore" class="hover:text-white transition-colors block">Singapore</a></li>
-            <li><a href="/city/kuala-lumpur" class="hover:text-white transition-colors block">Kuala Lumpur</a></li>
-            <li><a href="/city/dusseldorf" class="hover:text-white transition-colors block">Düsseldorf</a></li>
-            <li><a href="/city/taichung" class="hover:text-white transition-colors block">Taichung</a></li>
-            <li><a href="/city/incheon" class="hover:text-white transition-colors block">Incheon</a></li>
+          <ul class="grid grid-cols-1 gap-y-2 text-xs text-slate-400">
+            <li><a href="/country/japan" class="hover:text-white transition-colors block">Japan Machinery Hub</a></li>
+            <li><a href="/city/osaka" class="hover:text-white transition-colors block">Osaka Machinery Hub</a></li>
+            <li><a href="/manufacturer/komatsu" class="hover:text-white transition-colors block">Komatsu Machinery</a></li>
+            <li><a href="/sell-machinery" class="text-emerald-300 hover:text-emerald-200 font-bold transition-colors block">Sell Machinery Free</a></li>
           </ul>
           <div class="pt-1">
             <a href="/sitemap.php" class="text-joule-yellow hover:text-amber-300 font-bold inline-flex items-center gap-1 transition-colors text-xs">
-              <span>All <?php echo !empty($cityHubs) ? count($cityHubs) : 23; ?> City Hubs</span>
+              <span>Directory &amp; Sitemap</span>
               <span>→</span>
             </a>
           </div>
@@ -137,16 +114,19 @@
 
         <!-- Section 4 (Row 2 Right on Mobile, Col 4 on Desktop): COMPANY & CONTACT INFO -->
         <div class="col-span-2 md:col-span-1 lg:col-span-3 space-y-3 min-w-0">
-          <h4 class="text-white font-bold text-xs uppercase tracking-wider">
+          <p class="text-white font-bold text-xs uppercase tracking-wider">
             COMPANY
-          </h4>
+          </p>
 
           <ul class="space-y-2 text-xs text-slate-400">
+            <li>
+              <a href="/sell-machinery" class="text-emerald-300 hover:text-emerald-200 font-bold transition-colors block">Sell Machinery (Free Till 1 April 2027)</a>
+            </li>
             <li>
               <a href="/about" class="hover:text-white transition-colors block">About Us</a>
             </li>
             <li>
-              <a href="/about" class="hover:text-white transition-colors block">How It Works</a>
+              <a href="/about#verification" class="hover:text-white transition-colors block">Verification &amp; Transparency</a>
             </li>
             <li>
               <a href="/blog" class="hover:text-joule-yellow transition-colors flex items-center gap-1.5 font-bold text-slate-300">
@@ -156,12 +136,6 @@
             </li>
             <li>
               <a href="/" class="hover:text-white transition-colors block">Browse Machinery</a>
-            </li>
-            <li>
-              <a href="/about" class="hover:text-white transition-colors block">Privacy Policy</a>
-            </li>
-            <li>
-              <a href="/about" class="hover:text-white transition-colors block">Terms &amp; Conditions</a>
             </li>
           </ul>
         </div>
@@ -176,9 +150,9 @@
               <i class="fa-solid fa-envelope-circle-check"></i>
               <span>Machinery Updates &amp; Alerts</span>
             </div>
-            <h4 class="text-white font-black text-sm sm:text-base leading-snug">
+            <p class="text-white font-black text-sm sm:text-base leading-snug">
               Subscribe for Verified New &amp; Used Machine Alerts
-            </h4>
+            </p>
             <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
               Get fresh industrial equipment listings and offers — emails delivered via <span class="text-joule-yellow font-bold">joulemachinehub@gmail.com</span>.
             </p>
@@ -334,19 +308,19 @@
           <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-4">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <div class="text-[10px] uppercase font-bold text-blue-700">Verified Plant / Owner</div>
+              <div class="text-[10px] uppercase font-bold text-blue-700">Listing Seller</div>
               <div id="callModalSellerName" class="font-black text-slate-900 text-sm sm:text-base break-words"></div>
               <div id="callModalContactPerson" class="text-xs text-slate-600 mt-0.5 break-words"></div>
             </div>
-            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
-              ✓ Verified Seller
+            <span class="bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+              Seller-listed
             </span>
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-xs border-t border-blue-100 pt-3 mt-3 text-slate-600">
             <div class="min-w-0">
-              <span class="text-slate-400 block text-[10px] uppercase font-semibold">Avg Response:</span>
-              <span class="font-bold text-emerald-600">Under 10 mins</span>
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold">Pricing:</span>
+              <span class="font-bold text-emerald-700">Price on enquiry</span>
             </div>
             <div class="min-w-0">
               <span class="text-slate-400 block text-[10px] uppercase font-semibold">Location:</span>
@@ -732,35 +706,32 @@ $showHolidayOfferRegPopups = (
 );
 ?>
 <?php if ($showHolidayOfferRegPopups): ?>
-  <!-- 4. CHRISTMAS & NEW YEAR 3 MONTHS FREE OFFER ACKNOWLEDGEMENT POPUP (STEP 1) -->
+  <!-- 4. FREE REGISTRATION OFFER ACKNOWLEDGEMENT POPUP (STEP 1) -->
   <div id="holidayOfferAckModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-2.5 sm:p-4 modal-backdrop overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="holidayOfferModalTitle">
     <div class="fixed inset-0 bg-slate-950/75" onclick="closeHolidayOfferModal()"></div>
     <div class="relative z-10 bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full my-auto overflow-hidden shadow-2xl border-2 border-joule-yellow max-h-[94vh] flex flex-col">
-      <!-- Top Festive Header -->
+      <!-- Top Header -->
       <div class="bg-gradient-to-br from-joule-blue via-[#0d2d57] to-slate-900 text-white px-10 sm:px-14 py-3 sm:py-6 border-b-4 border-joule-yellow relative shrink-0 text-center">
         <button type="button" onclick="closeHolidayOfferModal()" aria-label="Close offer popup" class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer text-xs sm:text-sm z-10">
           ✕
         </button>
         <div class="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[11px] font-black uppercase tracking-wider mb-1 sm:mb-2 max-w-full">
-          <i class="fa-solid fa-gift shrink-0"></i>
-          <span>Christmas &amp; New Year Special Offer</span>
+          <i class="fa-solid fa-tag shrink-0"></i>
+          <span>Free Registration Offer</span>
         </div>
-        <div id="holidayOfferModalTitle" class="text-xl sm:text-4xl font-black text-joule-yellow tracking-tight leading-none">
-          3 MONTHS FREE
+        <div id="holidayOfferModalTitle" class="text-xl sm:text-3xl font-black text-joule-yellow tracking-tight leading-tight">
+          Free Till 1 April 2027
         </div>
         <div class="text-[11px] sm:text-base font-extrabold text-white mt-1 sm:mt-1.5">
-          Product Listing &amp; Upload
+          Seller Registration &amp; Machinery Listing
         </div>
       </div>
 
       <!-- Body -->
       <div class="p-3 sm:p-6 overflow-y-auto space-y-2 sm:space-y-4 text-slate-700">
         <p class="text-[11px] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed text-center font-medium">
-          Enjoy 3 months of free product listing and upload on <strong class="text-joule-blue">Joule Machine Hub</strong>, starting from your offer activation date.
+          Free registration for all users till 1 April 2027 on <strong class="text-joule-blue">Joule Machine Hub</strong>.
         </p>
-        <div class="text-center text-[10px] sm:text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 leading-snug">
-          Offer free till <strong>Dec 31, 2026 (23:59)</strong> &bull; Registrations from <strong>Jan 1, 2027</strong> follow the paid process.
-        </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 space-y-1.5 sm:space-y-2.5">
           <div class="text-[11px] sm:text-xs font-black uppercase tracking-wider text-joule-blue flex items-center gap-1.5">
@@ -768,10 +739,9 @@ $showHolidayOfferRegPopups = (
             <span>Offer Terms</span>
           </div>
           <ol class="list-decimal pl-4 sm:pl-5 space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs text-slate-700 leading-snug sm:leading-relaxed font-medium">
-            <li>Product listing and upload are free for the first 3 months.</li>
-            <li>The free period starts from the offer activation date.</li>
-            <li>After 3 months, applicable subscription or listing charges will apply.</li>
-            <li>You can choose a paid plan to continue listing your products.</li>
+            <li>Free registration for all users till 1 April 2027.</li>
+            <li>Listings are reviewed by admin before going live on the website.</li>
+            <li>All machine prices are price on enquiry only.</li>
           </ol>
         </div>
 
@@ -814,7 +784,7 @@ $showHolidayOfferRegPopups = (
         </button>
         <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 px-2.5 sm:px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-1.5 sm:mb-2 max-w-full">
           <i class="fa-solid fa-circle-check shrink-0"></i>
-          <span>3 Months Free Offer Acknowledged</span>
+          <span>Free Registration Offer Acknowledged</span>
         </div>
         <h3 id="registerPopupModalTitle" class="text-lg sm:text-2xl font-black text-white leading-tight">Create Company Account</h3>
         <p class="text-[11px] text-blue-200 mt-1">Register your verified industrial seller account — 6-digit Email OTP sent after submit.</p>

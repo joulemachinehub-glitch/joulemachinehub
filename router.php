@@ -101,6 +101,12 @@ if (preg_match('#^/(about|about-us)/?$#', $uri)) {
     return true;
 }
 
+// Seller Landing Page (Addition Only): /sell-machinery
+if (preg_match('#^/sell-machinery/?$#', $uri)) {
+    require __DIR__ . '/sell-machinery.php';
+    return true;
+}
+
 // Blog Directory Hub: /blog or /blogs
 if (preg_match('#^/(blog|blogs)/?$#', $uri)) {
     require __DIR__ . '/blog.php';

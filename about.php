@@ -9,7 +9,7 @@
 // Section 7: Closing Banner & Dual CTAs
 
 $pageTitle = 'About Joule Machine Hub | Industrial Machinery Marketplace';
-$pageDesc = 'Learn about Joule Machine Hub, an online industrial machinery marketplace connecting machinery sellers with potential buyers through paid listings and enquiries.';
+$pageDesc = 'Learn about Joule Machine Hub, a global online B2B marketplace connecting used and new industrial machinery sellers directly with verified buyers.';
 $canonicalUrl = 'https://joulemachinehub.com/about';
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
@@ -20,10 +20,9 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
     require_once __DIR__ . '/includes/machine_template.php';
 }
 $aboutLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
-$aboutSpotlightMachine = $machines[0] ?? null;
-$aboutReviewBundle = $aboutSpotlightMachine
-    ? buildReviewedMachineProductBundle($aboutSpotlightMachine, "https://joulemachinehub.com", "https://joulemachinehub.com/about#featured-equipment-reviews")
-    : null;
+$aboutCatalogStats = getJmhCatalogStats();
+$aboutSpotlightMachine = null;
+$aboutReviewBundle = null;
 
 $aboutGraphNodes = [
     ...getJmhOrganizationGraphNodes("https://joulemachinehub.com"),
@@ -202,27 +201,27 @@ require_once __DIR__ . '/includes/header.php';
               <span class="text-xs font-black text-amber-400 tracking-wider uppercase">JMH Verified Model</span>
             </div>
 
-            <!-- Stats Grid -->
+            <!-- Stats Grid (Live Computed Catalog Counts) -->
             <div class="grid grid-cols-2 gap-3 pt-4">
               <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-left">
-                <div class="text-2xl font-black text-white">5,000+</div>
-                <div class="text-xs font-bold text-amber-400 uppercase tracking-wide mt-1">Listed Units</div>
-                <p class="text-[11px] text-slate-400 mt-1">VMC, CNC, Lathes, Press Brakes, Moulding.</p>
+                <div class="text-2xl font-black text-white"><?php echo (int)$aboutCatalogStats['unique_listings']; ?></div>
+                <div class="text-xs font-bold text-amber-400 uppercase tracking-wide mt-1">Published Listings</div>
+                <p class="text-[11px] text-slate-400 mt-1">Live industrial machinery listings on Joule Machine Hub.</p>
               </div>
               <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-left">
-                <div class="text-2xl font-black text-white">50+</div>
+                <div class="text-2xl font-black text-white"><?php echo (int)$aboutCatalogStats['countries']; ?></div>
                 <div class="text-xs font-bold text-blue-400 uppercase tracking-wide mt-1">Countries</div>
-                <p class="text-[11px] text-slate-400 mt-1">India, Europe, Americas, Middle East &amp; Asia.</p>
+                <p class="text-[11px] text-slate-400 mt-1">Global reach with India first preference.</p>
               </div>
               <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-left">
-                <div class="text-2xl font-black text-white">100%</div>
-                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wide mt-1">Direct Leads</div>
-                <p class="text-[11px] text-slate-400 mt-1">Direct buyer-seller negotiation.</p>
+                <div class="text-2xl font-black text-white">Direct</div>
+                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wide mt-1">Buyer Enquiries</div>
+                <p class="text-[11px] text-slate-400 mt-1">Price on enquiry &mdash; Ex-Works / FOB to be confirmed.</p>
               </div>
               <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-left">
-                <div class="text-2xl font-black text-white">Zero %</div>
-                <div class="text-xs font-bold text-purple-400 uppercase tracking-wide mt-1">Commission</div>
-                <p class="text-[11px] text-slate-400 mt-1">Flat paid subscription plans for sellers.</p>
+                <div class="text-2xl font-black text-white">Free</div>
+                <div class="text-xs font-bold text-purple-400 uppercase tracking-wide mt-1">Till 1 April 2027</div>
+                <p class="text-[11px] text-slate-400 mt-1">Free registration for all users till 1 April 2027.</p>
               </div>
             </div>
           </div>
@@ -770,7 +769,7 @@ require_once __DIR__ . '/includes/header.php';
           <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-center">
             <a href="/" class="text-xs font-black text-white bg-[#051833] hover:bg-slate-800 px-5 py-2 rounded-xl transition-all shadow-sm flex items-center gap-2">
               <i class="fa-solid fa-magnifying-glass text-amber-400"></i>
-              <span>Browse 5,000+ Machinery Listings</span>
+              <span>Browse <?php echo (int)$aboutCatalogStats['unique_listings']; ?> Machinery Listings</span>
             </a>
           </div>
 
@@ -1008,19 +1007,48 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 
-  <?php if ($aboutReviewBundle && $aboutSpotlightMachine): ?>
   <!-- ========================================================
-       SECTION 6B: VERIFIED INSPECTION & EQUIPMENT REVIEWS
+       SECTION 6B: VERIFICATION & TRANSPARENCY (Fix Pack 1 Item 5)
        ======================================================== -->
-  <section id="verified-reviews" class="jmh-lazy-section py-12 sm:py-16 px-4 bg-slate-50 border-y border-slate-200">
-    <div class="max-w-7xl mx-auto">
-      <?php echo renderVerifiedEquipmentReviewsSection($aboutSpotlightMachine, $aboutReviewBundle['reviews'], $aboutReviewBundle['tpl'], [
-          'kicker' => 'Verified Marketplace Reviews',
-          'heading' => 'Buyer &amp; Plant Engineer Equipment Reviews'
-      ]); ?>
+  <section id="verification" class="py-12 sm:py-16 px-4 bg-white border-y border-slate-200 scroll-mt-28">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black uppercase tracking-wider">
+          <i class="fa-solid fa-scale-balanced text-joule-brightblue"></i>
+          <span>Verification &amp; Transparency</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-950">How Listings, Pricing &amp; Logistics Work</h2>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Joule Machine Hub operates strictly as an online B2B marketplace connecting industrial machinery buyers and sellers worldwide, with India first preference.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+          <h3 class="font-black text-slate-900">What Is Seller-Provided</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Machine specifications, manufacturing years, operating hours, photos, running videos, condition descriptions, and stated machine locations are supplied by each listing seller.
+          </p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+          <h3 class="font-black text-slate-900">What We Do Not Do</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Joule Machine Hub does not own, physically inspect, certify, hold in escrow, or transport listed machines. Buyers should independently verify condition, specs, serial/nameplate, and seller credentials before purchasing.
+          </p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+          <h3 class="font-black text-slate-900">Pricing &amp; Rigging / Freight</h3>
+          <p class="text-slate-600 leading-relaxed">
+            All listings are price on enquiry only &mdash; Ex-Works or FOB terms are confirmed directly with the seller. Decommissioning, rigging, freight, customs, and delivery are arranged independently by buyer and seller.
+          </p>
+        </div>
+      </div>
+
+      <?php if (function_exists('renderJmhFreeOfferBanner')): ?>
+        <?php echo renderJmhFreeOfferBanner('/sell-machinery', 'Learn How to Sell Machinery', true); ?>
+      <?php endif; ?>
     </div>
   </section>
-  <?php endif; ?>
 
   <!-- ========================================================
        SECTION 7: CLOSING BANNER & DUAL CONVERSION CTAS
@@ -1047,9 +1075,9 @@ require_once __DIR__ . '/includes/header.php';
           <span>Explore Machinery</span>
         </a>
 
-        <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-7 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px]">
+        <a href="/sell-machinery" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-7 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider border border-white/20 transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2 min-h-[46px]">
           <i class="fa-solid fa-store text-amber-400 text-xs shrink-0"></i>
-          <span class="leading-tight">Register as Seller</span>
+          <span class="leading-tight">Sell Machinery Free</span>
         </a>
 
         <a href="/category" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] sm:text-xs uppercase tracking-tight sm:tracking-wider transition-all shadow-md flex items-center justify-center text-center gap-1.5 sm:gap-2 cursor-pointer min-h-[46px]">

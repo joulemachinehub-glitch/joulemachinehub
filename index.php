@@ -13,10 +13,11 @@ require_once __DIR__ . '/data/machines.php';
 require_once __DIR__ . '/data/articles.php';
 require_once __DIR__ . '/includes/machine_template.php';
 
-// Dynamic filter categories, countries, and cities from machines
-$categories = array_merge(['All Categories'], array_values(array_unique(array_filter(array_column($machines, 'category')))));
-$countries = array_merge(['All Countries'], array_values(array_unique(array_filter(array_column($machines, 'country')))));
-$cityCounts = array_count_values(array_filter(array_column($machines, 'city')));
+// Exclude flagged duplicate listings from homepage catalog counts & default grid (URLs stay live separately)
+$uniqueMachinesList = getJmhUniqueLiveMachines();
+$categories = array_merge(['All Categories'], array_values(array_unique(array_filter(array_column($uniqueMachinesList, 'category')))));
+$countries = array_merge(['All Countries'], array_values(array_unique(array_filter(array_column($uniqueMachinesList, 'country')))));
+$cityCounts = array_count_values(array_filter(array_column($uniqueMachinesList, 'city')));
 arsort($cityCounts);
 $cities = array_merge(['All Cities'], array_keys($cityCounts));
 
@@ -67,7 +68,7 @@ function buildFilterUrl($overrides = []) {
 }
 
 // Catalog inventory with clean server-side URL filtering & sorting (no # hash filters)
-$filteredMachines = array_values(array_filter($machines, function($m) use ($catFilter, $countryFilter, $cityFilter, $brandFilter, $yearFilter, $searchQuery) {
+$filteredMachines = array_values(array_filter($uniqueMachinesList, function($m) use ($catFilter, $countryFilter, $cityFilter, $brandFilter, $yearFilter, $searchQuery) {
     if ($catFilter !== '' && $catFilter !== 'All Categories') {
         if (strtolower(trim($m['category'] ?? '')) !== strtolower(trim($catFilter))) {
             return false;
@@ -142,11 +143,32 @@ $isFilteredView = !empty($rawQuery) || !empty($_GET['category']) || !empty($_GET
     || !empty($_GET['brand']) || !empty($_GET['price']) || !empty($_GET['year_range'])
     || !empty($_GET['hours']) || !empty($_GET['assurance']) || !empty($_GET['search']) || !empty($_GET['sort']);
 
-// SEO Metadata Configuration (Clean Primary Keywords, Enriched OpenGraph & Schema)
+// SEO Metadata Configuration + Smart Canonical Mapping for Filter URLs (Fix Pack 1 Item 3)
 $canonicalBase = 'https://joulemachinehub.com';
 $canonicalUrl = $canonicalBase . '/';
+if ($isFilteredView) {
+    $matchedCanon = '';
+    if ($catFilter !== '' && $catFilter !== 'All Categories') {
+        $matchedCanon = getCategoryUrl($catFilter);
+    } elseif ($cityFilter !== '' && $cityFilter !== 'All Cities') {
+        $matchedCanon = getCityUrl($cityFilter);
+    } elseif ($countryFilter !== '' && $countryFilter !== 'All Countries') {
+        $matchedCanon = getCountryUrl($countryFilter);
+    } elseif ($brandFilter !== '' && $brandFilter !== 'All Brands') {
+        $bSlug = strtolower(preg_replace('/[^a-z0-9]+/i', '-', trim($brandFilter)));
+        foreach (['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'] as $kMfg) {
+            if ($bSlug === $kMfg || str_contains($bSlug, $kMfg)) {
+                $matchedCanon = 'manufacturer/' . $kMfg;
+                break;
+            }
+        }
+    }
+    if ($matchedCanon !== '' && $matchedCanon !== 'category' && $matchedCanon !== '/') {
+        $canonicalUrl = $canonicalBase . '/' . ltrim($matchedCanon, '/');
+    }
+}
 $pageTitle = "Used Industrial Machinery for Sale | Joule Machine Hub";
-$pageDesc = "Buy used and new industrial machinery from verified sellers. Browse CNC machines, power presses, lathes and packaging equipment on Joule Machine Hub.";
+$pageDesc = "Buy and sell used and new industrial machinery worldwide, with India first preference. Price on enquiry. Free registration till 1 April 2027.";
 $pageKeywords = "used industrial machinery for sale, new industrial machinery, b2b machinery marketplace, industrial equipment for sale, used manufacturing equipment, global machinery marketplace, used cnc machines for sale, power presses for sale, industrial lathes, injection moulding machines";
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
@@ -175,10 +197,8 @@ foreach (array_slice($filteredMachines, 0, 8) as $pos => $m) {
     ];
 }
 
-$homeSpotlightMachine = $filteredMachines[0] ?? ($machines[0] ?? null);
-$homeReviewBundle = $homeSpotlightMachine
-    ? buildReviewedMachineProductBundle($homeSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
-    : null;
+$homeSpotlightMachine = null;
+$homeReviewBundle = null;
 
 $homeGraphNodes = array_merge(getJmhOrganizationGraphNodes($canonicalBase), [
     getJmhMarketplaceServiceNode($canonicalBase),
@@ -301,26 +321,26 @@ require_once __DIR__ . '/includes/header.php';
       </div>
 
       <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white leading-tight tracking-tight">
-        Buy Used &amp; New Industrial Machinery from Verified Sellers
+        Buy &amp; Sell Used Industrial Machinery Worldwide
       </h1>
 
       <p class="text-blue-100 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto">
-        <strong>Joule Machine Hub</strong> is a premier <strong>global machinery marketplace</strong> connecting qualified buyers with verified machine sellers worldwide. Find <strong>used industrial machinery for sale</strong>, verified <strong>new industrial machinery</strong>, and surplus <strong>used manufacturing equipment</strong> directly from factory floors and certified equipment sellers.
+        <strong>Joule Machine Hub</strong> is a <strong>global B2B industrial machinery marketplace</strong> with India first preference. Browse seller-listed used &amp; new machinery, request prices on enquiry, and register free till 1 April 2027.
       </p>
 
       <!-- Clear Hero CTAs (Every button navigates directly to a clean URL with zero # links) -->
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3 pt-1 max-w-lg sm:max-w-none mx-auto jmh-mobile-grid-2">
-        <a href="/sitemap.php" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-5 py-2.5 rounded-xl bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 border border-amber-300 min-h-[44px]">
+        <a href="/category" class="col-span-2 sm:col-span-1 span-full w-full sm:w-auto px-5 py-2.5 rounded-xl bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center text-center gap-2 shadow-lg shadow-amber-400/20 transition-all hover:scale-105 border border-amber-300 min-h-[44px]">
           <i class="fa-solid fa-boxes-stacked"></i>
-          <span>Browse Machinery</span>
+          <span>Browse Categories</span>
         </a>
-        <a href="/category" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 border border-emerald-300 cursor-pointer min-h-[44px]">
-          <i class="fa-solid fa-shapes"></i>
-          <span>Categories</span>
+        <a href="/sell-machinery" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 border border-emerald-300 cursor-pointer min-h-[44px]">
+          <i class="fa-solid fa-store"></i>
+          <span>Sell Machinery</span>
         </a>
-        <a href="register.php?role=seller" rel="nofollow" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
-          <i class="fa-solid fa-store text-amber-400"></i>
-          <span>List Machinery</span>
+        <a href="/about#verification" class="col-span-1 col-1 w-full sm:w-auto px-2 sm:px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-[11px] sm:text-sm uppercase tracking-tight sm:tracking-wider flex items-center justify-center text-center gap-1.5 sm:gap-2 border border-white/20 transition-all hover:scale-105 min-h-[44px]">
+          <i class="fa-solid fa-scale-balanced text-amber-400"></i>
+          <span>How It Works</span>
         </a>
       </div>
     </div>
@@ -406,7 +426,7 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-circle-check"></i> 100% Free Direct Inquiry
               </span>
               <span class="hidden sm:inline">•</span>
-              <span class="hidden sm:inline"><?php echo count($machines); ?> Verified Units</span>
+              <span class="hidden sm:inline"><?php echo count($uniqueMachinesList); ?> Published Listings</span>
             </div>
           </div>
 
@@ -480,7 +500,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </span>
       </h2>
       <p class="text-xs text-slate-500 mt-1">
-        Browse verified industrial equipment for sale across CNC machining centers, power presses, lathes, injection moulding, and heavy manufacturing. Click <strong>"Enquire Now"</strong> to connect directly with verified sellers.
+        Browse seller-listed equipment across CNC machining centers, power presses, lathes, injection molding, and heavy manufacturing. Click <strong>"Enquire Now"</strong> to connect directly with the listing seller. <a href="/about#verification" class="text-joule-brightblue font-bold hover:underline">How listings are handled &rarr;</a>
       </p>
     </div>
 
@@ -550,7 +570,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <?php foreach ($categories as $cat): 
-              $catCount = ($cat === 'All Categories') ? count($machines) : count(array_filter($machines, fn($m) => $m['category'] === $cat));
+              $catCount = ($cat === 'All Categories') ? count($uniqueMachinesList) : count(array_filter($uniqueMachinesList, fn($m) => $m['category'] === $cat));
               $catOptUrl = ($cat === 'All Categories') ? '/category' : ('/' . getCategoryUrl($cat));
             ?>
               <option value="<?php echo htmlspecialchars($catOptUrl); ?>" <?php echo $catFilter === $cat ? 'selected' : ''; ?>>
@@ -569,7 +589,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
             class="w-full min-w-0 text-xs font-bold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
           >
             <?php foreach ($countries as $c): 
-              $cCount = ($c === 'All Countries') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['country']) && $m['country'] === $c));
+              $cCount = ($c === 'All Countries') ? count($uniqueMachinesList) : count(array_filter($uniqueMachinesList, fn($m) => isset($m['country']) && $m['country'] === $c));
               $cOptUrl = ($c === 'All Countries') ? '/' : ('/' . getCountryUrl($c));
             ?>
               <option value="<?php echo htmlspecialchars($cOptUrl); ?>" <?php echo $countryFilter === $c ? 'selected' : ''; ?>>
@@ -707,7 +727,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </label>
         <div class="grid grid-cols-2 gap-1 text-[11px]">
           <?php foreach ($countries as $c): 
-            $cCount = ($c === 'All Countries') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['country']) && $m['country'] === $c));
+            $cCount = ($c === 'All Countries') ? count($uniqueMachinesList) : count(array_filter($uniqueMachinesList, fn($m) => isset($m['country']) && $m['country'] === $c));
             $cMeta = $countrySidebarCodes[$c] ?? ['code' => '🌍', 'flag' => '', 'short' => $c];
             $isActive = ($countryFilter === $c);
             $cHref = ($c === 'All Countries') ? '/' : ('/' . getCountryUrl($c));
@@ -740,7 +760,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </label>
         <div class="grid grid-cols-2 gap-1 text-[11px] max-h-44 overflow-y-auto pr-0.5 no-scrollbar" id="sidebarCitiesGrid">
           <?php foreach ($cities as $ct): 
-            $ctCount = ($ct === 'All Cities') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct));
+            $ctCount = ($ct === 'All Cities') ? count($uniqueMachinesList) : count(array_filter($uniqueMachinesList, fn($m) => isset($m['city']) && $m['city'] === $ct));
             $isCtActive = ($cityFilter === $ct);
             $ctMachine = array_values(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct))[0] ?? null;
             $ctCountry = $ctMachine['country'] ?? 'Japan';
@@ -780,7 +800,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               'Filling & Packaging' => 'Filling & Packaging'
             ];
             foreach ($categories as $cat): 
-              $catCount = ($cat === 'All Categories') ? count($machines) : count(array_filter($machines, fn($m) => $m['category'] === $cat));
+              $catCount = ($cat === 'All Categories') ? count($uniqueMachinesList) : count(array_filter($uniqueMachinesList, fn($m) => $m['category'] === $cat));
               $isCatActive = ($catFilter === $cat);
               $catHref = ($cat === 'All Categories') ? '/category' : ('/' . getCategoryUrl($cat));
             ?>
@@ -853,7 +873,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
               class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-joule-brightblue cursor-pointer"
             >
               <?php foreach ($cities as $ct): 
-                $ctCount = ($ct === 'All Cities') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct));
+                $ctCount = ($ct === 'All Cities') ? count($uniqueMachinesList) : count(array_filter($uniqueMachinesList, fn($m) => isset($m['city']) && $m['city'] === $ct));
                 $ctOptUrl = ($ct === 'All Cities') ? '/sitemap.php' : ('/' . getCityUrl($ct));
               ?>
                 <option value="<?php echo htmlspecialchars($ctOptUrl); ?>" <?php echo $cityFilter === $ct ? 'selected' : ''; ?>>
@@ -914,7 +934,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs" id="quickCityTabsBar">
           <?php foreach ($cities as $ct): 
-            $ctCount = ($ct === 'All Cities') ? count($machines) : count(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct));
+            $ctCount = ($ct === 'All Cities') ? count($uniqueMachinesList) : count(array_filter($uniqueMachinesList, fn($m) => isset($m['city']) && $m['city'] === $ct));
             $isCtActive = ($cityFilter === $ct);
             $ctMachine = array_values(array_filter($machines, fn($m) => isset($m['city']) && $m['city'] === $ct))[0] ?? null;
             $ctCountry = $ctMachine['country'] ?? 'Japan';
@@ -1006,8 +1026,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                 'ctry' => (string)($machine['country'] ?? 'Worldwide'),
                 'fc' => $fc,
                 'loc' => formatMachineLocation($machine),
-                'seller' => (string)($machine['seller']['name'] ?? ($machine['seller_company'] ?? ($machine['brand'] ?? 'Factory Desk'))),
-                'rating' => (string)($machine['seller']['rating'] ?? '4.9'),
+                'seller' => 'Seller name shared after enquiry',
                 'specs' => $topSpecs,
                 'search' => $searchBlob,
               ];
@@ -1143,11 +1162,11 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                     </div>
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 min-w-0 truncate">
-                        <i class="fa-solid fa-building text-emerald-600 text-xs shrink-0"></i>
-                        <span class="font-bold text-slate-800 truncate"><?php echo htmlspecialchars($machine['seller']['name'] ?? ($machine['seller_company'] ?? ($machine['brand'] ?? 'Factory Desk'))); ?></span>
+                        <i class="fa-solid fa-building text-slate-500 text-xs shrink-0"></i>
+                        <span class="font-semibold text-slate-700 truncate">Seller name shared after enquiry</span>
                       </div>
-                      <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded shrink-0">
-                        ★ <?php echo htmlspecialchars($machine['seller']['rating'] ?? '4.9'); ?>
+                      <span class="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 font-bold px-1.5 py-0.5 rounded shrink-0">
+                        Seller-listed
                       </span>
                     </div>
                   </div>
@@ -1230,7 +1249,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
                 Want to Explore All Available Equipment?
               </h3>
               <p class="text-xs text-slate-600">
-                Browse our complete verified inventory of CNCs, Lathes, Press Brakes, Injection Moulding and Compressors.
+                Browse seller-listed CNCs, Presses, Cold Formers, Lathes, Injection Molding, and Packaging equipment.
               </p>
               <button 
                 type="button" 
@@ -1250,41 +1269,29 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 
       <?php endif; ?>
 
-      <!-- Seller Banner -->
+      <!-- Seller Banner (Single Source Reusable Offer Copy) -->
       <?php $holidayOfferLive = function_exists('isHolidayFreeUploadOfferActive') && isHolidayFreeUploadOfferActive(); ?>
       <div class="mt-8 bg-gradient-to-r from-joule-blue to-joule-navy text-white rounded-2xl p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-2 border-joule-yellow shadow-lg">
         <div class="space-y-1.5 text-center sm:text-left">
-          <?php if ($holidayOfferLive): ?>
-            <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
-              <i class="fa-solid fa-gift"></i> Christmas &amp; New Year Special: 3 Months Free Upload (No Payment)
-            </span>
-          <?php endif; ?>
+          <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
+            <i class="fa-solid fa-tag"></i> Free registration for all users till 1 April 2027.
+          </span>
           <div class="font-black text-lg text-white flex items-center justify-center sm:justify-start gap-2">
             <i class="fa-solid fa-circle-plus text-joule-yellow"></i>
             Have Surplus, Used, or New Industrial Machinery to Sell?
           </div>
           <p class="text-xs text-blue-200">
-            <?php echo $holidayOfferLive
-              ? 'Upload up to 500 machines completely FREE for 3 months (no payment required). Submit full specs &amp; photos for Admin approval and go live worldwide!'
-              : 'List your new or used CNC, Lathe, Press Brake, or Moulding machinery for free. Receive direct inquiries from 25,000+ verified buyers worldwide.'; ?>
+            Free registration for all users till 1 April 2027. Submit full machine details and photos for admin review before going live worldwide, with India first preference.
           </p>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
           <a 
-            href="register.php?role=seller" 
-            rel="nofollow"
+            href="/sell-machinery" 
             class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs py-3 px-5 rounded-xl shrink-0 shadow-lg border border-amber-300 inline-flex items-center gap-2"
           >
             <i class="fa-solid fa-upload"></i>
-            <span><?php echo $holidayOfferLive ? 'Upload Machinery Free' : 'Register & Upload Machinery'; ?></span>
+            <span>Register Free &amp; List Your Machine</span>
           </a>
-          <button 
-            type="button"
-            onclick="openPostModal()" 
-            class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs py-3 px-4 rounded-xl shrink-0 cursor-pointer border border-white/20"
-          >
-            Quick Post Lead
-          </button>
         </div>
       </div>
 
@@ -1308,7 +1315,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           </div>
           <div>
             <h3 class="text-sm font-black text-slate-900 leading-tight">Browse Machinery Hubs</h3>
-            <p class="text-[10px] text-slate-500 font-bold"><?php echo count($filteredMachines); ?> of <?php echo count($machines); ?> Verified Machines</p>
+            <p class="text-[10px] text-slate-500 font-bold"><?php echo count($filteredMachines); ?> of <?php echo count($uniqueMachinesList); ?> Published Listings</p>
           </div>
         </div>
         
@@ -1355,7 +1362,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
           href="/sitemap.php" 
           class="w-2/3 py-2.5 bg-joule-yellow text-slate-950 font-black rounded-xl text-xs shadow-md flex items-center justify-center gap-1.5 hover:bg-amber-400"
         >
-          <span>Full Directory (<?php echo count($machines); ?> Units)</span>
+          <span>Full Directory (<?php echo count($uniqueMachinesList); ?> Units)</span>
           <i class="fa-solid fa-arrow-right text-[10px]"></i>
         </a>
       </div>
@@ -1472,17 +1479,15 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
 <section id="how-it-works-marketplace" class="bg-gradient-to-br from-slate-950 via-[#071626] to-slate-900 text-white py-14 sm:py-16 border-b-4 border-joule-yellow">
   <div class="max-w-7xl mx-auto px-4 space-y-8">
     <div class="text-center max-w-3xl mx-auto space-y-2.5">
-      <div class="inline-flex items-center gap-2 <?php echo $holidayOfferLiveSection ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300' : 'bg-joule-yellow/20 border-joule-yellow/40 text-joule-yellow'; ?> border px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider">
-        <i class="fa-solid <?php echo $holidayOfferLiveSection ? 'fa-gift' : 'fa-handshake'; ?>"></i>
-        <span><?php echo $holidayOfferLiveSection ? 'Christmas &amp; New Year Offer: 3 Months Free Product Upload (No Payment)' : 'Transparent B2B Operation'; ?></span>
+      <div class="inline-flex items-center gap-2 bg-emerald-500/20 border-emerald-400/40 text-emerald-300 border px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider">
+        <i class="fa-solid fa-tag"></i>
+        <span>Free registration for all users till 1 April 2027.</span>
       </div>
       <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight">
-        <?php echo $holidayOfferLiveSection ? 'Sell Industrial Machinery &mdash; 3 Months Free Upload Offer' : 'Marketplace Business Model &amp; Paid Seller Registration Plans'; ?>
+        How Selling Industrial Machinery Works
       </h2>
       <p class="text-blue-100 text-xs sm:text-sm leading-relaxed">
-        <?php echo $holidayOfferLiveSection
-          ? 'Free registration &amp; product upload offer open till Dec 31, 2026 (23:59) — enjoy 3 months free from your activation date. New registrations from Jan 1, 2027 follow the paid process.'
-          : 'Joule Machine Hub operates as a dedicated B2B mediator connecting verified buyers with industrial machinery sellers worldwide through a transparent, paid listing model.'; ?>
+        Free registration for all users till 1 April 2027. Target market: global, India first preference. Price on enquiry only.
       </p>
     </div>
 
@@ -1496,7 +1501,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         </div>
         <h3 class="font-black text-white text-xs sm:text-sm uppercase tracking-wide">Seller Registration</h3>
         <p class="text-slate-300 text-[11px] leading-relaxed">
-          Create a verified seller account with legitimate industrial business details, contact information, and plant location.
+          Register your company details, contact information, and industrial location.
         </p>
       </div>
 
@@ -1505,11 +1510,9 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
         <div class="w-8 h-8 rounded-xl bg-joule-yellow text-slate-950 font-black text-xs flex items-center justify-center">
           2
         </div>
-        <h3 class="font-black text-white text-xs sm:text-sm uppercase tracking-wide"><?php echo $holidayOfferLiveSection ? '3 Months Free Plan' : 'Choose a Plan'; ?></h3>
+        <h3 class="font-black text-white text-xs sm:text-sm uppercase tracking-wide">Free Till 1 April 2027</h3>
         <p class="text-slate-300 text-[11px] leading-relaxed">
-          <?php echo $holidayOfferLiveSection
-            ? 'Activate our Christmas &amp; New Year Free Offer automatically on signup — upload up to 500 machines with no payment required.'
-            : 'Select from our transparent paid listing plans tailored for individual machine owners, machinery dealers, and large manufacturers.'; ?>
+          Free registration for all users till 1 April 2027.
         </p>
       </div>
 
@@ -1571,7 +1574,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
   $totalHubCities = array_sum(array_map(function($h) {
     return count($h['cities'] ?? []);
   }, $countryHubs));
-  $totalLiveUnits = count($machines);
+  $totalLiveUnits = count($uniqueMachinesList);
 ?>
 <section id="cities" class="jmh-lazy-section bg-gradient-to-b from-slate-50 via-white to-slate-100/90 py-12 sm:py-16 border-b-2 border-slate-200 scroll-mt-32">
   <div class="max-w-7xl mx-auto px-4 space-y-7">
@@ -1865,7 +1868,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
     <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 sm:p-6 text-center space-y-2">
       <h3 class="font-black text-slate-900 text-sm sm:text-base">Ready to Enquire About a Machine?</h3>
       <p class="text-xs text-slate-600 max-w-md mx-auto">
-        Browse our verified inventory and click <strong>Enquire Now</strong> on the specific machine you are interested in.
+        Browse our listings and click <strong>Enquire Now</strong> on the specific machine you are interested in.
       </p>
       <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-center gap-2 sm:gap-3 pt-1 max-w-sm sm:max-w-none mx-auto jmh-mobile-grid-2">
         <a href="/sitemap.php" class="col-span-1 col-1 w-full sm:w-auto bg-joule-blue text-joule-yellow hover:bg-blue-900 font-black text-xs px-2 sm:px-4 py-2.5 rounded-xl flex items-center justify-center text-center gap-1.5 shadow-sm transition-colors cursor-pointer min-h-[40px]">
@@ -1979,7 +1982,7 @@ $hasActiveFilters = ($catFilter !== 'All Categories' || $countryFilter !== 'All 
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-list text-emerald-600"></i>
-          <span>Complete Verified Equipment Directory (<?php echo count($machines); ?> Listings)</span>
+          <span>Complete Equipment Directory (<?php echo count($uniqueMachinesList); ?> Listings)</span>
         </h3>
         <a href="/sitemap.php" class="text-xs font-bold text-joule-brightblue hover:underline">Full HTML Sitemap &rarr;</a>
       </div>
@@ -2027,62 +2030,6 @@ window.JMH_HOME_CFG = {
 </script>
 <?php $homeCatVer = @filemtime(__DIR__ . '/assets/js/home-catalog.min.js') ?: time(); ?>
 <script defer src="/assets/js/home-catalog.min.js?v=<?php echo $homeCatVer; ?>"></script>
-
-<?php 
-$showHomeHolidayBannerModal = (
-  function_exists('isHolidayFreeUploadOfferActive')
-  && isHolidayFreeUploadOfferActive()
-  && !(function_exists('isLoggedIn') && isLoggedIn())
-);
-if ($showHomeHolidayBannerModal):
-  $holidayDeskWebpVer = @filemtime(__DIR__ . '/assets/images/holiday-offer-desktop.webp') ?: time();
-  $holidayMobWebpVer = @filemtime(__DIR__ . '/assets/images/holiday-offer-mobile.webp') ?: time();
-  $holidayBannerVer = @filemtime(__DIR__ . '/assets/images/holiday-offer-desktop.jpg') ?: time();
-  $holidayClosedServer = !empty($_COOKIE['jmh_home_offer_closed']);
-?>
-<!-- HOMEPAGE ONLY: RESPONSIVE CHRISTMAS & NEW YEAR PROMOTIONAL BANNER POPUP -->
-<div id="homeHolidayImageModal" class="fixed inset-0 z-[55] <?php echo $holidayClosedServer ? 'hidden ' : ''; ?>flex items-center justify-center p-3 sm:p-5 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Christmas and New Year 3 Months Free Offer">
-  <div class="fixed inset-0 bg-slate-950/80" onclick="closeHomeHolidayBannerModal(true)"></div>
-  <div class="relative z-10 inline-block my-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 border-joule-yellow bg-slate-900">
-    <button
-      type="button"
-      onclick="event.stopPropagation(); closeHomeHolidayBannerModal(true);"
-      aria-label="Close promotional popup"
-      title="Close"
-      class="absolute top-2 right-2 sm:top-3 sm:right-3 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-950/90 hover:bg-rose-600 text-white border-2 border-white shadow-xl flex items-center justify-center cursor-pointer transition-colors text-base font-black leading-none"
-    >
-      ✕
-    </button>
-    <a
-      href="/register.php?role=seller"
-      rel="nofollow"
-      data-bypass-offer-gate="1"
-      onclick="return handleHomeHolidayBannerClick(event)"
-      class="block cursor-pointer focus:outline-none group"
-      aria-label="Start Listing For Free - Christmas and New Year 3 Months Free Offer"
-    >
-      <picture class="block">
-        <source media="(min-width: 768px)" srcset="/assets/images/holiday-offer-desktop.webp?v=<?php echo $holidayDeskWebpVer; ?>" type="image/webp" width="700" height="466">
-        <source media="(min-width: 768px)" srcset="/assets/images/holiday-offer-desktop.jpg?v=<?php echo $holidayBannerVer; ?>" type="image/jpeg" width="700" height="466">
-        <source srcset="/assets/images/holiday-offer-mobile.webp?v=<?php echo $holidayMobWebpVer; ?>" type="image/webp" width="380" height="507">
-        <img
-          src="/assets/images/holiday-offer-mobile.jpg?v=<?php echo $holidayBannerVer; ?>"
-          alt="Joule Machine Hub Christmas and New Year Special Offer - 3 Months Free Product Listing and Upload - Start Listing For Free"
-          width="380"
-          height="507"
-          fetchpriority="high"
-          decoding="sync"
-          class="block w-auto h-auto max-w-[92vw] sm:max-w-[380px] md:max-w-[760px] max-h-[84vh]"
-          style="max-width: min(92vw, 700px);"
-        >
-      </picture>
-    </a>
-  </div>
-</div>
-<?php if (!$holidayClosedServer): ?>
-<script>try{if(localStorage.getItem('jmh_home_offer_closed')==='1'||sessionStorage.getItem('jmh_home_offer_closed')==='1'){document.getElementById('homeHolidayImageModal').classList.add('hidden');}}catch(e){}</script>
-<?php endif; ?>
-<?php endif; ?>
 
 <?php 
 unset($machine);

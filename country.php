@@ -115,10 +115,8 @@ $countryFaqs = !empty($countryEeat['custom_faqs']) ? $countryEeat['custom_faqs']
 if (!function_exists('getJmhOrganizationGraphNodes')) {
     require_once __DIR__ . '/includes/machine_template.php';
 }
-$countrySpotlightMachine = !empty($countryMachines) ? reset($countryMachines) : ($machines[0] ?? null);
-$countryReviewBundle = $countrySpotlightMachine
-    ? buildReviewedMachineProductBundle($countrySpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
-    : null;
+$countrySpotlightMachine = null;
+$countryReviewBundle = null;
 
 $countryGraphNodes = [
     ...getJmhOrganizationGraphNodes($canonicalBase),
@@ -284,7 +282,7 @@ require_once __DIR__ . '/includes/header.php';
           </div>
           <div class="min-w-0">
             <div class="text-white font-black text-[11px] sm:text-xs leading-tight">B2B Mediator Desk</div>
-            <div class="text-[10px] sm:text-[11px] text-blue-200 leading-tight line-clamp-2">Verified inventory</div>
+            <div class="text-[10px] sm:text-[11px] text-blue-200 leading-tight line-clamp-2">Seller-listed stock</div>
           </div>
         </div>
 
@@ -589,8 +587,8 @@ require_once __DIR__ . '/includes/header.php';
                       <i class="fa-solid fa-building text-emerald-600 text-xs shrink-0"></i>
                       <span class="font-bold text-slate-800 truncate"><?php echo htmlspecialchars($machine['seller']['name']); ?></span>
                     </div>
-                    <span class="text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-black px-1.5 py-0.5 rounded shrink-0">
-                      ★ <?php echo $machine['seller']['rating']; ?>
+                    <span class="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 font-bold px-1.5 py-0.5 rounded shrink-0">
+                      Seller-listed
                     </span>
                   </div>
                 </div>

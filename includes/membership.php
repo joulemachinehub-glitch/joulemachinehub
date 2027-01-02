@@ -7,40 +7,67 @@ require_once __DIR__ . '/activity.php';
  * Returns available membership subscription plans
  */
 /**
- * Christmas & New Year Free Product Upload registration offer window.
- * Free registrations run through Dec 31, 2026 23:59:59; registrations from Jan 1, 2027 follow paid plans.
+ * Free registration offer window (owner-confirmed: free registration for all users till 1 April 2027).
  */
 function isHolidayFreeUploadOfferActive(?int $nowTs = null): bool {
     $now = $nowTs ?? time();
     $start = strtotime('2026-12-01 00:00:00');
-    $end = strtotime('2026-12-31 23:59:59');
+    $end = strtotime('2027-04-01 23:59:59');
     return ($now >= $start && $now <= $end);
 }
 
 /**
- * Metadata for the Christmas & New Year Free Upload Offer (valid till Dec 31, 23:59).
+ * Single reusable metadata source for the Free Registration Offer (all site pages & dashboard).
+ * Note: Blanks (commission, listing limit, after-1-April terms, approval time) are intentionally omitted.
  */
 function getHolidayFreeUploadOfferInfo(): array {
     return [
         'active'           => isHolidayFreeUploadOfferActive(),
-        'badge'            => 'Christmas & New Year Offer',
-        'title'            => '3 Months Free Product Upload',
-        'subtitle'         => 'Free registration & upload till Dec 31, 2026 (23:59) for 3 months from activation. Registrations from Jan 1, 2027 follow the paid process.',
+        'badge'            => 'Free Registration Offer',
+        'title'            => 'Free registration for all users till 1 April 2027.',
+        'subtitle'         => 'Free registration for all users till 1 April 2027.',
         'start_date'       => '2026-12-01',
-        'end_date'         => '2026-12-31',
-        'cutoff_label'     => 'Dec 31, 2026 (23:59)',
-        'paid_start_label' => 'Jan 1, 2027',
-        'valid_label'      => 'Register Free till Dec 31, 2026 (23:59)',
+        'end_date'         => '2027-04-01',
+        'cutoff_label'     => '1 April 2027',
+        'paid_start_label' => '',
+        'valid_label'      => 'Free registration for all users till 1 April 2027.',
         'listing_limit'    => 500,
         'photo_limit'      => 5,
         'has_video'        => false,
-        'price_label'      => 'FREE (No Payment)'
+        'price_label'      => 'Free'
     ];
 }
 
 /**
- * Hide user dashboard payment sections during the free offer / active 3-month free grant.
- * Paid-process accounts registering from Jan 1, 2027 onward see full billing & payments.
+ * Reusable offer banner component used consistently across homepage, seller page, footer, and dashboard.
+ */
+function renderJmhFreeOfferBanner(string $ctaHref = '/sell-machinery', string $ctaLabel = 'Register Free & List Your Machine', bool $compact = false): string {
+    if (!isHolidayFreeUploadOfferActive()) {
+        return '';
+    }
+    $safeHref = htmlspecialchars($ctaHref, ENT_QUOTES, 'UTF-8');
+    $safeLabel = htmlspecialchars($ctaLabel, ENT_QUOTES, 'UTF-8');
+    if ($compact) {
+        return '<div class="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-bold">'
+            . '<i class="fa-solid fa-gift text-emerald-600 shrink-0"></i>'
+            . '<span>Free registration for all users till 1 April 2027.</span>'
+            . '<a href="' . $safeHref . '" class="text-joule-blue underline font-black hover:text-blue-800 whitespace-nowrap">' . $safeLabel . ' &rarr;</a>'
+            . '</div>';
+    }
+    return '<div class="bg-joule-navy bg-gradient-to-r from-joule-navy to-joule-blue rounded-2xl p-4 sm:p-5 text-white border-2 border-emerald-400 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">'
+        . '<div class="flex items-start sm:items-center gap-3 min-w-0">'
+        . '<div class="w-10 h-10 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-gift"></i></div>'
+        . '<div class="min-w-0">'
+        . '<p class="text-sm sm:text-base font-black text-white leading-snug">Free registration for all users till 1 April 2027.</p>'
+        . '</div></div>'
+        . '<a href="' . $safeHref . '" data-jmh-event="sell_page_cta_click" class="bg-joule-yellow hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-sm shrink-0 inline-flex items-center justify-center gap-1.5 whitespace-nowrap">'
+        . '<span>' . $safeLabel . '</span>'
+        . '<i class="fa-solid fa-arrow-right text-[10px]"></i>'
+        . '</a></div>';
+}
+
+/**
+ * Hide user dashboard payment sections during the free offer / active free grant.
  */
 function shouldHideDashboardPaymentsSection(array $userSub): bool {
     return !empty($userSub['is_holiday_offer']) || isHolidayFreeUploadOfferActive();
@@ -51,32 +78,25 @@ function getMembershipPlans() {
     return [
         'free' => [
             'key'            => 'free',
-            'name'           => $holidayActive ? 'Christmas & New Year Free Offer' : 'Free Membership',
-            'tagline'        => $holidayActive ? '3 Months Free Unlimited Upload Offer — No Payment Required' : 'Ideal for small workshops & starter sellers',
+            'name'           => $holidayActive ? 'Free Registration (Till 1 April 2027)' : 'Free Membership',
+            'tagline'        => $holidayActive ? 'Free registration for all users till 1 April 2027.' : 'Starter seller access',
             'price_inr'      => 0,
             'price_usd'      => 0,
-            'billing_period' => $holidayActive ? '3 Months Free (No Payment)' : 'Forever Free',
-            'badge'          => $holidayActive ? '3 Months Free' : 'Current Plan',
+            'billing_period' => $holidayActive ? 'Free till 1 April 2027' : '',
+            'badge'          => $holidayActive ? 'Free Offer' : 'Current Plan',
             'badge_color'    => $holidayActive ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-700 border-slate-300',
             'listing_limit'  => $holidayActive ? 500 : 2,
             'photo_limit'    => 5,
             'has_video'      => false,
             'featured_limit' => 0,
             'analytics_tier' => $holidayActive ? 'Full Access' : 'Basic',
-            'features'       => $holidayActive ? [
-                'Up to 500 machine listings FREE',
-                'Up to 5 photos + Spec PDF per machine',
-                'No payment or card required (3 months)',
-                'Direct buyer RFQ notifications',
-                'Admin review & live site publishing'
-            ] : [
-                '2 machine listings',
-                '5 photos per machine',
-                'Basic enquiry management',
-                'Direct buyer RFQ routing',
-                'Standard search listing'
+            'features'       => [
+                'Free registration for all users till 1 April 2027',
+                'Up to 5 photos per machine listing',
+                'Direct buyer enquiry forwarding',
+                'Admin review prior to publishing'
             ],
-            'button_text'    => $holidayActive ? 'Active Free Offer' : 'Current Plan',
+            'button_text'    => $holidayActive ? 'Active Free Access' : 'Current Plan',
             'popular'        => false
         ],
         'basic' => [
@@ -288,7 +308,7 @@ function activateHolidayFreeOfferSubscription(string $userId, ?string $activated
     $record = [
         'user_id'            => $userId,
         'plan_key'           => 'free',
-        'plan_name'          => $freePlan['name'] ?? 'Christmas & New Year Free Offer (3 Months)',
+        'plan_name'          => $freePlan['name'] ?? 'Free Registration (Till 1 April 2027)',
         'amount'             => 0,
         'currency'           => 'INR',
         'gateway'            => 'holiday_3m_free_offer',

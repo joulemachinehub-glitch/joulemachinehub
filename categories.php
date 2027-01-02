@@ -8,7 +8,7 @@ $canonicalBase = 'https://joulemachinehub.com';
 $canonicalUrl = $canonicalBase . '/category';
 
 $pageTitle = "Used & New Industrial Machinery Categories | Joule Machine Hub";
-$pageDesc = "Browse all verified industrial machinery categories on Joule Machine Hub. Find used CNC machines, power presses, cold formers, lathes, and packaging equipment from verified sellers.";
+$pageDesc = "Browse industrial machinery categories on Joule Machine Hub: CNC machines, power presses, cold formers, lathes, molding, and packaging equipment.";
 $pageKeywords = "used industrial machinery for sale, new industrial machinery, b2b machinery marketplace, industrial equipment for sale, used manufacturing equipment, industrial machinery categories";
 $ogTitle = $pageTitle;
 $ogDesc = $pageDesc;
@@ -17,13 +17,15 @@ $ogImageAlt = "Joule Machine Hub - Industrial Machinery Categories Directory";
 $ogType = "website";
 $pageRobots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
-// Calculate dynamic machine counts & origin countries per category
+// Calculate dynamic machine counts & origin countries per category (unique listings)
+$jmhUniqueMachines = getJmhUniqueLiveMachines();
+$jmhCatStatsGlobal = getJmhCatalogStats();
 $categoryStats = [];
-$totalMachines = count($machines);
+$totalMachines = $jmhCatStatsGlobal['unique_listings'];
 
 foreach ($categoryMap as $slug => $cat) {
     $catName = $cat['name'];
-    $matching = array_filter($machines, function($m) use ($catName) {
+    $matching = array_filter($jmhUniqueMachines, function($m) use ($catName) {
         return strtolower(trim($m['category'] ?? '')) === strtolower(trim($catName));
     });
     $count = count($matching);
@@ -72,7 +74,7 @@ $categoryFaqs = [
     ],
     [
         'q' => "What if I cannot find the specific machinery category or model I need?",
-        'a' => "You can submit an instant RFQ (Request for Quotation) through our platform. Our verified international seller network spans 50+ countries and will review your required technical parameters to source matching surplus machinery directly."
+        'a' => "Submit an enquiry on any listed machine or visit our Sell Machinery page. Our marketplace currently features listings from sellers across " . $jmhCatStatsGlobal['countries'] . " countries worldwide, with India first preference."
     ]
 ];
 
@@ -80,10 +82,8 @@ if (!function_exists('getJmhOrganizationGraphNodes')) {
     require_once __DIR__ . '/includes/machine_template.php';
 }
 $categoriesLastModIso = date('c', (int)max(@filemtime(__FILE__), @filemtime(__DIR__ . '/data/machines.php')) ?: time());
-$catDirSpotlightMachine = $machines[0] ?? null;
-$catDirReviewBundle = $catDirSpotlightMachine
-    ? buildReviewedMachineProductBundle($catDirSpotlightMachine, $canonicalBase, $canonicalUrl . '#featured-equipment-reviews')
-    : null;
+$catDirSpotlightMachine = null;
+$catDirReviewBundle = null;
 
 $categoriesGraphNodes = [
     ...getJmhOrganizationGraphNodes($canonicalBase),
@@ -359,13 +359,13 @@ require_once __DIR__ . '/includes/header.php';
     <div class="space-y-2 text-center lg:text-left">
       <div class="inline-flex items-center gap-1.5 bg-joule-yellow/20 border border-joule-yellow/40 text-joule-yellow text-[10px] font-black uppercase px-3 py-1 rounded-full">
         <i class="fa-solid fa-boxes-stacked"></i>
-        <span>Verified Global Inventory</span>
+        <span>Live Machinery Catalog</span>
       </div>
       <h2 class="text-xl sm:text-2xl lg:text-3xl font-black text-white">
-        Explore Verified Industrial Machinery Listings
+        Explore Industrial Machinery Listings
       </h2>
       <p class="text-xs sm:text-sm text-blue-100 max-w-2xl leading-relaxed">
-        Our verified seller network spans 50+ countries. Browse individual machine listings and click Enquire Now on the exact machine you need to connect directly with its seller.
+        Currently featuring <?php echo (int)$totalMachines; ?> published listings across <?php echo (int)$jmhCatStatsGlobal['countries']; ?> countries worldwide, with India first preference. Free registration for all users till 1 April 2027.
       </p>
     </div>
 
@@ -378,14 +378,13 @@ require_once __DIR__ . '/includes/header.php';
         <span>Browse All Machines</span>
       </a>
 
-      <button 
-        type="button" 
-        onclick="openPostModal()" 
-        class="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm py-3.5 px-6 rounded-xl border border-white/20 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+      <a 
+        href="/sell-machinery" 
+        class="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm py-3.5 px-6 rounded-xl border border-white/20 transition-colors flex items-center justify-center gap-2"
       >
         <i class="fa-solid fa-cloud-arrow-up"></i>
-        <span>Publish Machine Listing</span>
-      </button>
+        <span>Sell Machinery Free</span>
+      </a>
     </div>
   </section>
 

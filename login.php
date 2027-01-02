@@ -4,7 +4,7 @@ $host = $_SERVER['HTTP_HOST'] ?? 'joulemachinehub.com';
 $pageTitle = "Account Login | Joule Machine Hub";
 $pageDesc = "Log in to your Joule Machine Hub account to manage your machinery inventory, review buyer inquiries, and access your dashboard.";
 $canonicalUrl = $protocol . $host . "/login";
-$pageRobots = "noindex, nofollow, noarchive, nosnippet";
+$pageRobots = "noindex, follow";
 
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/data/machines.php';

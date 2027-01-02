@@ -63,16 +63,15 @@ $machines = [
             'assets/images/machines/1/used-dingli-jcpt1412hd-scissor-lift-05.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -151,16 +150,15 @@ $machines = [
             'assets/images/machines/2/used-daido-ns5-14p-cold-former-04.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -233,16 +231,15 @@ $machines = [
             'assets/images/machines/3/used-naitoh-pf-550-cold-header-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -259,7 +256,7 @@ $machines = [
             'High-torque 37 kW heavy electric motor drive',
             'Original OEM builder plate verified (Oct 1987)',
             'Installed in active fastener plant with complete die block assembly',
-            'Verified inventory; technical inspection scheduled upon commercial agreement',
+            'Seller-listed; buyer should confirm condition and arrange independent inspection',
         ],
     ],
 
@@ -310,16 +307,15 @@ $machines = [
             'assets/images/machines/4/used-tornos-sas-16-6-multi-spindle-lathe-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -388,16 +384,15 @@ $machines = [
             'assets/images/machines/5/used-xiaojin-zdf-vi-cartridge-filling-machine-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -468,16 +463,15 @@ $machines = [
             'assets/images/machines/6/used-komatsu-e2m200-power-press-04.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -554,16 +548,15 @@ $machines = [
             'assets/images/machines/7/used-yamada-dobby-fpl-200sw-stamping-press-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -641,16 +634,15 @@ $machines = [
             'assets/images/machines/8/used-jyoto-ns5-10pl-long-parts-former-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -722,16 +714,15 @@ $machines = [
             'assets/images/machines/9/used-jyoto-ns5-16plx-cold-former-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -805,16 +796,15 @@ $machines = [
             'assets/images/machines/10/used-amada-pdl-300-power-press-04.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -899,16 +889,15 @@ $machines = [
             'assets/images/machines/11/used-chun-zu-cbf-35s-bolt-former-07.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -980,16 +969,15 @@ $machines = [
             'assets/images/machines/12/used-aida-pmx-l2-400-stamping-press-05.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1064,16 +1052,15 @@ $machines = [
             'assets/images/machines/13/used-yamada-dobby-fpl-110swh-press-04.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1147,16 +1134,15 @@ $machines = [
             'assets/images/machines/14/used-nagao-ssp300-power-press-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1228,16 +1214,15 @@ $machines = [
             'assets/images/machines/15/used-komatsu-e2w-300-power-press-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1313,16 +1298,15 @@ $machines = [
             'assets/images/machines/16/used-shanghai-optech-opt-m950b-el-tester-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1394,16 +1378,15 @@ $machines = [
             'assets/images/machines/17/used-ts-precision-proforma-nf-40-strip-former-05.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1477,16 +1460,15 @@ $machines = [
             'assets/images/machines/18/used-keller-vibrocat-vc166-crawler-rig-08.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1554,16 +1536,15 @@ $machines = [
             'assets/images/machines/19/used-wotan-sn208-8g-cylindrical-grinder-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1633,16 +1614,15 @@ $machines = [
             'assets/images/machines/20/used-yasda-ybm-640v2-cnc-jig-borer-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1710,16 +1690,15 @@ $machines = [
             'assets/images/machines/21/used-ycm-tv116b-vertical-machining-center-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1787,16 +1766,15 @@ $machines = [
             'assets/images/machines/22/used-ebm-papst-single-spindle-flyer-winding-machine-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1865,16 +1843,15 @@ $machines = [
             'assets/images/machines/23/used-ebm-papst-coil-press-equipment-230v-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -1942,16 +1919,15 @@ $machines = [
             'assets/images/machines/24/used-aida-pmx-l2-500-mechanical-power-press-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2029,16 +2005,15 @@ $machines = [
             'assets/images/machines/25/used-aida-hmx-200-high-speed-stamping-press-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2113,16 +2088,15 @@ $machines = [
             'assets/images/machines/26/used-komatsu-e2w-200-mechanical-power-press-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2197,16 +2171,15 @@ $machines = [
             'assets/images/machines/27/used-jinu-precision-pf615l-cold-parts-former-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2277,16 +2250,15 @@ $machines = [
             'assets/images/machines/28/used-asahi-sunac-aq1013-3-cold-header-machine-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2357,16 +2329,15 @@ $machines = [
             'assets/images/machines/29/used-komatsu-lic630-bm-mechanical-power-press-04.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2440,16 +2411,15 @@ $machines = [
             'assets/images/machines/30/used-joto-ns5-6p-high-speed-parts-cold-former-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2519,16 +2489,15 @@ $machines = [
             'assets/images/machines/31/used-ms-jp7-digital-textile-printing-machine-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2600,16 +2569,15 @@ $machines = [
             'assets/images/machines/32/used-komatsu-e2m300-stamping-press-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2683,16 +2651,15 @@ $machines = [
             'assets/images/machines/33/used-sakamura-bp450s-bolt-former-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2763,16 +2730,15 @@ $machines = [
             'assets/images/machines/34/used-ferromatik-milacron-mm1000-4880-injection-molding-machine-01.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2844,16 +2810,15 @@ $machines = [
             'assets/images/machines/35/used-komatsu-h1f-200-stamping-press-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -2935,16 +2900,15 @@ $machines = [
             'assets/images/machines/36/used-jyoto-ns6-14plx-parts-former-07.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -3020,16 +2984,15 @@ $machines = [
             'assets/images/machines/37/used-allwin-c8-512i-solvent-printer-05.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -3102,16 +3065,15 @@ $machines = [
             'assets/images/machines/38/used-taide-t500-cnc-machine-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -3186,16 +3148,15 @@ $machines = [
             'assets/images/machines/39/used-kyori-beat-80n-stamping-press-04.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -3273,16 +3234,15 @@ $machines = [
             'assets/images/machines/40/used-keller-vibrocat-316-04-crawler-rig-02.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -3355,16 +3315,15 @@ $machines = [
             'assets/images/machines/41/used-haitian-ma1200ii-injection-molding-machine-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -3439,16 +3398,15 @@ $machines = [
             'assets/images/machines/42/used-haitian-ma1600ii-injection-molding-machine-03.jpg',
         ],
         'seller' => [
-            'name' => 'Joule Machine Hub Verified Inventory',
+            'name' => 'Seller name shared after enquiry',
             'contact_person' => 'Technical Procurement Desk',
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Phase 3, 2nd Floor, Spencer Plaza Mall, S101, Anna Salai, Chennai - 600002',
         ],
         'specs' => [
@@ -3545,11 +3503,10 @@ $machines = [
             'phone' => '',
             'whatsapp' => '',
             'email' => 'joulemachinehub@gmail.com',
-            'rating' => 4.9,
             'deals_closed' => 42,
             'verified' => true,
             'member_since' => '2016',
-            'response_time' => 'Under 10 mins',
+            'response_time' => '',
             'address' => 'Chennai Industrial Hub, Tamil Nadu, India',
         ],
         'specs' => [
@@ -3625,7 +3582,7 @@ if (file_exists(__DIR__ . '/../includes/db.php')) {
                                 'is_featured' => true,
                                 'images' => $imagesArr,
                                 'seller' => $sellerArr ?: [
-                                    'name' => 'Joule Machine Hub Verified Inventory',
+                                    'name' => 'Seller name shared after enquiry',
                                     'contact_person' => 'Technical Procurement Desk',
                                     'phone' => '',
                                     'whatsapp' => '',
@@ -3762,9 +3719,9 @@ $categoryMap = [
         'name' => 'Presses & Stamping',
         'slug' => 'used-presses-stamping',
         'meta_title' => 'Used & New Power Presses & Stamping Machines for Sale',
-        'meta_desc' => 'Browse verified used and new industrial power presses and stamping machines from leading manufacturers. Compare machine specifications and submit an enquiry to connect with sellers.',
+        'meta_desc' => 'Browse used and new industrial power presses and stamping machines. Compare seller-supplied specs and submit a price enquiry on Joule Machine Hub.',
         'headline' => 'Used & New Mechanical Power Presses & Stamping Equipment',
-        'tagline' => 'Verified 110 Ton to 400 Ton Industrial Power Presses from Aida, Komatsu, Amada, Nagao, and Yamada Dobby. Verified inventory available through our mediated B2B desk.',
+        'tagline' => '110 Ton to 400 Ton industrial power presses from Aida, Komatsu, Amada, Nagao, and Yamada Dobby. Price on enquiry.',
         'icon' => 'fa-industry',
         'image' => 'assets/images/machines/12/used-aida-pmx-l2-400-stamping-press-01.jpg',
         'key_specs' => ['Tonnage: 110 Ton – 400 Ton', 'Stroke: 30 mm – 250 mm', 'Die Height: 245 mm – 650 mm', 'Origins: Japan & Singapore']
@@ -4035,7 +3992,7 @@ $countryHubs = [
     'Japan' => [
         'name' => 'Japan',
         'meta_title' => 'Used Industrial Machinery in Japan | Joule Machine Hub JP',
-        'meta_desc' => 'Explore verified used power presses, cold headers & CNC jig borers in Japan from Komatsu, Daido, Jyoto & Yasda. Verified inventory through our B2B desk.',
+        'meta_desc' => 'Explore used power presses, cold headers & CNC jig borers located in Japan from Komatsu, Daido, Jyoto & Yasda. Price on enquiry.',
         'code' => 'JP',
         'flag' => 'assets/images/flags/jp.svg',
         'flag_emoji' => '🇯🇵',
@@ -4062,7 +4019,7 @@ $countryHubs = [
     'China' => [
         'name' => 'China',
         'meta_title' => 'Used Industrial Machinery in China | Joule Machine Hub CN',
-        'meta_desc' => 'Explore verified used self-propelled scissor lifts, optical EL testers & automated packaging lines in China. Verified inventory through our B2B desk.',
+        'meta_desc' => 'Explore used self-propelled scissor lifts, optical EL testers & automated packaging lines located in China. Price on enquiry.',
         'code' => 'CN',
         'flag' => 'assets/images/flags/cn.svg',
         'flag_emoji' => '🇨🇳',
@@ -4918,4 +4875,93 @@ function formatMachineLocation($machine) {
     }
     
     return $loc;
+}
+
+/**
+ * Fix Pack 1 Indexation Thresholds & Live Catalog Count Helpers (No URL/slug changes).
+ * Pages below threshold stay live at the same slug with meta robots noindex,follow and excluded from sitemaps.
+ */
+if (!defined('JMH_CAT_INDEX_MIN'))     define('JMH_CAT_INDEX_MIN', 8);
+if (!defined('JMH_COUNTRY_INDEX_MIN')) define('JMH_COUNTRY_INDEX_MIN', 10);
+if (!defined('JMH_CITY_INDEX_MIN'))    define('JMH_CITY_INDEX_MIN', 5);
+if (!defined('JMH_MFG_INDEX_MIN'))     define('JMH_MFG_INDEX_MIN', 5);
+
+if (!function_exists('getJmhUniqueLiveMachines')) {
+    function getJmhUniqueLiveMachines(): array {
+        global $machines;
+        $out = [];
+        foreach ((array)$machines as $m) {
+            if (!empty($m['noindex']) || !empty($m['duplicate_of'])) continue;
+            $out[] = $m;
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('getJmhCatalogStats')) {
+    function getJmhCatalogStats(): array {
+        $live = getJmhUniqueLiveMachines();
+        $cats = []; $countries = []; $cities = [];
+        foreach ($live as $m) {
+            $c = trim((string)($m['category'] ?? ''));
+            $co = trim((string)($m['country'] ?? ''));
+            $ci = trim((string)($m['city'] ?? ''));
+            if ($c !== '') $cats[strtolower($c)] = true;
+            if ($co !== '') $countries[strtolower($co)] = true;
+            if ($ci !== '') $cities[strtolower($ci)] = true;
+        }
+        return [
+            'unique_listings' => count($live),
+            'categories'      => count($cats),
+            'countries'       => count($countries),
+            'cities'          => count($cities),
+        ];
+    }
+}
+
+if (!function_exists('getJmhCategoryLiveCount')) {
+    function getJmhCategoryLiveCount(string $categoryName): int {
+        $target = strtolower(trim($categoryName));
+        $cnt = 0;
+        foreach (getJmhUniqueLiveMachines() as $m) {
+            if (strtolower(trim((string)($m['category'] ?? ''))) === $target) $cnt++;
+        }
+        return $cnt;
+    }
+}
+
+if (!function_exists('getJmhCountryLiveCount')) {
+    function getJmhCountryLiveCount(string $countryName): int {
+        $cleanTarget = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '', $countryName));
+        $cnt = 0;
+        foreach (getJmhUniqueLiveMachines() as $m) {
+            $cm = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '', (string)($m['country'] ?? '')));
+            if ($cm === $cleanTarget || ($cleanTarget === 'southkorea' && $cm === 'korea')) $cnt++;
+        }
+        return $cnt;
+    }
+}
+
+if (!function_exists('getJmhCityLiveCount')) {
+    function getJmhCityLiveCount(string $cityName): int {
+        $target = strtolower(trim($cityName));
+        $cnt = 0;
+        foreach (getJmhUniqueLiveMachines() as $m) {
+            if (strtolower(trim((string)($m['city'] ?? ''))) === $target) $cnt++;
+        }
+        return $cnt;
+    }
+}
+
+if (!function_exists('getJmhManufacturerLiveCount')) {
+    function getJmhManufacturerLiveCount(string $mfgName): int {
+        $needle = strtolower(trim($mfgName));
+        if ($needle === '') return 0;
+        $cnt = 0;
+        foreach (getJmhUniqueLiveMachines() as $m) {
+            $hay = strtolower((string)($m['brand'] ?? '') . ' ' . (string)($m['title'] ?? ''));
+            if (str_contains($hay, $needle)) $cnt++;
+        }
+        return $cnt;
+    }
 }

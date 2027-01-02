@@ -197,9 +197,7 @@ if ($spotlightMachine) {
 }
 
 // Build Review + Product schema bundle for the spotlight machine featured in this article
-$reviewBundle = $spotlightMachine
-    ? buildReviewedMachineProductBundle($spotlightMachine, $canonicalBase, $canonicalUrl . '#reviewed-product')
-    : null;
+$reviewBundle = null;
 
 $articleWordCount = str_word_count(strip_tags($article['content'] ?? ''));
 $articleMins = 5;
@@ -473,9 +471,9 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <span class="text-[10px] text-slate-300 font-bold bg-white/10 px-2 py-0.5 rounded">B2B Portal</span>
           </div>
-          <h4 class="text-sm font-black text-white leading-snug">
+          <p class="text-sm font-black text-white leading-snug">
             Explore Verified Machinery for Your Plant
-          </h4>
+          </p>
           <p class="text-xs text-slate-200 leading-relaxed font-normal">
             Browse verified machinery listings and click Enquire Now on any machine to connect directly with its seller.
           </p>
@@ -769,12 +767,12 @@ require_once __DIR__ . '/includes/header.php';
           <div class="space-y-1.5 text-center sm:text-left">
             <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
               <h4 class="font-black text-slate-900 text-sm sm:text-base"><?php echo htmlspecialchars($article['author']); ?></h4>
-              <span class="bg-blue-100 text-blue-800 text-[10px] font-black px-2 py-0.5 rounded">Verified Industrial Desk</span>
-              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded">B2B Portal</span>
+              <span class="bg-slate-100 text-slate-700 text-[10px] font-black px-2 py-0.5 rounded">Editorial Desk</span>
+              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded">B2B Marketplace</span>
             </div>
             <p class="text-xs text-slate-500 font-semibold"><?php echo htmlspecialchars($article['author_role']); ?></p>
             <p class="text-xs text-slate-600 leading-relaxed">
-              The Joule Machine Hub technical desk inspects second-hand and surplus industrial equipment across Japan, Germany, Switzerland, South Korea, China, and India. Every guide is drafted from practical plant floor teardowns, OEM plate verifications, and international shipping protocols.
+              Practical buying checklists published by Joule Machine Hub. Listings on the marketplace are seller-provided; Joule Machine Hub does not own, physically inspect, certify, or transport listed equipment. <a href="/about#verification" class="text-joule-brightblue font-bold hover:underline">Verification info &rarr;</a> &bull; <a href="/sell-machinery" class="text-emerald-700 font-bold hover:underline">Sell used machinery free till 1 April 2027 &rarr;</a>
             </p>
           </div>
         </section>

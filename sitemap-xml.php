@@ -27,35 +27,48 @@ if (!function_exists('jmhBuildSitemapXml')) {
 
         $baseUrl = 'https://joulemachinehub.com';
         $catalogModTs = @filemtime(__DIR__ . '/data/machines.php') ?: time();
+        $catFileModTs = @filemtime(__DIR__ . '/category.php') ?: $catalogModTs;
+        $countryFileModTs = @filemtime(__DIR__ . '/country.php') ?: $catalogModTs;
+        $cityFileModTs = @filemtime(__DIR__ . '/city.php') ?: $catalogModTs;
+        $mfgFileModTs = @filemtime(__DIR__ . '/manufacturer.php') ?: $catalogModTs;
         $articlesModTs = file_exists(__DIR__ . '/data/articles.php')
             ? (@filemtime(__DIR__ . '/data/articles.php') ?: $catalogModTs)
+            : $catalogModTs;
+        $regionEeatModTs = file_exists(__DIR__ . '/data/region_eeat.php')
+            ? (@filemtime(__DIR__ . '/data/region_eeat.php') ?: $catalogModTs)
             : $catalogModTs;
         $latestModTs = max($catalogModTs, $articlesModTs);
         $today = date('Y-m-d', $latestModTs);
 
-        // Compute newest product lastmod across static catalog + live machine updates
+        // Compute real per-section lastmod (using real filemtime / record timestamps — never fake bulk today)
+        $uniqueLiveMachines = getJmhUniqueLiveMachines();
         $productMaxTs = $catalogModTs;
-        if (!empty($machines) && is_array($machines)) {
-            foreach ($machines as $pm) {
-                $rawTs = $pm['updated_at'] ?? $pm['created_at'] ?? '';
-                $ts = $rawTs ? @strtotime((string)$rawTs) : false;
-                if ($ts && $ts > $productMaxTs) {
-                    $productMaxTs = $ts;
-                }
+        foreach ($uniqueLiveMachines as $pm) {
+            $rawTs = $pm['updated_at'] ?? $pm['created_at'] ?? '';
+            $ts = $rawTs ? @strtotime((string)$rawTs) : false;
+            if ($ts && $ts > $productMaxTs) {
+                $productMaxTs = $ts;
             }
         }
         $productLastMod = date('Y-m-d', $productMaxTs);
-        $pageLastMod = date('Y-m-d', $latestModTs);
+        $catLastMod = date('Y-m-d', max($catalogModTs, $catFileModTs));
+        $cityLastMod = date('Y-m-d', max($catalogModTs, $cityFileModTs, $regionEeatModTs));
+        $countryLastMod = date('Y-m-d', max($catalogModTs, $countryFileModTs, $regionEeatModTs));
+        $mfgLastMod = date('Y-m-d', max($catalogModTs, $mfgFileModTs));
+        $homeModTs = @filemtime(__DIR__ . '/index.php') ?: $latestModTs;
+        $aboutModTs = @filemtime(__DIR__ . '/about.php') ?: $latestModTs;
+        $sellModTs = file_exists(__DIR__ . '/sell-machinery.php') ? (@filemtime(__DIR__ . '/sell-machinery.php') ?: $latestModTs) : $latestModTs;
+        $pageLastMod = date('Y-m-d', max($homeModTs, $aboutModTs, $sellModTs));
 
         if ($type === 'index') {
             $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
             $out .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
             $children = [
                 ['loc' => $baseUrl . '/product-sitemap.xml',      'lastmod' => $productLastMod],
-                ['loc' => $baseUrl . '/category-sitemap.xml',     'lastmod' => date('Y-m-d', $catalogModTs)],
-                ['loc' => $baseUrl . '/city-sitemap.xml',         'lastmod' => date('Y-m-d', $catalogModTs)],
-                ['loc' => $baseUrl . '/country-sitemap.xml',      'lastmod' => date('Y-m-d', $catalogModTs)],
-                ['loc' => $baseUrl . '/manufacturer-sitemap.xml', 'lastmod' => date('Y-m-d', $catalogModTs)],
+                ['loc' => $baseUrl . '/category-sitemap.xml',     'lastmod' => $catLastMod],
+                ['loc' => $baseUrl . '/city-sitemap.xml',         'lastmod' => $cityLastMod],
+                ['loc' => $baseUrl . '/country-sitemap.xml',      'lastmod' => $countryLastMod],
+                ['loc' => $baseUrl . '/manufacturer-sitemap.xml', 'lastmod' => $mfgLastMod],
                 ['loc' => $baseUrl . '/blog-sitemap.xml',         'lastmod' => date('Y-m-d', $articlesModTs)],
                 ['loc' => $baseUrl . '/page-sitemap.xml',         'lastmod' => $pageLastMod],
             ];
@@ -97,8 +110,8 @@ if (!function_exists('jmhBuildSitemapXml')) {
         $out .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
 
         if ($type === 'product' || $type === 'all') {
-            foreach ($machines as $m) {
-                if (!empty($m['noindex'])) continue;
+            foreach ($uniqueLiveMachines as $m) {
+                if (!empty($m['noindex']) || !empty($m['duplicate_of'])) continue;
                 $mUrl = $baseUrl . '/' . ltrim(getMachineUrl($m), '/');
                 $imgs = [];
                 if (!empty($m['images']) && is_array($m['images'])) {
@@ -117,15 +130,19 @@ if (!function_exists('jmhBuildSitemapXml')) {
         }
 
         if ($type === 'category' || $type === 'all') {
-            $appendUrl($out, $baseUrl . '/category', '0.9', 'daily');
+            $categoriesHubLm = date('Y-m-d', max(@filemtime(__DIR__ . '/categories.php') ?: $catalogModTs, $catalogModTs));
+            $appendUrl($out, $baseUrl . '/category', '0.9', 'weekly', $categoriesHubLm);
             if (!empty($categoryMap)) {
                 foreach ($categoryMap as $slug => $c) {
-                    $appendUrl($out, $baseUrl . '/category/' . $slug, '0.9', 'daily');
-                }
-            } else {
-                $uniqueCats = array_unique(array_filter(array_column($machines, 'category')));
-                foreach ($uniqueCats as $uc) {
-                    $appendUrl($out, $baseUrl . '/' . getCategoryUrl($uc), '0.9', 'daily');
+                    $cName = (string)($c['name'] ?? '');
+                    // Include ALL category pages with each category's real newest listing update date
+                    $maxCatTs = $catalogModTs;
+                    foreach ($uniqueLiveMachines as $cm) {
+                        if (strtolower(trim($cm['category'] ?? '')) !== strtolower(trim($cName))) continue;
+                        $ct = !empty($cm['updated_at']) ? @strtotime((string)$cm['updated_at']) : (!empty($cm['created_at']) ? @strtotime((string)$cm['created_at']) : false);
+                        if ($ct && $ct > $maxCatTs) $maxCatTs = $ct;
+                    }
+                    $appendUrl($out, $baseUrl . '/category/' . $slug, '0.9', 'weekly', date('Y-m-d', $maxCatTs));
                 }
             }
         }
@@ -141,7 +158,7 @@ if (!function_exists('jmhBuildSitemapXml')) {
                             'title' => 'Used Industrial Machinery in ' . $cName . ', ' . ($ci['country'] ?? '')
                         ];
                     }
-                    $appendUrl($out, $baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.8', 'weekly', null, $ciImgs);
+                    $appendUrl($out, $baseUrl . '/' . ltrim(getCityUrl($cName), '/'), '0.8', 'weekly', $cityLastMod, $ciImgs);
                 }
             }
         }
@@ -157,7 +174,7 @@ if (!function_exists('jmhBuildSitemapXml')) {
                             'title' => $cName . ' Industrial Machinery Sourcing Hub'
                         ];
                     }
-                    $appendUrl($out, $baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.8', 'weekly', null, $cImgs);
+                    $appendUrl($out, $baseUrl . '/' . ltrim(getCountryUrl($cName), '/'), '0.8', 'weekly', $countryLastMod, $cImgs);
                 }
             }
         }
@@ -165,13 +182,13 @@ if (!function_exists('jmhBuildSitemapXml')) {
         if ($type === 'manufacturer' || $type === 'all') {
             $priorityManufacturers = ['komatsu', 'amada', 'dingli', 'haitian', 'sakamura'];
             foreach ($priorityManufacturers as $mfg) {
-                $appendUrl($out, $baseUrl . '/manufacturer/' . $mfg, '0.8', 'weekly', date('Y-m-d', $catalogModTs));
+                $appendUrl($out, $baseUrl . '/manufacturer/' . $mfg, '0.8', 'weekly', $mfgLastMod);
             }
         }
 
         if ($type === 'blog' || $type === 'all') {
             $blogHubLm = date('Y-m-d', $articlesModTs);
-            $appendUrl($out, $baseUrl . '/blog', '0.9', 'daily', $blogHubLm);
+            $appendUrl($out, $baseUrl . '/blog', '0.9', 'weekly', $blogHubLm);
 
             if (!empty($articles) && is_array($articles)) {
                 foreach ($articles as $art) {
@@ -192,9 +209,13 @@ if (!function_exists('jmhBuildSitemapXml')) {
         }
 
         if ($type === 'page' || $type === 'all') {
-            $appendUrl($out, $baseUrl . '/', '1.0', 'daily');
-            $appendUrl($out, $baseUrl . '/about', '0.9', 'weekly');
-            $appendUrl($out, $baseUrl . '/sitemap.php', '0.7', 'weekly');
+            $sitemapHtmlModTs = @filemtime(__DIR__ . '/sitemap.php') ?: $latestModTs;
+            $appendUrl($out, $baseUrl . '/', '1.0', 'daily', date('Y-m-d', max($homeModTs, $productMaxTs)));
+            $appendUrl($out, $baseUrl . '/about', '0.8', 'monthly', date('Y-m-d', $aboutModTs));
+            if (file_exists(__DIR__ . '/sell-machinery.php')) {
+                $appendUrl($out, $baseUrl . '/sell-machinery', '0.9', 'weekly', date('Y-m-d', $sellModTs));
+            }
+            $appendUrl($out, $baseUrl . '/sitemap.php', '0.7', 'weekly', date('Y-m-d', $sitemapHtmlModTs));
         }
 
         $out .= "</urlset>\n";

@@ -10,6 +10,8 @@ Allow: /blog
 Allow: /country/
 Allow: /city/
 Allow: /collections/
+Allow: /sell-machinery
+Allow: /sell-machinery/
 Allow: /sitemap.php
 Allow: /sitemap.xml
 Allow: /product-sitemap.xml
@@ -21,18 +23,6 @@ Allow: /blog-sitemap.xml
 Allow: /page-sitemap.xml
 Allow: /sitemap
 Allow: /about
-Disallow: /*?brand=
-Disallow: /*?price=
-Disallow: /*?category=
-Disallow: /*?country=
-Disallow: /*?city=
-Disallow: /*?year_range=
-Disallow: /*?hours=
-Disallow: /*?assurance=
-Disallow: /*?search=
-Disallow: /*?sort=
-Disallow: /*?ref=
-Disallow: /*?type=
 Disallow: /admin
 Disallow: /admin/
 Disallow: /admin.php

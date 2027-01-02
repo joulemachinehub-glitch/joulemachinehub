@@ -5,7 +5,7 @@ if (!headers_sent()) {
     header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
     header("Pragma: no-cache");
     header("X-LiteSpeed-Cache-Control: no-cache");
-    header("X-Robots-Tag: noindex, nofollow, noarchive, nosnippet", true);
+    header("X-Robots-Tag: noindex, follow", true);
 }
 
 require_once __DIR__ . '/includes/auth.php';
@@ -16,7 +16,7 @@ $host = $_SERVER['HTTP_HOST'] ?? 'joulemachinehub.com';
 $pageTitle = "Verify Email OTP | Joule Machine Hub";
 $pageDesc = "Enter the 6-digit OTP sent to your email address to verify and open your Joule Machine Hub dashboard.";
 $canonicalUrl = $protocol . $host . "/verify-otp.php";
-$pageRobots = "noindex, nofollow, noarchive, nosnippet";
+$pageRobots = "noindex, follow";
 
 // If already logged in, redirect to dashboard
 if (isLoggedIn()) {
